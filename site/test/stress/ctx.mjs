@@ -39,5 +39,5 @@ export function parse(text, c = ctx) {
     const before = (c.map[w.ph] || []).slice();
     if (F.gazMerge(c.map, w, rows)) added.push([w.ph, before]);
   }
-  try { return F.parseStory(text, c); } finally { added.forEach(([k, b]) => { if (b.length) c.map[k] = b; else delete c.map[k]; }); }
+  try { return F.parseStory(text, c); } finally { added.reverse().forEach(([k, b]) => { if (b.length) c.map[k] = b; else delete c.map[k]; }); }   /* newest first: a name asked for twice goes back to how it began, so no story leaves places behind for the next */
 }

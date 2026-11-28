@@ -473,7 +473,8 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-rail a { padding: 7px 10px; border-radius: 8px; text-decoration: none; color: var(--ink-2); }
   .sp-rail a:hover { background: var(--panel-2); color: var(--ink); }
   .sp-rail a.sub { padding: 4px 10px 4px 24px; font-size: 13.5px; }
-  .sp-rail a.psub { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; } .sp-rail a.psub .psub-r { font-size: 11.5px; color: var(--ink-3); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* the name keeps its line; a long role («father's mother's father») drops under it, to the right, and is read whole */
+  .sp-rail a.psub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; } .sp-rail a.psub .psub-n { white-space: nowrap; } .sp-rail a.psub .psub-r { margin-left: auto; max-width: 100%; font-size: 11.5px; color: var(--ink-3); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .sp .lf-cflag { width: 18px; height: 12px; object-fit: cover; border: 1px solid var(--rule); border-radius: 2px; vertical-align: -1px; margin-left: 5px; cursor: help; } .sp .lf-cflag-now { opacity: .5; border-style: dashed; }
   .sp .lf-card-hit { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .3s; }
   .sp .lf-stop { scroll-margin-top: 64px; }

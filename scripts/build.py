@@ -14,6 +14,7 @@ actually clicks. Worldwide, the index grows linearly and the panel never does.
 """
 import collections, datetime, glob, hashlib, json, math, os, re, shutil, sys, unicodedata
 import record_kinds  # one classifier, shared with the other scripts
+import fs_book_places  # which place a book belongs on, where its pages settled it
 KIND_BIT = record_kinds.BIT
 
 import os as _os
@@ -784,6 +785,16 @@ def main():
             else:
                 world = json.load(open(_wf))
             break
+    # BOOKS PINNED BY THEIR PAGES (data/fs-book-places.json). Both walks place a book by the parish name in the
+    # catalogue; the world file is a release asset made by whenever the matcher last ran, so it is corrected here
+    # too, and before the merge, or the old dot would get the book back beside its new one.
+    _pins = fs_book_places.load()
+    _drawn = {p["id"] for p in places}
+    _re_homed = fs_book_places.rehome(vol_by_place, "waypoint", _pins, _drawn)
+    if world:
+        _re_homed += fs_book_places.rehome(world["byPlace"], "wp", _pins, _drawn)
+    if _re_homed:
+        print(f"book pins       {_re_homed} rows moved to the place their pages name")
     # THE MINISTRY'S OWN REGISTERS, which had been harvested in September and
     # read by nothing since. 5,591 volumes from the Antenati OAI feed, of
     # which 4,159 name a comune this atlas can place. They are state civil
@@ -981,6 +992,13 @@ def main():
                 _added += 1
         print(f"volumes         {_added} from the waypoint API, "
               f"on top of {sum(len(v) for v in (fsv or {}).get('byPlace', {}).values())} walked in Croatia")
+
+    # SAY WHY IT IS HERE. A pinned book's title still carries the catalogue's parish, so the row says what moved it.
+    for _pid, _rows in vol_by_place.items():
+        for _r in _rows:
+            _pin = _pins.get(fs_book_places.base(_r.get("waypoint")))
+            if _pin and _pin["place"] == _pid:
+                _r["filed"] = _pin["filed"]
 
     # WHAT YEARS THE PAPER ACTUALLY COVERS, PER COUNTRY.
     #

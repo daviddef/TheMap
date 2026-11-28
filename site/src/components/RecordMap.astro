@@ -3674,7 +3674,9 @@ window.addEventListener("load", async function () {
                   " are listed here. "
                 : d.volumes.length + " book" +
                   (d.volumes.length === 1 ? "" : "s") + " catalogued for this place. ") +
-             "<b>Nobody here has opened any of them</b>: the titles are the catalogue's own.</p>");
+             (d.volumes.some(function (v) { return v.filed; })
+                ? "<b>Nobody here has read any of them through</b>: the titles are the catalogue's own, and a book that says why it is filed here rests on sample pages.</p>"
+                : "<b>Nobody here has opened any of them</b>: the titles are the catalogue's own.</p>"));
       /* A COLUMN PER RECORD TYPE, NOT ONE LIST POURED THROUGH COLUMNS.
          David: «could we rather show these as columns? eg births all together
          in a column, then marriages, then deaths?» The list was `columns:
@@ -3723,6 +3725,7 @@ window.addEventListener("load", async function () {
             (v["in"] ? ' <span class="ra-who" title="Where this book sits in ' +
                        'FamilySearch\u2019s own tree">' + esc(v["in"]) + "</span>" : "") +
             '<span class="volmark"></span>' +
+            (v.filed ? ' <span class="ra-who" style="display:block">' + esc(v.filed) + "</span>" : "") +
             "</li>");
         });
         if (byKind[k].length > 25)

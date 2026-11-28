@@ -183,6 +183,8 @@ def main():
 
     import place_fixes      # data/place-fixes.json: corrections a re-import must not undo
     place_fixes.apply(places)
+    import fs_book_places   # data/fs-book-places.json: after the fixes, so a place added there can take its books
+    fs_book_places.reshelve(places, fs_book_places.load())
 
     # PINS FIRST, THEN THE DISTRICT. The archive's resolver drops the bracket
     # from «Opatovac (Vukovar)» before it looks the name up, so its point can be

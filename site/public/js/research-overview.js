@@ -1,11 +1,11 @@
-/* THE FIGURES, THE FAMILY CHOOSER, THE OVERLAPS AND THE PLAN OF THE RESEARCH VIEW ON /my-research/. This was the «All families» tab; it is now the top
+/* THE FIGURES, THE FAMILY CHOOSER AND THE OVERLAPS OF THE RESEARCH VIEW ON /my-research/. This was the «All families» tab; it is now the top
  * and the middle of the one research view, for one family or several (the map and the place-by-place list are the dossier's, in the same panel).
  * What it draws: which families are read (and the chooser), the figures, Copy / Download / Print, where the families overlap (only when there are two
- * or more) and what to do first. The old text follows.
+ * or more) and a line pointing at the list «by what to do». The old text follows.
  *
  * CHOOSE WHICH FAMILY LINES TO LOOK AT TOGETHER, AND READ THEM AS ONE SYNOPSIS.
  *
- * The arithmetic is research-synopsis.js (tested in Node); this file is only the page: the family chooser, the figures, the overlaps, the plan,
+ * The arithmetic is research-synopsis.js (tested in Node); this file is only the page: the family chooser, the figures, the overlaps,
  * and Copy / Download / Print of the same thing as plain text. Everything is drawn from the marks already in this browser, with textContent, because
  * a family name and a place text are the reader's own words and are never trusted as markup. Nothing leaves the browser.
  *
@@ -180,32 +180,12 @@
       });
     }
 
-    // ---- the plan: what is still open, in the order that covers the most families first. With one family it is that family's open work; it is
-    // left out when there is none, because the dossier below already says what has been done.
-    if (several || syn.order.length) {
-      mid.append(el("h3", "mra-h3", several ? "What to do, covering the most families first" : "What to do first"));
-      mid.append(el("p", "cap", several
-        ? "A place comes first when more of the chosen families have open work there (a book or place on the to-do list, or a book part-read), then when a book is open for several of them at once, since one reading serves them all."
-        : "The places where a book or the place itself is on your to-do list, or a book is part-read, most open work first."));
-      if (!syn.order.length) mid.append(el("p", "cap", "Nothing is marked as planned or part-read for these families."));
-      var ol = el("ol", "mra-plan");
-      syn.order.forEach(function (p) {
-        var li = el("li"), a = el("a", "", p.name); a.href = BASE + "place/" + p.pid + "/"; li.append(el("b", "", ""), a);
-        if (several) p.openFamilies.forEach(function (sl) { li.append(" ", badge(nameOf[sl])); });
-        var ul = el("ul", "mra-l");
-        p.sameBookOpen.forEach(function (r) {
-          var li2 = el("li", "", "One reading serves " + r.open.map(function (sl) { return nameOf[sl]; }).sort().join(" and ") + ": ");
-          li2.append(bookEl(r, p.pid)); if (r.total) li2.append(" (" + plural(r.total, "image") + ")"); ul.append(li2);
-        });
-        p.openFamilies.forEach(function (sl) {
-          p.openBy[sl].filter(function (r) { return !(r.open && r.open.length > 1); }).forEach(function (r) {
-            var li3 = el("li", "", several ? nameOf[sl] + ": " : "");
-            li3.append(r.kind === "volume" ? bookEl(r, p.pid) : el("span", "", r.title + " (" + r.kind + ")")); ul.append(li3);
-          });
-        });
-        li.append(ul); ol.append(li);
-      });
-      mid.append(ol);
+    // ---- where to start: the list below can be read by what to do (research-todo.js), which took the place of the short plan that stood here
+    if (syn.places.length || Object.keys(syn.other).some(function (k) { return syn.other[k].length; })) {
+      var jump = el("p", "mrtd-jump", "Where to start, and what comes after: ");
+      var go = el("button", "mra-link", "see your list by what to do \u2193"); go.type = "button";
+      go.addEventListener("click", function () { document.dispatchEvent(new CustomEvent("ra-show-todo")); });
+      jump.append(go); mid.append(jump);
     }
     /* The letters out and the blocked sources, and the place-by-place list, are in the dossier below, for the same families. */
   }

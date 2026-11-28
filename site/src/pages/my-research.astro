@@ -168,6 +168,7 @@ const BASE_ = u("/");
       you have saved are listed in the research view above (research-stories.js), with the dated log of what was added to each and a way back into the
       tool to add more. The old addresses (#story, #story/<id>) land there. */}
   <script is:inline src={u("/js/research-synopsis.js")}></script>
+  <script is:inline src={u("/js/research-todo.js")}></script>
   <script is:inline src={u("/js/research-overview.js")}></script>
   <script is:inline src={u("/js/research-stories.js")}></script>
   <script is:inline src={u("/js/research-errands.js")}></script>
@@ -662,9 +663,199 @@ const BASE_ = u("/");
           h.push("</ul>");
         }
 
-        body.innerHTML = h.join("");
+        body.innerHTML = viewSwitch() +
+          '<div id="mr-town"' + (VIEWMODE === "town" ? "" : " hidden") + ">" + h.join("") + "</div>" +
+          '<div id="mr-todo"' + (VIEWMODE === "todo" ? "" : " hidden") + ">" + todoHtml(marks, slugs) + "</div>";
         fill();
         decorate();
+      }
+
+      /* ---- BY TOWN, OR BY WHAT TO DO --------------------------------------
+         One list, two orders. The choice is remembered in this browser; a link to a town's card, or to a period on one, opens «By town».
+         Both are drawn each time and one is hidden, because the map and the period strips read the town cards. */
+      var VKEY = "ra-research-view";
+      var VIEWMODE = (function () {
+        if (/^#mrp-/.test(location.hash) || /[?&]per=/.test(location.search)) return "town";
+        try { return localStorage.getItem(VKEY) === "town" ? "town" : "todo"; } catch (e) { return "todo"; }
+      })();
+      function setView(v, forNow) {
+        VIEWMODE = v === "town" ? "town" : "todo";
+        if (!forNow) { try { localStorage.setItem(VKEY, VIEWMODE); } catch (e) { /* storage blocked: the choice lasts until the page closes */ } }
+        var town = document.getElementById("mr-town"), td = document.getElementById("mr-todo");
+        if (town) town.hidden = VIEWMODE !== "town";
+        if (td) td.hidden = VIEWMODE !== "todo";
+        [].forEach.call(body.querySelectorAll(".mrview [data-view]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-view") === VIEWMODE ? "true" : "false"); });
+      }
+      function viewSwitch() {
+        return '<div class="mrview" role="group" aria-label="How the list is ordered">' + [["town", "By town"], ["todo", "By what to do"]].map(function (v) {
+          return '<button type="button" data-view="' + v[0] + '" aria-pressed="' + (VIEWMODE === v[0] ? "true" : "false") + '">' + v[1] + "</button>";
+        }).join("") + "</div>";
+      }
+      /* the map's «see it below» goes to a town's card, which has to be showing before the browser jumps to it (captured: the map keeps its
+         popup's clicks to itself) */
+      document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href^="#mrp-"]') : null;
+        if (a) setView("town", true);
+      }, true);
+      document.addEventListener("ra-show-todo", function () { setView("todo"); body.scrollIntoView({ block: "start", behavior: "smooth" }); });
+
+      var ARCH = null, archAsked = false;
+      function chosenArchives(slugs) {
+        var ids = {};
+        P.lines().forEach(function (l) { if (slugs.indexOf(l.slug) > -1) (l.archives || []).forEach(function (a) { ids[a.id] = 1; }); });
+        return ((ARCH && ARCH.archives) || []).filter(function (a) { return ids[a.archive]; });
+      }
+      var MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      function dateSay(iso) {
+        var x = /^(\d{4})-(\d\d)(?:-(\d\d))?/.exec(iso || "");
+        return x ? (x[3] ? +x[3] + " " : "") + MONTH[+x[2] - 1] + " " + x[1] : "";
+      }
+      function count(n, one, many) { return n.toLocaleString() + " " + (n === 1 ? one : (many || one + "s")); }
+      function famChips(fams) {
+        return CUR.several && fams && fams.length ? '<span class="mrfams">' + fams.map(function (s) { return '<span class="mrfam">' + esc(CUR.nameOf[s] || s) + "</span>"; }).join("") + "</span>" : "";
+      }
+      /* one row of the six steps: what it is, how it is done, and one line saying why it is here */
+      function tdRow(title, after, why) {
+        return '<li class="mrrow"><div class="mrline mrline-t">' + title + (after || "") + "</div>" +
+          (why ? '<div class="mrline mrline-n"><span class="mrtd-why">' + why + "</span></div>" : "") + "</li>";
+      }
+      function tdList(rows) { return '<ul class="mrlist">' + rows.join("") + "</ul>"; }
+      /* the first few rows, and the rest behind one press that stays open across redraws */
+      function tdSome(rows, first, key, say, rest) {
+        if (rows.length <= first) return rows.length ? tdList(rows) : "";
+        return tdList(rows.slice(0, first)) + '<details class="mrtd-more" data-more="' + key + '"' + (openMore[key] ? " open" : "") + "><summary>" + say + "</summary>" +
+          (rest || tdList(rows.slice(first))) + "</details>";
+      }
+      function tdHead(n, title, k) {
+        return '<span class="mrtd-n" aria-hidden="true">' + n + '</span><h3>' + title + '</h3><span class="mrtd-k">' + k + "</span>";
+      }
+      function tdOpen(n, title, k, inner) {
+        return '<section class="mrtd-c"><header class="mrtd-h">' + tdHead(n, title, k) + "</header>" + inner + "</section>";
+      }
+      function tdShut(n, title, k, key, inner) {
+        if (!inner) return '<section class="mrtd-c"><header class="mrtd-h">' + tdHead(n, title, k) + "</header></section>";
+        return '<details class="mrtd-c mrtd-shut" data-more="' + key + '"' + (openMore[key] ? " open" : "") + '><summary class="mrtd-h">' + tdHead(n, title, k) + "</summary>" + inner + "</details>";
+      }
+      function tdNone(t) { return '<p class="mrtd-s">' + t + "</p>"; }
+      function allBooks(rows) { return rows.every(function (r) { return r.kind === "volume" || r.kind === "film"; }); }
+      function markRow(r) {
+        var rb = window.raSynopsis.rowBy(r.m, CUR.slugs, CUR.nameOf);
+        return { id: r.id, m: r.m, b: rb.b, cov: window.raSynopsis.rowCov(r.m, CUR.slugs), fams: r.fams };
+      }
+      var MAIL = '<span class="mrhow mrhow-mail">By email or letter</span>';
+      function letterRow(x, why) {
+        if (x.from === "mark") {
+          var r = markRow(x.row);
+          return tdRow(bookName(r, null, "mrt"), howHtml(r.id) + famChips(r.fams), why);
+        }
+        var title = x.from === "own"
+          ? '<button type="button" class="mrt mrtd-own" data-errand-card="' + esc(x.id) + '">' + esc(x.inst) + "</button>"
+          : (x.page ? '<a class="mrt" href="' + esc(x.page) + '" target="_blank" rel="noopener" title="The detail is on the family archive\u2019s errands page">' + esc(x.inst) + " \u2197</a>"
+                    : '<span class="mrt">' + esc(x.inst) + "</span>");
+        return tdRow(title, x.status === "to do" ? "" : MAIL, why);
+      }
+
+      function todoHtml(marks, slugs) {
+        var T = window.raTodo; if (!T) return "";
+        CUR.slugs = slugs;
+        var own = window.raErrands && window.raErrands.list ? window.raErrands.list() : [];
+        var d = T.build({ marks: marks, slugs: slugs, places: PLACEC, archives: chosenArchives(slugs), errands: own });
+        var h = [];
+
+        /* 1. */
+        var rows = d.todo.map(function (x) {
+          var r = markRow(x), why = [];
+          why.push(esc(x.town || (x.kind === "place" ? "A place" : "Not tied to a town")));
+          if (x.since.planned) why.push("on the to-do list since " + dateSay(x.since.planned));
+          if (r.cov.length) {
+            var again = P.resume(r.cov, { total: r.m.total, walked: r.m.walked, state: "planned" });
+            why.push(esc(pagesRead(r.cov, true)) + (again ? ", start again at " + again : ""));
+          }
+          var drop = x.fams.indexOf(P.active()) > -1 ? '<button type="button" class="mrdel" data-id="' + esc(x.id) + '">forget</button>' : "";
+          return tdRow(bookName(r, null, "mrt"), howHtml(x.id) + famChips(x.fams) + drop, why.join(" \u00b7 "));
+        });
+        h.push(tdOpen(1, "Your to-do list", count(d.todo.length, allBooks(d.todo) ? "book" : "item"),
+          rows.length ? tdSome(rows, 5, "todo:list", "Show all " + rows.length)
+                      : tdNone("Nothing on it yet. Press \u00ab+ to do\u00bb beside a book, here or on its town\u2019s page.")));
+
+        /* 2. */
+        var drafted = d.send.filter(function (x) { return x.status === "drafted"; }).length, plain = d.send.length - drafted;
+        rows = d.send.map(function (x) {
+          var why = [x.status === "drafted" ? "Drafted, not sent" : "To do", x.from === "own" ? "your own letter" : esc(x.archive) + " archive"];
+          if (x.kinds.length) why.push(esc(x.kinds.join(", ")));
+          return letterRow(x, why.join(" \u00b7 "));
+        });
+        h.push(tdOpen(2, "Send what is already written",
+          !ARCH ? "loading" : [drafted ? drafted + " drafted" : "", plain ? plain + " to do" : ""].filter(Boolean).join(" \u00b7 ") || "none",
+          rows.length ? tdSome(rows, 2, "todo:send", "Show all " + rows.length)
+                      : tdNone(ARCH ? "No letters waiting to be sent." : "Loading the letters\u2026")));
+
+        /* 3. */
+        var nb = d.near.books;
+        var nearRow = function (b) {
+          var find = bookName({ id: b.find.id, m: b.find.m, cov: [] }, b.pid);
+          var why = esc(b.town) + " \u00b7 " + (b.gap === null ? "a town where something was found, in " + find
+            : (b.gap === 0 ? "same years as your find in " : count(b.gap, "year") + " from your find in ") + find);
+          var title = bookName({ id: "volume:" + b.wp, m: { t: b.t, href: BASE + "place/" + b.pid + "/" } }, b.pid, "mrt");
+          return tdRow(title, howHtml("volume:" + b.wp) + famChips(b.find.fams) +
+            '<button type="button" class="mradd" data-pid="' + esc(b.pid) + '" data-wp="' + esc(b.wp) + '" data-t="' + esc(b.t) + '" data-label="' + esc(b.town) + '">+ to do</button>', why);
+        };
+        var rest = "";
+        if (nb.length > 3) {
+          var groups = {};
+          nb.slice(3).forEach(function (b) { (groups[b.town] = groups[b.town] || []).push(b); });
+          rest = Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (t) {
+            return '<h4 class="mrtd-town">' + esc(t) + " <span>" + groups[t].length + "</span></h4>" +
+              tdList(groups[t].sort(function (a, b) { return (a.from || 9999) - (b.from || 9999) || a.t.localeCompare(b.t); }).map(nearRow));
+          }).join("");
+        }
+        var notes = d.near.big.map(function (x) {
+          return tdNone('<a href="' + BASE + "place/" + esc(x.pid) + '/">' + esc(x.town) + "</a>: about " + x.count.toLocaleString() +
+            " books with no mark yet, too many to list here. Open the town and narrow them by years.");
+        }).concat(d.near.unlisted.map(function (x) {
+          return tdNone('<a href="' + BASE + "place/" + esc(x.pid) + '/">' + esc(x.town) + "</a>: " + count(x.count, "more book") + " on the town\u2019s own page.");
+        }));
+        var loading = d.near.waiting.length ? tdNone("Loading the book lists for " + count(d.near.waiting.length, "town") + "\u2026") : "";
+        h.push(tdOpen(3, "Open next, near your finds", nb.length ? count(nb.length, "book") + " \u00b7 " + count(d.near.towns, "town") : (loading ? "loading" : "none listed"),
+          (nb.length ? tdNone("Books with no mark yet, in towns where you found something. Closest in years first.") +
+             tdSome(nb.map(nearRow), 3, "todo:near", "Show the other " + (nb.length - 3) + ", grouped by town", rest)
+           : (loading || notes.length ? "" : tdNone("Nothing to suggest: mark a book \u00abfound something\u00bb and the unmarked books of that town are listed here."))) +
+          loading + notes.join("")));
+
+        /* 4. */
+        rows = d.wait.map(function (x) {
+          var days = /^\d{4}-\d\d-\d\d$/.test(x.sent) ? daysSince(x.sent) : null;
+          var why = [(x.from === "mark" ? "Marked \u00abwritten, no reply\u00bb" : "Sent") + (x.sent ? " " + dateSay(x.sent) : ", date not recorded") +
+            (days != null ? " (" + count(days, "day") + " ago)" : "")];
+          if (x.from === "archive") why.push(esc(x.archive) + " archive");
+          if (x.kinds.length) why.push(esc(x.kinds.join(", ")));
+          return letterRow(x, why.join(" \u00b7 "));
+        });
+        h.push(tdShut(4, "Waiting for a reply", count(d.wait.length, "letter") + " sent", "todo:wait",
+          rows.length ? tdNone("Oldest first.") + tdList(rows) : ""));
+
+        /* 5. */
+        rows = d.blocked.map(function (x) {
+          var r = markRow(x), why = String(x.note.blocked || "");
+          if (why.length > 180) why = why.slice(0, 180).replace(/\s+\S*$/, "") + "\u2026";
+          /* no «how it is done» badge here: «at your desk» beside a source that cannot be reached says the opposite of the step */
+          return tdRow(bookName(r, null, "mrt"), famChips(x.fams),
+            "Marked \u00abcannot get access\u00bb" + (x.since.blocked ? " " + dateSay(x.since.blocked) : "") + (why ? " \u00b7 " + esc(why) : ""));
+        });
+        h.push(tdShut(5, "Cannot get at yet", count(d.blocked.length, d.blocked.every(function (x) { return x.kind === "source"; }) ? "source" : "item"), "todo:blocked",
+          rows.length ? tdList(rows) : ""));
+
+        /* 6. */
+        var towns = d.done.towns.map(function (g) {
+          var key = "todo:done:" + g.pid;
+          return '<details class="mrtd-more" data-more="' + esc(key) + '"' + (openMore[key] ? " open" : "") + "><summary>" + esc(g.town || "Not tied to a town") +
+            " \u00b7 " + count(g.rows.length, "book") + "</summary>" + tdList(g.rows.map(function (x) {
+              var r = markRow(x);
+              return tdRow(bookName(r, g.pid, "mrt"), famChips(x.fams) + (x.states.found ? '<span class="mrstate">found something</span>' : ""), "");
+            })) + "</details>";
+        });
+        h.push(tdShut(6, "Done", count(d.done.total, "book") + " read in full", "todo:done", towns.join("")));
+        return '<div class="mrtd">' + h.join("") + "</div>";
       }
 
       /* THE PLACE HEADER: the country, the four doors the place page offers (Country, Flags, Archives, Map) and the ground's own history as a
@@ -776,6 +967,11 @@ const BASE_ = u("/");
         var wait = r.id.indexOf("volume:") === 0 && pid && !PLACEC[pid] ? ' data-book-place="' + esc(pid) + '"' : "";
         return m.href ? "<a" + c + ' href="' + esc(m.href) + '"' + wait + ">" + title + "</a>" : "<span" + c + wait + ">" + title + "</span>";
       }
+      /* «42–47» beside «start again at 48», or, where the pages are a look inside the book and not a place to carry on from, «pages 42–47 read» */
+      function pagesRead(cov, say) {
+        var t = P.fmt(cov);
+        return say ? (P.covered(cov) === 1 ? "page " : "pages ") + t + " read" : t;
+      }
       function rowHtml(r) {
         var m = r.m, b = r.b, cov = r.cov;
         var raw = r.id.replace(/^(volume|film|source|collection|antenati):/, "");
@@ -801,6 +997,7 @@ const BASE_ = u("/");
           var again = P.resume(cov, { total: m.total, walked: m.walked, state: b.state });   /* half-read books only */
           if (again) chips += '<span class="mrres">start again at ' + again + "</span>";
         }
+        var read = cov.length ? pagesRead(cov, !again && !shared && b.state !== "exhausted") : "";
         if (shared) chips += '<span class="mrwalk">read in full</span>';
         if (b.state) chips += '<span class="mrstate mrstate-' + esc(b.state) + '">' +
                               esc(STATE_SAY[b.state] || b.state) + "</span>";
@@ -833,7 +1030,7 @@ const BASE_ = u("/");
           "</div>" +
           (cov.length || chips
             ? '<div class="mrline mrline-r">' +
-              (cov.length ? '<span class="mrdone">' + esc(P.fmt(cov)) + "</span>" : "") +
+              (read ? '<span class="mrdone">' + esc(read) + "</span>" : "") +
               chips + "</div>"
             : "") +
           opens + filed + items + warn +
@@ -856,8 +1053,8 @@ const BASE_ = u("/");
         var want = [].slice.call(document.querySelectorAll("[data-place],[data-shared-place],[data-book-place]"))
           .map(function (el) { return el.getAttribute("data-place") || el.getAttribute("data-shared-place") || el.getAttribute("data-book-place"); })
           .filter(function (p, i, all) { return !(p in PLACEC) && all.indexOf(p) === i; });
-        var needProv = !PROVS, needCon = !CONTACTS;
-        if (!want.length && !needProv && !needCon) { drawMap(); return; }
+        var needProv = !PROVS, needCon = !CONTACTS, needArch = !ARCH && !archAsked;
+        if (!want.length && !needProv && !needCon && !needArch) { drawMap(); return; }
         filling = true;
         var jobs = want.map(function (pid) {
           return fetch(BASE + "p/" + pid + ".json").then(function (r) { return r.json(); })
@@ -874,6 +1071,9 @@ const BASE_ = u("/");
           fetch(BASE + "provider-contacts.json").then(function (r) { return r.json(); })
             .then(function (d) { CONTACTS = d.contacts || {}; })
             .catch(function () { CONTACTS = {}; }));
+        if (needArch) { archAsked = true; jobs.push(
+          fetch(BASE + "archive-errands.json").then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+            .then(function (d) { ARCH = d; }).catch(function () { ARCH = { archives: [] }; })); }
         Promise.all(jobs).then(function () { filling = false; draw(); drawMap(); });
       }
 
@@ -1300,7 +1500,7 @@ const BASE_ = u("/");
         var add = t.closest(".mradd");
         if (add) {
           var sec = add.closest("[data-place]");
-          var lab = sec ? sec.querySelector("h3 a").textContent : add.getAttribute("data-pid");
+          var lab = sec ? sec.querySelector("h3 a").textContent : (add.getAttribute("data-label") || add.getAttribute("data-pid"));
           openMore[add.getAttribute("data-pid")] = true;
           addTodo(add.getAttribute("data-pid"), add.getAttribute("data-wp"),
                   add.getAttribute("data-t"), lab);
@@ -1309,6 +1509,12 @@ const BASE_ = u("/");
         }
         var plan = t.closest(".mrn-plan");
         if (plan) { planPlace(plan); return; }
+        var mineLetter = t.closest("[data-errand-card]");
+        if (mineLetter) {
+          var card = document.querySelector('#mr-errands [data-id="' + mineLetter.getAttribute("data-errand-card") + '"]');
+          if (card) { var det = card.querySelector("details"); if (det) det.open = true; card.scrollIntoView({ block: "start", behavior: "smooth" }); }
+          return;
+        }
         var all = t.closest(".mraddall");
         if (all) {
           var pid = all.getAttribute("data-pid");
@@ -1321,6 +1527,8 @@ const BASE_ = u("/");
           document.dispatchEvent(new CustomEvent("ra-progress-changed"));
           return;
         }
+        var sw = t.closest(".mrview [data-view]");
+        if (sw) { setView(sw.getAttribute("data-view")); return; }
         var b = t.closest(".mrdel");
         if (!b) return;
         P.clear(b.getAttribute("data-id"));
@@ -1341,7 +1549,7 @@ const BASE_ = u("/");
       /* toggle does not bubble, so it is caught on the way down. */
       body.addEventListener("toggle", function (e) {
         var d = e.target;
-        if (d && d.matches && d.matches("details.mrmore"))
+        if (d && d.matches && d.matches("details[data-more]"))
           openMore[d.getAttribute("data-more")] = d.open;
       }, true);
     })();
@@ -1470,7 +1678,9 @@ const BASE_ = u("/");
   /* The dossier's own furniture. Scoped styles never reach markup written by
      script, so every one of these is :global — the third time this project has
      been caught by that, and the build gate checks it. */
-  :global(.mrhow) { margin-top: 18px; border-left-color: var(--accent); }
+  /* the «How this page fills up» box only: the little «At your desk» badges share the class name and took this margin too, which pushed each
+     one a line down from its book on a phone */
+  :global(.one.mrhow) { margin-top: 18px; border-left-color: var(--accent); }
   :global(.mrhowl) { margin: 8px 0 10px; padding-left: 20px;
     font-family: var(--sans); font-size: 13.5px; line-height: 1.65; }
   :global(.mrhowl code) { font-family: var(--mono); font-size: 11.5px;
@@ -1667,7 +1877,6 @@ const BASE_ = u("/");
   .mra-b.mra-once { border-color: var(--accent, #245565); color: var(--accent, #245565); }
   .mra-b.st-found { border-color: #2e7d4f; } .mra-b.st-planned { border-style: dashed; }
   .mra-l { margin: 6px 0; padding-left: 18px; font: 14.5px/1.5 var(--sans); } .mra-l li { margin: 3px 0; overflow-wrap: anywhere; }
-  .mra-plan { margin: 8px 0; padding-left: 22px; font: 15px/1.5 var(--sans); } .mra-plan > li { margin: 12px 0; }
   .mra-all small { color: var(--ink-3); }
   .mra-all { list-style: none; margin: 6px 0; padding: 0; columns: 2 360px; column-gap: 40px; }
   .mra-all li { break-inside: avoid; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; font: 15px/1.4 var(--sans); }
@@ -1682,6 +1891,32 @@ const BASE_ = u("/");
   .mra-wt { font-weight: 600; overflow-wrap: anywhere; }
   .mra-wnote { margin: 3px 0 0; font: 13px/1.45 var(--sans); color: var(--ink-3); max-width: 80ch; }
   @media print { .mra-chips, .mra-acts, .mra-tools, .mra-pre { display: none; } }
+
+  /* ---- BY TOWN, OR BY WHAT TO DO ------------------------------------------------------------------------------------------------- */
+  .mrview { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 22px 0 4px; padding: 4px; border: 1px solid var(--rule-strong, var(--rule)); border-radius: 999px; background: var(--panel); }
+  .mrview button { font: 600 14px var(--sans); padding: 8px 16px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); cursor: pointer; }
+  .mrview button[aria-pressed="true"] { background: var(--accent, #245565); color: var(--panel); }
+  #mr-body { scroll-margin-top: 90px; }
+  .mrtd-jump { margin: 22px 0 0; font: 15px/1.5 var(--sans); }
+  .mrtd { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .mrtd-c { border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); padding: 14px 16px; min-width: 0; }
+  .mrtd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .mrtd-h h3 { margin: 0; font: 700 17px/1.3 var(--sans); }
+  .mrtd-n { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--sans); background: color-mix(in srgb, var(--accent, #245565) 14%, var(--panel)); color: var(--ink); }
+  .mrtd-k { margin-left: auto; font: 13px var(--sans); color: var(--ink-3); }
+  summary.mrtd-h { cursor: pointer; list-style: none; }
+  summary.mrtd-h::-webkit-details-marker { display: none; }
+  summary.mrtd-h::after { content: "\25B8"; color: var(--ink-3); font-size: 13px; }
+  .mrtd-shut[open] > summary.mrtd-h::after { content: "\25BE"; }
+  .mrtd-s { margin: 8px 0 0; font: 13.5px/1.5 var(--sans); color: var(--ink-2); }
+  .mrtd-more > summary { cursor: pointer; padding: 10px 0 2px; font: 600 13.5px var(--sans); color: var(--accent, #245565); }
+  .mrtd .mrlist { margin-top: 8px; }
+  .mrtd .mrlist li:last-child { border-bottom: 0; }
+  .mrtd-why { overflow-wrap: anywhere; }
+  .mrtd-town { margin: 14px 0 0; font: 700 14.5px var(--sans); }
+  .mrtd-town span { font-weight: 400; color: var(--ink-3); }
+  button.mrtd-own { background: none; border: 0; padding: 0; font: 600 13px var(--sans); text-align: left; color: var(--accent, #245565); text-decoration: underline; cursor: pointer; }
+  @media print { .mrview { display: none; } }
 
   .mr-where { margin: 0 0 14px; font: 13px/1.5 var(--sans); color: var(--ink-3); max-width: 80ch; }
   .mr-where b { color: var(--ink-2, var(--ink)); }

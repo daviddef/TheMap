@@ -327,17 +327,19 @@
         return p[0] === p[1] ? String(p[0]) : p[0] + "–" + p[1];
       }).join(", ");
     }
-    /* WHERE TO START AGAIN, FOR A HALF-READ BOOK ONLY: the first page not read after reading began, which is the first gap and not
-       the highest page. After 1-47 and 60-72 the answer is 48, and after 6-669 of 676 it is 670. Pages before the first one recorded
-       are never mentioned: nobody said they were read, or that they are covers. It used to answer 1 whenever reading began after page 1,
-       so nearly every finished book said «start again at 1».
-       NULL when there is nothing to say: nothing recorded, a book read in full (`walked`) or marked «read everything», or no unread page
-       after what was read. `about` is the mark, or {total, walked, state}. */
+    /* WHERE TO START AGAIN, ONLY WHERE READING STOPPED PART-WAY: the book was being read from its start (the pages begin at 1, 2 or 3),
+       or it is back on the to-do list. The answer is the first page not read after reading began, the first gap and not the highest page:
+       after 1-47 and 60-72 it is 48. Pages that begin further in are a look inside the book (42-47, for one wedding), and «start again at
+       48» sent the reader nowhere; the row says «pages 42-47 read» instead. It also used to answer 1 whenever reading began after page 1.
+       NULL when there is nothing to say: nothing recorded, a book read in full (`walked`) or marked «read everything», a look inside, or
+       no unread page after what was read. `about` is the mark, or {total, walked, state}. */
     function resume(ranges, about) {
       if (!ranges || !ranges.length) return null;
       var o = about || {};
       if (o.state === "exhausted" || (o.walked && o.walked.length)) return null;
-      var next = merge(ranges)[0][1] + 1;
+      var first = merge(ranges)[0];
+      if (o.state !== "planned" && first[0] > 3) return null;
+      var next = first[1] + 1;
       var total = parseInt(o.total, 10) || 0;
       return total && next > total ? null : next;
     }

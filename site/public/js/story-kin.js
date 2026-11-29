@@ -91,6 +91,10 @@
     src.forEach(function (raw) {
       var s = raw, trail = (s.match(/\s*$/) || [""])[0], body = s.slice(0, s.length - trail.length), m;
 
+      /* «and they marries in 1936»: a slipped key in the word lost the wedding */
+      var wedSlip = /\b(he|she|they|we)((?:\s+(?:also|then|later|finally))?)\s+(marries|maried|marryed|marryd|marrid)\b/i.exec(body);
+      if (wedSlip) { body = body.replace(wedSlip[0], wedSlip[1] + wedSlip[2] + " married"); s = body + trail; changed = true; notes.push("«" + wedSlip[3] + "» read as «married»."); }
+
       /* A NAME TYPED IN LOWER CASE AFTER THE WORD FOR WHAT THEY ARE: «his wife was cheryl», «a sister ada». The reader takes a name from a capital or from the given
          names it knows; a name this page knows (isGiven) and that stands straight after wife, brother, sister ... gets its capital, and the page says so. */
       var capNotes = [];

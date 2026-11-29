@@ -11,6 +11,7 @@ import { placeIndexable, nameIndexable } from "../lib/index-rules.js";
 import { slugs as flagSlugs } from "../lib/flag-pages.js";
 import { names } from "../lib/given-names.js";
 import { stories } from "../lib/name-stories.js";
+import { parishLists } from "../lib/parish-lists.js";
 
 /* Read once, off disk. This file and surname/[name].astro must agree on
    which names have pages — a sitemap listing URLs that were never built is
@@ -75,7 +76,7 @@ export function urlsFor(set) {
     for (let i = 2; i <= pages; i++) placeIndex.push([`places/${i}/`, "0.4"]);
     return [["", "1.0"], ["start/", "0.9"], ["providers/", "0.9"],
             ...placeIndex, ["countries/", "0.9"],
-            ["surnames/", "0.9"], ["surname-families/", "0.7"], ["place-names/", "0.7"], ["your-name/", "0.7"], ["read/", "0.7"], ["name/", "0.8"], ["story/", "0.7"], ["whats-new/", "0.5"], ["coverage/", "0.8"], ["contacts/", "0.7"],
+            ["surnames/", "0.9"], ["surname-families/", "0.7"], ["place-names/", "0.7"], ["your-name/", "0.7"], ["read/", "0.7"], ["name/", "0.8"], ["story/", "0.7"], ["whats-new/", "0.5"], ["coverage/", "0.8"], ["contacts/", "0.7"], ["parish-lists/", "0.7"], ...parishLists().map((l) => [`parish-lists/${l.id}/`, "0.6"]),
             ["add/", "0.5"], ["data/", "0.7"], ["connect/", "0.6"],
             /* These were live and linked from the menu and absent from this list
                until 5 November 2026. test/sitemap-pages.test.js now fails when a

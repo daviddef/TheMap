@@ -1,0 +1,36 @@
+---
+/* The holders' own lists of which parish books they have. Read from data/parish-lists/, never typed here. */
+import Base from "../../layouts/Base.astro";
+import { u } from "../../lib/url.js";
+import { parishLists } from "../../lib/parish-lists.js";
+
+const lists = parishLists();
+const parishes = lists.reduce((a, l) => a + l.counts.parishes, 0);
+const entries = lists.reduce((a, l) => a + l.counts.entries, 0);
+---
+<Base
+  title="Parish book lists"
+  eyebrow={`${lists.length} lists · ${parishes.toLocaleString("en")} parish rows`}
+  dek="Which parish and community registers six archives and societies say they hold, parish by parish."
+  description="Parish-by-parish lists of church and community registers held in Finland, Poland, Belarus and north-east Italy, with years, record kinds and a link to each holder's own list.">
+
+  <section>
+    <p class="k-lede">These rows come from the holders' own pages, {entries.toLocaleString("en")} entries condensed to one row a parish.
+    They say a book or a unit is listed, not that anybody has opened it. The parishes are not yet placed on the map, so search a list
+    by name, in the language its holder writes.</p>
+    <ul class="k-tiles pl-tiles">
+      {lists.map((l) => (
+        <li>
+          <a href={u(`/parish-lists/${l.id}/`)}>{l.title}</a>
+          <span class="pl-meta">{l.counts.parishes.toLocaleString("en")} parish rows · {l.holder}</span>
+          <span class="pl-meta">{l.licence}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .pl-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .pl-meta { display: block; margin-top: 5px; font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+</style>

@@ -50,6 +50,14 @@ ROWS = [
      [["What is still grey", "/worklist/"], ["The sources", "/providers/"]],
      "16 October 2026"),
 
+    ("hr-pazin-registers-permission.md", "draft",
+     "State Archives in Pazin",
+     "Written consent to list the archive's parish register catalogue: place, kind of book, years, holder and whether it is digitised",
+     "The archive's page gave <b>6,155 register records</b> for Istria on 29 November 2026, and its terms ask for written consent before "
+     "its material is used. The Atlas already shows about 1,150 of its books from a family inventory; the full list would say what is held, "
+     "parish by parish. Nothing more will be taken without an answer.",
+     [["The sources", "/providers/"]]),
+
     ("san-antenati-oai.md", "draft",
      "SAN / Ministero della Cultura",
      "Whether the Antenati OAI endpoint has moved, or a bulk file exists instead",

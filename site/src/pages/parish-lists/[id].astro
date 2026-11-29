@@ -1,0 +1,74 @@
+---
+/* One holder's list: a filter box and one row a parish, in name order. */
+import Base from "../../layouts/Base.astro";
+import { u } from "../../lib/url.js";
+import { parishLists, yearsOf } from "../../lib/parish-lists.js";
+
+export function getStaticPaths() {
+  return parishLists().map((l) => ({ params: { id: l.id }, props: { l } }));
+}
+const { l } = Astro.props;
+---
+<Base
+  title={l.title}
+  eyebrow={`${l.counts.parishes.toLocaleString("en")} parish rows`}
+  dek={l.what}
+  description={`${l.title}: parish by parish, with years, record kinds and a link to the holder's own list.`}>
+
+  <section>
+    <p class="k-lede">Held or listed by <a href={u(`/archive/${l.provider}/`)}>{l.holder}</a>. Read on {l.harvested} from
+    {" "}<a href={l.endpoint} target="_blank" rel="noopener">the holder's own pages ↗</a>.</p>
+    <p class="k-lede"><b>{l.licence}.</b> {l.terms} {l.termsUrl && <a href={l.termsUrl} target="_blank" rel="noopener">The statement ↗</a>}</p>
+    {l.credit && <p class="k-lede">{l.credit}</p>}
+    <p class="k-lede">The years run from the first to the last a parish's entries state, and may have gaps. The record kinds are this atlas's
+    reading of the list's own words. A name here is not placed on the map: two villages can share it.</p>
+  </section>
+
+  <section>
+    <label class="pl-find">Find a parish <input id="pl-q" type="search" autocomplete="off" lang={l.lang} placeholder="Type part of a name"></label>
+    <p class="cap" id="pl-say" role="status" aria-live="polite">{l.parishes.length.toLocaleString("en")} rows</p>
+    <ul class="pl-rows" id="pl-rows">
+      {l.parishes.map((p) => (
+        <li>
+          <a href={p.url} target="_blank" rel="noopener" lang={l.lang}>{p.n} ↗</a>
+          {p.q && <span class="pl-q">{p.q}</span>}
+          <span class="pl-y">{yearsOf(p) || "years not stated"}</span>
+          <span class="pl-k">{p.kinds.join(", ")}{p.count > 1 && ` · ${p.count.toLocaleString("en")} ${l.unit}`}</span>
+          {p.more && <span class="pl-k">Also: {p.more.map((m, i) => <a href={m} target="_blank" rel="noopener">list {i + 2} ↗</a>)}</span>}
+        </li>
+      ))}
+    </ul>
+    <p class="cap"><a href={u("/parish-lists/")}>All the parish book lists</a></p>
+  </section>
+</Base>
+
+<style>
+  .pl-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-family: var(--sans); font-size: 14px; color: var(--ink-2); }
+  .pl-find input { flex: 1 1 220px; max-width: 420px; min-width: 0; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 10px; }
+  .pl-rows { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .pl-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px;
+    font-family: var(--sans); font-size: 13.5px; line-height: 1.5; content-visibility: auto; contain-intrinsic-size: auto 66px; }
+  .pl-rows li[hidden] { display: none; }
+  .pl-q { color: var(--ink-2); }
+  .pl-y { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .pl-k { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+  .pl-k a { margin-left: 8px; }
+</style>
+
+<script is:inline>
+  /* Filter in the page: accents and the Polish ł are folded, so «lwow» finds Lwów. Nothing is sent anywhere. */
+  (function () {
+    var fold = function (s) { return String(s || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[̀-ͯ]/g, ""); };
+    var box = document.getElementById("pl-q"), say = document.getElementById("pl-say");
+    var rows = [].slice.call(document.querySelectorAll("#pl-rows > li"));
+    var keys = null, t = 0;
+    function run() {
+      if (!keys) keys = rows.map(function (li) { return fold(li.children[0].textContent + " " + (li.querySelector(".pl-q") || {}).textContent); });
+      var q = fold(box.value).trim(), n = 0;
+      rows.forEach(function (li, i) { var ok = !q || keys[i].indexOf(q) !== -1; li.hidden = !ok; if (ok) n++; });
+      say.textContent = (q ? n.toLocaleString("en") + " of " : "") + rows.length.toLocaleString("en") + " rows";
+    }
+    box.addEventListener("input", function () { clearTimeout(t); t = setTimeout(run, 120); });
+    if (box.value) run();
+  })();
+</script>

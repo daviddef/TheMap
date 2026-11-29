@@ -79,6 +79,17 @@ SIGLIST = re.compile(r"^\d{1,4}(?:,\s*\d{1,4})+$")
 YEAR = re.compile(r"(?<!\d)(1\d{3}|20\d\d)(?!\d)")
 # The oldest books in the fonds date from 1565.
 EARLIEST = 1500
+# DATES THE PAGE PRINTS AND ITS OWN NEIGHBOURS CONTRADICT, which no rule on the
+# line alone can see. (book, record type) -> why. They are quoted as printed and
+# give no `from`/`to`; the figure is never repaired.
+DOUBTED = {
+    (909, "Births"): ("Primošten's births are printed «1684.-1896.» (PDF page 58) in "
+                      "a book whose marriages and deaths end in 1682 and 1681, "
+                      "while the parish's own birth books 891-897 run from 1719 "
+                      "to 1852. Probably a misprint; check the book before "
+                      "relying on either year."),
+}
+
 # A line inside a combined book: «V 1825.-1830.,» or «A prva pol. 19. st.»
 PART = re.compile(r"^(PI|GS|R|V|M|K|A|P)\s+(?=\d|prva\b)")
 # The «J tal., P lt.» tail. Once an entry has it, the entry is complete.
@@ -301,20 +312,25 @@ def book_of(block, entry, paired):
         # A combined book is dated line by line, a plain one as a whole.
         groups = ([(t, " ".join(lines)) for t, lines in entry["parts"]]
                   if len(typed) > 1 else [(None, text)])
-        years, parts = [], []
+        years, parts, held = [], [], False
         for t, lines in groups:
-            ys = [] if misprinted(lines) else years_of(lines)
+            why = DOUBTED.get((row["book"], KIND[t])) if t else None
+            if why:
+                row["doubt"] = why
+            wrong = bool(why) or misprinted(lines)
+            held = held or wrong
+            ys = [] if wrong else years_of(lines)
             years += ys
             if t:
                 part = {"k": KIND[t]}
                 if ys:
                     part["from"], part["to"] = min(ys), max(ys)
-                elif misprinted(lines):
+                elif wrong:
                     part["yearsAsPrinted"] = date_column(lines).strip(" ,")
                 parts.append(part)
         if parts:
             row["parts"] = parts
-        if any(misprinted(lines) for _, lines in groups):
+        if held:
             # The outer years of a book with a misprint in it are not known.
             if not parts:
                 row["yearsAsPrinted"] = date_column(text).strip(" ,")

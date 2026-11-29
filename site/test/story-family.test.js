@@ -67,6 +67,30 @@ test("three searches are chosen for the family as a whole: different, tagged wit
   assert.deepEqual(F.chooseThree([], 3), []);
 });
 
+test("a person chosen on the family has their own first searches, and a heading that counts them", () => {
+  const all = F.threeView(ITEMS, null);
+  assert.equal(all.title, "Do these three first");
+  assert.deepEqual(all.list.map((t) => t.id), F.chooseThree(ITEMS, 3).map((t) => t.id), "with nobody chosen it is the family's three");
+  const mine = F.threeView(ITEMS, { items: [ITEMS[1]] });
+  assert.equal(mine.title, "Do these two first");
+  assert.ok(mine.list.every((t) => t.item === ITEMS[1]), "only the cards about that person");
+  assert.match(mine.fine, /fill in this person/);
+  assert.equal(mine.none, "");
+  const bare = F.threeView(ITEMS, { items: [] });
+  assert.equal(bare.title, "What to do first");
+  assert.match(bare.none, /suggests nothing for them yet/);
+  const alive = F.threeView(ITEMS, { items: [{ title: "Someone", who: [], steps: [{ title: "Whether they are alive", why: "" }] }] });
+  assert.deepEqual(alive.list, []);
+  assert.match(alive.none, /no record search to put first/, "it does not say «nothing» where the card counts something to find");
+});
+
+test("a tap on a person moves the list to them; «Show me where» and «the whole family» do not get in its way", () => {
+  assert.match(famJs, /if \(!keep\) \{ S\.three = e\.key; drawThree\(\); \}/);
+  assert.match(famJs, /select\(e, true, t\.id, true\)/);
+  assert.match(famJs, /Show the whole family’s", "sp-ghost sp-three-all", function \(\) \{ S\.three = ""; drawThree\(\)/);
+  for (const id of ["sp-three-h", "sp-three-for", "sp-three-fine"]) assert.ok(page.includes('id="' + id + '"'), id);
+});
+
 test("«Nothing there» says what to try next: the step's own words first, then by the kind of record", () => {
   assert.equal(F.fallback({ detail: "Read it. If nothing turns up: try the civil register." , ev: { kind: "b" } }), "Try the civil register.");
   assert.match(F.fallback({ ev: { kind: "b" } }, ["Lun (4 km)"]), /years either side, the books of Lun \(4 km\)/);

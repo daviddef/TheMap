@@ -424,6 +424,10 @@ def main():
         frm = e.get("from")
         if not frm:
             continue
+        # A BREAKAWAY STATE'S FLAG IS NEVER THE COUNTRY'S. Its card stays on the flags page; as a row here it began after the
+        # Republic of Croatia's, so it was shown as Croatia's flag today and closed the Republic's own span at 1990.
+        if any(t.get("row") == "tag-row" and t.get("t") == "Breakaway state" for t in e.get("tags") or []):
+            continue
         # `to` absent and `present` set means «still flying»; absent and not
         # present means the page gave a start and no end, which is still a
         # usable span — it runs until the next era begins, and sorting below
@@ -438,6 +442,10 @@ def main():
         for i, r in enumerate(rows):
             if r[1] is None and i + 1 < len(rows):
                 r[1] = rows[i + 1][0] - 1
+    # The last row is what every page shows for «today», so it has to be a flag still flying.
+    ended = sorted(f"{cc}: {rows[-1][2]} ends {rows[-1][1]}" for cc, rows in flags.items() if rows[-1][1] is not None)
+    if ended:
+        raise SystemExit("flag-map: the newest flag of a country has an end year, so it would be shown as today's: " + "; ".join(ended))
 
     fout = {
         "note": ("One row per era per country: [from, to, image]. `image` is "

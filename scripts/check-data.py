@@ -1516,6 +1516,40 @@ def whats_new_gate():
                 err(f"{where}: spot {spot!r} is not an id or data-spot anywhere in site/src, so the link would ring nothing")
 
 
+def parish_lists_gate():
+    """data/parish-lists/*.json are holders' own lists of parish books, one row a parish (scripts/import-parish-lists.py), shown on /parish-lists/.
+    Each must name a source in providers.json and say what its licence is, and a row may state only a name, years, a count, record kinds and addresses."""
+    files = sorted(_g.glob("data/parish-lists/*.json"))
+    pids = {p["id"] for p in json.load(open("data/providers.json", encoding="utf-8"))["providers"]}
+    rows = 0
+    for f in files:
+        base = os.path.basename(f)
+        d = json.load(open(f, encoding="utf-8"))
+        for k in ("id", "title", "holder", "source", "endpoint", "harvested", "licence", "terms", "what", "unit"):
+            if not str(d.get(k) or "").strip():
+                err(f"{base}: no {k}")
+        if d.get("id") + ".json" != base:
+            err(f"{base}: id {d.get('id')!r} does not match the file name")
+        if d.get("provider") not in pids:
+            err(f"{base}: provider {d.get('provider')!r} is not in providers.json")
+        if d.get("licence") != "No licence stated" and not d.get("credit"):
+            err(f"{base}: a stated licence needs its credit line")
+        if not d.get("countries") or any(not re.fullmatch(r"[A-Z]{2}", c) for c in d["countries"]):
+            err(f"{base}: countries must be two-letter codes")
+        ps = d.get("parishes") or []
+        if (d.get("counts") or {}).get("parishes") != len(ps) or not ps:
+            err(f"{base}: counts.parishes does not match the rows")
+        rows += len(ps)
+        for r in ps:
+            extra = set(r) - {"n", "q", "from", "to", "count", "kinds", "url", "more"}
+            years = [r[k] for k in ("from", "to") if k in r]
+            if (extra or not r.get("n") or not r.get("kinds") or not isinstance(r.get("count"), int) or r["count"] < 1
+                    or any(not 1000 <= y <= 2030 for y in years) or (len(years) == 2 and years[0] > years[1])
+                    or any(not u.startswith(("https://", "http://")) for u in [r.get("url", "")] + r.get("more", []))):
+                err(f"{base}: bad parish row {r.get('n')!r}")
+    print(f"parish lists: {len(files)} lists, {rows} parish rows")
+
+
 def archive_errands_gate():
     """site/public/archive-errands.json carries the family archives' open errands onto a public page. It may hold only who (a name in data/providers.json),
     what for (fixed record kinds), a fixed status and a send month: the rules live in scripts/publish-archive-errands.py, so the tool that writes the file
@@ -2164,6 +2198,7 @@ def main():
     # printed — a gate that stops a build without saying why is worse than no
     # gate, because the next person assumes the build is broken.
     licence_gate()
+    parish_lists_gate()
     access_colours_agree()
     place_evidence(places, OVR, PIN)
     district_gate(places)

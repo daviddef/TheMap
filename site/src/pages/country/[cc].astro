@@ -15,6 +15,7 @@ import full from "../../data/places-full.json";
 import cols from "../../data/collections-full.json";
 import dir from "../../data/directory.json";
 import regions from "../../../public/regions.json";
+import { listsFor } from "../../lib/parish-lists.js";
 import provs from "../../../public/providers.json";
 import { atlas as idx } from "../../lib/atlas.js";
 
@@ -268,6 +269,19 @@ const nf = (n) => n.toLocaleString();
   {who.length === 0 && (
     <p class="cap">The archives and services that cover {NAME}:
     <a href={u(`/country/${cc.toLowerCase()}/sources/`)}>everything on one page</a>.</p>
+  )}
+
+  {listsFor(cc).length > 0 && (
+    <section>
+      <div class="k-bar"><h2>Parish book lists</h2></div>
+      <p class="cap">Holders' own lists, parish by parish. They are not placed on the map, so look a parish up by name.</p>
+      <ul class="rows">
+        {listsFor(cc).map((l) => (
+          <li><a href={u(`/parish-lists/${l.id}/`)}>{l.title}</a>
+            <span class="y">{l.counts.parishes.toLocaleString("en")} parish rows</span></li>
+        ))}
+      </ul>
+    </section>
   )}
 
   {mine.length > 0 && (

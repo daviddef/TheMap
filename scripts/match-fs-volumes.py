@@ -22,6 +22,7 @@ descending order of how many books are waiting on them.
 """
 import math, collections, gzip, hashlib, json, os, re, sys, time, unicodedata
 import gazetteer as _gazetteer
+import fs_book_places  # data/fs-book-places.json: books their own pages put elsewhere
 
 THIS_YEAR = time.gmtime().tm_year
 
@@ -854,6 +855,7 @@ def main():
     # checked against where the two actually are.
     _place_xy = {p["id"]: (p["lat"], p["lon"]) for p in places
                  if p.get("lat") is not None}
+    pins = fs_book_places.load()
     existing_by_name = collections.defaultdict(list)
     for _p in places:
         if _p.get("lat") is not None:
@@ -1805,9 +1807,13 @@ def main():
             matched += 1
             if abroad and hit_cc:
                 crossed[(ccs[0] if ccs else "?") + "\u2192" + hit_cc] += 1
+            # A book whose own pages put it elsewhere goes there, whatever
+            # its parish name matched (data/fs-book-places.json).
+            pid = fs_book_places.place_for(pins, v.get("wp"), hit["id"],
+                                           _place_xy)
             # One book can be reached by more than one route through the
             # tree; the waypoint id is the book, so dedupe on it.
-            key = (hit["id"], v.get("wp") or v["t"])
+            key = (pid, v.get("wp") or v["t"])
             if key in seen:
                 continue
             seen.add(key)
@@ -1820,7 +1826,7 @@ def main():
             #              each of 2.8 million rows. Interned into one map.
             #   crossed / filedCc were written as null on every row to carry
             #              about two hundred crossings. Omitted when absent.
-            by_place[hit["id"]].append({
+            by_place[pid].append({
                 "t": v["t"], "from": v.get("from"), "to": v.get("to"),
                 "wp": v.get("wp"),
                 "col": cid,

@@ -408,7 +408,9 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
         ? `${volTotal.toLocaleString()} volumes, the first ${(rows.length + extraVols.length).toLocaleString()} listed`
         : volTotal === 1 ? "The volume" : "The volumes"}</h2>
       <p class="cap">Grouped by what it costs to look, most open first, which is the order worth trying them in.
-      The film number and denomination are from FamilySearch's own catalogue. <b>Nobody here has opened any of them.</b>
+      The film number and denomination are from FamilySearch's own catalogue. <b>{volumes.some((v) => v.filed)
+        ? "Nobody here has read any of them through; a row that says why it is filed here rests on sample pages."
+        : "Nobody here has opened any of them."}</b>
       You can, though: mark the pages you have searched on any row and this browser will remember where you stopped.</p>
       <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
       {byAccess.map(([a, list]) => (
@@ -429,6 +431,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
                 {v && v.film && <span class="who">film {v.film}</span>}
                 {c.held && <span class="who">held at {c.held}</span>}
                 <span class="volmark"></span>
+                {v && v.filed && <p class="enote">{v.filed}</p>}
               </li>
             ))}
           </ul>
@@ -448,6 +451,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
                 {v.conf && <span class="who">{v.conf}</span>}
                 {v.film && <span class="who">film {v.film}</span>}
                 <span class="volmark"></span>
+                {v.filed && <p class="enote">{v.filed}</p>}
               </li>
             ))}
           </ul>

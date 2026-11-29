@@ -41,6 +41,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(_ROOT)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 import district_names as dn
+import fs_book_places  # data/fs-book-places.json: books their own pages put elsewhere
 SRC = os.path.join(os.path.dirname(_ROOT), "Defranceski Family",
                    "data", "fs-catalogue.json")
 if not os.path.exists(SRC):
@@ -99,6 +100,7 @@ def main():
 
     districts = dn.Districts(doc["places"])
     refused = []  # a bare name found only far from the district in the bracket
+    pins, drawn = fs_book_places.load(), {p["id"] for p in doc["places"]}
     out, matched, unmatched, vols = {}, 0, [], 0
     loose = []  # bracket stripped, bare name taken: a place of that NAME, not necessarily THE place
     for layer, parish, way in parishes:
@@ -128,7 +130,6 @@ def main():
             unmatched.append(parish)
             continue
         matched += 1
-        bucket = out.setdefault(hit["id"], [])
         for row in rows:
             title = row[0] if len(row) > 0 else ""
             wp = row[1] if len(row) > 1 else ""
@@ -153,7 +154,8 @@ def main():
                 rec["film"] = film
             if ark:
                 rec["ark"] = "https://www.familysearch.org/ark:/61903/" + ark
-            bucket.append(rec)
+            # The parish name found a place; a pinned book overrides it.
+            out.setdefault(fs_book_places.place_for(pins, wp, hit["id"], drawn), []).append(rec)
             vols += 1
 
     path = "data/fs-volumes.json"

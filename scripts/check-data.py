@@ -604,6 +604,35 @@ def place_ids_valid(places):
     print(f"place ids: {len(ids)} places carry a Wikidata item and a GeoNames id ({twice} items shared by two filings)")
 
 
+def book_pins_valid(places):
+    """data/fs-book-places.json: a book its pages have placed must be on that place and no other.
+
+    Both importers place a FamilySearch book by the catalogue's parish name, and places.json carries its own copy of the
+    collection link, so a split made in one file can be undone, or half undone, without anything noticing.
+    """
+    import fs_book_places
+    try:
+        books = fs_book_places.load()
+        walked = json.load(open("data/fs-volumes.json", encoding="utf-8"))["byPlace"]
+    except Exception as e:
+        err(f"cannot read the book pins or the volumes to check them: {e}")
+        return
+    have = {p["id"] for p in places}
+    for wp, b in books.items():
+        if b.get("place") not in have:
+            err(f"fs-book-places.json {wp}: «{b.get('place')}» is not a place"); continue
+        if not (b.get("filed") or "").strip() or not (b.get("seen") or {}).get("images"):
+            err(f"fs-book-places.json {wp}: say why in `filed` and which images were looked at in `seen`")
+        for pid, rows in walked.items():
+            if pid != b["place"] and any(fs_book_places.base(r.get("waypoint")) == wp for r in rows):
+                err(f"fs-volumes.json: book {wp} is on {pid}, but its pages put it on {b['place']}")
+        for p in places:
+            if p["id"] != b["place"] and any(re.search(rf"[?&]wc={re.escape(wp)}(?![A-Z0-9-])", c.get("url") or "")
+                                             for c in p.get("collections", [])):
+                err(f"places.json: book {wp} is on {p['id']}, but its pages put it on {b['place']}")
+    print(f"book pins: {len(books)} FamilySearch books placed by their own pages")
+
+
 def flag_seams():
     """data/flag-seams.json: every seam between eras has been listed, and none is new.
 
@@ -2138,6 +2167,7 @@ def main():
     place_evidence(places, OVR, PIN)
     district_gate(places)
     place_ids_valid(places)
+    book_pins_valid(places)
 
     for w in WARN[:12]:
         print("warn:", w)

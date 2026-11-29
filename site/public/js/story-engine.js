@@ -664,6 +664,8 @@
       var members = []; while ((lm = lre.exec(rest))) { members.push({ w: fold(lm[1]), and: /\b(?:and|or)\b/.test(lm[0]) }); rest = rest.slice(lm[0].length); }
       if (members.length >= 2 || (members.length === 1 && members[0].and)) members.forEach(function (mm) { var lph = mm.w; if (!map[lph]) want.push({ ph: lph, ccs: null }); else if (thin(map[lph]) || partialOnly(map[lph], lph) || (weak(map[lph]) && hasOwn(map[lph], lph))) want.push({ ph: lph, ccs: null, more: true }); });
     }
+    var low = /\b(?:born\s+in|died\s+in|lived\s+in|moved\s+to|came\s+from|comes\s+from|was\s+from|is\s+from)\s+(\p{Ll}[\p{L}'\u2019-]{3,})/gu;
+    while ((m = low.exec(t))) { var lw = fold(m[1]); if (!map[lw] && !STOP[lw] && !COMMON[lw] && !OCC[lw] && !MONTHS[lw] && !(given && given[lw])) want.push({ ph: lw, ccs: null }); }
     var sl = new RegExp(SLAV_PREP.source, "gu");
     while ((m = sl.exec(t))) { var sf = fold(m[3]); if ((map[sf] && map[sf].length) || (given && given[sf])) continue; stemsOf(sf).slice(0, 3).forEach(function (c) { if (!map[c]) want.push({ ph: c, ccs: null }); }); }
     var pr = /(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)(\s*,?\s*)(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)/gu;
@@ -1277,7 +1279,7 @@
         while (j >= sentStart && n < 4 && CHAIN_WORD.test(info[j].f)) { if (CHAIN_THEN.test(info[j].f)) then = true; j--; n++; }
         return then && lastPlaceEnd >= sentStart;
       })();
-      var marked = PREP_PLACE.test(p1) && !(p1 === "to" && /^(?:married|wed|engaged|betrothed|related|devoted|attached)$/.test(p2)) || (p1 === "of" && PLACE_KIND.test(p2)) || k - 1 === lastPlaceEnd || (k - 2 === lastPlaceEnd && /^(?:and|then|,)$/.test(p1)) || chain;
+      var marked = PREP_PLACE.test(p1) && !(p1 === "to" && /^(?:married|wed|engaged|betrothed|related|devoted|attached)$/.test(p2)) || (p1 === "of" && PLACE_KIND.test(p2)) || k - 1 === lastPlaceEnd || (k - 2 === lastPlaceEnd && /^(?:and|then|,)$/.test(p1)) || chain || (/^(?:left|leaving)$/.test(p1) && !given[w.f]);
       if (!marked) { if (w.cap && known(w.f)) lastPlaceEnd = k; continue; }
       var done = false;
       for (var n = 3; n >= 1 && !done; n--) {
@@ -1397,6 +1399,65 @@
   }
   function mainYearsText(t) {
     return mainSentences(t).replace(/\b(?:born|birth|married|marry|marrying|wed|died|buried)\b[^.!?;]{0,30}?\b(?:1[5-9]\d0|20[0-2]0)s\b/gi, function (x) { return x.replace(/\b\d{3}0s\b/g, ""); }).replace(/\b(?:married|marry|marrying|wed|divorced|divorce|died|dies|passed away|buried|death|funeral|engaged)\b[^.!?;]*?\b(?:1[5-9]\d\d|20[0-2]\d)\b/gi, function (x) { return x.replace(/\b(?:1[5-9]\d\d|20[0-2]\d)\b/g, ""); });
+  }
+  /* THE DATES OF THE ONE PERSON A STORY IS ABOUT, ON THEIR CARD. «My dad Marko was born in Split in 1950 ... He died in Perth in 2001» showed «Born in Split» and no year
+     at all: the one-person reading took a year as a birth only straight after the word «born», and put no birth, death or wedding on the card. Each sentence that is about the
+     person is read as the family reader reads one; a sentence that opens with somebody else (a relation, another name, the other «he» or «she») is left out. */
+  function namedOthers(out, t, ctx) {
+    var has = function (n) { var f = S.fold(n.split(" ")[0]); return [].concat(out.people || [], out.others || [], out.siblings || [], out.side || []).some(function (x) { return String(x.name || "").split(" ").some(function (w) { return S.fold(w) === f; }); }); };
+    function add(poss, kin, n) { var f = S.fold(n); if (n && !has(n) && !STOP[f] && !COMMON[f] && !MONTHS[f]) (out.others || (out.others = [])).push({ poss: poss, kin: kin, name: n, born: null, died: null }); }
+    var m;
+    var ad = /\badopted\s+by\s+(\p{Lu}[\p{Ll}'\u2019-]+)(?:\s+(?:and|&)\s+(\p{Lu}[\p{Ll}'\u2019-]+))?(?:\s+(\p{Lu}[\p{Ll}'\u2019-]+))?/gu;
+    while ((m = ad.exec(t))) { var sur = m[3] ? " " + m[3] : ""; add("", "adoptive parent", m[1] + sur); if (m[2]) add("", "adoptive parent", m[2] + sur); }
+  }
+  function namedSpouses(out, t, ctx) {
+    var re = /(?<![\p{L}])(?:(\p{Lu}[\p{Ll}'\u2019-]+)\s+(?:(?:later|then|also)\s+)?(?:married|remarried)|([Ss]he|[Hh]e)\s+(?:(?:later|then)\s+)?remarried)\s+(?:to\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)/gu, m;
+    var has = function (n) { var f = S.fold(n); return [].concat(out.people || [], out.others || [], out.siblings || [], out.side || []).some(function (x) { return String(x.name || "").split(" ").some(function (w) { return S.fold(w) === f; }); }); };
+    while ((m = re.exec(t))) {
+      var w = m[3], f = S.fold(w), pro = m[2] ? m[2].toLowerCase() : /^(?:She|He)$/.test(m[1] || "") ? m[1].toLowerCase() : ""; if (has(w) || STOP[f] || COMMON[f] || MONTHS[f] || (ctx.map && ctx.map[f] && !(ctx.given && S.givenIn(w, ctx.given, ctx.skip).length))) continue;   /* a name, or at least not a town */
+      (out.others || (out.others = [])).push({ poss: pro ? (pro === "she" ? "her" : "his") : m[1] && has(m[1]) ? m[1] + "'s" : "your family's", kin: pro ? (pro === "she" ? "later husband" : "later wife") : "spouse", name: w, born: null, died: null });
+    }
+  }
+  function ownEvents(out, t, ctx) {
+    var self = (out.people || []).filter(function (x) { return x.role === "self"; })[0]; if (!self || !ctx.map) return;
+    var rel = String(self.rel || ""), first = S.fold(String(self.given || self.name || "").split(" ")[0]);
+    var male = /(?:father|uncle|brother|husband|dad|son|pa|pop|nonno|dida|opa|grandad)$/.test(rel), female = /(?:mother|aunt|sister|wife|mum|daughter|nan|gran|nonna|baka|oma)$/.test(rel);
+    var got = { born: null, died: null, married: null }, about = true;
+    mainSentences(t).split(/[.!?]+(?:\s+|$)|\n+/).forEach(function (sent) {
+      sent = cutRelative(sent).own;
+      if (!sent.trim()) return;
+      if (self.me && !/^\W*(?:(?:and|so|but|also)\s+)?i\b/i.test(sent)) return;
+      var pro = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(he|she)\b/i.exec(sent), kin = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(dad|father|mum|mom|mother)\b/i.exec(sent), op = NAMED_FIRST.exec(sent);
+      if (pro) { if ((male && /^she$/i.test(pro[1])) || (female && /^he$/i.test(pro[1])) || !about) return; }
+      else if (kin) about = /^(?:dad|father)$/i.test(kin[1]) ? rel === "father" : rel === "mother";
+      else if (op && ctx.given && S.givenIn(op[1], ctx.given, ctx.skip).length) about = S.fold(op[1]) === first;
+      else about = true;
+      if (!about) return;
+      sent = sent.split(/\b(?:who\s+|and\s+)?had\s+(?:a|an|one|two|three|\d+)\s+(?:sons?|daughters?|child|children)\b|,?\s+who\s+(?=(?:died|was|had|married)\b)/i)[0];
+      var own = sent.split(/(?:,|;|\band\b|\bbut\b)\s*(?=(?:my|his|her|their)\s+(?:great[- ]*)*(?:grand)?(?:father|mother|dad|mum|mom|wife|husband|partner|brother|sister|son|daughter|uncle|aunt)\b)/i)[0];
+      var e = readEvents(own, ctx);
+      ["born", "died", "married"].forEach(function (k) { if (e[k] && e[k].year != null && !got[k]) got[k] = e[k]; });
+    });
+    var ev = self.events || (self.events = []);
+    ["born", "married", "died"].forEach(function (k) {
+      var g = got[k]; if (!g) return;
+      if (k === "born" && self.bornText) return;
+      var had = ev.filter(function (x) { return x.type === k; })[0];
+      if (had) { if (had.year == null) had.year = g.year; return; }
+      ev.push({ type: k, year: g.year, place: g.place || null, cause: g.cause || "" });
+    });
+    if (!self.name && !self.me) {
+      var nm = /\b[Mm]y\s+(?:(?:great|step)[- ]*)*(?:uncle|aunt|aunty|grandfather|grandmother|father|mother|dad|mum)\s+(\p{Lu}[\p{Ll}'\u2019-]+)(?=\s+(?:married|was|born|moved|came|left|lived|died|went|served|worked|emigrated)\b)/u.exec(t);
+      if (nm && !STOP[S.fold(nm[1])] && !COMMON[S.fold(nm[1])] && !MONTHS[S.fold(nm[1])]) { self.name = self.given = self.givenWord = nm[1]; delete self.unnamed; if (!out.name) out.name = out.givenWord = nm[1]; }
+    }
+    var told = !got.born && self.bornText ? /\b(1[5-9]\d\d|20[0-2]\d)\b/.exec(self.bornText) : null;
+    if (told) got.born = { year: Number(told[1]) };
+    if (got.born) {
+      if (out.born == null && !/doubtful/.test(self.bornText || "")) out.born = got.born.year;
+      /* the year they were born is not the year they left */
+      if (out.left === got.born.year) { var nx = (out.route || []).filter(function (x) { return x.role !== "born" && x.year != null && x.year > got.born.year; })[0]; out.left = nx ? nx.year : null; }
+    }
+    if (got.died && out.endYear == null) out.endYear = got.died.year;
   }
   /* «IVAN'S FATHER MATE WAS BORN IN SENJ», said of the person the story is about by his first name instead of «his father». David: «father still not showing». Once the story has
      named its person, «Ivan's father» / «Ivan's mother» is read as «his father» / «his mother» when no parent of that kind has been found yet, and the story is read again. */
@@ -1732,6 +1793,7 @@
     withExonyms(text, ctx);
     withWorldCities(text, ctx);
     var typed = String(text || ""), t = repairCase(typed.replace(/^\u2014 Picture \d+ \([^\n]*\) \u2014[ \t]*$/gm, " "), ctx), teller = "";   /* the line that names a picture read into the story is not story */
+    t = t.replace(/\b((?:was|is)\s+one\s+of\s+(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))(?=\s*:\s*\p{Lu}[\p{Ll}'\u2019-]+\s*(?:,|\band\b|&))/gu, "$1 children");   /* «one of six: …» is a list of the family's children, read as one */
     var lineOf = toldSide(t); t = lineOf.text;
     /* "my name is David" says who is telling, not who the story is about */
     t = t.replace(/(^|[.!?]\s+|\n\s*)(Mum|Mom|Mam|Dad)(?=['\u2019]s\s+(?:(?:real|own|biological|birth|natural|step)[- ]?)?(?:mum|mom|mam|mother|dad|father|parents?|stepfather|stepmother|brother|sister|side|family)\b)/g, function (m, a, w) { return a + "My " + w.toLowerCase(); });
@@ -1764,6 +1826,7 @@
     { var modern = /\b(?:19[89]\d|20[0-2]\d)\b/.test(t);   /* «left in '23» in a family story is 1923, unless the story itself reaches the 1980s or later */
       t = t.replace(/(^|[\s(])['\u2019](\d\d)(?=$|[\s.,;:)])/g, function (m, a, yy) { return a + (Number(yy) > 26 || !modern ? "19" : "20") + yy; }); }   /* "left in '45" */
     var out = { rel: "", given: "", surname: "", name: "", holds: "story", left: null, born: null, from: null, to: null };
+    Object.defineProperty(out, "typed", { value: typed, enumerable: false });   /* the story as typed, for the card labels */
     out.teller = teller;
     /* A LIFE TOLD IN THE THIRD PERSON ("Born in 1898 in a village near Split, Ivan Kovač inherited his father's hands..."): nobody says "my", so "his father"
        is the person's own father, not a relation of the reader; and the opening "Born in 1898 in X, Name verb" is the same as "Name was born in 1898 in X." */
@@ -1772,14 +1835,16 @@
     var told = toldKin(t, ctx); t = told.text;
     if (ownHousehold(t)) t = byParentName(t);
     var preSide = t, side = sideRelatives(t); t = side.rest; out.side = side.list;
-    var rm = firstPerson ? REL.exec(t.replace(SIB_HAVE, " ")) : null;   /* «I have two brothers» tells of no relation the story is about */
-    if (rm) rm = REL.exec(t.replace(SIB_HAVE, function (x) { return x.replace(/\S/g, "_"); }));
+    var bothTold = /\bmy\s+(?:mum|mom|mother)\b/i.test(t) && /\bmy\s+(?:dad|father)\b/i.test(t);
+    if (bothTold) SIDE_HALF.lastIndex = 0;
+    var rm = firstPerson ? REL.exec((bothTold ? t.replace(SIDE_HALF, " ") : t).replace(SIB_HAVE, " ")) : null;   /* «I have two brothers» tells of no relation the story is about */
+    if (rm) { var masked = bothTold ? t.replace(SIDE_HALF, function (x) { return x.replace(/\S/g, "_"); }) : t; rm = REL.exec(masked.replace(SIB_HAVE, function (x) { return x.replace(/\S/g, "_"); })); }
     /* "my husband Tom was born in Galway. His father Sean was ...": the father is the HUSBAND's. The teller's own relation is the spouse (or child), who is
        not on the list of relations, so "his father" / "her mother" after it is not the teller's father */
     var viaSp = firstPerson && rm && /\b(?:my|our)\s+(?:(?:late|ex|first|second|third)[- ])?(husband|wife|partner|fianc[e\u00e9]e?|son|daughter|boyfriend|girlfriend)\b/i.exec(t);
     if (viaSp && viaSp.index < rm.index && /\b(?:his|her|their)\s+$/i.test(t.slice(0, rm.index).slice(-8))) { rm = null; out.via = viaSp[1].toLowerCase(); }
     if (rm) { out.rel = rm[1].toLowerCase().replace(/ /g, "-"); out.rel = REL_ALIAS[out.rel] || out.rel; }
-    { var cr = firstPerson ? composeRel(t) : ""; if (cr) out.rel = cr; }
+    { var cr = firstPerson ? composeRel(bothTold ? t.replace(SIDE_HALF, " ") : t) : ""; if (cr) out.rel = cr; }
     var ft = S.fold(t), tokens = ft.split(" ").filter(Boolean);
     var starts = (function () { var at = [], n = 0; sentencesOf(t).forEach(function (x) { at.push(n); n += S.fold(x).split(" ").filter(Boolean).length; }); return n === tokens.length ? at : [0]; })();
     function sentStart(i) { var r = 0; for (var k = 0; k < starts.length && starts[k] <= i; k++) r = starts[k]; return r; }
@@ -1862,7 +1927,7 @@
       out.given = gv[0].row.canon;
       var raw = tg.split(/\s+/), gi = -1;
       for (var i = 0; i < raw.length; i++) { var rf = S.fold(raw[i]); if (rf === gv[0].word || (/\p{L}-\p{L}/u.test(raw[i]) && rf.indexOf(gv[0].word + " ") === 0)) { gi = i; break; } }   /* «Mary-Jane» is one name, kept as written */
-      if (gi > -1 && raw[gi + 1]) {
+      if (gi > -1 && raw[gi + 1] && !/[.!?;]["')\u201d\u2019]*$/.test(raw[gi])) {
         var pj = gi + 1, pts = [], PRE = new RegExp("^(?:" + PARTICLES + ")$", "i");
         while (raw[pj + 1] && PRE.test(raw[pj].replace(/[,.;:]+$/, "")) && !/[,.;:]$/.test(raw[pj]) && (/^[A-ZÀ-ÖØ-ÝČĆŽŠĐ]/.test(raw[pj + 1]) || PRE.test(raw[pj + 1]))) { pts.push(raw[pj]); pj++; }
         var nx = raw[pj].replace(/^[("']+|[,.;:)"']+$/g, ""), partPre = pts.length ? pts.join(" ") + " " : "";
@@ -1954,6 +2019,9 @@
       kw = kw.replace(/^(?:his|her|their) /, "");
       if (!kinName && out.rel && (out.rel === kw || REL_ALIAS[kw] === out.rel || KINC[kw] === out.rel) && !STOP[S.fold(nm)] && !MONTHS[S.fold(nm)] && !ADVERBISH.test(S.fold(nm))) kinName = nm;   /* a capital right after «my mum» is a name, even «Peg» or «Will» */
     });
+    var theirDad = /\b[Mm]y\s+(?:dad|father|mum|mom|mother)['\u2019]s\s+(father|dad|mother|mum|mom)\s*,?\s+(?:(?:was|is|named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)/u.exec(t);
+    if (!kinName && theirDad && out.rel === (/^(?:father|dad)$/.test(theirDad[1]) ? "grandfather" : "grandmother")) {
+      var tf = S.fold(theirDad[2]); if (!STOP[tf] && !COMMON[tf] && !MONTHS[tf] && !ADVERBISH.test(tf) && !(ctx.map && ctx.map[tf] && !(ctx.given && ctx.given[tf]))) { kinName = theirDad[2]; nameW[tf] = 1; } }
     /* «my mum Peg Murphy»: the word after the name, written with a capital, is the surname, with its particles (de la Cruz, van der Berg) */
     var kinSur = "";
     if (kinName) { var ksm = new RegExp("\\b" + kinName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+((?:(?:" + PARTICLES + ")\\s+)*\\p{Lu}[\\p{L}'\u2019-]+)", "u").exec(t);
@@ -2232,6 +2300,10 @@
       applySide(out, side.list, ctx);
     }
     namedGrandparents(out, typed, ctx);
+    ((fam && fam.also) || []).forEach(function (o) {
+      var at = out.others.filter(function (x) { return o.name && x.kin === o.kin && S.fold(String(x.name).split(" ")[0]) === S.fold(o.name); })[0];
+      if (at) { if (at.born == null) at.born = o.born; if (at.died == null) at.died = o.died; } else out.others.push(o);
+    });
     /* «my dad met my mum Rosa»: in a story about the one parent, the other stands beside them as the wife or husband, and is not listed again */
     (function () {
       var me = (out.people || []).filter(function (x) { return x.role === "self"; })[0], other = me && me.rel === "father" ? "mother" : me && me.rel === "mother" ? "father" : "";
@@ -2251,6 +2323,9 @@
     childrenUnder(out);
     countedSiblings(out, t);
     toldAlive(out, t);
+    if (!fam && !me && !sought) ownEvents(out, t, ctx);
+    namedSpouses(out, typed, ctx);
+    namedOthers(out, typed, ctx);
     /* nor is the teller's own mother or father, once drawn: «married my mother Rosa» put her in her box and under «also named» too */
     out.others = out.others.filter(function (o) {
       if (!o.name || !/^(?:my|our)$/.test(o.poss)) return true;
@@ -2350,8 +2425,52 @@
     }
   }
   var KIN_STEP = { father: "F", dad: "F", mother: "M", mum: "M", mom: "M" };
+  /* WHAT IS SAID OF A GRANDPARENT, OR OF SOMEONE BY NAME. A year of birth said in a plain sentence must show. «My grandfather Pavo was born in 1924» and «Pavo was
+     born in 1924» were not read at all, or went to whoever was told of last. */
+  var GRAND_SAID = /^\W*(?:(?:and|also|but|so|now|then)\s+)?my\s+(grand[- ]?(?:father|mother|dad|ma|pa|mum|mom)|grand?dad|grandma|granny)(?![\p{L}'’])(?:\s*,)?/iu;
+  var FACT_VERB = /\b(?:born|died|passed|was|came|comes|moved|lived|married|worked|from|went|arrived|left|emigrated)\b/i;
+  var NAMED_FIRST = /^\W*(?:(?:and|also|but|so|then)\s+)?([\p{L}'’-]{2,})(?:\s+[\p{L}'’-]{2,})?\s*,?\s+(?:(?:was|is|came|comes|moved|lived|married|worked|went|arrived|left|emigrated)\b|born\b|died\b|passed\b)/iu;
+  /* «my grandfather pavo was born in 1924» -> { sex (the tree's F or M), name: "pavo", fact: "was born in 1924", tail: what follows about someone else }; null when it only names them */
+  var GREAT_SAID = /^\W*(?:(?:and|also|but|so|then)\s+)?my\s+((?:great[- ]*)+)grand[- ]?(father|mother|dad|pa|ma)(?![\p{L}'\u2019])(?:\s*,)?/iu;
+  /* «my great great grandfather Lovro was born in 1870» -> { depth: 4, sex: "F", name: "Lovro", fact: "was born in 1870" } */
+  function greatSaid(sent, isName) {
+    var m = GREAT_SAID.exec(sent); if (!m) return null;
+    var rest = sent.slice(m[0].length), name = "", nm = /^\s*(?:(?:(?:was|is)\s+)?(?:named|called)\s+|(?:was|is)\s+)?([\p{L}'\u2019-]{2,})/iu.exec(rest);
+    if (nm && !FACT_VERB.test(nm[1]) && isName(nm[1])) {
+      name = nm[1]; rest = rest.slice(nm[0].length);
+      var sur = /^\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(rest);
+      if (sur && !FACT_VERB.test(sur[1])) { name += " " + sur[1]; rest = rest.slice(sur[0].length); }
+    }
+    var cut = /(?:,|;|\band\b|\bbut\b)\s*(?=(?:my|their)\s+)/i.exec(rest);
+    return { depth: 2 + (m[1].match(/great/gi) || []).length, sex: /^(?:mother|ma)$/i.test(m[2]) ? "M" : "F", name: name, fact: (cut ? rest.slice(0, cut.index) : rest).replace(/^\s*,\s*/, " ") };
+  }
+  /* the card's own words for how far up: «great-great-grandfather» */
+  function ancestorWord(depth, male) { return (depth > 2 ? depth - 2 > 2 ? (depth - 2) + "x-great-" : new Array(depth - 1).join("great-") : "") + (male ? "grandfather" : "grandmother"); }
+  function grandSaid(sent, isName) {
+    var m = GRAND_SAID.exec(sent); if (!m) return null;
+    var rest = sent.slice(m[0].length), name = "", nm = /^\s*(?:(?:(?:was|is)\s+)?(?:named|called)\s+|(?:was|is)\s+)?([\p{L}'’-]{2,})/iu.exec(rest);
+    if (nm && !FACT_VERB.test(nm[1]) && isName(nm[1])) {
+      name = nm[1]; rest = rest.slice(nm[0].length);
+      var sur = /^\s+([\p{L}'’-]{2,})(?=\s*,?\s+(?:was|is|born|died|came|moved|lived)\b)/iu.exec(rest);
+      if (sur && !FACT_VERB.test(sur[1])) rest = rest.slice(sur[0].length);
+    }
+    var cut = /(?:,|;|\band\b|\bbut\b)\s*(?=(?:my|his|her|their)\s+)/i.exec(rest), fact = (cut ? rest.slice(0, cut.index) : rest).replace(/^\s*,\s*/, " ");
+    if (!FACT_VERB.test(fact)) return null;
+    return { sex: /(?:mother|ma|mum|mom|granny)$/i.test(m[1]) ? "M" : "F", name: name, fact: fact, tail: cut ? rest.slice(cut.index + cut[0].length) : "" };
+  }
+  /* «... and married my mum in 1971»: an event named once with nothing and again with its year keeps the year */
+  function fillEvent(a, b) { if (!a) return b; if (!b) return a; if (a.year == null && b.year != null) a.year = b.year; if (!a.place && b.place) a.place = b.place; if (!a.spouse && b.spouse) a.spouse = b.spouse; if (!a.cause && b.cause) a.cause = b.cause; return a; }
+  /* Of the people with one first name, the one a sentence can mean: for a birth or a death, the only one with none told yet (the father's year is known, so «Pavo was born in
+     1924» is the other Pavo); else the one told of last. Nobody, when each already has one. */
+  function whichNamed(keys, fact, has, hist) {
+    var what = /\bborn\b/i.test(fact) ? "born" : /\b(?:died|passed\s+away)\b/i.test(fact) ? "died" : "";
+    if (what) keys = keys.filter(function (k) { return !has(k, what); });
+    if (keys.length < 2) return keys[0] || null;
+    for (var i = hist.length - 1; i >= 0; i--) if (keys.indexOf(hist[i]) > -1) return hist[i];
+    return keys[0];
+  }
   var KIN_NOUN = { F: "father", M: "mother" };
-  var INTRO = /(?:\b(my|his|her|their)\s+)?\b((?:(?:father|dad|mother|mum|mom)(?:'?s)?\s+)*(?:father|dad|mother|mum|mom))(?:'?s)?\s+(?:name\s+)?(?:was|is|named|called)\s+(?:(?:named|called)\s+)?([\p{L}'’-]+)/giu;
+  var INTRO = /(?:\b(my|his|her|their)\s+)?\b((?:(?:father|dad|mother|mum|mom)(?:'?s)?\s+)*(?:father|dad|mother|mum|mom))(?:'?s)?\s+(?:name\s+)?(?:was|is|named|called)\s+(?:(?:also|too)\s+)?(?:(?:named|called)\s+)?([\p{L}'’-]+)/giu;
   var EV_BORN = /^(born|birth)$/, EV_DIED = /^(died|dies|passed|deceased|buried|murdered|killed)$/, EV_WED = /^(married|wed|wedded|weds)$/;
   var EV_MOVE = /^(moved|move|went|followed|emigrated|migrated|relocated|settled|came|arrived|lived|living|returned|then|travelled|traveled|sailed|left)$/;
   var EV_CAUSE = /^(frmo|fro|from|due|after|of|with|because)$/;
@@ -2365,6 +2484,7 @@
   /* What one person's stretch of the story says of them. Returns {origin, born:{year,place}, died:{year,place,cause}, married:{year,place,spouse}, moves:[{place,year}]}. */
   function readEvents(text, ctx, opt) {
     var out = { origin: null, born: null, died: null, married: null, met: null, moves: [] };
+    text = String(text || "").replace(/\b(left|leaving|sailed|departed|emigrated)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
     var ft = S.fold(text).split(" ").filter(Boolean); if (!ft.length) return out;
     var gv = ctx.given ? S.givenIn(text, ctx.given, ctx.skip) : [], gset = Object.create(null); gv.forEach(function (g) { gset[g.word] = 1; });
     var cands = withCountryHints(S.candidates(text, ctx.map, ctx.skip), ft, ctx), atMap = Object.create(null), ci = capInfo(text, ft);
@@ -2376,7 +2496,8 @@
       if (/^(?:married|wed|wedded|marry)$/.test(p1) || (p1 === "to" && /^(?:married|wed|wedded|engaged)$/.test(ft[c.at - 2] || ""))) return;   /* "married to Hedviga": a person */
       if (KINW.test(p1) && c.word.indexOf(" ") < 0 && ci.capAt[c.at] && ci.capAt[c.at].cap) return;                                              /* "his mother Nora": a person */
       var one = c.word.indexOf(" ") < 0;
-      if ((gset[c.word] && !role) || (one && (STOP[c.word] || COMMON[c.word] || REL.test(c.word) || EV_BORN.test(c.word) || EV_DIED.test(c.word) || EV_WED.test(c.word) || EV_MOVE.test(c.word) || EV_CAUSE.test(c.word)))) return;
+      var bornThere = /^(?:in|at|near)$/.test(p1) && /^(?:born|died|lived|living|buried|settled|baptised|baptized)$/.test(ft[c.at - 2] || "");
+      if ((gset[c.word] && !role && !bornThere) || (one && (STOP[c.word] || COMMON[c.word] || REL.test(c.word) || EV_BORN.test(c.word) || EV_DIED.test(c.word) || EV_WED.test(c.word) || EV_MOVE.test(c.word) || EV_CAUSE.test(c.word)))) return;
       atMap[c.at] = c;
     });
     /* "Senj Croatia", "Cork, Ireland": a country written right after a place says which place was meant; it is not a second place */
@@ -2402,11 +2523,12 @@
       /* «he met my mother in Cork in 1936»: where and when they met, which is not where he is from */
       if (opt && opt.met && tk === "met" && !c) { mode = "met"; if (!out.met) { out.met = { year: preYear, place: null }; preYear = null; } continue; }
       if (mode === "met" && tk === "from") { mode = "origin"; continue; }
+      if (tk === "from" && mode === "died" && out.died.year != null && /^(?:was|is|were)$/.test(ft[i - 1] || "")) { mode = "origin"; continue; }
       if (EV_MOVE.test(tk) && !c) { if (mode !== "move") { mode = "move"; pending = preYear; preYear = null; } continue; }   /* "by 1955 they were living in Salisbury": the year came before the verb */
       if (mode === "died" && EV_CAUSE.test(tk) && (out.died.place || out.died.year != null)) { out.died.cause = ft.slice(i + 1).join(" "); break; }
       if (/^(1[4-9][0-9]{2}|20[0-2][0-9])$/.test(tk)) {
         var y = Number(tk);
-        if (mode === "born") out.born.year = y; else if (mode === "died") out.died.year = y; else if (mode === "married") out.married.year = y;
+        if (mode === "born") { if (out.born.year == null) out.born.year = y; } else if (mode === "died") { if (out.died.year == null) out.died.year = y; } else if (mode === "married") out.married.year = y;
         else if (mode === "met") { if (out.met.year == null) out.met.year = y; }
         else if (mode === "move") { if (out.moves.length && out.moves[out.moves.length - 1].year == null) out.moves[out.moves.length - 1].year = y; else pending = y; }
         else preYear = y;
@@ -2533,7 +2655,78 @@
   var SIDE_RE = new RegExp("\\b((?:[Mm]y\\s+|[Oo]ur\\s+)?(?:(?:[Mm]um|[Mm]om|[Mm]am|[Mm]other|[Dd]ad|[Ff]ather|(?:[Gg]reat[- ])*[Gg]rand(?:father|mother|pa|ma|ad)|[Nn]ana?|[Nn]onn[ao])['\u2019]s\\s+)|(?:[Mm]y|[Oo]ur|[Hh]is|[Hh]er|[Tt]heir)\\s+)((?:(?:late|first|second)\\s+)?" + SIDE_KIN + ")(?![\\p{L}-])(?:\\s*,)?(?:\\s+(?:(?:was|is|named|called)\\s+)?(\\p{Lu}[\\p{L}'\u2019-]+(?:\\s+(?:(?:de|del|della|di|da|van|von|der|den|la|le)\\s+)*\\p{Lu}[\\p{L}'\u2019-]+)?))?(?:\\s*,)?", "u");
   var OWN_SIB = /^\s*(?:(?:and|but|so)\s+)?(His|Her|Their|My|Our|his|her|their|my|our)\s+((?:(?:older|elder|younger|little|big|eldest|youngest|twin|late)\s+)?(?:brother|sister|Brother|Sister))\b(?:\s*,)?(\s+(?:(?:Father|Fr\.?|Sister|Brother)\s+)?["'\u2018\u201c]?\p{Lu}[\p{L}'\u2019-]+["'\u2019\u201d]?(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)?(?:\s*,)?/u;
   var OWN_GRAND = /^\s*(?:(?:and|but|so)\s+)?(My|Our|my|our)\s+(grandmother|grandfather|grandma|grandpa|gran|nan|nana)\b(?:\s*,)?(\s+(?!(?:was|is)\b)\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)?(?:\s*,)?/u;
+  var OWN_AUNT = /^\s*(?:(?:and|but|so)\s+)?(My|Our|my|our)\s+((?:(?:great[- ])*(?:uncle|aunt|aunty|auntie))|cousin)\b(?:\s*,)?(\s+(?!(?:was|is)\b)\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)?(?:\s*,)?/u;
+  /* A SENTENCE ABOUT AN UNCLE, AN AUNT, A COUSIN, A NIECE OR A NEPHEW, OR SOMEBODY'S BROTHER OR SISTER, IS THEIRS. «My uncle Petar moved to Germany» put Germany on the
+     father's journey and «her cousin Tomo was born in 1955» gave the mother his year. Such a sentence (never the first: a story may be about an aunt) is lifted out: the
+     people stay named, and what is said of them goes with them. */
+  var COLL = /^\W*(?:(?:and|but|so|also|then)\s+)?(?:(?:my|our)\s+(?:(?:dad|father|mum|mom|mother|grand\p{L}+|wife|husband)['\u2019]?s\s+)?(?:(?:first|second|third|great|grand|half|step)[- ]*)*(?:uncle|aunt|aunty|auntie|cousin|niece|nephew)(?:['\u2019]s\s+(?:wife|husband|son|daughter|children))?|(?:his|her|their)\s+(?:(?:older|elder|younger|little|big|eldest|youngest)\s+)?(?:(?:first|second|great|half|step)[- ]*)*(?:brother|sister|uncle|aunt|cousin|niece|nephew)|\p{Lu}[\p{L}'\u2019-]+['\u2019]s\s+(?:brother|sister|uncle|aunt|cousin|grandson|granddaughter|son|daughter))(?![\p{L}])/iu;
+  var COLL_VERB = /\b(?:was|is|were|are|moved|went|lives?|lived|married|marries|born|emigrated|came|left|had|has|sailed|served|works?|worked|died|settled|became|joined|returned|stayed)\b/i;
+  /* «Pavo had three brothers: Jure, Frane and Niko», «a brother Dario and a sister Nives»: the names, and the word for each */
+  function namedSiblings(t) {
+    var out = Object.create(null), re = /\b(brothers?|sisters?|uncles?|aunts?|cousins?)\b\s*[,:\u2013-]?\s*(?:(?:named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/gu, m;
+    while ((m = re.exec(t))) (m[2].match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n) {
+      if (!new RegExp("\\b(?:dad|father|mum|mom|mother|grand\\p{L}+)\\s+(?:(?:is|was)\\s+)?" + n + "(?![\\p{L}])", "iu").test(t)) out[n] = m[1].toLowerCase().replace(/s$/, "");
+    });
+    return out;
+  }
+  /* «... has two sons, Alen and Boris», «... married Hamish»: told inside a relative's sentence, they are that relative's */
+  function theirs(o) {
+    var more = [], who = o.name ? o.name + "'s" : o.poss + " " + o.kin + "'s", m = /\b(?:has|had|have)\s+(?:a|an|one|two|three|four|five|\d+)\s+(sons?|daughters?|children)\b\s*[,:]?\s*(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/u.exec(o.text);
+    if (m) (m[2].match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n) { more.push({ poss: who, kin: m[1].toLowerCase().replace(/s$/, "").replace(/children|childr?en/, "child"), name: n, text: "", own: false }); });
+    var w = /\b(?:married|marries)\s+(?:to\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)/u.exec(o.text);
+    if (w) more.push({ poss: who, kin: o.male === true ? "wife" : o.male === false ? "husband" : "spouse", name: w[1], text: "", own: false });
+    return more;
+  }
+  var SIDE_HALF = /\bmy\s+(?:half|step)[- ]?(?:brother|sister)\b/gi;
+  function liftCollateral(t) {
+    var sents = String(t || "").match(/[^.!?\n]+(?:[.!?]+|\n|$)\s*/g) || [], list = [], keep = [], cur = null, plural = 0, sibs = namedSiblings(String(t || ""));
+    /* the direct line: «Pavo's son» of a man who is the teller's own father or grandfather is the story's line, not a side branch */
+    function direct(n) { return new RegExp("\\b(?:dad|father|mum|mom|mother|grand\\p{L}+)['\\u2019]?s?\\s*,?\\s+(?:(?:is|was|called|named)\\s+)?" + n + "(?![\\p{L}])", "iu").test(String(t || "")); }
+    sents.forEach(function (x, i) {
+      if (i && /^\W*They\b/.test(x) && plural > 1 && cur) { cur.text += " " + x; return; }
+      var many = i ? /^\W*(?:His|Her|Their|My)\s+(brothers|sisters|uncles|aunts|cousins)\s+(?:were|are)\s+(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)+)\s*[.!?]*\s*$/u.exec(x) : null;
+      if (many) { (many[2].match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n) { list.push({ poss: /^\W*(\S+)/.exec(x)[1].toLowerCase().replace(/^my$/, "your"), kin: many[1].toLowerCase().replace(/s$/, ""), name: n, text: "", own: false }); }); cur = null; return; }
+      var wed = i ? /^\W*(\p{Lu}[\p{Ll}'\u2019-]+)['\u2019]s\s+((?:(?:great[- ]*)*grand)?(?:father|mother))\s+(\p{Lu}[\p{Ll}'\u2019-]+)\b/u.exec(x) : null;
+      if (wed && new RegExp("\\b[Mm]y\\s+(?:husband|wife|partner)\\s+" + wed[1] + "(?![\\p{L}])", "u").test(String(t || ""))) { list.push({ poss: wed[1] + "'s", kin: wed[2].toLowerCase(), name: wed[3], text: x.slice(wed[0].length), own: false }); cur = null; return; }
+      var par = i ? /^\W*(?:His|Her)\s+(father|mother)\s+(?:was\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)\b([^.!?]*?)\s+(who\s+(?:went|moved|worked|came|left|sailed|served|lived|emigrated)\b[^]*)$/u.exec(x) : null;
+      if (par) { list.push({ poss: /^\W*his/i.test(x) ? "his" : "her", kin: par[1], name: par[2], text: par[4].replace(/^who\s+/, ""), own: false, onTree: true }); keep.push(x.slice(0, x.length - par[4].length).replace(/[\s,]+$/, "") + ". "); cur = null; return; }
+      var own = i ? /^\W*(?:His|Her)\s+(brother|sister)\s*,\s*my\s+(?:dad|father|mum|mom|mother)(?:\s+(?:was|is))?\s+(\p{Lu}[\p{Ll}'\u2019-]+)\s*,*\s*/u.exec(x) : null;
+      if (own) { cur = null; list.push({ poss: /^\W*his/i.test(x) ? "his" : "her", kin: own[1].toLowerCase(), name: own[2], text: x.slice(own[0].length), own: true, male: /brother/i.test(own[1]) }); keep.push(x.slice(0, own[0].length).replace(/[\s,]+$/, "") + ". "); return; }
+      /* «Her son Vinko, my cousin, moved to …», and «Her son …» straight after an aunt's sentence: the cousin's own */
+      var kid = i ? /^\W*(His|Her|Their)\s+(son|daughter)(?:\s+(\p{Lu}[\p{Ll}'\u2019-]+))?(\s*,\s*my\s+(?:(?:first|second)[- ]*)?cousin\s*,?)?/u.exec(x) : null;
+      if (kid && (kid[4] || (cur && (kid[1] === "Their" || cur.male == null || (kid[1] === "His") === cur.male)))) {
+        var kv = COLL_VERB.exec(x.slice(kid[0].length));
+        if (kv) { var kat = kid[0].length + kv.index; cur = { poss: kid[1].toLowerCase(), kin: kid[4] ? "cousin" : kid[2], name: kid[3] || "", text: x.slice(kat), own: true, male: kid[2] === "son" }; list.push(cur); keep.push(x.slice(0, kat).replace(/[\s,]+$/, "") + ". "); return; }
+      }
+      var m = i ? COLL.exec(x) : null, bare = null;
+      if (i && !m) { var b = /^\W*(?:(?:and|but|so|also|then)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)(?![\p{L}'\u2019])/u.exec(x); if (b && sibs[b[1]]) { m = b; bare = b[1]; } }
+      var through = m && !bare ? /^\W*(?:(?:and|but|so|also|then)\s+)?(\p{Lu}[\p{L}'\u2019-]+)['\u2019]s\s+(?:grandson|granddaughter|son|daughter)/u.exec(x) : null;
+      if (through && direct(through[1])) m = null;
+      var v = m ? COLL_VERB.exec(x.slice(m[0].length)) : null;
+      if (m && v) {
+        var at = m[0].length + v.index, head = x.slice(0, at).replace(/[\s,]+$/, ""), kin = bare ? sibs[bare] : (/(uncle|aunt|aunty|auntie|cousin|niece|nephew|brother|sister|wife|husband|son|daughter|children)(?![^]*(?:uncle|aunt|cousin|niece|nephew|brother|sister|wife|husband))/i.exec(m[0]) || [0, "relative"])[1].toLowerCase();
+        var nm = bare ? [0, bare] : (head.slice(m[0].length).match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).filter(function (w) { return !/^(?:My|Our|His|Her|Their)$/.test(w); });
+        var poss = bare ? "your relative" : /^\W*(?:(?:and|but|so|also|then)\s+)?(\S+(?:\s+(?:dad|father|mum|mother)['\u2019]?s)?)/i.exec(x)[1].toLowerCase().replace(/^(?:my|our)(?=\s|$)/, "your");
+        cur = { poss: poss, kin: kin, name: bare || nm[0] || "", text: x.slice(at), own: true, male: /uncle|nephew|brother|husband|son$/.test(kin) ? true : /aunt|niece|sister|wife|daughter/.test(kin) ? false : null };
+        if (bare) cur.poss = "your family's";
+        plural++;
+        /* whoever is named here, and whoever they married or had, keep their own later sentences */
+        (x.match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n, j) { if (j && !sibs[n] && !direct(n) && !/^(?:My|Our|His|Her|Their|The|He|She|They|In|And)$/.test(n) && new RegExp("(?:married|wed|" + kin + ",?)\\s+(?:to\\s+)?" + n).test(x)) sibs[n] = /married|wed/.test(x) && n !== cur.name ? "spouse" : kin; });
+        list.push(cur); keep.push(head + ". "); return;
+      }
+      var pro = cur && /^\W*(he|she)\b/i.exec(x);
+      if (pro && (cur.male == null || /^he$/i.test(pro[1]) === cur.male)) { cur.text += " " + x; return; }
+      if (!/^\W*They\b/.test(x)) { cur = null; plural = 0; }
+      keep.push(x);
+    });
+    list.slice().forEach(function (o) { theirs(o).forEach(function (more) { list.push(more); }); });
+    return { list: list, rest: list.length ? keep.join("") : t };
+  }
   function sideRelatives(t) {
+    var coll = liftCollateral(t); t = coll.rest;
+    var inner = sideRelatives1(t); return { list: coll.list.concat(inner.list), rest: inner.rest };
+  }
+  function sideRelatives1(t) {
     var sents = String(t || "").match(/[^.!?\n]+(?:[.!?]+|\n|$)\s*/g) || [], list = [], keep = [], other = false;
     var parsed = sents.map(function (x) {
       var m = SIDE_RE.exec(x);
@@ -2563,12 +2756,12 @@
     var first = parsed[0] && parsed[0].s || "", aunty = /\b(?:my|our)\s+(?:great[- ])*(?:aunt|uncle|cousin|aunty|auntie)\b/i.test(first);
     keep = keep.map(function (k, i) {
       if (!i || first === k) return k;
-      var m = OWN_SIB.exec(k) || (aunty ? OWN_GRAND.exec(k) : null); if (!m) return k;
+      var m = OWN_SIB.exec(k) || (aunty ? OWN_GRAND.exec(k) : OWN_AUNT.exec(k)); if (!m) return k;
       var rest = k.slice(m[0].length); if (!/^\s*,?\s*(?:(?:also|then|later|who|never|always)\s+)*(?:was|went|moved|came|lived|left|emigrated|migrated|died|married|became|stayed|sailed|settled|worked|served|joined|returned|remained)\b/i.test(rest)) return k;
       var nm = (m[3] || "").trim().replace(/^(?:Father|Fr\.?|Sister|Brother)\s+/, "").replace(/["'\u2018\u2019\u201c\u201d]/g, "");
       var bn = /^\s*(?:was\s+)?born\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)/u.exec(rest); if (!nm && bn && !MONTHS[S.fold(bn[1])]) { nm = bn[1]; rest = rest.replace(bn[1], ""); }
       var kin = m[2].toLowerCase(); list.push({ poss: m[1].toLowerCase().replace(/^(?:my|our)$/, "your"), kin: kin, name: nm, text: rest, own: true });
-      return /brother|sister/i.test(kin) ? m[1] + " " + m[2] + (nm ? " " + nm : "") + ". " : "";
+      return /brother|sister|uncle|aunt|cousin/i.test(kin) ? m[1] + " " + m[2] + (nm ? " " + nm : "") + ". " : "";
     });
     if (!list.length) return { list: [], rest: t };
     /* the parent the step-relative was told through is still in the story: said plainly, with nothing told of them */
@@ -2604,7 +2797,7 @@
       var up = !!(self && self.me && of && (out.people || []).some(function (x) { return x.role === of; }));
       var tree = !!self && /^step[- ]?(?:father|mother|dad|mum|mom)$/.test(o.kin) && (of ? self.rel === of || up : /^(?:his|her|their)$/.test(o.poss) || (o.poss === "your" && !!self.me));
       if (tree) out.people.push({ role: "inlaw", up: up, side: of, rel: "", name: o.name, given: o.name.split(" ")[0], surname: o.name.split(" ").slice(1).join(" "), place: st[0] || null, events: evs, label: label, key: key });
-      if (o.name && !(out.others || (out.others = [])).some(function (x) { return S.fold(x.name) === S.fold(o.name); })) out.others.push({ poss: o.poss, kin: o.kin, name: o.name, born: e.born ? e.born.year : null, died: e.died ? e.died.year : null, inTree: tree });
+      if (o.name && !(out.others || (out.others = [])).some(function (x) { return S.fold(x.name) === S.fold(o.name); })) out.others.push({ poss: o.poss, kin: o.kin, name: o.name, born: e.born ? e.born.year : null, died: e.died ? e.died.year : null, inTree: tree || !!o.onTree });
     });
   }
   /* «He had a brother who stayed behind and three sisters»: how many, when no names are given */
@@ -2661,6 +2854,9 @@
     return { list: out, count: count, unnamed: count > told && told ? count - told : 0, rest: rest };   /* «four children: Tom and Peg»: two are told of and not named */
   }
   function readFamily(t, ctx) {
+    { var byKin = Object.create(null), gk = /\b[Mm]y\s+(?:(?:other)\s+)?grand(mother|father)\s*,?\s+(?:(?:was|is)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)/gu, gx;
+      while ((gx = gk.exec(String(t || "")))) { var gf = S.fold(gx[2]); if (STOP[gf] || COMMON[gf] || MONTHS[gf]) continue; var seen2 = byKin[gx[1]] || (byKin[gx[1]] = []); if (seen2.indexOf(gf) < 0) seen2.push(gf); }
+      if (Object.keys(byKin).some(function (k) { return byKin[k].length > 1; })) return null; }
     var people = Object.create(null), order = [], subject = null, cur = null;
     function person(key, name) {
       var p = people[key];
@@ -2692,7 +2888,25 @@
       var after = surnameAfter(chunk.slice(chunk.indexOf(sm[1], sm.index) + sm[1].length)), sn = after ? " " + after.sur : "";
       var sp = person(sk2, sm[1] + sn), own = sexOf(key); sp.sex = own === "M" ? "F" : own === "F" ? "M" : null; mention(sk2);
     }
+    function isFirst(w, k) { return !!people[k].given && S.fold(people[k].given) === S.fold(w); }
+    function hasTold(k, what) { return people[k].chunks.some(function (c) { return !!readEvents(c, ctx)[what]; }); }
+    /* «my grandfather» is one of the two men above the teller's parents: found by first name. Which side is not said, so without a name that fits just one, nobody is guessed. */
+    var waiting = [], also = [], loose = [];
+    function giveGrand(g) {
+      var hit = g.name ? order.filter(function (k) { return /^[FM][FM]$/.test(k) && k.charAt(1) === g.sex && isFirst(g.name, k); }) : [];
+      if (hit.length !== 1) return false;
+      people[hit[0]].chunks.push(" " + g.fact.replace(/^\s+/, "")); mention(hit[0]); chain = { key: hit[0], at: sentNo }; cur = hit[0]; return true;
+    }
     String(t || "").split(/[.!?]+(?:\s+|$)|\n+/).forEach(function (sent) {
+      var great = greatSaid(sent, nameWord);
+      if (great && great.name) { sentNo++; loose.push(great); return; }
+      var gs = grandSaid(sent, nameWord);
+      if (gs) {
+        sentNo++;
+        if (!giveGrand(gs)) waiting.push(gs);
+        if (!gs.tail) return;
+        sent = gs.tail;
+      }
       /* «his grandfather was Luka ...» is about a grandparent (read on its own, below the family), never more about the parent told of last */
       sent = sent.replace(GRAND_CLAUSE, "");
       if (!sent.trim()) return;
@@ -2765,6 +2979,20 @@
         } }
       if (!ms.length) {
         if (!cur) return;
+        /* «my great grandfather was born in 1890» is not more about the parent told of last */
+        if (/^\W*(?:(?:and|also|but|so|then)\s+)?my\s+(?:great[- ]*)+(?:grand|gran(?:ny|dad|dma)?\b)/i.test(sent)) return;
+        /* a sentence that opens with a first name is about the person who bears it */
+        var op = NAMED_FIRST.exec(sent);
+        if (op && nameWord(op[1]) && !/^(?:he|she|they|we|it)$/i.test(op[1])) {
+          var bearers = order.filter(function (k) { return isFirst(op[1], k); });
+          if (bearers.length) {
+            var bk = whichNamed(bearers, sent, hasTold, hist); if (!bk) return;
+            var said2 = sent.slice(sent.indexOf(op[1]) + op[1].length);
+            people[bk].chunks.push(said2); spouseOf(bk, said2); mention(bk); return;
+          }
+          /* a name nobody on the tree bears: their birth or death is not the last person's */
+          if (ctx.given && S.givenIn(op[1], ctx.given, ctx.skip).length && !(ctx.map && ctx.map[S.fold(op[1])])) return;
+        }
         /* «my wife is Maria», «I have 2 children»: the teller's own household, not more about the parent told of last */
         if (/^\W*(?:(?:and|also|now|then)\s+)?(?:my\s+(?:wife|husband|partner|children|kids|sons?|daughters?)\b|i\s+(?:also\s+|now\s+|then\s+)?(?:have|has|had|am\s+married|got\s+married|married)\b)/i.test(sent)) return;
         if (/^\W*(?:(?:and|also|now|then)\s+)?i\s+(?:was|am)\s+born\b/i.test(sent)) { tellerBorn = true; return; }
@@ -2809,6 +3037,11 @@
         var full = nm ? namesAfter(rest, ctx) : null, sx = nm && !full ? surnameAfter(rest) : null;
         if (full) { nm += " " + full.names; rest = rest.slice(full.len); }
         if (sx) { nm += " " + sx.sur; rest = rest.slice(sx.len); }
+        if (!x.bare && nm && (x.poss === "his" || x.poss === "her")) {
+          var bornOf = function (txt) { var e = readEvents(txt, ctx).born; return e ? e.year : null; }, mine = bornOf(rest);
+          while (mine != null && people[key] && people[key].chunks.some(function (c) { var y = bornOf(c); return y != null && y !== mine; })) key += x.steps;
+        }
+        if (!x.bare && nm && (x.poss === "his" || x.poss === "her") && people[key] && people[key].given && S.fold(people[key].given) !== S.fold(nm.split(" ")[0]) && hist[hist.length - 1] === key) key += x.steps;
         var pk = (subject === "F" && key === "M") || (subject === "M" && key === "F") ? "S" : key;
         var p = person(pk, nm);
         if (pk === "S" && !p.sex) p.sex = /M$/.test(key) ? "F" : /F$/.test(key) ? "M" : null;   /* «my mum» is a woman, so «they» is the two of them */
@@ -2845,6 +3078,14 @@
         cur = pk; mention(pk); spouseOf(pk, rest);
       });
     });
+    /* a grandparent told of before the story had them on the tree; one who fits nobody is still named, with the years, and never given to somebody else */
+    waiting.forEach(function (g) {
+      if (giveGrand(g)) return;
+      var e = readEvents(g.fact, ctx); if (!e.born && !e.died) return;
+      /* named, and neither of the two on the tree: a box at the grandparents' height, side not said */
+      if (g.name && !order.some(function (k) { return people[k].given && S.fold(people[k].given) === S.fold(g.name); })) { loose.push({ depth: 2, sex: g.sex, name: g.name, fact: g.fact }); return; }
+      also.push({ poss: "my", kin: g.sex === "M" ? "grandmother" : "grandfather", name: g.name ? cased(g.name) : "", born: e.born ? e.born.year : null, died: e.died ? e.died.year : null });
+    });
     if (!subject || order.length < 2) return null;
     /* «MY FATHER IS ... HE MARRIED MY MOTHER ... I WAS BORN IN 1975. MY FATHER'S MOTHER WAS ... MY MOTHER'S FATHER WAS ...»: the teller's own tree, with the teller at the foot
        of it, not the father's life with the others beside him. It is that when both parents are the teller's («my») and the teller either tells their own birth or names
@@ -2862,7 +3103,7 @@
       var all = { origin: null, born: null, died: null, married: null, met: null, moves: [] };
       people[k].chunks.forEach(function (c) {
         var e = readEvents(c, ctx, { met: true });
-        all.origin = all.origin || e.origin; all.born = all.born || e.born; all.died = all.died || e.died; all.married = all.married || e.married; all.moves = all.moves.concat(e.moves);
+        all.origin = all.origin || e.origin; all.born = fillEvent(all.born, e.born); all.died = fillEvent(all.died, e.died); all.married = fillEvent(all.married, e.married); all.moves = all.moves.concat(e.moves);
         if (e.met && e.met.place && !all.met) all.met = e.met;
       });
       people[k].ev = all; people[k].occ = occIn(people[k].chunks.join(" "));
@@ -2874,7 +3115,7 @@
     var sp = people[subject].ev.married;
     if (sp && sp.spouse && !people.S) { var s2 = person("S", sp.spouse); s2.ev = readEvents("", ctx); s2.ev.married = { year: sp.year, place: sp.place, spouse: "" }; }
     else if (sp && people.S && !people.S.ev.married) people.S.ev.married = { year: sp.year, place: sp.place, spouse: "" };
-    return { people: people, order: order, subject: subject, kids: readKids(t, ctx) };
+    return { people: people, order: order, subject: subject, kids: readKids(t, ctx), also: also, loose: loose.map(function (g) { return Object.assign({ ev: readEvents(g.fact, ctx) }, g); }) };
   }
 
   /* ---- THE TELLER'S OWN FAMILY ---------------------------------------------------------------------------------------------
@@ -2906,7 +3147,7 @@
       return p;
     }
     function okName(w) { var f = S.fold(w); return w && /^[\p{L}'’-]{2,}$/u.test(w) && !NOT_NAME.test(w) && !STOP[f] && !COMMON[f] && !CONNECT.test(w) && !EV_BORN.test(f) && !EV_MOVE.test(f) && !EV_DIED.test(f) && !EV_WED.test(f) && !/^(?:killed|drowned|executed|hanged|shot|lost|ill|sick|buried|single|widowed|divorced|alive|old|young|tall|short|poor|rich)$/.test(f); }
-    function merge(p, e) { var o = p.ev; o.origin = o.origin || e.origin; o.born = o.born || e.born; o.died = o.died || e.died; o.married = o.married || e.married; o.moves = o.moves.concat(e.moves); }
+    function merge(p, e) { var o = p.ev; o.origin = o.origin || e.origin; o.born = fillEvent(o.born, e.born); o.died = fillEvent(o.died, e.died); o.married = fillEvent(o.married, e.married); o.moves = o.moves.concat(e.moves); }
     var sents = String(t || "").split(/[.!?]+(?:\s+|$)|\n+/), parentsWed = null, hist = [], said = null, sentNo = 0;
     /* WHO "HE" IS. "My mother told me he was born in Naples ... He sent money home to his mother Concetta. After the war he moved to Brooklyn." The
        mother is the teller of it, not the man; a pronoun goes to the last person mentioned whose sex it can be (a mother is never "he"). */
@@ -2914,6 +3155,7 @@
     function heFor(pro) { var want = /^he$/i.test(pro) ? "M" : "F"; for (var i = hist.length - 1; i >= 0; i--) { var sx = sexOf(hist[i]); if (hist[i] !== "ME" && (!sx || sx === want)) return hist[i]; } return null; }
     function mention(k) { var i = hist.indexOf(k); if (i > -1) hist.splice(i, 1); hist.push(k); }
     var TELLS = /^\s+(?:always\s+|often\s+|once\s+)?(?:told|tells|said|says|remember\w*|mentioned|wrote|reckon\w*)\b(?:\s+(?:me|us))?(?:\s+that)?/i;
+    function isFirst(w, k) { return !!P[k].given && S.fold(P[k].given) === S.fold(w); }
     sents.forEach(function (sent) {
       if (!sent.trim()) return;
       sentNo++;
@@ -2980,6 +3222,12 @@
       /* THE PARENTS' PARENTS: "my father's father was Ivan and his mother was Hedviga", "her father was Nuno and mother Catherine". The owner is the parent
          named ("my father's ..."), or the parent a "his" / "her" can be: the one just told of when it is the right sex, else the last mentioned. They are
          told by name here, so the tree can draw them even when no place is said of them yet. */
+      { var DEEPLY = /\b[Mm]y\s+((?:(?:father|dad|mother|mum|mom)['\u2019]s?\s+){2,})(father|dad|mother|mum|mom)\s+(?:(?:was|is|named|called)\s+)?([\p{L}'\u2019-]+)/u.exec(sent);
+        if (DEEPLY && okName(DEEPLY[3])) {
+          var dkey = stepsOf(DEEPLY[1].trim()) + KIN_STEP[DEEPLY[2].toLowerCase()], drest = sent.slice(DEEPLY.index + DEEPLY[0].length), dsur = surnameAfter(drest);
+          if (dsur) drest = drest.slice(dsur.len);
+          var dper = person(dkey, DEEPLY[3] + (dsur ? " " + dsur.sur : "")); merge(dper, readEvents(drest, ctx)); dper.occ = dper.occ || occIn(drest); mention(dkey);
+        } }
       { var GR = /\b(?:[Mm]y\s+(father|dad|mother|mum|mom)['\u2019]?s?|([Hh]is|[Hh]er))\s+(father|dad|mother|mum|mom)(?:\s+(?:name\s+)?(?:was|is|named|called)\s+(?:(?:also|too)\s+)?(?:(?:named|called)\s+)?|\s+(?=\p{Lu}))([\p{L}'\u2019-]+)/gu, gm2, gl = [];
         while ((gm2 = GR.exec(sent))) gl.push({ at: gm2.index, end: gm2.index + gm2[0].length, own: gm2[1] ? KIN_STEP[gm2[1].toLowerCase()] : "", pro: (gm2[2] || "").toLowerCase(), step: KIN_STEP[gm2[3].toLowerCase()], name: gm2[4] });
         /* «My mother's father was Anton. Her mother was ...»: whose was just named still holds for the sentence straight after */
@@ -3013,9 +3261,14 @@
       while ((gm = gre.exec(sent))) {
         var gmale = /^gran\w*\s*(?:f[ae]|dad|pa|pop)/i.test(gm[1]), grest = gm[2], gnm = /^\s+(?:is|was|named|called)\s+([\p{L}'’-]+)/iu.exec(grest);
         /* "my grandfather was born in Cork. My grandfather died in Boston." is one grandfather unless a different name is given to the second */
-        var gsame = order.map(function (k) { return P[k]; }).filter(function (q) { return /^G/.test(q.key) && q.sex === (gmale ? "M" : "F") && (!gnm || !okName(gnm[1]) || !q.name || S.fold(q.name) === S.fold(gnm[1])); })[0];
+        var gb = gnm ? null : /^(?:\s*,)?\s+([\p{L}'\u2019-]{2,})((?:\s+(?!(?:Was|Is|Born|Died|In)\b)\p{Lu}[\p{L}'\u2019-]+)?)(?:\s*,\s*n[\u00e9e]e\s+\p{Lu}[\p{L}'\u2019-]+\s*,?)?(?=\s*,?\s+(?:was|is|born|died|came|moved|lived)\b|\s+in\s+\d{4}\b|\s*(?:[,;]|$))/iu.exec(grest);
+        if (gb && !(okName(gb[1]) && (/^\p{Lu}/u.test(gb[1]) || (ctx.given && S.givenIn(gb[1], ctx.given, ctx.skip).length)))) gb = null;
+        var gfirst = gnm && okName(gnm[1]) ? gnm[1] : gb ? gb[1] : "";
+        var gsame = order.map(function (k) { return P[k]; }).filter(function (q) { return /^G/.test(q.key) && q.sex === (gmale ? "M" : "F") && (!gfirst || !q.given || S.fold(q.given) === S.fold(gfirst)); })[0];
         var gp = gsame || person("G" + (++nGrand), "");
         gp.sex = gmale ? "M" : "F";
+        /* «my grandfather pavo was born in 1924»: the name with no «was called» before it */
+        if (gb) { person(gp.key, gb[1] + (gb[2] || "")); grest = grest.slice(gb[0].length); }
         if (gnm && okName(gnm[1])) { grest = grest.slice(gnm[0].length); var gsa = surnameAfter(grest); if (gsa) grest = grest.slice(gsa.len); person(gp.key, gnm[1] + (gsa ? " " + gsa.sur : "")); } else if (gnm) grest = grest.slice(gnm[0].length - gnm[1].length);
         merge(gp, readEvents(grest, ctx)); gp.occ = gp.occ || occIn(grest); mention(gp.key);
       }
@@ -3023,6 +3276,28 @@
       if (!ms.length && !cm && /^\W*(?:(?:and|then|later)\s+)?they\b(?!\s+(?:were\s+|got\s+)?(?:married|wed))/i.test(sent)) {
         var they = P.F && P.M && hist.indexOf("F") > -1 && hist.indexOf("M") > -1 ? ["F", "M"] : hist.filter(function (k) { return /^G/.test(k); }).slice(-1);
         they.forEach(function (k) { if (P[k]) merge(P[k], readEvents(sent, ctx)); });
+      }
+      var great = greatSaid(sent, okName);
+      if (great && (great.name || great.fact.trim())) {
+        var had = order.filter(function (k) { return P[k].depth === great.depth && P[k].sex === (great.sex === "F" ? "M" : "F") && (!great.name || !P[k].given || isFirst(great.name.split(" ")[0], k)); })[0];
+        var gg = had ? P[had] : person("G" + (++nGrand), ""); gg.depth = great.depth; gg.sex = great.sex === "F" ? "M" : "F"; person(gg.key, great.name);
+        merge(gg, readEvents(great.fact, ctx)); gg.occ = gg.occ || occIn(great.fact); mention(gg.key);
+        return;
+      }
+      /* «Pavo's father was Anton»: the father of the man named, one step above him */
+      var of = /(?:^|[,;]\s*|\band\s+)(\p{Lu}[\p{L}'\u2019-]+?)(?:'s|\u2019s)\s+(father|dad|mother|mum|mom)\s+(?:(?:was|is|named|called)\s+)?(\p{Lu}[\p{L}'\u2019-]+)(?:\s+(\p{Lu}[\p{L}'\u2019-]+))?/u.exec(sent);
+      if (of && !ms.length) {
+        var whose = order.filter(function (k) { return /^[FM]+$/.test(k) && isFirst(of[1], k); }).sort(function (a, b) { return b.length - a.length; })[0];
+        if (whose && okName(of[3])) {
+          var up = whose + KIN_STEP[of[2].toLowerCase()], upP = person(up, of[3] + (of[4] && okName(of[4]) ? " " + of[4] : ""));
+          merge(upP, readEvents(sent.slice(of.index + of[0].length), ctx)); mention(up); return;
+        }
+      }
+      /* «Pavo was born in 1924»: the person who bears the name (a child named so is read above) */
+      if (!ms.length && !cm) {
+        var op = NAMED_FIRST.exec(sent), bearers = op ? order.filter(function (k) { return !/^C/.test(k) && isFirst(op[1], k); }) : [];
+        var bk = bearers.length ? whichNamed(bearers, sent, function (k, what) { return !!P[k].ev[what]; }, hist) : null;
+        if (bk) { merge(P[bk], readEvents(sent.slice(sent.indexOf(op[1]) + op[1].length), ctx)); mention(bk); }
       }
       /* a sentence that is only about "he" or "she" goes to the person it can be */
       if (!ms.length && !cm) {
@@ -3034,6 +3309,13 @@
       if (pm && okName(pm[2])) { var wsur = surnameAfter(sent.slice(pm.index + pm[0].length)); partner = partner || pm[1].toLowerCase(); person("S", pm[2] + (wsur ? " " + wsur.sur : "")); }
       var bm = /\b(?:i|I)\s+(?:was|am)\s+born\b(.*)$/i.exec(sent);
       if (bm) merge(person("ME", ""), readEvents("born " + bm[1], ctx));
+    });
+    /* «my grandfather Pavo was born in 1924», where Pavo is also named as «my dad's father»: one man, one box */
+    order.filter(function (k) { return /^G/.test(k); }).forEach(function (k) {
+      var g = P[k]; if (!g.given) return;
+      var hit = order.filter(function (q) { return /^[FM][FM]$/.test(q) && q.charAt(1) === (g.sex === "M" ? "F" : "M") && isFirst(g.given, q); });
+      if (hit.length !== 1) return;
+      merge(P[hit[0]], g.ev); P[hit[0]].occ = P[hit[0]].occ || g.occ; delete P[k]; order.splice(order.indexOf(k), 1);
     });
     if (parentsWed) ["F", "M"].forEach(function (k) { var p = person(k, ""), had = p.ev.married; if (!had || (had.year == null && !had.place)) p.ev.married = { year: parentsWed.year, place: parentsWed.place, spouse: "" }; });
     (laws || []).forEach(function (l) {
@@ -3129,7 +3411,8 @@
     put("F", "father", pq + "father"); put("M", "mother", pq + "mother"); put("S", "spouse", "your " + (me.partner || "partner"));
     [["SM", "mother"], ["SF", "father"]].forEach(function (x) { if (P[x[0]]) put(x[0], "inlaw", "your " + (P[x[0]].whose || "partner") + "'s " + x[1]); });
     ["FF", "FM", "MF", "MM"].forEach(function (k) { if (P[k]) put(k, /F$/.test(k) ? "grandfather" : "grandmother", "your " + (k.charAt(0) === "F" ? "father" : "mother") + "'s " + (/F$/.test(k) ? "father" : "mother")); });
-    me.order.filter(function (k) { return /^G/.test(k); }).forEach(function (k) { put(k, P[k].sex === "M" ? "grandfather" : "grandmother", P[k].sex === "M" ? "your grandfather" : "your grandmother"); });
+    me.order.filter(function (k) { return /^[FM]{3,}$/.test(k); }).sort(function (a, b) { return a.length - b.length; }).forEach(function (k) { put(k, /F$/.test(k) ? "grandfather" : "grandmother", "your " + chainLabel(k)); var pp = people[people.length - 1]; if (pp && pp.key === k) pp.depth = k.length; });
+    me.order.filter(function (k) { return /^G/.test(k); }).forEach(function (k) { var male = P[k].sex === "M", d = P[k].depth || 2; put(k, male ? "grandfather" : "grandmother", "your " + ancestorWord(d, male)); var pp = people[people.length - 1]; if (pp && pp.key === k) pp.depth = d; });
     me.order.filter(function (k) { return /^C/.test(k); }).forEach(function (k) { put(k, "child", "your child"); });
     /* the grandparent a parent's line came from, told without a name: a place on the map and a line on the parent's card */
     ["F", "M"].forEach(function (k) {
@@ -3232,11 +3515,17 @@
     }
     put(sk, "self", out.rel || KIN_NOUN[sk]);
     put(sk + "F", "father"); put(sk + "M", "mother");
+    var beside = P.S && P.S.given && (sk === "M" || sk === "F") ? new RegExp("\\bmy\\s+(" + (sk === "M" ? "dad|father" : "mum|mom|mother") + ")\\s*,?\\s+(?:(?:is|was|named|called)\\s+)?" + P.S.given + "(?![\\p{L}])", "iu").exec((P.S.chunks || []).join(". ") + ". " + (out.typed || "")) : null;
     Object.keys(P).sort(function (x, y) { return x.length - y.length || (x < y ? -1 : 1); }).forEach(function (k) {
       if (k === "S") put(k, "spouse"); else if (/S$/.test(k) && k.length > 1) put(k, "inlaw");
       else if (k.indexOf(sk) === 0 && k.length - sk.length >= 2) put(k, KIN_NOUN[k.slice(-1)] === "father" ? "grandfather" : "grandmother");
     });
+    if (beside) people.forEach(function (pp) { if (pp.key === "S") pp.label = "your " + beside[1].toLowerCase(); });
     people.forEach(function (pp) { if (pp.role === "inlaw") { var ow = P[pp.key.slice(0, -1)], sx = P[pp.key].sex; pp.label = (sx === "F" ? "wife" : sx === "M" ? "husband" : "spouse") + " of " + (ow && ow.name ? ow.name : lab(pp.key.slice(0, -1)) || "the one before"); } });
+    (fam.loose || []).forEach(function (g, i) {
+      var parts = String(g.name).split(/\s+/), male = g.sex === "F";
+      people.push({ role: male ? "grandfather" : "grandmother", rel: "", key: "GL" + (i + 1), depth: g.depth, name: parts.map(cased).join(" "), given: cased(parts[0]), surname: parts.slice(1).map(cased).join(" "), givenWord: cased(parts[0]), place: g.ev.born && g.ev.born.place || g.ev.origin || null, presumed: false, occupation: "", label: "your " + ancestorWord(g.depth, male), events: evOf({ ev: g.ev }) });
+    });
     (fam.kids || []).forEach(function (kn, i) { people.push({ role: "child", rel: "your child", name: kn, given: kn, surname: "", givenWord: kn, place: null, presumed: false, occupation: "", label: "", events: [], key: "C" + (i + 1) }); });
     out.people = people;
     if (me.name) { out.name = me.name; out.givenWord = me.given; out.surname = me.surname; var gg = ctx.given ? S.givenIn(me.given, ctx.given, ctx.skip) : []; out.given = gg.length ? gg[0].row.canon : me.given; }
@@ -5099,12 +5388,14 @@
         rd.append(document.createTextNode(r1)); if (flagOf.start) rd.append(flagOf.start); if (rb >= 0) rd.append(document.createTextNode(rt.slice(rb)));
         c.append(rd);
       }
-      var bornSaid = false;
+      var bornSaid = false, yearSaid = false;
       if (!rs.length && pe.place && !hasBorn) {   /* "Born in" only for a place the story gives as the birth place: a nun «in Zagreb» was not born there for all we are told */
         var pw = String(typeof pe.place === "string" ? pe.place : pe.place.word).replace(/(^|[\s-])(\p{Ll})/gu, function (m0, a, b) { return a + b.toUpperCase(); }), pr = typeof pe.place === "string" ? pe.placeSaid || "" : pe.place.said || "";
         var near = pe.placeNear || (pe.place.nearTo && pe.place.nearTo.row ? String(pe.place.nearTo.row.n).replace(/\s*\(area\)$/, "") : "");
         var tag = SAID_TAG[pr] || "Places: ";
         if (pe.bornText && pr === "born") { tag = "Born " + pe.bornText + " in "; bornSaid = true; }
+        var by = (pe.events || []).filter(function (e) { return e.type === "born" && e.year != null; })[0];
+        if (!pe.bornText && by && pr === "born") { tag = "Born " + by.year + " in "; yearSaid = true; }
         c.append(el("div", tag + pw + (near ? ", near " + near : ""), "lf-card-place"));
       }
       if (pe.bornText && !bornSaid) c.append(el("div", "Born " + pe.bornText, "lf-card-place lf-card-born"));
@@ -5112,6 +5403,7 @@
         var t = e.type === "told" ? e.text : e.type === "alive" ? "Alive " + (e.approx ? "about " : "in ") + e.year : (e.type === "born" ? "Born" : e.type === "married" ? "Married" : e.type === "lived" ? (e.said === "lived" ? "Lived" : e.said === "moved" ? "Moved" : "In") : "Died") + (e.year != null ? " " + e.year : "") + (e.place ? (e.year != null ? ", " : " in ") + e.place : "") + (e.cause ? " (" + e.cause + ")" : "");
         if (pe.maiden && e.type === "told" && S.fold(e.text) === S.fold("Born " + pe.maiden)) return;   /* it heads the box now */
         if (e.type === "born" && pe.bornText && !e.place) return;
+        if (e.type === "born" && yearSaid) return;
         if (e.type === "born" && rs.length && rs[0].said === "born") return;   /* the route line already begins with where they were born */
         var ev = el("div", t, "lf-card-place lf-card-ev"); if (e.type === "died" && flagOf.died) { ev.append(flagOf.died); flagOf.died = null; } else if (e.type === "born" && flagOf.start && !rs.length) { ev.append(flagOf.start); flagOf.start = null; }
         c.append(ev);
@@ -5159,6 +5451,15 @@
     function gen(cls) { var g = el("div", null, "lf-gen " + (cls || "")); tree.append(g); return g; }
     var gps = (people || []).filter(function (x) { return x.role === "grandfather" || x.role === "grandmother"; }), sp = (people || []).filter(function (x) { return x.role === "spouse"; })[0];
     var ups = (people || []).filter(function (x) { return x.role === "inlaw" && x.up; });
+    /* HOW FAR UP: counted from the person the tree is about. Parents are 1, grandparents 2; every generation above that has a row of its own. */
+    var base = self.me || !/^[FM]+$/.test(self.key || "") ? 0 : self.key.length;
+    function upBy(x) { return x.depth ? x.depth : /^[FM]+$/.test(x.key || "") ? x.key.length - base : 2; }
+    var high = gps.filter(function (x) { return upBy(x) > 2; }); gps = gps.filter(function (x) { return upBy(x) <= 2; });
+    high.map(upBy).filter(function (d, i, all) { return all.indexOf(d) === i; }).sort(function (a, b) { return b - a; }).forEach(function (d) {
+      var row = gen("lf-grand lf-great");
+      high.filter(function (x) { return upBy(x) === d; }).sort(function (a, b) { return String(a.key).localeCompare(String(b.key)); }).forEach(function (x) { var lb = x.label || x.role; row.append(card(x, lb.charAt(0).toUpperCase() + lb.slice(1))); });
+      tree.append(el("div", null, "lf-tie"));
+    });
     if (gps.length || ups.length) {
       var g0 = gen("lf-grand"), sided = gps.every(function (x) { return /^[FM][FM]$/.test(x.key || ""); });
       /* in a story about «my father», the row above his parents is «your father's mother's father»: «mother's father» alone reads as the teller's own mother's */

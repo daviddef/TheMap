@@ -86,7 +86,8 @@ const PLACES = [
   ["See https://www.example.com/cork for my grandfather from Perth.", ["Perth"]],
   ["\"My dad always said we came from Galway,\" she said, \"and then Boston.\"", ["Galway", "Boston"]],
   ["My father was from Cork. My mother was from Naples.", ["Cork", "Naples"]],
-  ["My father Marco was born in Florence in 1930. My mother Lucia was born in Siena in 1934. They married in 1955.", ["Florence", "Siena"]],
+  /* Florence is also a first name: it must still be read as where he was born. Her Siena is on her own card, not on his journey (checked below). */
+  ["My father Marco was born in Florence in 1930. My mother Lucia was born in Siena in 1934. They married in 1955.", ["Florence"]],
   ["My grandfather was born in Cork. My grandfather died in Boston.", ["Cork", "Boston"]],
   ["My grandfather lived in Cork. ".repeat(60), ["Cork"]],
 ];
@@ -526,4 +527,11 @@ test("a lower-case story still offers a near miss ('brisban'), and a given name 
   const p = F.parseStory("my father ivan was from senj and moved to johannesburg and then brisban.", ctx);
   assert.ok((p.suggest || []).some((x) => x.typed === "brisban" && x.options[0].n === "Brisbane"), "the near miss is offered, not used");
   assert.ok(!places(p).includes("Brisbane"), "and not used until the reader says so");
+});
+
+test("a town that is also a first name is the birthplace, and the other parent keeps their own town", () => {
+  const p = F.parseStory("My father Marco was born in Florence in 1930. My mother Lucia was born in Siena in 1934.", ctx);
+  const at = (n) => { const x = p.people.find((q) => q.given === n); return x && x.place && x.place.row.n; };
+  assert.equal(at("Marco"), "Florence");
+  assert.equal(at("Lucia"), "Siena");
 });

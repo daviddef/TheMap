@@ -607,7 +607,9 @@ def main():
         sub = os.path.join(DIST, d)
         if os.path.isdir(sub) and d != "_astro":
             found = sorted(glob.glob(sub + "/**/*.html", recursive=True))[:1]
-            pages_to_read += found
+            # The section's own front page too: a style used only there is inlined only there, and a child page
+            # whose name sorts before "index.html" (parish-lists/agad-warsaw) would otherwise be the one sample.
+            pages_to_read += found + [os.path.join(sub, "index.html")]
     inlined = ""
     for f in pages_to_read:
         if os.path.exists(f):

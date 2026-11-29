@@ -36,6 +36,22 @@ test("an administrative area's middle is not measured from", () => {
   assert.deepEqual(doubtful([at("area", "Pokrajina", 0, { level: "region" }), at("v", "Selo (Pokrajina)", 200)]), {});
 });
 
+/* The Croatian fallbacks, with a made-up gazetteer: nothing here is read from the real one. */
+const measured = (places, rows) => py("d = json.load(sys.stdin); D = dn.Districts(d['places'], d['rows']); got = {p['id']: D.distance(p['name'], p['country'], p['lat'], p['lon']) for p in d['places'] if dn.split(p['name'])}; print(json.dumps({k: -1 if v is None else round(v) for k, v in got.items()}))", { places, rows });
+const gaz = (n, km, a = []) => ({ n, k: "HR", y: 44 + km / 111.195, x: 16, a });
+
+test("a row written «Y, Something» or «Y (Y)» answers for the district Y", () => {
+  const got = measured([at("town", "Grad, Selo", 0), at("far", "Polje (Grad)", 82), at("seat", "Varoš (Varoš)", 0), at("off", "Polje (Varoš)", 70)], []);
+  assert.deepEqual(got, { far: 82, seat: 0, off: 70 });
+});
+
+test("the gazetteer answers for a district only when a namesake lies beside it", () => {
+  const places = [at("a", "Crnagora (Mjesto)", 70), at("b", "Polje (Mjesto)", 70), at("c", "Selo (Dvojno)", 70), at("d", "Selo (Mjesto)", 70, { country: "BA" })];
+  const rows = [gaz("Mjesto", 0), gaz("Crna Gora", 1), gaz("Polje", 40), gaz("Selo", 1), gaz("Dvojno", 0), gaz("Dvojno", 5)];
+  /* a: «Crna Gora» is beside it. b: its namesake is 40 km off. c: two places are called Dvojno. d: not Croatia. */
+  assert.deepEqual(measured(places, rows), { a: 70, b: -1, c: -1, d: -1 });
+});
+
 test("the shelf's own checked places are not doubted, and nothing the gate passes is", () => {
   const got = py("seen = json.load(open('data/geocode-checked.json', encoding='utf-8'))['checked']; P = json.load(open('data/places.json', encoding='utf-8'))['places']; print(json.dumps(dn.doubtful(P, seen)))");
   assert.deepEqual(got, {});

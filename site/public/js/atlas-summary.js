@@ -52,20 +52,25 @@
     return map;
   }
 
+  var SHORT_NOT = { may: 1, jan: 1, feb: 1, mar: 1, apr: 1, jun: 1, jul: 1, aug: 1, sep: 1, oct: 1, nov: 1, dec: 1, the: 1, his: 1, her: 1, our: 1, its: 1, war: 1, sea: 1, one: 1, two: 1, six: 1, ten: 1, all: 1, any: 1, new: 1, old: 1, son: 1, mum: 1, mom: 1, dad: 1, nan: 1, pop: 1, who: 1, and: 1, but: 1 };
   /* The places a text names. Windows of three, two, then one word, longest first, so "San Giovanni" is not also "Giovanni"; a one-word
      window must be four letters or more and not be a word the term finder already knows ("uxoris", "natus", "anno").
      Returns [{word, rows}] with the places the Atlas holds volumes for first. */
   function candidates(text, map, skip) {
     var t = fold(text).split(" ").filter(Boolean), used = [], out = [], seen = Object.create(null);
+    /* three letters are too few to guess from, except written with a capital where a place stands: «born in Vis», «on Krk», «from Pag» */
+    var short = Object.create(null);
+    String(text || "").replace(/(?:\b(?:born|died|lived|living|married|baptised|baptized|buried|settled)\s+(?:in|on|at|near)|\bfrom|\b(?:moved|went|came|returned|sailed|emigrated|back)\s+to|\bin|\bon|\bnear)\s+(\p{Lu}\p{Ll}{2})(?![\p{L}'’])/gu, function (all, w) { var f = fold(w); if (!SHORT_NOT[f]) short[f] = 1; return all; });
     for (var len = 4; len >= 1; len--) {
       for (var i = 0; i + len <= t.length; i++) {
         var covered = false;
         for (var j = i; j < i + len; j++) if (used[j]) covered = true;
         if (covered) continue;
         var w = t.slice(i, i + len).join(" ");
-        if (len === 1 && (w.length < 4 || (skip && skip[w]) || QUALIFIER[w])) continue;
+        if (len === 1 && ((w.length < 4 && !short[w]) || (skip && skip[w]) || QUALIFIER[w])) continue;
         var rows = map[w];
         if (!rows || seen[w]) continue;
+        if (len === 1 && w.length < 4 && !rows.some(function (r) { return fold(r.n.replace(/\s*\([^)]*\)/g, "")) === w; })) continue;
         seen[w] = 1;
         for (j = i; j < i + len; j++) used[j] = 1;
         /* The places the Atlas holds volumes for first; among equals, a place called exactly what was typed before one that merely has the

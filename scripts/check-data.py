@@ -567,7 +567,8 @@ def district_gate(places):
                     f"on {homes[number]['place']} (data/parish-places.json)")
     if not far:
         n = sum(1 for p in places if districts.distance(p["name"], p.get("country"), p["lat"], p["lon"]) is not None)
-        print(f"district names: {n} places named «X (Y)» whose Y is a place, none unexplained beyond {dn.LIMIT_KM} km; "
+        total = sum(1 for p in places if dn.split(p["name"]) and not p.get("level"))
+        print(f"district names: {n} of {total} places named «X (Y)» measured from Y, none unexplained beyond {dn.LIMIT_KM} km; "
               f"{len(two)} rows still known to hold two parishes")
 
 

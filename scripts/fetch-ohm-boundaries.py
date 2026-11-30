@@ -34,8 +34,7 @@ import json, os, re, sys, time, urllib.request, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT  = os.path.join(HERE, '..', 'data', 'ohm')
 API  = 'https://overpass-api.openhistoricalmap.org/api/interpreter'
-UA   = ('RecordAtlas/1.0 (+https://recordatlas.org/; '
-        'david.defranceski@gmail.com) historical boundary cache')
+UA   = 'RecordAtlas/1.0 (+https://recordatlas.org)'
 
 # A 300x200 schematic cannot show detail finer than roughly a tenth of a
 # degree, and carrying it costs megabytes per polity.

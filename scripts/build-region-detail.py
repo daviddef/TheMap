@@ -69,7 +69,7 @@ for h in LD:
           "Head of state per Wikidata; the first rows are acting or provisional holders.")
         R[-1]["q"] = h["q"]
 
-UA = "RecordAtlas/1.0 (https://recordatlas.org; david.defranceski@gmail.com)"
+UA = "RecordAtlas/1.0 (+https://recordatlas.org)"
 API = "https://www.wikidata.org/w/api.php"
 
 

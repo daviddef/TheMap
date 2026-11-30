@@ -4,6 +4,10 @@
      - living people are REDACTED by default: kept as nodes so the tree stays connected, with no given name, occupation, sources or death
        place, and a birth year rounded to the decade. `living: 'omit'` removes them from the data altogether.
      - missing birth years are estimated from relatives and flagged (bye); missing death years likewise (dye). Nothing is hidden.
+     - a place of death is stated only where the file records one (DEAT, never a burial or cremation) and the resolver can place it. Otherwise dp is null, dpu is set
+       and dpt carries the file's words. It is never the birth place or a residence.
+     - a year is exact only when it is a plain date on the birth or death itself: an ABT, BEF, range or the like, or a year taken from a christening or burial, is
+       marked bye / dya.
      - a place is only ever the resolver's answer. A person whose own place did not resolve may borrow a relative's, flagged (bpe), else
        they are listed under "Not drawn yet". Nothing is guessed. */
 import { get, all, text } from './gedcom.js';
@@ -18,6 +22,19 @@ export function yearOf(s) {
   const m = YEAR.exec(s || ''); if (!m) return null;
   return { y: +m[1], approx: APPROX.test(s) };
 }
+/* A date is exact only when it is a plain calendar date: day and month if given, ONE year, and nothing else (the skill's exact_date). Anything more (ABT, EST, CAL, BEF, AFT,
+   BET, FROM, TO, INT, "about", "c.", "?", "1850s", "1774 or 1779", a phrase) leaves words or a second year behind. */
+const MONTHS = 'jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?';
+const NOT_WORDS = new RegExp('(?<![a-z])(' + MONTHS + '|julian|gregorian|quarter|q[1-4])(?![a-z])', 'gi');
+export function exactDate(s) {
+  let t = String(s || '').replace(/@#D[^@]*@/g, ' ').replace(/(?<!\d)(1\d{3}|20\d{2})\/\d{1,2}(?!\d)/g, '$1');     // dual dating (1750/51) is one year
+  if ((t.match(/(?<!\d)(?:1\d{3}|20\d{2})(?!\d)/g) || []).length !== 1) return false;
+  t = t.replace(NOT_WORDS, ' ').replace(/(?<=\d)(st|nd|rd|th)(?![a-z])/gi, ' ');
+  return !t.replace(/[\d\s./,-]/g, '');
+}
+/* words in a place field that say there is no place: nothing to quote as a recorded place of death */
+const saysNothing = s => ['', '?', 'unknown', 'not known', 'not recorded', 'n/a', 'na']
+  .includes(String(s || '').normalize('NFKD').replace(/\p{Mn}/gu, '').toLowerCase().replace(/^[\s.()[\]]+|[\s.()[\]]+$/g, ''));
 const clean = s => (s || '').replace(/\s+/g, ' ').trim();
 
 function nameOf(n) {
@@ -30,16 +47,17 @@ function nameOf(n) {
   return [clean(given), clean(sur)];
 }
 
-/* an event's year and place, each from the first of `tags` that has one (so a christening fills in a birth with no date) */
+/* an event's year and place, each from the first of `tags` that has one (so a christening fills in a birth with no date). The first tag is the event itself: a year from
+   any other tag, or from a date that is not exact, comes back with circa set */
 function evOf(node, tags) {
-  let year = null, place = null, approx = false;
+  let year = null, place = null, approx = false, circa = false;
   for (const t of tags) {
     for (const e of all(node, t)) {
-      if (year === null) { const d = get(e, 'DATE'), y = d && yearOf(d.val); if (y) { year = y.y; approx = y.approx; } }
+      if (year === null) { const d = get(e, 'DATE'), y = d && yearOf(d.val); if (y) { year = y.y; approx = y.approx; circa = t !== tags[0] || !exactDate(d.val); } }
       if (place === null) { const p = get(e, 'PLAC'); if (p && p.val.trim()) place = p.val.trim(); }
     }
   }
-  return { year, place, approx };
+  return { year, place, approx, circa };
 }
 
 /* People as the file states them, plus every place string with how often it is mentioned (any PLAC at any depth). */
@@ -56,8 +74,9 @@ export function readPeople(parsed) {
     if (r.tag !== 'INDI' || !r.xref) continue;
     const [given, sur] = nameOf(get(r, 'NAME'));
     const b = evOf(r, ['BIRT', 'CHR', 'BAPM']), d = evOf(r, ['DEAT', 'BURI', 'CREM']);
+    const diedAt = evOf(r, ['DEAT']).place;                       // a burial or cremation place is not a place of death
     const resi = [];
-    for (const e of all(r, 'RESI')) { const dd = get(e, 'DATE'), pp = get(e, 'PLAC'), y = dd && yearOf(dd.val); if (pp && pp.val.trim()) resi.push([y ? y.y : null, pp.val.trim()]); }
+    for (const e of all(r, 'RESI')) { const dd = get(e, 'DATE'), pp = get(e, 'PLAC'), y = dd && yearOf(dd.val); if (pp && pp.val.trim()) resi.push([y ? y.y : null, pp.val.trim(), y && !exactDate(dd.val) ? 1 : 0]); }
     const occ = get(r, 'OCCU'), sx = get(r, 'SEX');
     const srcs = [];
     for (const node of [r, ...r.kids.filter(k => ['BIRT', 'DEAT', 'MARR', 'CHR', 'BURI', 'RESI'].includes(k.tag))]) {
@@ -71,7 +90,7 @@ export function readPeople(parsed) {
       }
     }
     const id = r.xref.replace(/@/g, '');
-    P.set(id, { id, sex: sx && sx.val ? sx.val[0].toLowerCase() : 'm', given, sur, by: b.year, byApprox: b.approx, bpRaw: b.place, dy: d.year, dpRaw: d.place,
+    P.set(id, { id, sex: sx && sx.val ? sx.val[0].toLowerCase() : 'm', given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, dy: d.year, dya: d.circa, dpRaw: diedAt,
       resi, occ: occ ? occ.val : null, srcs: srcs.slice(0, 6), deathKnown: !!(get(r, 'DEAT') || get(r, 'BURI') || get(r, 'CREM')), father: null, mother: null, spouse: [], kids: [], gone: 0 });
   }
   for (const f of fams) {
@@ -131,9 +150,10 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   /* the people who are not drawn on the Roots & Routes maps (no year, or no place) still have a name, dates and relatives. They are listed with all of that so the Tree
      canvas, which needs no place, can search and draw them too; the viewer here only reads id, name, why, place and b, so the extra fields change nothing for it. A living
      person who is hidden carries nothing but "Living person". */
+  const bye = p => est.has(p.id) || !!p.bya, dya = p => !!p.dya && !dest.has(p.id), words = p => (!p.liv && !saysNothing(p.dpRaw) ? p.dpRaw : null);
   const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra,
     ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex === 'f' || p.sex === 'm' ? p.sex : 'u', by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
-      spouse: p.spouse.slice(), kids: p.kids.slice(), bye: est.has(p.id) || !!p.byApprox, dye: dest.has(p.id) }) });
+      spouse: p.spouse.slice(), kids: p.kids.slice(), bye: bye(p), dye: dest.has(p.id), ...(dya(p) ? { dya: true } : {}), ...(words(p) ? { dpt: words(p) } : {}) }) });
   const ok = raw => (raw ? placeFor(raw) : null);
   for (const p of P.values()) {
     if (p.liv && living === 'omit') continue;
@@ -155,24 +175,31 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   for (const [id, p] of keep) if (!p.bp) { dropped.push(id); undrawn.push(und(p, 'place', { b: hide(p) ? null : p.by, ...(p.bpRaw && !hide(p) ? { place: p.bpRaw } : {}) })); }
   for (const id of dropped) keep.delete(id);
   for (const p of keep.values()) {
-    const dr = ok(p.dpRaw);
-    /* my is the year a person MOVED (never a marriage year); mye says it is an estimate. A residence never replaces a recorded place of death: where the two
-       differ the life is carried as a route (birth, residence, death) with my null; a stop's 4th value 1 means a record puts them there that year */
-    p.dp = dr ? dr.name : p.bp; p.my = null; p.mye = false; p.route = null;
+    /* A PLACE OF DEATH IS STATED ONLY WHERE THE FILE HAS ONE AND THE ATLAS CAN PLACE IT. Never the birth place or a residence in its stead. dpu: no place of death is drawn;
+       dpt: ...but the file names one, in these words */
+    const dr = p.liv ? null : ok(p.dpRaw), died = dr ? dr.name : null;
+    p.dp = died; p.dpu = !p.liv && !died; p.dpt = p.dpu ? words(p) : null;
+    /* my is the year a person MOVED to dp (never a marriage year), so there is none without dp; mye says it is an estimate. A residence that is not the recorded place of death
+       is carried as a route (birth, residence, death place if there is one) with my null; a stop's 4th value 1 means a record puts them there that year */
+    p.my = null; p.mye = false; p.route = null;
     if (!p.liv) {
-      const died = dr ? dr.name : null, res = [...p.resi].sort((a, b) => (a[0] === null) - (b[0] === null) || (a[0] || 0) - (b[0] || 0));
-      for (const [y, rp] of res) {
+      const res = [...p.resi].sort((a, b) => (a[0] === null) - (b[0] === null) || (a[0] || 0) - (b[0] || 0));
+      for (const [y, rp, circa] of res) {
         const r = ok(rp);
         if (r && r.name !== p.bp && y && y > p.by + 14) {
-          if (died && died !== r.name) {
-            const back = (res.find(([z, q]) => z && z > y && ok(q)?.name === died) || [null])[0];   // a later residence there, if one is dated
-            p.route = [[p.bp, null, 0], [r.name, y, 0, 1], [died, back, 0, back ? 1 : 0]];
-          } else { p.my = y; p.dp = r.name; }
+          if (died === r.name) { p.my = y; p.mye = !!circa; }
+          else {
+            p.route = [[p.bp, null, 0], [r.name, y, circa, 1 - circa]];       // an approximate residence date is "about", not "arrived by"
+            if (died) {
+              const back = res.find(([z, q]) => z && z > y && ok(q)?.name === died);      // a later residence there, if one is dated
+              p.route.push(back ? [died, back[0], back[2], 1 - back[2]] : [died, null, 0, 0]);
+            }
+          }
           break;
         }
       }
-      if (p.route === null && p.my === null && p.dp !== p.bp && p.dy && p.dy - p.by > 24) { p.my = p.by + Math.floor((p.dy - p.by) * .6); p.mye = true; }
-      if (p.dp === p.bp) p.my = null;
+      if (p.route === null && p.my === null && died && died !== p.bp && p.dy && p.dy - p.by > 24) { p.my = p.by + Math.floor((p.dy - p.by) * .6); p.mye = true; }
+      if (died === p.bp) p.my = null;
     }
   }
   /* THE GROUPS ARE COUNTED ON THE WHOLE FILE, BEFORE ANYONE IS DROPPED. Everyone with no year or no place is not drawn, and the links to them are cleared just below,
@@ -212,7 +239,7 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
     people.push({ id: i, sex: p.sex === 'f' ? 'f' : 'm', given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
       by: hide(p) ? Math.floor(p.by / 10) * 10 : p.by, hid: hide(p) ? 1 : 0, sk: sk(p.sur) || null, bp: p.bp, bpr: hide(p) ? null : p.bpRaw || null, dpr: hide(p) ? null : p.dpRaw || null, dy: hide(p) ? null : p.dy, dp: hide(p) ? null : p.dp, my: p.my, mye: p.mye,
       occ: hide(p) ? null : p.occ, father: p.father, mother: p.mother, spouse: p.spouseK, kids: p.kidsK, gi: p.gi, cg: p.cg, up: p.up, srcs: hide(p) ? [] : p.srcs,
-      bye: est.has(p.id) || (p.byApprox && !hide(p)), dye: dest.has(p.id), bpe: p.bpe, slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });
+      bye: bye(p) || hide(p), dye: dest.has(p.id), bpe: p.bpe, ...(p.dpu ? { dpu: true } : {}), ...(p.dpt && !hide(p) ? { dpt: p.dpt } : {}), ...(dya(p) && !hide(p) ? { dya: true } : {}), slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });
   }
   const tree = { meta: { title: 'Roots & Routes', sub: 'Your tree, drawn in this browser. Click anyone and every view follows.', living, generated: new Date().toISOString().slice(0, 10), source: 'your GEDCOM' },
     lines, focus, people, undrawn };

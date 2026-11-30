@@ -309,3 +309,16 @@ test("Compass keeps its filters behind one Filters button, with a count, Esc and
   assert.match(view, /el\.fcount\.textContent = String\(changed\)/, "the button says how many filters are changed");
   assert.match(cpcss, /\.cp-filters \{ position: absolute;/); assert.match(cpcss, /\.cp-filters\[hidden\] \{ display: none; \}/);
 });
+
+test("nobody is shown dying at a place the file does not give as their place of death", () => {
+  const tree = { people: [
+    { id: "stated", sex: "m", given: "Stated", sur: "Invented", by: 1800, dy: 1850, bp: "Alpha", dp: "Alpha" },
+    { id: "unstated", sex: "m", given: "Unstated", sur: "Invented", by: 1800, dy: 1850, bp: "Alpha", dp: null, dpu: true },
+    { id: "noyear", sex: "m", given: "Noyear", sur: "Invented", by: 1800, dy: 1850, dye: true, bp: "Alpha", dp: "Alpha" },
+  ] };
+  const atlas = { places: [{ n: "Alpha", lat: 45, lon: 15, cn: "HR" }] };
+  const ix = M.buildIndex([{ key: "you", name: "Invented", tree, atlas }], { now: 2026 });
+  const at = M.peopleAt(ix, 1848, M.DEFAULT_FILTER, null, 10), [here] = [...at.by.values()];
+  assert.deepEqual([here.n, here.died], [3, 1]);
+  assert.deepEqual(ix.persons.map(p => M.lifeYears(p)), ["1800–1850", "1800–1850", "1800–?"]);
+});

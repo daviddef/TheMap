@@ -625,8 +625,8 @@ test("a family that hangs off an Unknown placeholder is counted in its whole gro
   assert.equal(by.E1.cg, 2); assert.equal(by.E1.gi, by.E2.gi); assert.notEqual(by.E1.gi, by.M1.gi, "a family with no link to the rest is still its own, small group");
 });
 
-/* `my` is the year a person MOVED, often an estimate. It is never a marriage year, the estimate is marked, and a residence never replaces a recorded place of death. */
-test("a move year says whether it is estimated, and a residence never replaces a recorded place of death", async () => {
+/* `my` is the year a person MOVED, often an estimate. It is never a marriage year, the estimate is marked, and a residence is never the place of death. */
+test("a move year says whether it is estimated, and a residence is never the place of death", async () => {
   const { readPeople, prepare, buildTree } = await import(R + "js/model.js");
   const lines = ["0 HEAD", "1 CHAR UTF-8"];
   const indi = (id, born, died, resi = [], extra = []) => {
@@ -649,11 +649,48 @@ test("a move year says whether it is estimated, and a residence never replaces a
   const T = new Map(tree.people.map(p => [p.id, p]));
   const see = id => { const p = T.get(id); return [p.my, p.mye, p.dp, p.route || null]; };
   assert.deepEqual(see("EST"), [1892, true, "Delta", null]);
-  assert.deepEqual(see("RES"), [1885, false, "Beta", null]);
+  assert.deepEqual(see("RES"), [null, false, null, [["Alpha", null, 0], ["Beta", 1885, 0, 1]]]);
   assert.deepEqual(see("RTE"), [null, false, "Gamma", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Gamma", null, 0, 0]]]);
   assert.deepEqual(see("BACK"), [null, false, "Gamma", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Gamma", 1900, 0, 1]]]);
   assert.deepEqual(see("SAME"), [1880, false, "Beta", null]);
   assert.deepEqual(see("HOME"), [null, false, "Alpha", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Alpha", null, 0, 0]]]);
-  assert.deepEqual(see("LIVE"), [null, false, "Alpha", null], "a living person has no move and no route");
+  assert.deepEqual(see("LIVE"), [null, false, null, null], "a living person has no place of death, no move and no route");
   assert.ok(tree.people.every(p => !("married" in p)), "nothing claims a marriage year");
+});
+
+/* No place of death, and no exact year, that the file does not support: the five ways a death or a year goes unrecorded, and the living rule on top of them. */
+test("a place of death and an exact year are stated only when the file records them", async () => {
+  const { readPeople, prepare, buildTree, exactDate } = await import(R + "js/model.js");
+  const lines = ["0 HEAD", "1 CHAR UTF-8"];
+  const indi = (id, born, ...events) => {
+    lines.push(`0 @${id}@ INDI`, `1 NAME ${id} /Invented/`, "1 BIRT", `2 DATE ${born}`, "2 PLAC Alpha");
+    for (const [tag, date, place] of events) lines.push(`1 ${tag}`, ...(date ? [`2 DATE ${date}`] : []), ...(place ? [`2 PLAC ${place}`] : []));
+  };
+  indi("NOPLACE", "3 MAY 1850", ["DEAT", "7 JUN 1912"]);
+  indi("UNMAPPED", "1850", ["DEAT", "1920", "Nowhere Farm"]);
+  indi("UNKNOWN", "1850", ["DEAT", "1920", "unknown"]);
+  indi("BURIAL", "1850", ["BURI", "1920", "Delta"]);
+  indi("RESI", "1850", ["RESI", "1885", "Beta"], ["DEAT", "1930"]);
+  indi("ABOUT", "ABT 1850", ["DEAT", "BEF 1930", "Delta"]);
+  indi("NOYEAR", "1850", ["DEAT", null, "Delta"]);
+  indi("LIVE", "ABT 1990", ["RESI", "2015", "Beta"]);
+  lines.push("0 TRLR");
+  const { people: P } = readPeople(parseGedcom(enc(lines.join("\n") + "\n")));
+  const { est, dest } = prepare(P);
+  const resolve = raw => (raw === "Nowhere Farm" || raw === "unknown" ? null : raw ? { name: raw } : null);
+  const { tree } = buildTree(P, resolve, est, dest, { living: "show" });
+  const T = new Map(tree.people.map(p => [p.id, p]));
+  const see = id => { const p = T.get(id); return { dp: p.dp, dpu: !!p.dpu, dpt: p.dpt || null, bye: !!p.bye, dye: !!p.dye, dya: !!p.dya }; };
+  const none = { dp: null, dpu: true, dpt: null, bye: false, dye: false, dya: false };
+  assert.deepEqual(see("NOPLACE"), none, "no recorded place of death is never the birthplace");
+  assert.deepEqual(see("UNMAPPED"), { ...none, dpt: "Nowhere Farm" }, "a place on no map is kept in the record's words and not drawn");
+  assert.deepEqual(see("UNKNOWN"), none, "'unknown' says nothing");
+  assert.deepEqual(see("BURIAL"), { ...none, dya: true }, "a burial place is not a place of death, and its year is not the year of death for certain");
+  assert.deepEqual(see("RESI"), none);
+  assert.deepEqual(T.get("RESI").route, [["Alpha", null, 0], ["Beta", 1885, 0, 1]], "a residence stays a residence");
+  assert.deepEqual(see("ABOUT"), { dp: "Delta", dpu: false, dpt: null, bye: true, dye: false, dya: true });
+  assert.equal(see("NOYEAR").dye, true); assert.equal(see("NOYEAR").dp, "Delta");
+  assert.deepEqual(["dpt", "dya", "route"].map(k => T.get("LIVE")[k] || null), [null, null, null], "a living person carries none of it");
+  assert.equal(T.get("LIVE").dp, null);
+  assert.deepEqual(["3 MAY 1850", "MAY 1850", "1850", "ABT 1850", "BEF 1930", "BET 1850 AND 1860", "1850/51", ""].map(exactDate), [true, true, true, false, false, false, true, false], "a dual date (1850/51) is one year");
 });

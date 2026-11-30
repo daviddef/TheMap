@@ -128,9 +128,9 @@ export function makeEnricher(env) {
   const rel = id => (id && P.get(id) ? shown(P.get(id)) : '');
   function lifeLines(p) {
     const bits = [], miss = [], b = p.by !== null && p.by !== undefined;
-    bits.push(b ? 'born ' + (env.est.has(p.id) ? 'about ' : p.byApprox ? 'about ' : '') + p.by + (env.est.has(p.id) ? ' (estimated from relatives)' : '') + (p.bpRaw ? ' at ' + p.bpRaw : '') : 'no birth year' + (p.bpRaw ? ' (born at ' + p.bpRaw + ')' : ''));
+    bits.push(b ? 'born ' + (env.est.has(p.id) || p.bya || p.byApprox ? 'about ' : '') + p.by + (env.est.has(p.id) ? ' (estimated from relatives)' : '') + (p.bpRaw ? ' at ' + p.bpRaw : '') : 'no birth year' + (p.bpRaw ? ' (born at ' + p.bpRaw + ')' : ''));
     if (!b) miss.push('a birth year'); if (!p.bpRaw) miss.push('a birth place');
-    if (p.dy !== null && p.dy !== undefined && !(env.dest && env.dest.has(p.id))) bits.push('died ' + p.dy + (p.dpRaw ? ' at ' + p.dpRaw : '')); else if (!p.liv) miss.push('a death year');
+    if (p.dy !== null && p.dy !== undefined && !(env.dest && env.dest.has(p.id))) bits.push('died ' + (p.dya ? 'about ' : '') + p.dy + (p.dpRaw ? ' at ' + p.dpRaw : '')); else if (!p.liv) miss.push('a death year');
     const par = [p.father && 'father ' + rel(p.father), p.mother && 'mother ' + rel(p.mother)].filter(Boolean);
     if (par.length) bits.push(par.join(', ')); else miss.push('parents');
     const sp = (p.spouse || []).map(rel).filter(Boolean); if (sp.length) bits.push('spouse ' + list(sp, 3)); else miss.push('a spouse');

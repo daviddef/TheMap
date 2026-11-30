@@ -3,7 +3,7 @@
    Nothing here sends the GEDCOM, or anything derived from it, anywhere. */
 import { parseGedcom } from './gedcom.js';
 import * as model from './model.js';
-import { readPeople, prepare, buildTree } from './model.js';
+import { readPeople, prepare, buildTree, exactDate } from './model.js';
 import { BUILD } from './build.js';
 import { Gazetteer, resolveAll, REAL, COARSE, REVIEW, addCountryNames, parseParts, isoOfCountry } from './resolver.js';
 import { buildExport, logText } from './export.js';
@@ -37,7 +37,7 @@ export class Session {
     this.parsed = parseGedcom(bytes); tick('parse', t0);
     t0 = now(); this.progress('Finding people and places');
     const { people, mentions } = readPeople(this.parsed); this.P = people; this.mentions = mentions;
-    this.snap = new Map([...people].map(([id, p]) => [id, { by: p.by, byApprox: p.byApprox, dy: p.dy, deathKnown: p.deathKnown, srcs: p.srcs.slice() }]));
+    this.snap = new Map([...people].map(([id, p]) => [id, { by: p.by, byApprox: p.byApprox, bya: p.bya, dy: p.dy, dya: p.dya, deathKnown: p.deathKnown, srcs: p.srcs.slice() }]));
     const y = prepare(people); this.est = y.est; this.dest = y.dest; tick('model', t0);
     this.mh = detectMyHeritage(this.parsed);         // which MyHeritage tree the file is, so its link is remembered per tree
     this.anc = detectAncestry(this.parsed);           // an Ancestry export carries its tree number in the header, and each person's Ancestry number is the record number
@@ -85,7 +85,7 @@ export class Session {
     const people = t0.people.map(p => {
       if (p.living) return { ...p };
       const bp = nameOf(p.bp);
-      return { ...p, bp: bp || p.bp, dp: nameOf(p.dp) || p.dp, bpe: false, unplaced: !bp || undefined,
+      return { ...p, bp: bp || p.bp, dp: nameOf(p.dp) || p.dp, bpe: !!p.bpe, unplaced: !bp || undefined,
         route: p.route.map(s => [nameOf(s[0]) || s[0], ...s.slice(1)]), sk: null };
     });
     const used = new Set(); for (const p of people) { if (p.living) continue; if (p.bp) used.add(p.bp); if (p.dp) used.add(p.dp); for (const s of p.route) used.add(s[0]); }
@@ -134,10 +134,10 @@ export class Session {
   shown(p) { return p.liv && this.liveMode !== 'show' ? 'Living person' : ((p.given + ' ' + p.sur).trim() || p.id); }
   /* Put every person back as the file states them, apply the user's date edits, re-estimate. Cheap enough to run after each edit. */
   refresh() {
-    for (const [id, p] of this.P) { const s = this.snap.get(id); p.by = s.by; p.byApprox = s.byApprox; p.dy = s.dy; p.deathKnown = s.deathKnown; p.srcs = s.srcs.slice(); }
+    for (const [id, p] of this.P) { const s = this.snap.get(id); p.by = s.by; p.byApprox = s.byApprox; p.bya = s.bya; p.dy = s.dy; p.dya = s.dya; p.deathKnown = s.deathKnown; p.srcs = s.srcs.slice(); }
     for (const e of this.overlay.edits) {
       const p = this.P.get(e.who); if (!p) continue;
-      if (e.op === 'date') { const y = yearOf(e.value); if (!y) continue; if (e.field === 'birth') { p.by = y.y; p.byApprox = y.approx; } else { p.dy = y.y; p.deathKnown = true; } }
+      if (e.op === 'date') { const y = yearOf(e.value); if (!y) continue; if (e.field === 'birth') { p.by = y.y; p.byApprox = y.approx; p.bya = !exactDate(e.value); } else { p.dy = y.y; p.dya = !exactDate(e.value); p.deathKnown = true; } }
       else if (e.op === 'source') p.srcs.push(e.url ? { t: e.title.slice(0, 140), u: e.url } : { t: e.title.slice(0, 140) });
     }
     const y = prepare(this.P); this.est = y.est; this.dest = y.dest;

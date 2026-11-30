@@ -86,7 +86,7 @@ export class Session {
       if (p.living) return { ...p };
       const bp = nameOf(p.bp);
       return { ...p, bp: bp || p.bp, dp: nameOf(p.dp) || p.dp, bpe: false, unplaced: !bp || undefined,
-        route: p.route.map(s => [nameOf(s[0]) || s[0], s[1], s[2]]), sk: null };
+        route: p.route.map(s => [nameOf(s[0]) || s[0], ...s.slice(1)]), sk: null };
     });
     const used = new Set(); for (const p of people) { if (p.living) continue; if (p.bp) used.add(p.bp); if (p.dp) used.add(p.dp); for (const s of p.route) used.add(s[0]); }
     const keep = new Map([...targets].filter(([, tg]) => used.has(tg.n)));
@@ -113,7 +113,7 @@ export class Session {
     const placeFor = raw => { const id = of.get(raw); return id ? { name: targets.get(id).n } : null; };
     const { tree, report } = buildTree(this.P, placeFor, this.est, this.dest, { living, families: this.families });
     T.tree = Math.round(now() - t0);
-    const used = new Set(); for (const p of tree.people) { if (p.bp) used.add(p.bp); if (p.dp) used.add(p.dp); }
+    const used = new Set(); for (const p of tree.people) { if (p.bp) used.add(p.bp); if (p.dp) used.add(p.dp); for (const s of p.route || []) used.add(s[0]); }
     const keep = new Map([...targets].filter(([, t]) => used.has(t.n)));
     tellMap(this.progress, keep.size); tellMoves(this.progress, tree.people);
     t0 = now(); this.progress('Drawing flags and regimes');

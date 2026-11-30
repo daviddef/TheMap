@@ -11,6 +11,9 @@ read/unread progress. «How far David has got» is a fact about David. This map
 colours by what a stranger can actually open, which is a fact about the world.
 
     python3 scripts/import-defranceski.py [--src PATH] [--out data/places.json]
+
+It refuses to write over a file that holds a place the import does not. To see
+what the snapshot gives, name a new file with --out.
 """
 import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -186,6 +189,17 @@ def main():
     import fs_book_places   # data/fs-book-places.json: after the fixes, so a place added there can take its books
     fs_book_places.reshelve(places, fs_book_places.load())
 
+    # NEVER DROP A PLACE. This writes the whole file, and data/places.json now holds thousands of places this
+    # snapshot does not (on 28 November 2026 it would have written 1,247 over 7,368). Asked before the district
+    # gate, so that nobody pins a dozen places only to be refused afterwards. There is no override.
+    if os.path.exists(a.out):
+        have = {p["id"] for p in json.load(open(a.out, encoding="utf-8"))["places"]}
+        lost = sorted(have - {p["id"] for p in places})
+        if lost:
+            sys.exit(f"this import would drop {len(lost):,} of the {len(have):,} places in {a.out} — nothing written.\n"
+                     f"For example: {', '.join(lost[:8])}\n"
+                     "To see what the snapshot gives, name a new file with --out.")
+
     # PINS FIRST, THEN THE DISTRICT. The archive's resolver drops the bracket
     # from «Opatovac (Vukovar)» before it looks the name up, so its point can be
     # any Opatovac. A human's pin wins; anything still far from its own district
@@ -213,7 +227,7 @@ def main():
         "imported": "2026-09-16",
         "places": places,
     }
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump(out, open(a.out, "w"), ensure_ascii=False, indent=1)
 
     inreg = sum(1 for p in places if p.get("region"))

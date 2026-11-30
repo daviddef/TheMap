@@ -624,3 +624,36 @@ test("a family that hangs off an Unknown placeholder is counted in its whole gro
   assert.equal(by.C1.up, 1, "a parent is in the file but not drawn"); assert.equal(by.D1.up, 0, "the grandchild's parent is drawn"); assert.equal(by.M1.up, 0);
   assert.equal(by.E1.cg, 2); assert.equal(by.E1.gi, by.E2.gi); assert.notEqual(by.E1.gi, by.M1.gi, "a family with no link to the rest is still its own, small group");
 });
+
+/* `my` is the year a person MOVED, often an estimate. It is never a marriage year, the estimate is marked, and a residence never replaces a recorded place of death. */
+test("a move year says whether it is estimated, and a residence never replaces a recorded place of death", async () => {
+  const { readPeople, prepare, buildTree } = await import(R + "js/model.js");
+  const lines = ["0 HEAD", "1 CHAR UTF-8"];
+  const indi = (id, born, died, resi = [], extra = []) => {
+    lines.push(`0 @${id}@ INDI`, `1 NAME ${id} /Invented/`, "1 SEX M", "1 BIRT", `2 DATE ${born[0]}`, `2 PLAC ${born[1]}`);
+    for (const [y, p] of resi) lines.push("1 RESI", ...(y ? [`2 DATE ${y}`] : []), `2 PLAC ${p}`);
+    if (died) lines.push("1 DEAT", `2 DATE ${died[0]}`, ...(died[1] ? [`2 PLAC ${died[1]}`] : []));
+    lines.push(...extra);
+  };
+  indi("EST", [1850, "Alpha"], [1920, "Delta"]);                                        // born one place, died another, no residence
+  indi("RES", [1860, "Alpha"], [1930], [[1885, "Beta"]]);                               // a residence, no recorded death place
+  indi("RTE", [1855, "Alpha"], [1925, "Gamma"], [[1880, "Beta"]]);                      // a residence and a different death place
+  indi("BACK", [1855, "Alpha"], [1925, "Gamma"], [[1880, "Beta"], [1900, "Gamma"]]);    // ... and a later, dated residence at the death place
+  indi("SAME", [1855, "Alpha"], [1925, "Beta"], [[1880, "Beta"]]);                      // the residence is the death place
+  indi("HOME", [1855, "Alpha"], [1925, "Alpha"], [[1880, "Beta"]]);                     // went away and died where born
+  indi("LIVE", [1990, "Alpha"], null, [[2015, "Beta"]]);
+  lines.push("0 TRLR");
+  const { people: P } = readPeople(parseGedcom(enc(lines.join("\n") + "\n")));
+  const { est, dest } = prepare(P);
+  const { tree } = buildTree(P, raw => ({ name: raw }), est, dest, { living: "show" });
+  const T = new Map(tree.people.map(p => [p.id, p]));
+  const see = id => { const p = T.get(id); return [p.my, p.mye, p.dp, p.route || null]; };
+  assert.deepEqual(see("EST"), [1892, true, "Delta", null]);
+  assert.deepEqual(see("RES"), [1885, false, "Beta", null]);
+  assert.deepEqual(see("RTE"), [null, false, "Gamma", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Gamma", null, 0, 0]]]);
+  assert.deepEqual(see("BACK"), [null, false, "Gamma", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Gamma", 1900, 0, 1]]]);
+  assert.deepEqual(see("SAME"), [1880, false, "Beta", null]);
+  assert.deepEqual(see("HOME"), [null, false, "Alpha", [["Alpha", null, 0], ["Beta", 1880, 0, 1], ["Alpha", null, 0, 0]]]);
+  assert.deepEqual(see("LIVE"), [null, false, "Alpha", null], "a living person has no move and no route");
+  assert.ok(tree.people.every(p => !("married" in p)), "nothing claims a marriage year");
+});

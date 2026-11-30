@@ -75,8 +75,9 @@ export function readTreeJson(text) {
       father: idOf(r.father) || null, mother: idOf(r.mother) || null,
       spouse: Array.isArray(r.spouse) ? [...new Set(r.spouse.map(idOf).filter(Boolean))].slice(0, 40) : [],
       kids: Array.isArray(r.kids) ? [...new Set(r.kids.map(idOf).filter(Boolean))].slice(0, 80) : [],
-      occ: str(r.occ, 120) || null, my: yr(r.my), mye: bool(r.mye),
-      route: Array.isArray(r.route) ? r.route.filter(s => Array.isArray(s) && str(s[0], 200)).slice(0, 40).map(s => [str(s[0], 200), yr(s[1]), s[2] ? 1 : 0]) : [],
+      occ: str(r.occ, 120) || null, my: yr(r.my),   /* the year they MOVED, never a marriage year */
+      ...(r.mye == null ? {} : { mye: r.mye === true || r.mye === 1 }),   /* left out when the file does not say: not the same as "recorded" */
+      route: Array.isArray(r.route) ? r.route.filter(s => Array.isArray(s) && str(s[0], 200)).slice(0, 40).map(s => [str(s[0], 200), yr(s[1]), s[2] ? 1 : 0, ...(s[3] && yr(s[1]) != null ? [1] : [])]) : [],
       page: pagePath(r.page), cx: Number.isInteger(r.cx) && r.cx > 0 && r.cx < 10000 ? r.cx : 0,
       srcs: Array.isArray(r.srcs) ? r.srcs.filter(s => s && typeof s === 'object' && str(s.t, 140)).slice(0, 20).map(s => ({ t: str(s.t, 140), u: /^https:\/\//i.test(String(s.u || '')) ? String(s.u).slice(0, 500) : '' })) : [],
       surAlso: Array.isArray(r.surAlso) ? r.surAlso.map(s => str(s, 120)).filter(Boolean).slice(0, 10) : [],

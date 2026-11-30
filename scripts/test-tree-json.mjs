@@ -76,6 +76,13 @@ const FAMILY = {
   eq(siteOf('https://user:pw@evil.example'), '', 'credentials in a site are refused');
   eq(siteOf('https://ok.example.org/path'), 'ok.example.org', 'a path is cut to the host');
 
+  /* the move year: whether it is estimated survives as the file says it, and a file that says nothing is not read as "recorded"; a route stop keeps its 4th value */
+  const mv = readTreeJson(JSON.stringify({ people: [
+    { id: 'e', by: 1850, dy: 1920, my: 1892, mye: true }, { id: 'o', by: 1850, dy: 1920, my: 1892, mye: 1 }, { id: 'r', by: 1850, dy: 1920, my: 1880, mye: false }, { id: 'z', by: 1850, dy: 1920, my: 1880, mye: 0 },
+    { id: 'u', by: 1850, dy: 1920, my: 1880 }, { id: 's', by: 1850, dy: 1920, route: [['A', null, 0], ['B', 1880, 0, 1], ['C', null, 0, 0], ['D', null, 0, 1]] }] })).tree.people;
+  eq(mv.slice(0, 5).map(p => p.mye), [true, true, false, false, undefined], 'mye: true, 1, false, 0, absent');
+  eq(mv[5].route, [['A', null, 0], ['B', 1880, 0, 1], ['C', null, 0], ['D', null, 0]], 'a dated stop keeps "recorded there"; an undated one cannot claim it');
+
   eq([...placeMentions(r.tree).keys()].sort(), ['Brisbane, Australia', 'Kastav, Croatia', 'Rijeka, Croatia'], 'places are read from the dead only, birth, death and route');
 }
 

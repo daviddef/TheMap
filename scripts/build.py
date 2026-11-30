@@ -15,6 +15,7 @@ actually clicks. Worldwide, the index grows linearly and the panel never does.
 import collections, datetime, glob, hashlib, json, math, os, re, shutil, sys, unicodedata
 import record_kinds  # one classifier, shared with the other scripts
 import fs_book_places  # which place a book belongs on, where its pages settled it
+import volume_merge  # one book, one row, across the two FamilySearch walks
 KIND_BIT = record_kinds.BIT
 
 import os as _os
@@ -930,24 +931,12 @@ def main():
                          if _r.get("col") == _ph["collection"] and len(_bits) > 1 else None)
                 _by_home.setdefault(_home["place"] if _home else _pid, []).append(_r)
         world["byPlace"] = _by_home
-        # DEDUPE ON THE BOOK, NOT ON ITS IDENTIFIER. The two walks number
-        # waypoints differently — the browser walk has "9R2S-T3N", the API
-        # has "32P4-MNG:1051984701,1051984702" — so comparing those never
-        # matched and every Croatian book shipped twice, once per walk. The
-        # titles are byte-identical ("Births (Rođeni) 1834-1846"), so the
-        # title and its years are what actually identify the book.
-        def _bookkey(r):
-            _t = re.sub(r"\s+", " ", (r.get("t") or "")).strip().lower()
-            return (_t, r.get("from"), r.get("to"))
+        # DEDUPE ON THE BOOK. The two walks number waypoints differently — the
+        # browser walk has "9R2S-T3N", the API "9R2S-T3N:391644801,…" — and the
+        # part before the colon is the book. The walked row is kept, with the
+        # widest years of the two: see scripts/volume_merge.py.
         for _pid, _rows in world["byPlace"].items():
-            _existing = vol_by_place.get(_pid, [])
-            _have = {r.get("waypoint") for r in _existing if r.get("waypoint")}
-            _have_book = {_bookkey(r) for r in _existing}
-            for _r in _rows:
-                if _r.get("wp") and _r["wp"] in _have:
-                    continue
-                if _bookkey(_r) in _have_book:
-                    continue
+            for _r in volume_merge.unseen(vol_by_place.get(_pid, []), _rows):
                 vol_by_place.setdefault(_pid, []).append({
                     "t": _r["t"], "from": _r.get("from"), "to": _r.get("to"),
                     # Derived, not stored: the matcher stopped writing a

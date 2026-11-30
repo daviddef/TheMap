@@ -605,6 +605,36 @@ def place_ids_valid(places):
     print(f"place ids: {len(ids)} places carry a Wikidata item and a GeoNames id ({twice} items shared by two filings)")
 
 
+def walked_alias_gate(places):
+    """A walked book is not on a place that holds its shelf place's name only as another name.
+
+    The walk's importer once gave a parish to whichever row came first, own name
+    or other name: «Drniš» went to Baljke (Drniš), which lists «Drnis», while the
+    shelf and the harvest put the same books on Drniš. 39 books showed on both.
+    """
+    import district_names as dn
+    walked = json.load(open("data/fs-volumes.json", encoding="utf-8"))["byPlace"]
+    byid = {p["id"]: p for p in places}
+    shelf = {}
+    for p in places:
+        for wp in dn.shelf_waypoints(p):
+            shelf.setdefault(wp, set()).add(p["id"])
+    for pid, rows in walked.items():
+        p = byid.get(pid)
+        if not p:
+            continue
+        other = {dn.fold(n.get("n", "")) for n in p.get("names", [])} - {dn.fold(p["name"])}
+        for r in rows:
+            wp = (r.get("waypoint") or "").split(":")[0]
+            on = shelf.get(wp, set())
+            if pid in on:
+                continue
+            for q in sorted(on):
+                if dn.fold(byid[q]["name"]) in other:
+                    err(f"fs-volumes.json: book {wp} is walked on {pid}, which only lists «{byid[q]['name']}» as another "
+                        f"name; the shelf has it on {q}. Move it (scripts/import-fs-catalogue.py)")
+
+
 def book_pins_valid(places):
     """data/fs-book-places.json: a book its pages have placed must be on that place and no other.
 
@@ -2195,6 +2225,7 @@ def main():
     access_colours_agree()
     place_evidence(places, OVR, PIN)
     district_gate(places)
+    walked_alias_gate(places)
     place_ids_valid(places)
     book_pins_valid(places)
 

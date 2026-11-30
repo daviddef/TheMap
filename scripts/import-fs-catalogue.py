@@ -91,12 +91,17 @@ def main():
     parishes, books = cat["p"], cat["b"]
 
     doc = json.load(open("data/places.json"))
+    hr = [p for p in doc["places"] if p.get("country") == "HR"]
     by_fold = collections.defaultdict(list)
-    for p in doc["places"]:
-        if p.get("country") == "HR":
-            by_fold[fold(p["name"])].append(p)
-            for n in p.get("names", []):
-                by_fold[fold(n.get("n", ""))].append(p)
+    # EVERY PLACE'S OWN NAME BEFORE ANY PLACE'S OTHER NAME. In one pass the
+    # first row in the file won, so «Drniš» went to Baljke (Drniš), which lists
+    # «Drnis» among its other names, and «Sesvete» to Požeške Sesvete: 39 books
+    # on a second place beside the harvest's correct one.
+    for p in hr:
+        by_fold[fold(p["name"])].append(p)
+    for p in hr:
+        for n in p.get("names", []):
+            by_fold[fold(n.get("n", ""))].append(p)
 
     districts = dn.Districts(doc["places"])
     refused = []  # a bare name found only far from the district in the bracket

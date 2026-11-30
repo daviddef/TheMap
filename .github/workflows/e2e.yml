@@ -8,18 +8,24 @@ name: The first thirty seconds
 #
 # IT RUNS AGAINST THE LIVE SITE, NOT A REBUILD. Two reasons, and the first is
 # not the obvious one. Rebuilding here would cost forty minutes to test a
-# copy of what was already built and deployed thirty seconds earlier — but
-# more than that, what a reader gets is the thing on GitHub Pages, served
-# from that CDN, and that is the only artefact whose behaviour is worth an
+# copy of what was already built and published a minute earlier — but
+# more than that, what a reader gets is recordatlas.org, served from R2 by the
+# Worker, and that is the only artefact whose behaviour is worth an
 # assertion. Every fault these specs encode was found by a person looking at
 # the live site.
 #
-# So it waits for the deploy to finish, waits for Pages to actually serve the
-# new commit, and then drives it.
+# So it waits for the production publish to finish, and drives it only if that
+# run uploaded something.
+#
+# THE TRIGGER NAMES A WORKFLOW BY ITS TITLE. It went on naming the GitHub Pages
+# deploy after production moved to R2 (10 November), so after 22 November nothing
+# set these off but the Tuesday timer. If deploy-r2.yml is renamed, rename it here
+# too: site/test/workflows.test.js fails when the two disagree.
 on:
   workflow_run:
-    workflows: ["Build and deploy Record Atlas"]
+    workflows: ["Build and publish to R2 (sliced)"]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: "23 7 * * 2"     # Tuesday, in case a dependency rots under us
@@ -27,12 +33,38 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read      # to ask whether the publish run uploaded anything
+
+# Publishes come many a day. Only the newest one is worth driving.
+concurrency:
+  group: e2e
+  cancel-in-progress: true
 
 jobs:
+  # A run that failed, a dry run, and a run whose files needed no publishing all leave the site as it was: testing it again proves nothing.
+  # «Succeeded» does not mean «published», so the question asked is whether a job that uploads actually ran.
+  published:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && !startsWith(github.event.workflow_run.display_title, 'DRY RUN'))
+    outputs:
+      yes: ${{ steps.ask.outputs.yes }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -z "$RUN" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          n=$(gh api --paginate "repos/${{ github.repository }}/actions/runs/$RUN/jobs?per_page=100" \
+                --jq '.jobs[] | select((.name == "static-only" or (.name | startswith("slice"))) and .conclusion == "success") | .name' | wc -l)
+          echo "jobs that uploaded: $n"
+          if [ "$n" -gt 0 ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "yes=false" >> "$GITHUB_OUTPUT"; fi
+
   drive:
-    # A deploy that failed has nothing new to test; the site is still the
-    # previous commit and testing it again proves nothing.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: published
+    if: needs.published.outputs.yes == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,9 +79,7 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: site
 
-      # PAGES SERVES A MOMENT AFTER THE WORKFLOW GOES GREEN. Driving it too
-      # early tests the previous deploy and calls it this one, which is the
-      # kind of pass that is worse than a failure.
+      # A site that is not answering at all gets said as that, not as two dozen failed tests.
       - name: Wait for the site to answer
         run: |
           for i in $(seq 1 30); do

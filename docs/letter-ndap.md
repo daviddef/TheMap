@@ -116,7 +116,6 @@ written carefully, and carefully is not the same as natively.
 > Z wyrazami szacunku,
 >
 > David Defranceski
-> david.defranceski@gmail.com
 > https://recordatlas.org/
 
 ## The same letter, in English
@@ -175,7 +174,6 @@ written carefully, and carefully is not the same as natively.
 > With thanks for your time,
 >
 > David Defranceski
-> david.defranceski@gmail.com
 > https://recordatlas.org/
 
 ## When a reply comes

@@ -47,14 +47,11 @@ def save(cat, path=None):
         p["names"].sort(key=lambda n: (n.get("from") if n.get("from") is not None else -9999, sv.form_key(n["name"])))
     cat["built"] = datetime.date.today().isoformat()
     cat["counts"] = {"places": len(cat["places"]), "names": sum(len(p["names"]) for p in cat["places"])}
-    tmp = (path or CAT) + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(json.dumps(cat, ensure_ascii=False, indent=1) + "\n")
-    os.replace(tmp, path or CAT)
+    sv.write_whole(path or CAT, json.dumps(cat, ensure_ascii=False, indent=1) + "\n")
 
 
-def atlas_places():
-    with open(os.path.join(ROOT, "data", "places.json"), encoding="utf-8") as fh:
+def atlas_places(root=ROOT):
+    with open(os.path.join(root, "data", "places.json"), encoding="utf-8") as fh:
         return {p["id"]: p for p in json.load(fh)["places"]}
 
 
@@ -167,6 +164,11 @@ def cmd_cover(a):
 
 
 def cmd_add(a):
+    with sv.locked(CAT):   # from the read to the write: see sv.locked
+        _add(a)
+
+
+def _add(a):
     cat = load()
     places = atlas_places()
     p = next((x for x in cat["places"] if x["id"] == a.place), None)
@@ -231,26 +233,29 @@ def cmd_publish(a):
         clone = os.path.join(tmp, "clone")
         sv.sh(["git", "clone", "--quiet", "--depth", "1", sv.REPO_URL, clone])
         op = os.path.join(clone, CAT_REL)
-        origin = load(op) if os.path.exists(op) else {"note": local["note"], "licence": local["licence"], "statuses": local.get("statuses"), "kinds": local.get("kinds"), "places": []}
-        merged = merge(origin, local)
-        errs = validate(merged, atlas_places())
-        if errs:
-            sys.exit("the merged catalogue does not pass:\n  " + "\n  ".join(errs[:10]))
-        save(merged, op)
-        if sv.sh(["git", "diff", "--quiet", "--", CAT_REL], cwd=clone, check=False).returncode == 0 and os.path.exists(op) and sv.sh(["git", "ls-files", "--", CAT_REL], cwd=clone).stdout.strip():
-            print("nothing to publish."); return
-        if a.dry_run:
-            print("--dry-run: nothing pushed."); return
-        sv.sh(["git", "add", CAT_REL], cwd=clone)
-        sv.sh(["git", "commit", "--quiet", "-m", f"Place names by date: {sum(len(p['names']) for p in merged['places'])} names for {len(merged['places'])} places\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"], cwd=clone)
-        for _ in range(4):
-            p = sv.sh(["git", "push", "--quiet", "origin", "HEAD:main"], cwd=clone, check=False)
-            if p.returncode == 0:
-                break
-            sv.sh(["git", "pull", "--quiet", "--rebase"], cwd=clone)
+
+        def prepare():
+            origin = load(op) if os.path.exists(op) else {"note": local["note"], "licence": local["licence"], "statuses": local.get("statuses"), "kinds": local.get("kinds"), "places": []}
+            merged = merge(origin, local)
+            errs = validate(merged, atlas_places(clone))   # against the places on main, which is what the build reads
+            if errs:
+                sys.exit("not published: the merged catalogue does not pass:\n  " + "\n  ".join(errs[:10]))
+            save(merged, op)
+            n, m = sum(len(p["names"]) for p in merged["places"]), len(merged["places"])
+            return merged, f"Place names by date: {n} names for {m} places\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>", f"origin: {n} names for {m} places after the merge"
+
+        merged, state = sv.push_checked(clone, CAT_REL, prepare, a.dry_run)
+    if state == "nothing":
+        print("nothing to publish."); return
+    if state == "dry-run":
+        print("--dry-run: nothing pushed."); return
+    with sv.locked(CAT):
+        back = merge(load(), merged)
+        errs = validate(back, atlas_places())
+        if errs:   # a place main knows and this checkout does not: say so, do not write what `check` here would refuse
+            print("the local catalogue was left as it was; merged with main it does not pass here:\n  " + "\n  ".join(errs[:8]))
         else:
-            sys.exit("could not push:\n" + p.stderr)
-    save(merge(load(), merged))
+            save(back)
     print("published to main. It is on the map after the next deploy, not before.")
 
 

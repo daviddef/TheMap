@@ -50,7 +50,7 @@ who. The same rule harvest-archive-surnames.py keeps.
     python3 scripts/surname_variants.py check
     python3 scripts/surname_variants.py publish           # fresh clone; ONLY the catalogue
 """
-import argparse, datetime, gzip, json, os, re, subprocess, sys, tempfile, unicodedata
+import argparse, contextlib, datetime, fcntl, gzip, json, os, re, stat, subprocess, sys, tempfile, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # One tool, two catalogues. `scripts/given_name_variants.py` sets NAME_CATALOGUE=given and calls this file's main(): the
@@ -100,20 +100,29 @@ PARTICLES = ["della", "del", "de", "di", "da", "van", "von", "du", "le", "la", "
 
 # ---------------------------------------------------------------- the rule
 
+# Typography between the letters: spaces, the apostrophes and the dashes a web page or a PDF puts in a copied name. The
+# primes (U+02B9, U+2032) are NOT here: a transliteration writes the Slavonic soft sign with them, so they are letters.
+# The JavaScript copies spell out the same class; site/test/name-keys.test.js holds them all to the same answers.
+APOSTROPHES = r"'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07"
+DASHES = r"\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d\-"
+SEPARATORS = re.compile(r"[\s\ufeff" + APOSTROPHES + DASHES + r"]+")
+APOSTROPHE = re.compile("[" + APOSTROPHES + "]")
+# Letters an index writes with plain ones, and which Unicode does not decompose.
+PLAIN_LETTERS = str.maketrans({"đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i"})
+
+
 def search_key(s):
     """What an index treats as one: lower case, accents gone, separators gone."""
-    s = (s or "").translate(str.maketrans({"đ": "d", "ł": "l", "ø": "o", "ß": "ss",
-                                           "æ": "ae", "œ": "oe"}))
-    s = unicodedata.normalize("NFKD", s)
-    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    s = unicodedata.normalize("NFKD", s or "")
+    # lower case BEFORE the letter table, which holds only small letters: Đ, Ł and Ø were being thrown away
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower().translate(PLAIN_LETTERS)
     return re.sub(r"[^a-z0-9]", "", s)
 
 
 def form_key(s):
     """What makes two forms THE SAME FORM here: case, spaces, hyphens and
     apostrophes only. Accents stay: Lereña and Lerena are different spellings."""
-    s = unicodedata.normalize("NFC", s or "").lower()
-    return re.sub(r"[\s'’\-]+", "", s)
+    return SEPARATORS.sub("", unicodedata.normalize("NFC", s or "").lower())
 
 
 fold_key = search_key
@@ -127,10 +136,10 @@ def typography_forms(form):
     plain = "".join(c for c in plain if not unicodedata.combining(c))
     if plain != form:
         out.append(plain)
-    bare = re.sub(r"[\s'’\-]+", "", plain)
+    bare = SEPARATORS.sub("", plain)
     if bare != plain:
         out.append(bare)
-    base = re.sub(r"[\s'’\-]+", "", plain)
+    base = bare
     low = base.lower()
     for p in PARTICLES:
         if low.startswith(p) and len(low) - len(p) >= 5:
@@ -138,8 +147,8 @@ def typography_forms(form):
             out += [p.capitalize() + rest.capitalize(), p.capitalize() + " " + rest.capitalize(),
                     p + " " + rest.capitalize(), p.capitalize() + rest[0].upper() + rest[1:]]
             break
-    if "'" in form or "’" in form:
-        out += [re.sub(r"'", "’", form), re.sub(r"['’]\s*", "", form)]
+    if APOSTROPHE.search(form):
+        out += [APOSTROPHE.sub("'", form), APOSTROPHE.sub("’", form), re.sub("[" + APOSTROPHES + r"]\s*", "", form)]
     seen, res = set(), []
     for x in out:
         if x not in seen:
@@ -204,6 +213,38 @@ def load(path=None):
         return json.load(fh)
 
 
+@contextlib.contextmanager
+def locked(path):
+    """ONE WRITER AT A TIME. Hold this from before the catalogue is read until after it is written: two sessions that
+    each read, added and saved used to keep only the later one's form, and both were told theirs was written. The lock
+    is on the catalogue's folder, so no lock file is left behind. It is not re-entrant: never take it twice."""
+    fd = os.open(os.path.dirname(os.path.abspath(path)), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)   # closing releases it, also when the process is killed
+
+
+def write_whole(path, text):
+    """Replace a file in one step, through a temporary file no other writer shares, so a reader sees the old file or the
+    new one and never a mixture."""
+    try:
+        mode = stat.S_IMODE(os.stat(path).st_mode)
+    except FileNotFoundError:
+        mode = 0o644
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix="." + os.path.basename(path) + ".",
+                               suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
 def save(cat, path=None):
     path = path or CAT
     cat["families"].sort(key=lambda f: fold_key(f["name"]))
@@ -214,10 +255,7 @@ def save(cat, path=None):
             f["slips"].sort(key=lambda m: fold_key(m["form"]))
     cat["built"] = datetime.date.today().isoformat()
     cat["counts"] = counts(cat)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        fh.write(json.dumps(cat, ensure_ascii=False, indent=1) + "\n")
-    os.replace(tmp, path)
+    write_whole(path, json.dumps(cat, ensure_ascii=False, indent=1) + "\n")
 
 
 def counts(cat):
@@ -264,6 +302,9 @@ def family_by_id(cat, fid):
 
 
 # ----------------------------------------------------------------- the gate
+
+# A given-name catalogue holds a form, its language and the kind of record it was met on, never a person.
+PERSON = re.compile(r"\b(born|b\.|died|d\.)\s*(on\s*)?(\d|c\.)|\bgrand(father|mother)\b|\bhis\b|\bher\b", re.I)
 
 def validate(cat, countries=None):
     errs = []
@@ -345,7 +386,20 @@ def validate(cat, countries=None):
                 errs.append(f"{LABEL} {fid}/{m.get('form')}: a not-same form with no `why`")
             if form_key(m.get("form", "")) in forms:
                 errs.append(f"{LABEL} {fid}/{m.get('form')}: both a member and not-same of the same family")
+        if GIVEN:
+            for m in f.get("members", []) + f.get("slips", []) + f.get("notSame", []):
+                for e in (m.get("evidence") or []) + [{"what": m.get("why", "")}]:
+                    if PERSON.search(e.get("what") or ""):
+                        errs.append(f"{LABEL} {fid}/{m.get('form')}: evidence reads like a person, not a form: "
+                                    f"{e.get('what')[:70]!r}")
     return errs
+
+
+def known_countries(root=ROOT):
+    try:
+        return set(load(os.path.join(root, "data", "countries.json"))["countries"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 # ------------------------------------------------------------------- reading
@@ -528,6 +582,11 @@ def evidence_from(a):
 
 
 def cmd_add(a):
+    with locked(CAT):
+        _add(a)
+
+
+def _add(a):
     cat = load()
     fam = family_by_id(cat, a.family)
     if not fam:
@@ -584,11 +643,7 @@ def cmd_add(a):
 
 def cmd_check(a):
     cat = load()
-    try:
-        countries = set(load(os.path.join(ROOT, "data", "countries.json"))["countries"])
-    except (OSError, ValueError, KeyError, TypeError):
-        countries = None
-    errs = validate(cat, countries)
+    errs = validate(cat, known_countries())
     for e in errs[:40]:
         print("FAIL:", e)
     c = counts(cat)
@@ -662,9 +717,12 @@ def merge(origin, local):
         if not f:
             out["families"].append(json.loads(json.dumps(lf)))
             continue
-        for k in ("note",):
-            f[k] = f.get(k) or lf.get(k, "")
-        f["archives"] = sorted(set(f.get("archives", [])) | set(lf.get("archives", [])))
+        # Only what the local copy ADDS touches a family: publishing must not rewrite the ones it has nothing new for.
+        if not f.get("note") and lf.get("note"):
+            f["note"] = lf["note"]
+        archives = set(f.get("archives", [])) | set(lf.get("archives", []))
+        if archives != set(f.get("archives", [])):
+            f["archives"] = sorted(archives)
         mem = {form_key(m["form"]): m for m in f["members"]}
         for lm in lf["members"]:
             m = mem.get(form_key(lm["form"]))
@@ -675,14 +733,11 @@ def merge(origin, local):
                 m["status"] = lm["status"]
             have = {(e.get("kind"), e.get("what")) for e in m["evidence"]}
             m["evidence"] += [e for e in lm["evidence"] if (e.get("kind"), e.get("what")) not in have]
-        sl = {form_key(m["form"]) for m in f.setdefault("slips", [])}
-        for ls in lf.get("slips", []):
-            if form_key(ls["form"]) not in sl:
-                f["slips"].append(json.loads(json.dumps(ls)))
-        ns = {form_key(m["form"]): m for m in f.setdefault("notSame", [])}
-        for ln in lf.get("notSame", []):
-            if form_key(ln["form"]) not in ns:
-                f["notSame"].append(json.loads(json.dumps(ln)))
+        for kind in ("slips", "notSame"):
+            have = {form_key(m["form"]) for m in f.get(kind, [])}
+            for row in lf.get(kind, []):
+                if form_key(row["form"]) not in have:
+                    f.setdefault(kind, []).append(json.loads(json.dumps(row)))
     return out
 
 
@@ -693,6 +748,40 @@ def sh(cmd, cwd=None, check=True):
     return p
 
 
+def push_checked(clone, rel, prepare, dry_run=False):
+    """Merge, check, commit and push from a throwaway clone. When main has moved, nothing is rebased: the clone is put on
+    the new main and the merge and its check are done again, so what is pushed is what was checked. `prepare()` writes the
+    merged and checked catalogue into the clone (or exits) and returns (merged, commit message, a line to print).
+    Returns (merged, "pushed" | "nothing" | "dry-run")."""
+    for attempt in range(4):
+        if attempt:
+            sh(["git", "fetch", "--quiet", "--depth", "1", "origin", "main"], cwd=clone)
+            sh(["git", "reset", "--quiet", "--hard", "FETCH_HEAD"], cwd=clone)
+        merged, message, line = prepare()
+        sh(["git", "add", "--", rel], cwd=clone)
+        if sh(["git", "diff", "--cached", "--quiet", "--", rel], cwd=clone, check=False).returncode == 0:
+            return merged, "nothing"
+        print(line)
+        if dry_run:
+            return merged, "dry-run"
+        sh(["git", "commit", "--quiet", "-m", message], cwd=clone)
+        p = sh(["git", "push", "--quiet", "origin", "HEAD:main"], cwd=clone, check=False)
+        if p.returncode == 0:
+            return merged, "pushed"
+    sys.exit("could not push after four attempts:\n" + p.stderr)
+
+
+def merge_back(merged):
+    """Give the local copy what everyone else added, keeping whatever was added locally while the push ran."""
+    with locked(CAT):
+        back = merge(load(), merged)
+        errs = validate(back)
+        if errs:
+            print("the local catalogue was left as it was; merged with main it does not pass:\n  " + "\n  ".join(errs[:8]))
+        else:
+            save(back, CAT)
+
+
 def cmd_publish(a):
     local = load()
     errs = validate(local)
@@ -701,34 +790,28 @@ def cmd_publish(a):
     with tempfile.TemporaryDirectory() as tmp:
         clone = os.path.join(tmp, "clone")
         sh(["git", "clone", "--quiet", "--depth", "1", REPO_URL, clone])
-        origin = load(os.path.join(clone, CAT_REL))
-        merged = merge(origin, local)
-        errs = validate(merged)
-        if errs:
-            sys.exit("the merged catalogue does not pass:\n  " + "\n  ".join(errs[:10]))
-        before = counts(origin)
-        save(merged, os.path.join(clone, CAT_REL))
-        after = counts(merged)
-        if sh(["git", "diff", "--quiet", "--", CAT_REL], cwd=clone, check=False).returncode == 0:
-            print("nothing to publish: the atlas already has everything in the local catalogue.")
-            return
-        print(f"origin: {before['forms']} forms -> {after['forms']} ({after['families']} families)")
-        if a.dry_run:
-            print("--dry-run: nothing pushed.")
-            return
-        sh(["git", "add", CAT_REL], cwd=clone)
-        msg = a.message or (f"{WORD.capitalize()} variants: {after['forms']} forms in {after['families']} families "
-                            f"(was {before['forms']})\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>")
-        sh(["git", "commit", "--quiet", "-m", msg], cwd=clone)
-        for _ in range(4):
-            p = sh(["git", "push", "--quiet", "origin", "HEAD:main"], cwd=clone, check=False)
-            if p.returncode == 0:
-                break
-            sh(["git", "pull", "--quiet", "--rebase"], cwd=clone)
-        else:
-            sys.exit("could not push after four attempts:\n" + p.stderr)
-    save(merge(load(), merged), CAT)   # the local copy now holds what everyone added
-    print("published to main. It is on the map after the next deploy, not before.")
+
+        def prepare():
+            origin = load(os.path.join(clone, CAT_REL))
+            merged = merge(origin, local)
+            errs = validate(merged, known_countries(clone))
+            if errs:
+                sys.exit("not published: the merged catalogue does not pass:\n  " + "\n  ".join(errs[:10]))
+            before = counts(origin)
+            save(merged, os.path.join(clone, CAT_REL))
+            after = counts(merged)
+            msg = a.message or (f"{WORD.capitalize()} variants: {after['forms']} forms in {after['families']} families "
+                                f"(was {before['forms']})\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>")
+            return merged, msg, f"origin: {before['forms']} forms -> {after['forms']} ({after['families']} families)"
+
+        merged, state = push_checked(clone, CAT_REL, prepare, a.dry_run)
+    if state == "nothing":
+        print("nothing to publish: the atlas already has everything in the local catalogue.")
+    elif state == "dry-run":
+        print("--dry-run: nothing pushed.")
+    else:
+        merge_back(merged)
+        print("published to main. It is on the map after the next deploy, not before.")
 
 
 def cmd_sync(a):
@@ -736,8 +819,13 @@ def cmd_sync(a):
         clone = os.path.join(tmp, "clone")
         sh(["git", "clone", "--quiet", "--depth", "1", REPO_URL, clone])
         origin = load(os.path.join(clone, CAT_REL))
-    save(merge(origin, load()), CAT)
-    c = counts(load())
+    with locked(CAT):
+        merged = merge(origin, load())
+        errs = validate(merged)
+        if errs:
+            sys.exit("not written: merged with main the local catalogue does not pass:\n  " + "\n  ".join(errs[:8]))
+        save(merged, CAT)
+    c = counts(merged)
     print(f"local catalogue now holds everything on main: {c['forms']} forms in {c['families']} families")
 
 

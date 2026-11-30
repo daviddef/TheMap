@@ -7430,8 +7430,8 @@ window.addEventListener("load", async function () {
      (/your-name/?q=ivan+defranceski, the address that page already reads). The catalogues (given-names.json is the big one) are fetched only on this path. */
   var nameCats = null;
   function ncFold(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/æ/g, "ae").trim(); }
-  function ncKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'’-]+/g, ""); }
-  function ncLoose(s) { return String(s || "").replace(/[đł]/gi, function (c) { return c.toLowerCase() === "đ" ? "d" : "l"; }).replace(/ø/gi, "o").replace(/ß/g, "ss").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function ncKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, ""); }
+  function ncLoose(s) { return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[đłøßæœı]/g, function (c) { return ({ "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i" })[c]; }).replace(/[^a-z0-9]/g, ""); }
   function nameCatalogues() {
     if (nameCats) return nameCats;
     var get = function (u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };

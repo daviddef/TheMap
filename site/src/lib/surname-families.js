@@ -35,15 +35,14 @@ export const STATUS_LABEL = {
 const PARTICLES = ["della", "del", "de", "di", "da", "van", "von", "du", "le", "la", "des", "ten", "ter"];
 
 export const formKey = (s) =>
-  String(s || "").normalize("NFC").toLowerCase().replace(/[\s'’-]+/g, "");
-export const searchKey = (s) =>
-  String(s || "").replace(/[đł]/gi, (c) => (c.toLowerCase() === "đ" ? "d" : "l")).replace(/ø/gi, "o").replace(/ß/g, "ss")
-    .normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  String(s || "").normalize("NFC").toLowerCase().replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, "");
+export const searchKey = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[đłøßæœı]/g, (c) => ({ "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i" })[c]).replace(/[^a-z0-9]/g, "");
 
 /* The ways ONE form is routinely typed. Shown, never stored. */
 export function typedForms(form) {
   const plain = String(form).normalize("NFKD").replace(/[̀-ͯ]/g, "");
-  const bare = plain.replace(/[\s'’-]+/g, "");
+  const bare = plain.replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, "");
   const out = new Set();
   const low = bare.toLowerCase();
   for (const p of PARTICLES) {
@@ -57,7 +56,9 @@ export function typedForms(form) {
       break;
     }
   }
-  if (/['’]/.test(form)) out.add(String(form).replace(/['’]\s*/g, ""));
+  const apostrophes = /['\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07]\s*/g;
+  const joined = String(form).replace(apostrophes, "");
+  if (joined !== String(form)) out.add(joined);
   out.delete(form);
   return [...out];
 }

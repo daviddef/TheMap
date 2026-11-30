@@ -32,5 +32,11 @@ test("every place added by hand is still on the shelf, where it was put", () => 
 test("the two Drežniks are two places, and the old address still names the Zagreb one", () => {
   assert.equal(places.get("dreznik").name, "Drežnik Brezovički");
   assert.match(places.get("drezniknovagradiska").name, /^Drežnik \(Nova Gradiška\)$/);
-  assert.match(places.get("dreznik").question, /Not established/);
+  assert.match(places.get("dreznik").question, /None is listed/);
+});
+
+test("the book of deaths filed «Drežnik» is on Drežnica, whose church its pages name", () => {
+  const books = (id) => places.get(id).collections.filter((c) => /wc=9R2W-VZC/.test(c.url));
+  assert.equal(books("dreznica").length, 1);
+  assert.equal(books("dreznik").length + books("drezniknovagradiska").length, 0);
 });

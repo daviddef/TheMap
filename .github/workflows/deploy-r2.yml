@@ -157,6 +157,23 @@ jobs:
             https://github.com/daviddef/TheMap/releases/download/harvest-data/fs-volumes-world.json.gz
           python3 -c "import gzip,json,sys; d=json.load(gzip.open('data/fs-volumes-world.json.gz','rt',encoding='utf-8')); n=sum(len(v) for v in d['byPlace'].values()); print(f'{n:,} volumes over {len(d[\"byPlace\"]):,} places'); sys.exit(0 if n > 20000 else 'the artefact downloaded but is too small to be right')"
 
+      # THE JOINS BETWEEN THE DATA FILES: REPORTED, NOT YET ENFORCED. 97 checks that every id one file cites is an id another file holds, with a
+      # ceiling on the defects already known (tests/atlas/floors.json). It reads the files as committed, so it runs before the data step writes
+      # anything. A failure is a warning and a line in the summary; to make it a gate, remove `continue-on-error` and the `exit 0`.
+      - name: Joins between the data files (report only)
+        continue-on-error: true
+        run: |
+          set +e
+          python3 tests/atlas/test_joins.py . --asset data/fs-volumes-world.json.gz > "$RUNNER_TEMP/joins.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/joins.txt"
+          { echo "### Joins between the data files (exit $code)"; echo '```'; grep -v '^PASS' "$RUNNER_TEMP/joins.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" != "0" ]; then
+            if grep -q ' checks: ' "$RUNNER_TEMP/joins.txt"; then what="$(grep -cE '^(FAIL|NOFLOOR) ' "$RUNNER_TEMP/joins.txt") checks failed"; else what="the checks did not finish"; fi
+            echo "::warning title=Joins between the data files::exit $code, $what. The build goes on. See the run summary."
+          fi
+          exit 0
+
       # ---- THE DATA STEP IS CACHED, AND ONLY ON AN EXACT MATCH ------------
       #
       # `npm run build` is `npm run data && npm run check && astro build`, and

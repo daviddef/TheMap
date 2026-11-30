@@ -22,6 +22,7 @@ test("documentation and housekeeping build nothing", () => {
 
 test("tests and Workers get the checks and no publish", () => {
   assert.equal(lane("site/test/shard.test.js"), "check");
+  assert.equal(lane("tests/atlas/floors.json", "tests/atlas/test_joins.py"), "check");
   assert.equal(lane("workers/ai/src/index.js", "docs/ai-admin.md"), "check");
 });
 

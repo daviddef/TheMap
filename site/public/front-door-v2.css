@@ -228,6 +228,13 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
   .fd2-stage .ra-base-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .fd2-stage .ra-base-row::-webkit-scrollbar { display: none; }
   .fd2-stage .ra-base-row > button { flex: none; }
+  /* FILLING THE WINDOW HERE LEFT NO MAP AND NO WAY BACK. The stage is fixed and cannot scroll, so the doors card came first and pushed the map, and
+     the button that leaves with it, off the screen. The map takes what the search bar leaves; the doors wait, and an answer sits under the map. */
+  body.fd2-immersive .fd2-stage { display: flex; flex-direction: column; background: var(--ground, #edebe5); padding: 0 8px 8px; }
+  body.fd2-immersive .fd2-stage .at-wrap { flex: 1 1 0; min-height: 0; margin: 0; }
+  body.fd2-immersive .fd2-stage .at-wrap > #ra-map { flex: 1 1 0; height: auto; min-height: 0; }
+  body.fd2-immersive .fd2-stage:not(.fd2-has-result) .at-panel { display: none; }
+  body.fd2-immersive .fd2-stage.fd2-has-result .at-panel { flex: 0 1 45%; min-height: 0; overflow: auto; }
 }
 
 /* TYPING ON A PHONE MUST NOT BE COVERED BY ITS OWN ANSWER. The map's phone sheet is fixed to the bottom of the screen and sized for a screen with no

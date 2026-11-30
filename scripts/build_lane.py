@@ -133,7 +133,7 @@ def classify_path(p, G, doubt):
         return "none", "documentation or repository housekeeping"
     if p == "record-atlas-research-import.json":
         return "none", "the research import record: its public copy (site/public/research-sessions.json) changes with it"
-    if p.startswith("site/test/") or p.startswith("workers/") or p.startswith("scripts/test-"):
+    if p.startswith("site/test/") or p.startswith("workers/") or p.startswith("scripts/test-") or p.startswith("tests/"):
         return "check", "tests or a Worker: nothing the site is built from"
     if p.startswith(RESEARCH):
         if p in G:

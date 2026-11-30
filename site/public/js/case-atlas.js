@@ -260,7 +260,7 @@
     function key(s) { return fold(s).replace(/ /g, ""); }
     /* The catalogue's own two keys: a form is the same form as another if only case, spaces, hyphens and apostrophes differ (an accent does
        not make it the same: Lereña is a priest's own spelling and Lerena is not); a search finds a family by the key an index uses (accents dropped). */
-    function formKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'’-]+/g, ""); }
+    function formKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, ""); }
     function surnameFamily(sur, cat) {
       var k = key(sur); if (!k) return null;
       for (var i = 0; i < (cat || []).length; i++) {

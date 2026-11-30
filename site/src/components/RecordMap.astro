@@ -3437,7 +3437,7 @@ window.addEventListener("load", async function () {
       catch (e) { panel.innerHTML = '<p class="at-sub">Could not load this place.</p>'; return; }
     }
     setQ("at", p.i);
-    panelAt = p.i; panelQ = qbox.value;
+    panelAt = p.i; panelQ = qbox.value; unplaced = null;
     TSEVT = null;
     panel.innerHTML = render(d);
     if (TSV2) placeBody(d);
@@ -5143,8 +5143,15 @@ window.addEventListener("load", async function () {
       if (box) {
         box.style.left = "";
         var r = box.getBoundingClientRect(), pad = 10, shift = 0;
-        if (r.right > window.innerWidth - pad) shift = (window.innerWidth - pad) - r.right;
-        if (r.left + shift < pad) shift = pad - r.left;
+        /* THE EDGE OF THE SCREEN IS NOT ALWAYS THE EDGE OF WHAT IS PAINTED. The home page's stage clips what hangs outside it, so a popover that
+           fitted the window was still cut off on its right and bottom. Measure against whichever is nearer. */
+        var stage = d.closest(".fd2-stage"), minX = 0, maxX = window.innerWidth, maxY = window.innerHeight;
+        if (stage && getComputedStyle(stage).overflow === "hidden") {
+          var sr = stage.getBoundingClientRect();
+          minX = Math.max(minX, sr.left); maxX = Math.min(maxX, sr.right); maxY = Math.min(maxY, sr.bottom);
+        }
+        if (r.right > maxX - pad) shift = (maxX - pad) - r.right;
+        if (r.left + shift < minX + pad) shift = minX + pad - r.left;
         if (shift) box.style.left = Math.round(shift) + "px";
         /* AND THE SAME FOR THE BOTTOM EDGE, FOR THE SAME REASON. Merging
            the three filters into one control made this popover 1136px tall
@@ -5155,7 +5162,7 @@ window.addEventListener("load", async function () {
            depends on whether the bar has wrapped. */
         box.style.maxHeight = "";
         box.style.overflowY = "";
-        var room = window.innerHeight - box.getBoundingClientRect().top - pad;
+        var room = maxY - box.getBoundingClientRect().top - pad;
         if (box.scrollHeight > room) {
           box.style.maxHeight = Math.max(160, Math.round(room)) + "px";
           box.style.overflowY = "auto";
@@ -5849,6 +5856,8 @@ window.addEventListener("load", async function () {
      slow ones report themselves when they arrive, as long as the reader has
      stopped typing. */
   var lastTyped = 0;
+  /* THE SEARCH THAT FOUND NO PLACE BECAUSE THE PLACE HAD NOT ARRIVED. Set when apply() answers «elsewhere»; see the noFrame branch. */
+  var unplaced = null, unplacedTok = 0;
   function noteSearch() {
     if (Date.now() - lastTyped < 1100) return;
     var v = qbox.value.trim();
@@ -6109,6 +6118,17 @@ window.addEventListener("load", async function () {
        map, and only once per search (the quiet dots arrive as 169 separate passes). */
     if (noFrame) {
       var qv = qbox.value.trim();
+      /* A PLACE TYPED BEFORE ITS HALF OF THE INDEX HAD LANDED STAYED «NOBODY HAS READ A BOOK FOR THIS NAME». Typed the moment the map was ready,
+         «Gallignana» matched no loaded place, the gazetteer answered, and this later pass left that answer up although Gračišće (32 volumes) had
+         arrived. Answer again, once, and only when the answer on screen is still that one and a place now carries exactly the words typed. */
+      if (!qName && unplaced === qv && unplacedTok === searchTok && !panel.hidden && vis.some(function (m) {
+            return fold(m._p.n).replace(/\s*\([^)]*\)\s*$/, "") === t || (" " + (m._p.q || "") + " ").indexOf(" " + t + " ") > -1; })) {
+        unplaced = null; ++searchTok;
+        if (gmark) { map.removeLayer(gmark); gmark = null; }
+        ctryLayer.clearLayers(); communeLayer.clearLayers(); litCC = null;
+        apply();
+        return;
+      }
       if (qName && qv && bothFor !== qv) {
         var vis0 = markers.filter(function (m) { return shelfLayer.hasLayer(m); });
         if (vis0.length) { searchHit = true; both(vis0, qName, qv); }
@@ -6212,7 +6232,7 @@ window.addEventListener("load", async function () {
     /* A PLACE THAT IS OPEN, FOR THE SEARCH THAT OPENED IT, IS NOT «NOT HERE». A later pass of apply() (the quiet dots arriving, a filter
        settling) can count zero matches for the label the pick wrote into the box, and the «elsewhere» answer then replaced a place
        panel that was correct: «a refresh on the map suddenly doesn't show anything for a place». Only a changed search may say it. */
-    if (!shown && !atPending && !(panelAt && panelAt === Q.get("at") && qbox.value === panelQ)) elsewhere(yearsIn(qbox.value).text || qbox.value.trim());   /* the years are the Year control's business, not part of the name: «Defranceski 1851» is the name Defranceski, in 1851 */
+    if (!shown && !atPending && !(panelAt && panelAt === Q.get("at") && qbox.value === panelQ)) { unplaced = qbox.value.trim(); elsewhere(yearsIn(qbox.value).text || qbox.value.trim()); unplacedTok = searchTok; }   /* the years are the Year control's business, not part of the name: «Defranceski 1851» is the name Defranceski, in 1851 */
   }
 
   /* THE ANSWER TO «A NAME, IN A PLACE».
@@ -7410,8 +7430,8 @@ window.addEventListener("load", async function () {
      (/your-name/?q=ivan+defranceski, the address that page already reads). The catalogues (given-names.json is the big one) are fetched only on this path. */
   var nameCats = null;
   function ncFold(s) { return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/æ/g, "ae").trim(); }
-  function ncKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'’-]+/g, ""); }
-  function ncLoose(s) { return String(s || "").replace(/[đł]/gi, function (c) { return c.toLowerCase() === "đ" ? "d" : "l"; }).replace(/ø/gi, "o").replace(/ß/g, "ss").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function ncKey(s) { return String(s || "").normalize("NFC").toLowerCase().replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, ""); }
+  function ncLoose(s) { return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[đłøßæœı]/g, function (c) { return ({ "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i" })[c]; }).replace(/[^a-z0-9]/g, ""); }
   function nameCatalogues() {
     if (nameCats) return nameCats;
     var get = function (u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
@@ -8628,6 +8648,9 @@ window.addEventListener("load", async function () {
   qbox.addEventListener("blur", function () { setTimeout(sugHide, 160); });
 
   qbox.addEventListener("keydown", function (ev) {
+    /* ENTER WITH NOTHING PICKED MEANS «THAT IS WHAT I MEANT», so the names still on their way must not open the list again. Enter pressed soon after
+       typing closed it, the late surname and gazetteer answers redrew it, and on a phone it lay over the answer for good. */
+    if (ev.key === "Enter" && sugIdx < 0) { sugTerm = null; sugHide(); return; }
     if (sugBox.hidden || !sugRows.length) return;
     if (ev.key === "ArrowDown") {
       ev.preventDefault(); sugMark((sugIdx + 1) % sugRows.length);
@@ -8635,10 +8658,8 @@ window.addEventListener("load", async function () {
       ev.preventDefault();
       sugMark((sugIdx <= 0 ? sugRows.length : sugIdx) - 1);
     } else if (ev.key === "Enter") {
-      /* Enter with nothing highlighted runs the ordinary search, which is what
-         somebody who typed a whole name and never looked down expects. */
-      if (sugIdx > -1) { ev.preventDefault(); sugPick(sugIdx); }
-      else sugHide();
+      /* Enter with nothing highlighted runs the ordinary search (above); with a row highlighted it picks the row. */
+      ev.preventDefault(); sugPick(sugIdx);
     } else if (ev.key === "Escape") {
       sugHide();
     }

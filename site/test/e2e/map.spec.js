@@ -74,13 +74,9 @@ test("a surname search lights only the countries it is attested in", async ({ pa
 test("a surname with a page is linked, and the link is not a 404", async ({ page }) => {
   await mapReady(page);
   await page.fill("#ra-q", "Peeters");
-  /* THE LINK MOVED AND THE ASSERTION SHOULD NOT CARE WHERE IT SITS. It used
-     to be «.ra-go» inside the name card; the heading row now carries it the
-     way a place's does — «Peeters · 13 countries · also written … · Read more
-     about Peeters →» — and the card drops its duplicate. What this test is
-     for is that a name with a page is REACHABLE and the href is not a 404, so
-     it asks for that and not for one class name. */
-  const link = page.locator(".at-panel .ra-go a, .at-panel .at-h .at-go").first();
+  /* THE LINK MOVED AND THE ASSERTION SHOULD NOT CARE WHERE IT SITS. It has been in the card, then a sentence in the heading row, then an icon there.
+     What this test is for is that a name with a page is REACHABLE and the href is not a 404, so it asks for the address and not for a class name. */
+  const link = page.locator('.at-panel a[href$="/surname/peeters/"]').first();
   await expect(link).toBeVisible({ timeout: 30000 });
   const href = await link.getAttribute("href");
   const res = await page.request.get(href);
@@ -98,6 +94,19 @@ test("a place search opens a place", async ({ page }) => {
   await mapReady(page);
   await page.fill("#ra-q", "Gallignana");
   await expect(page.locator(".at-panel")).toContainText(/Gračišće/, { timeout: 30000 });
+});
+
+test("a place typed before its half of the index has landed is still answered", async ({ page }) => {
+  /* Typed the moment the map was ready, «Gallignana» was answered «nobody has read a book for this name» and stayed that way after Gračišće and its
+     books arrived. The late files are held back here so the order is the slow one every time, not when the network happens to be slow. */
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route(/\/(index-quiet\.json|pi\/[^/]+\.json)$/, async (route) => { await held; await route.continue(); });
+  await mapReady(page);
+  await page.fill("#ra-q", "Gallignana");
+  await expect(page.locator(".at-panel h3").first()).toHaveText("Gallignana", { timeout: 20000 });
+  release();
+  await expect(page.locator(".at-panel h3").first()).toContainText("Gračišće", { timeout: 30000 });
 });
 
 test("the surname map draws, not an empty grey box", async ({ page }) => {

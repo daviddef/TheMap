@@ -49,9 +49,9 @@ const live = chips.filter((c) => exact[formKey(c)]);
     const urlEl = box.querySelector<HTMLElement>(".syn-url");
     if (!q || !out) return;
     const fams = JSON.parse(q.dataset.fams || "[]"), exact = JSON.parse(q.dataset.exact || "{}"), loose = JSON.parse(q.dataset.loose || "{}");
-    const formKey = (s: string) => String(s || "").normalize("NFC").toLowerCase().replace(/[\s'’-]+/g, "");
-    const searchKey = (s: string) => String(s || "").replace(/[đł]/gi, (c) => (c.toLowerCase() === "đ" ? "d" : "l")).replace(/ø/gi, "o").replace(/ß/g, "ss")
-      .normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const formKey = (s: string) => String(s || "").normalize("NFC").toLowerCase().replace(/[\s'\u0060\u00b4\u02bc\u2018\u2019\u201b\uff07\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d-]+/g, "");
+    const searchKey = (s: string) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/[đłøßæœı]/g, (c: string) => ({ "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i" })[c as "đ"]).replace(/[^a-z0-9]/g, "");
     const esc = (s: unknown) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c as "&"]));
     const setUrl = (t: string) => {
       try {

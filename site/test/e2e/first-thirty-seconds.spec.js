@@ -25,6 +25,9 @@ const MAP = "/";
 async function ready(page) {
   await page.goto(MAP);
   await expect(page.locator("#ra-count[data-ready]")).toHaveCount(1, { timeout: 45000 });
+  /* The map slides in. A box measured while it is still moving is not where it ends up. */
+  await page.evaluate(() => Promise.all([...document.querySelectorAll(".fd2-stage, .fd2-stage .at-panel")]
+    .flatMap((e) => e.getAnimations()).map((a) => a.finished.catch(() => {}))));
 }
 const state = (page) => page.evaluate(() => window.recordAtlas.state());
 
@@ -48,16 +51,13 @@ test("second one: the map says what it is doing instead of showing a grey box", 
   await expect(note).toHaveCount(0, { timeout: 45000 });
 });
 
-test("second five: the first panel says where the colour idea lives, and What's new is one menu away", async ({ page }) => {
+test("second five: the first panel asks why you are here, and What's new is one menu away", async ({ page }) => {
   await ready(page);
-  /* THE FIRST PANEL IS EMPTY ON PURPOSE NOW. David, counting the real estate: the example searches, the counts line, the link strip, the
-     colour sentence and the What's new list were each taken out, one by one, so #ra-empty is an empty box. «Visible» is the wrong test for
-     an empty box (it has no height, so Playwright calls it hidden, and this spec mailed a red run for every deploy). The state it stands for
-     is «no place is open», which the code marks with the hidden attribute: so what is asserted is that it is there and not hidden. */
+  /* THE FIRST PANEL ASKS A QUESTION NOW. It was an empty box for a while; since the new home page (23 November) it offers the ways in. The state it
+     stands for is «no place is open», which the code marks with the hidden attribute. */
   const empty = page.locator("#ra-empty");
-  await expect(empty).toBeAttached();
   await expect(empty).not.toHaveAttribute("hidden", /.*/);
-  await expect(empty).toHaveText("");
+  await expect(empty).toContainText("Why are you here?");
   /* The first panel used to list what had been improved. That card took the room the map needs, so What's new moved to the About menu
      (and About flashes when there is news). What is asserted is that the way to it exists: the link is in the menu, one open away,
      and the first panel no longer carries the list. This test went on asserting the old card after it was removed and mailed a red run
@@ -184,8 +184,8 @@ test("the three filters are one control, and none of them shoves the map", async
   const settled = await mapTop();
   await page.locator("#ra-layersw summary").click();
   await page.waitForTimeout(300);
-  /* A popover, not a fold-out: opening a filter must not move the map. */
-  expect(await mapTop()).toBe(settled);
+  /* A popover, not a fold-out: opening a filter must not move the map. Within a pixel: layout is measured in fractions. */
+  expect(Math.abs((await mapTop()) - settled)).toBeLessThanOrEqual(1);
   /* «One at a time» used to mean one of three controls. There is one now,
      so the rule it leaves behind is about this one: it has to FIT on the
      screen it opens on. Merging the three made it 1136px tall in a 900px
@@ -197,7 +197,8 @@ test("the three filters are one control, and none of them shoves the map", async
   expect(fit.y + fit.height, "the filter popover runs below the fold")
     .toBeLessThanOrEqual(vh + 1);
   /* And a click anywhere else closes it. */
-  await page.locator("#ra-map").click({ position: { x: 5, y: 5 } });
+  /* A spot on the bare map, between the card on the left and the popover on the right. The corner is rounded off and belongs to the frame. */
+  await page.locator("#ra-map").click({ position: { x: 560, y: 400 } });
   await page.waitForTimeout(300);
   await expect(page.locator(".ra-drop[open]")).toHaveCount(0);
 });
@@ -255,70 +256,62 @@ test("a dropdown stays on screen at every width the bar wraps at", async ({ page
 
 test("full screen keeps the controls, which is the point of controls", async ({ page }) => {
   await ready(page);
-  /* Full screen fixed only the map and its panel to the viewport, and the
-     control bar is their SIBLING — so going full screen left the search
-     box, the layers, the year and every button underneath the overlay.
-     David asked where the search box had gone. The `/` shortcut made it
-     worse by focusing a box nobody could see. */
+  /* The map fills the window and the search bar floats on it, as it does on the page. David once asked where the search box had gone, so what is
+     asserted is that it is there AND painted on top, not merely present. */
   await page.locator("#ra-full").click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(600);
   const q = page.locator("#ra-q");
   await expect(q).toBeVisible();
   const box = await q.boundingBox();
   const vh = page.viewportSize().height;
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(vh);
-  /* And the map must start below the bar rather than under it. */
-  const bar = await page.locator(".ra-bar").boundingBox();
+  const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".ra-find"), [box.x + 20, box.y + box.height / 2]);
+  expect(onTop, "the search box is under the map").toBe(true);
   const map = await page.locator("#ra-map").boundingBox();
-  expect(map.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-  /* The way out stays reachable and does not sit on top of the bar. */
-  const esc = await page.locator("#ra-fs-esc").boundingBox();
-  expect(esc.y).toBeGreaterThan(bar.y + bar.height);
-  /* And the count, which reports on the filters, is in the bar with them —
-     it used to live under the map, so the one line saying whether a filter
-     did anything was missing in the mode where the map is biggest. */
+  expect(map.height).toBeGreaterThan(vh - 20);
+  /* And the count, which reports on the filters, is in the bar with them. */
   await expect(page.locator(".ra-bar #ra-count")).toHaveCount(1);
-  /* It reports when there is something to report. Unfiltered it says nothing
-     — the total is already in the dek — so this asks it a question first. */
   await page.locator("#ra-q").fill("Gračišće");
   await expect(page.locator("#ra-count")).toContainText(/places shown/);
   await page.locator("#ra-q").fill("");
+  /* The first Escape closes a dropdown if one is open; the next leaves. */
   await page.keyboard.press("Escape");
-  await expect(page.locator(".at-wrap.ra-fs")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body.fd2-immersive")).toHaveCount(0);
 });
 
-test("full screen on a phone still leaves the map most of the screen", async ({ page }) => {
+test("full screen on a phone shows the map, and a way back", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await ready(page);
-  await page.locator("#ra-full").click();
-  await page.waitForTimeout(500);
-  /* The bar wraps to 268px at this width. Uncapped it took a third of the
-     window in the one mode whose whole purpose is to give the map the
-     window, so it is capped and scrolls — the search row stays, the rest
-     is one scroll away. */
-  const bar = await page.locator(".ra-bar").boundingBox();
-  expect(bar.height).toBeLessThanOrEqual(110);
-  await expect(page.locator("#ra-q")).toBeVisible();
+  const full = page.locator("#ra-full");
+  await full.click();
+  await page.waitForTimeout(600);
+  /* A phone has no Escape key. The map once sat below a screenful of card, in a layer that could not scroll, with the button that leaves
+     underneath it: so both have to be ON the screen, which «visible» does not mean. */
+  await expect(page.locator("#ra-q")).toBeInViewport();
   const map = await page.locator("#ra-map").boundingBox();
-  expect(map.height).toBeGreaterThan(300);
+  expect(map.y).toBeLessThan(250);
+  expect(Math.min(map.y + map.height, 812) - map.y).toBeGreaterThan(500);
+  await expect(full).toBeInViewport({ ratio: 1 });
+  await full.click();
+  await expect(page.locator("body.fd2-immersive")).toHaveCount(0);
 });
 
 test("on a phone, the answer is not below the fold", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
   await ready(page);
   await page.locator("#ra-q").fill("Gracisce");
+  /* While the list of suggestions is open it is the thing to act on, and the answer waits behind it. Enter says the words were meant. */
+  await page.locator("#ra-q").press("Enter");
   await expect(page.locator(".at-body")).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
-  const panel = page.locator(".at-panel");
-  const box = await panel.boundingBox();
-  /* A sheet over the bottom of the map, which is where every phone map on
-     earth puts one — not a box under 420 pixels of map that the reader
-     never scrolls to. */
+  const box = await page.locator(".at-panel").boundingBox();
   expect(box.y).toBeLessThan(780);
+  /* Once the typing stops the answer is a sheet over the bottom of the map, with a way to put it down. */
+  await page.locator("#ra-q").blur();
   await expect(page.locator("#ra-sheet-x")).toBeVisible();
   await page.locator("#ra-sheet-x").click();
-  /* closing the sheet puts the empty first panel back: it is an empty box, so «not hidden», not «visible» (see the second-five test) */
   await expect(page.locator("#ra-empty")).not.toHaveAttribute("hidden", /.*/);
   await expect(page.locator(".at-body")).toBeHidden();
 });

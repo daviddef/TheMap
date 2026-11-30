@@ -1,0 +1,395 @@
+{
+ "_note": "max_bad = ceiling of broken rows (0 = must be clean; >0 = a KNOWN defect, measured on the date below, that may only shrink). min_tested = 90% of the rows tested that day. Regenerate only on a reviewed state.",
+ "_measured": {
+  "commit": "9d6f4250",
+  "asset": true
+ },
+ "place.shelf.id.unique": {
+  "max_bad": 0,
+  "min_tested": 6633
+ },
+ "place.promoted.id.unique": {
+  "max_bad": 0,
+  "min_tested": 45209
+ },
+ "place.promoted-vs-shelf.id.no-collision": {
+  "max_bad": 0,
+  "min_tested": 45209
+ },
+ "place.id.shape": {
+  "max_bad": 3,
+  "min_tested": 51867
+ },
+ "place.coordinates.present-and-in-range": {
+  "max_bad": 0,
+  "min_tested": 51843
+ },
+ "provider.id.unique": {
+  "max_bad": 0,
+  "min_tested": 2404
+ },
+ "provider.wikidata.unique": {
+  "max_bad": 28,
+  "min_tested": 1071
+ },
+ "provider.url.unique": {
+  "max_bad": 6,
+  "min_tested": 2404
+ },
+ "region.id.unique": {
+  "max_bad": 0,
+  "min_tested": 894
+ },
+ "collection.cc.unique": {
+  "max_bad": 0,
+  "min_tested": 3153
+ },
+ "place.collections.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 7647
+ },
+ "antenati-volumes.rows.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 3743
+ },
+ "place.collections.url->collection.cc": {
+  "max_bad": 0,
+  "min_tested": 6490
+ },
+ "region.eras.regime->regime": {
+  "max_bad": 0,
+  "min_tested": 5350
+ },
+ "region.eras.filedUnder->provider": {
+  "max_bad": 0,
+  "min_tested": 7999
+ },
+ "regime.used-by-an-era": {
+  "max_bad": 0,
+  "min_tested": 252
+ },
+ "region-provenance->region": {
+  "max_bad": 0,
+  "min_tested": 846
+ },
+ "region-detail->region": {
+  "max_bad": 0,
+  "min_tested": 0
+ },
+ "region-settlements.r->region": {
+  "max_bad": 0,
+  "min_tested": 24193
+ },
+ "region.has-provenance": {
+  "max_bad": 53,
+  "min_tested": 894
+ },
+ "fs-volumes.byPlace->place": {
+  "max_bad": 0,
+  "min_tested": 1029
+ },
+ "antenati-volumes.byPlace->place": {
+  "max_bad": 0,
+  "min_tested": 64
+ },
+ "place-ids->place.shelf": {
+  "max_bad": 0,
+  "min_tested": 403
+ },
+ "place-overrides->place": {
+  "max_bad": 0,
+  "min_tested": 41
+ },
+ "country-overrides->place": {
+  "max_bad": 0,
+  "min_tested": 33
+ },
+ "geocode-checked->place": {
+  "max_bad": 0,
+  "min_tested": 8
+ },
+ "parish-places.place->place.shelf": {
+  "max_bad": 0,
+  "min_tested": 7
+ },
+ "fs-book-places.place->place.shelf": {
+  "max_bad": 0,
+  "min_tested": 6
+ },
+ "place-fixes.id->place": {
+  "max_bad": 0,
+  "min_tested": 2
+ },
+ "place-names.id.unique": {
+  "max_bad": 0,
+  "min_tested": 338
+ },
+ "place-names.id->place": {
+  "max_bad": 0,
+  "min_tested": 338
+ },
+ "place-history.keys->place": {
+  "max_bad": 3711,
+  "min_tested": 53551
+ },
+ "place.has-history-row": {
+  "max_bad": 1840,
+  "min_tested": 51867
+ },
+ "places-removed.id.not-a-place-again": {
+  "max_bad": 0,
+  "min_tested": 32
+ },
+ "provider-added->provider": {
+  "max_bad": 0,
+  "min_tested": 2116
+ },
+ "provider.has-added-date": {
+  "max_bad": 320,
+  "min_tested": 2404
+ },
+ "provider-emails.emails.providers->provider": {
+  "max_bad": 0,
+  "min_tested": 56
+ },
+ "provider-emails.offices.providers->provider": {
+  "max_bad": 0,
+  "min_tested": 3
+ },
+ "provider-contacts.qid->provider.wikidata": {
+  "max_bad": 0,
+  "min_tested": 801
+ },
+ "survey-verdicts.id->provider": {
+  "max_bad": 0,
+  "min_tested": 103
+ },
+ "crawl-policy.id->provider": {
+  "max_bad": 0,
+  "min_tested": 504
+ },
+ "link-rot.id->provider": {
+  "max_bad": 1,
+  "min_tested": 13
+ },
+ "wikidata-proposals.id->provider": {
+  "max_bad": 0,
+  "min_tested": 182
+ },
+ "coverage-claims-nka.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 106
+ },
+ "coverage-claims-openarchieven.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 173
+ },
+ "coverage-claims-portafontium.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 7
+ },
+ "coverage-claims-rigsarkivet.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 125
+ },
+ "coverage-claims.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 60
+ },
+ "coverage-claims.id.unique-across-files": {
+  "max_bad": 0,
+  "min_tested": 472
+ },
+ "parish-lists.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 5
+ },
+ "holdings-files.provider->provider": {
+  "max_bad": 0,
+  "min_tested": 2
+ },
+ "directory.id.unique": {
+  "max_bad": 0,
+  "min_tested": 872
+ },
+ "directory-vs-provider.id.no-collision": {
+  "max_bad": 0,
+  "min_tested": 872
+ },
+ "research.root-file == site/public copy": {
+  "max_bad": 0,
+  "min_tested": 0
+ },
+ "research.marks.by->line": {
+  "max_bad": 0,
+  "min_tested": 1970
+ },
+ "research.lines.archive->archive": {
+  "max_bad": 0,
+  "min_tested": 88
+ },
+ "research.active->line": {
+  "max_bad": 0,
+  "min_tested": 0
+ },
+ "research.mark source:->provider": {
+  "max_bad": 0,
+  "min_tested": 102
+ },
+ "research.marks.place->place": {
+  "max_bad": 0,
+  "min_tested": 684
+ },
+ "research.marks.where->place (every mark that has a where)": {
+  "max_bad": 743,
+  "min_tested": 928
+ },
+ "research.mark collection:->collection.url": {
+  "max_bad": 0,
+  "min_tested": 46
+ },
+ "research.mark kinds known": {
+  "max_bad": 0,
+  "min_tested": 1643
+ },
+ "research.mark antenati:->antenati-registers (by ARK id)": {
+  "max_bad": 1316,
+  "min_tested": 1184
+ },
+ "research.one-book-one-mark-key (film: and volume: for one waypoint)": {
+  "max_bad": 10,
+  "min_tested": 252
+ },
+ "research.lines.name->surname-family (any form)": {
+  "max_bad": 52,
+  "min_tested": 86
+ },
+ "surname-families.id.unique": {
+  "max_bad": 0,
+  "min_tested": 144
+ },
+ "surname-families.form.in-one-family": {
+  "max_bad": 0,
+  "min_tested": 600
+ },
+ "surname-families.archives->archive slug": {
+  "max_bad": 25,
+  "min_tested": 73
+ },
+ "surname-families.headline-is-a-member": {
+  "max_bad": 0,
+  "min_tested": 144
+ },
+ "given-name-families.id.unique": {
+  "max_bad": 0,
+  "min_tested": 971
+ },
+ "given-name-families.form.in-one-family": {
+  "max_bad": 0,
+  "min_tested": 5839
+ },
+ "given-name-families.archives->archive slug": {
+  "max_bad": 376,
+  "min_tested": 462
+ },
+ "given-name-families.headline-is-a-member": {
+  "max_bad": 0,
+  "min_tested": 971
+ },
+ "surname-clusters.id.unique": {
+  "max_bad": 0,
+  "min_tested": 1619
+ },
+ "flag-eras.slug|id.unique": {
+  "max_bad": 0,
+  "min_tested": 1345
+ },
+ "era-flags.slug->flag-eras": {
+  "max_bad": 0,
+  "min_tested": 189
+ },
+ "era-flags.slug|era->flag-eras": {
+  "max_bad": 0,
+  "min_tested": 1339
+ },
+ "flag-historical->flag-eras": {
+  "max_bad": 0,
+  "min_tested": 801
+ },
+ "flag-eras.slug->flags-pages file": {
+  "max_bad": 0,
+  "min_tested": 189
+ },
+ "flag-index.url->flags-pages file": {
+  "max_bad": 0,
+  "min_tested": 189
+ },
+ "mass-death-events.id.unique": {
+  "max_bad": 0,
+  "min_tested": 249
+ },
+ "voyages.id.unique": {
+  "max_bad": 0,
+  "min_tested": 56
+ },
+ "trove-newspapers.id.unique": {
+  "max_bad": 0,
+  "min_tested": 1819
+ },
+ "admin-divisions.key.unique": {
+  "max_bad": 0,
+  "min_tested": 18756
+ },
+ "polities-wikidata.q.unique": {
+  "max_bad": 0,
+  "min_tested": 1671
+ },
+ "regime.wikidata->polities-wikidata": {
+  "max_bad": 0,
+  "min_tested": 4
+ },
+ "place.shelf.has-external-id (place-ids.json)": {
+  "max_bad": 6923,
+  "min_tested": 6633
+ },
+ "provider.has-wikidata": {
+  "max_bad": 1482,
+  "min_tested": 2404
+ },
+ "asset.byPlace->place": {
+  "max_bad": 0,
+  "min_tested": 42417
+ },
+ "asset.volumes.col->colTitles": {
+  "max_bad": 0,
+  "min_tested": 797
+ },
+ "asset.volumes.col->collection.cc": {
+  "max_bad": 0,
+  "min_tested": 797
+ },
+ "asset.waypoint.on-one-place": {
+  "max_bad": 0,
+  "min_tested": 3155922
+ },
+ "asset.counts == what the file holds": {
+  "max_bad": 0,
+  "min_tested": 1
+ },
+ "place.promoted.has-a-volume (asset or fs-volumes or antenati)": {
+  "max_bad": 5318,
+  "min_tested": 45209
+ },
+ "fs-volumes.waypoint->asset.waypoint": {
+  "max_bad": 91,
+  "min_tested": 4555
+ },
+ "research.mark volume:->waypoint (asset + fs-volumes)": {
+  "max_bad": 0,
+  "min_tested": 244
+ },
+ "research.mark film:.waypoint->waypoint (asset + fs-volumes)": {
+  "max_bad": 2,
+  "min_tested": 17
+ }
+}

@@ -47,8 +47,7 @@ CACHE = "data/.italy-surnames-scan.json"
 # list for one comune is tens of kilobytes; nothing here is 20 MB.
 MAX_BYTES = 20 * 1024 * 1024
 CKAN = "https://dati.gov.it/opendata/api/3/action/package_search"
-UA = ("RecordAtlas/1.0 (+https://recordatlas.org; "
-      "surname frequency; contact david.defranceski@gmail.com)")
+UA = "RecordAtlas/1.0 (+https://recordatlas.org)"
 
 # Header names seen across the municipal files. Read, not assumed — and
 # matched on a PREFIX, because twelve datasets were skipped for "no

@@ -16,7 +16,7 @@ import concurrent.futures, json, math, os, re, sys, time, urllib.parse, urllib.r
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(ROOT, "data", "voyages.json")
 API = "https://www.wikidata.org/w/api.php"
-UA = "RecordAtlas/1.0 (https://recordatlas.org; david.defranceski@gmail.com)"
+UA = "RecordAtlas/1.0 (+https://recordatlas.org)"
 MAXKM = 400
 cache = {}
 

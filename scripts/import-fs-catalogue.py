@@ -44,10 +44,6 @@ import district_names as dn
 import fs_book_places  # data/fs-book-places.json: books their own pages put elsewhere
 SRC = os.path.join(os.path.dirname(_ROOT), "Defranceski Family",
                    "data", "fs-catalogue.json")
-if not os.path.exists(SRC):
-    sys.exit(f"the Croatian catalogue walk is not here: {SRC}\n"
-             "This is a HAND-RUN snapshot importer and must never be wired "
-             "into npm run build.")
 
 CONF = {"rc": "Roman Catholic", "orth": "Orthodox", "gc": "Greek Catholic",
         "jew": "Jewish", "mil": "Military", "ref": "Reformed",
@@ -64,7 +60,12 @@ CONF_FIX = {"9R2S-7M3": "Orthodox"}
 # A volume title is a run of «Event (Hrvatski) years» clauses, so one book can
 # be births AND marriages AND deaths, and its true span is the whole run.
 EVENT = re.compile(r"(Births|Marriages|Deaths|Church Census|Confirmations|Index)"
-                   r"\s*\(([^)]*)\)\s*([0-9,\s\-–]*)")
+                   r"\s*\([^)]*\)")
+# EVERY YEAR THE TITLE PRINTS COUNTS, WHATEVER WORD COMES BEFORE IT. Years were
+# once read only after the words above, so «Baptisms» years were dropped:
+# Županja 9R23-BZH showed 1717-1880 on a title that runs to 1913. A year cut
+# short in print («1858-91») is not completed.
+YEAR = re.compile(r"\b(1[5-9]\d\d|20[0-2]\d)\b")
 
 
 def fold(s):
@@ -77,16 +78,16 @@ def slug(s):
 
 
 def parse(title):
-    kinds, years = [], []
-    for m in EVENT.finditer(title or ""):
-        kinds.append(m.group(1))
-        years += [int(y) for y in re.findall(r"\b(1[5-9]\d\d|20[0-2]\d)\b", m.group(3) or "")]
-    if not years:
-        years = [int(y) for y in re.findall(r"\b(1[5-9]\d\d|20[0-2]\d)\b", title or "")]
+    kinds = [m.group(1) for m in EVENT.finditer(title or "")]
+    years = [int(y) for y in YEAR.findall(title or "")]
     return sorted(set(kinds)), (min(years), max(years)) if years else (None, None)
 
 
 def main():
+    if not os.path.exists(SRC):
+        sys.exit(f"the Croatian catalogue walk is not here: {SRC}\n"
+                 "This is a HAND-RUN snapshot importer and must never be wired "
+                 "into npm run build.")
     cat = json.load(open(SRC, encoding="utf-8"))
     parishes, books = cat["p"], cat["b"]
 

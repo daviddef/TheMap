@@ -1,5 +1,5 @@
 /* The page server. A request for /place/senj/ is looked up as the object `place/senj/index.html` in the bucket and returned as it
- * was built; nothing is rendered here, so the bytes are exactly what the build wrote. A path the bucket does not hold is fetched from
+ * was built; nothing is rendered or rewritten here (a page is compressed on the way out, and unpacks to exactly what the build wrote). A path the bucket does not hold is fetched from
  * ORIGIN (the GitHub Pages site), which is what lets the move happen one route at a time: upload the place pages, and only those
  * are served from here. */
 
@@ -43,6 +43,31 @@ export function originFor(origin, pathname, search) {
   return base + path + (search || "");
 }
 
+/* WE COMPRESS THE PAGES OURSELVES. `no-transform` keeps the beacon out, and it also tells Cloudflare not to compress: from 10 November every
+   page went out at full size (the home page 683 KB, /your-name/ 3.2 MB). A Worker that sets content-encoding on an uncompressed body has the
+   runtime compress it (the default, encodeBody "automatic"), and no-transform leaves that alone. Only the HTML: Cloudflare still compresses
+   the other files. Cloudflare may rewrite the Accept-Encoding header it hands a Worker and keeps what the reader's browser sent in
+   request.cf.clientAcceptEncoding, so that is asked first. */
+export function encodingFor(accept) {
+  const q = new Map();
+  for (const part of String(accept || "").toLowerCase().split(",")) {
+    const [name, ...params] = part.split(";").map((s) => s.trim());
+    if (!name) continue;
+    const weight = params.find((s) => s.startsWith("q="));
+    q.set(name, weight ? Number(weight.slice(2)) : 1);
+  }
+  const takes = (n) => (q.has(n) ? q.get(n) : q.get("*") || 0) > 0;
+  return takes("br") ? "br" : takes("gzip") ? "gzip" : null;
+}
+const acceptedBy = (req) => (req.cf && typeof req.cf.clientAcceptEncoding === "string" ? req.cf.clientAcceptEncoding : req.headers.get("accept-encoding"));
+
+/* Whether the copy the reader holds is this one. Weak comparison, as If-None-Match asks: a compressed answer carries W/"…" for the same page. */
+export function unchanged(ifNoneMatch, etag) {
+  if (!ifNoneMatch) return false;
+  const bare = (s) => s.trim().replace(/^W\//, "");
+  return ifNoneMatch.trim() === "*" || ifNoneMatch.split(",").some((s) => bare(s) === bare(etag));
+}
+
 const extOf = (k) => (k.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
 
 export default {
@@ -62,11 +87,19 @@ export default {
     }
     if (obj) {
       const h = new Headers();
-      h.set("content-type", TYPES[extOf(key)] || "application/octet-stream");
-      h.set("etag", obj.httpEtag);
+      const html = /\.html?$/i.test(key);
+      const encoding = html ? encodingFor(acceptedBy(req)) : null;
+      h.set("etag", encoding ? "W/" + obj.httpEtag : obj.httpEtag);
       h.set("cache-control", cacheControlFor(key));
       h.set("x-served-from", "r2");
+      if (html) h.set("vary", "accept-encoding");
       if (corsFor(url.pathname)) h.set("access-control-allow-origin", "*");
+      if (unchanged(req.headers.get("if-none-match"), obj.httpEtag)) {
+        if (obj.body && obj.body.cancel) await obj.body.cancel();
+        return new Response(null, { status: 304, headers: h });
+      }
+      h.set("content-type", TYPES[extOf(key)] || "application/octet-stream");
+      if (encoding) h.set("content-encoding", encoding);
       return new Response(req.method === "HEAD" ? null : obj.body, { headers: h });
     }
     /* not ours: the origin answers, unchanged */

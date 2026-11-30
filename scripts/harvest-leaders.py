@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "leaders-raw")
 OUT = os.path.join(ROOT, "data", "leaders.json")
 EP = "https://query.wikidata.org/sparql"
-UA = "RecordAtlas/1.0 (https://recordatlas.org; david.defranceski@gmail.com)"
+UA = "RecordAtlas/1.0 (+https://recordatlas.org)"
 
 
 def sparql(q, tries=3):

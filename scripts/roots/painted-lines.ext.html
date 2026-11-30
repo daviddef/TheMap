@@ -128,7 +128,7 @@ function build(id){
   // evidence of where each person was: own birth, birthplaces of children that are not doubtful rows, a recorded move, death
   R.forEach(r=>{const p=r.p,pts=[[r.b,r.bp,'born']];
     R.filter(k=>!k.mi&&(k.f===r.id||k.m===r.id)&&!k.dup&&k.bp&&PL[k.bp]).forEach(k=>pts.push([k.b,k.bp,'child born']));
-    if(p.my&&r.dp&&r.dp!==r.bp)pts.push([p.my,r.dp,'move year, may be estimated']);
+    if(p.my&&r.dp&&r.dp!==r.bp)pts.push([p.my,r.dp,p.mye?'move year estimated, not recorded':p.mye===false?'recorded there':'move year, may be estimated',p.mye!==false]);
     pts.push([r.d,r.dp||r.bp,'died']);
     pts.sort((a,b)=>a[0]-b[0]||(a[2]==='died')-(b[2]==='died'));
     r.pts=pts.filter(x=>x[1]&&PL[x[1]]);
@@ -136,8 +136,8 @@ function build(id){
     if(!r.pts.length)r.pts=[[r.b,r.bp,'born']];
     r.legs=[];
     if(p.route){const rt=p.route,n=rt.length;   // the whole route, in the roster's order; no year means an undated arrival, drawn dashed and never as a journey in time
-      for(let i=1;i<n;i++){const a=rt[i-1],b=rt[i],und=b[1]==null;r.legs.push({r,route:true,a:a[0],b:b[0],ya:a[1]!=null?a[1]:(i===1?r.b:null),yb:und?null:b[1],und,est:!und&&b[2]===1,sa:'',sb:''})}}
-    else for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i];if(a[1]!==b[1])r.legs.push({r,a:a[1],ya:a[0],sa:a[2],b:b[1],yb:b[0],sb:b[2]})}});
+      for(let i=1;i<n;i++){const a=rt[i-1],b=rt[i],und=b[1]==null;r.legs.push({r,route:true,a:a[0],b:b[0],ya:a[1]!=null?a[1]:(i===1?r.b:null),yb:und?null:b[1],und,est:!und&&b[2]===1,seen:b[3]===1,sa:'',sb:''})}}
+    else for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i];if(a[1]!==b[1])r.legs.push({r,a:a[1],ya:a[0],sa:a[2],b:b[1],yb:b[0],sb:b[2],est:!!b[3]})}});
   const legs=R.flatMap(r=>r.legs);
   const places=[];R.forEach(r=>{r.pts.forEach(x=>{if(!places.includes(x[1]))places.push(x[1])});(r.p.route||[]).forEach(s=>{if(PL[s[0]]&&!places.includes(s[0]))places.push(s[0])})});
   const t0=Math.floor(Math.min(...R.map(r=>r.s))),t1=Math.ceil(Math.max(...R.map(r=>r.e)));
@@ -388,7 +388,7 @@ function drawRoutes(s,t){
       if(!ghost){const ang=Math.atan2(dy,dx);c.fillStyle=rgba(col,1);c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(e[0]-9*Math.cos(ang-.4),e[1]-9*Math.sin(ang-.4));c.lineTo(e[0]-9*Math.cos(ang+.4),e[1]-9*Math.sin(ang+.4));c.fill();
         const nmx=A.in?L.b:L.a;lbls.push({t:(A.in?'to ':'from ')+nmx.split(',')[0]+' ('+(PL[nmx].cn||'')+')',x:e[0],y:e[1],col})}}   /* LOCAL CHANGE: edge labels are laid out after the loop, so they no longer pile up */
     {const qa=ll(L.a),qb=ll(L.b),I=s.insets.find(I=>inI(I,qa)&&inI(I,qb));if(I){const wa=iproj(I,qa),wb=iproj(I,qb);if(Math.hypot(wa[0]-wb[0],wa[1]-wb[1])>3)draw(wa,wb,true)}}
-    if(done&&t-L.yb<10&&A.in&&B.in)txt(c,L.r.n.split(' ')[0]+' '+L.yb,B.x+8,B.y-9-(i%3)*10,'italic 11px '+SERIF,rgba(col,1-(t-L.yb)/10),'left',HALO())});
+    if(done&&t-L.yb<10&&A.in&&B.in)txt(c,L.r.n.split(' ')[0]+' '+(L.est?'c.':'')+L.yb,B.x+8,B.y-9-(i%3)*10,'italic 11px '+SERIF,rgba(col,1-(t-L.yb)/10),'left',HALO())});
   /* the labels where a line leaves the map: one per place (with a count), centred on the line, and stacked in rows so none covers another */
   {c.font='italic 11px '+SERIF;const by=new Map();
    for(const l of lbls){const k=l.t+'|'+(l.y>H/2?'b':'t');const g=by.get(k);if(g){g.n++;g.sx+=l.x}else by.set(k,{t:l.t,sx:l.x,n:1,y:l.y,col:l.col,bot:l.y>H/2})}
@@ -434,7 +434,7 @@ function chrome(){
   const f=P[M.id],sk=M.skipped?'No parent link is drawn where the age gap is impossible ('+M.skipped+' here).':'';
   document.querySelectorAll('.plskip').forEach(e=>e.textContent=sk+(M_ad<99?' Showing the nearest '+M_ad+' generation'+(M_ad===1?'':'s')+' of ancestors; click an ancestor to go further back.':''));
   document.getElementById('pl-stats').innerHTML='<div><b>'+M.G+'</b><span>generation'+(M.G===1?'':'s')+'</span></div><div><b>'+(M.tEnd-M.t0)+'</b><span>years, '+M.t0+'–'+M.tEnd+'</span></div>'+(M.gap?'<div><b>'+Math.round(M.gap)+'</b><span>years between a parent’s birth and a child’s, on average</span></div>':'')+'<div><b>'+M.widest+'</b><span>people in the widest generation ('+(ROM[M.widestG-1]||M.widestG)+')</span></div><div><b>'+(M.nAnc+M.nDesc+1)+'</b><span>people drawn: '+M.nAnc+' ancestor'+(M.nAnc===1?'':'s')+', '+M.nDesc+' descendant'+(M.nDesc===1?'':'s')+(M.dd<99?', trimmed to '+M.dd+' generation'+(M.dd===1?'':'s')+' below':'')+'</span></div>';
-  const rows=M.legs.slice().sort((a,b)=>(a.yb==null?9999:a.yb)-(b.yb==null?9999:b.yb)).map(L=>{if(L.route)return'<tr><td><button class="plink" data-id="'+L.r.id+'"><i style="background:'+colorOf(L.r.p)+'"></i><span>'+esc(nm(L.r.p))+'</span><small>'+esc(yrs(L.r.p))+'</small></button></td><td>'+placeA(L.a)+' → '+placeA(L.b)+' <small>(a stop in the roster\'s route)</small></td><td>'+(L.und?'<span class="wide">date not recorded</span>':'arrived '+(L.est?'about ':'')+L.yb)+'</td></tr>';const w=L.yb-L.ya;return'<tr><td><button class="plink" data-id="'+L.r.id+'"><i style="background:'+colorOf(L.r.p)+'"></i><span>'+esc(nm(L.r.p))+'</span><small>'+esc(yrs(L.r.p))+'</small></button></td><td>'+placeA(L.a)+' <small>('+L.sa+', '+L.ya+')</small> → '+placeA(L.b)+' <small>('+L.sb+', '+L.yb+')</small></td><td>'+(w>10?'<span class="wide">'+w+' years apart · stops in between not recorded</span>':w+' years')+'</td></tr>'}).join('');
+  const rows=M.legs.slice().sort((a,b)=>(a.yb==null?9999:a.yb)-(b.yb==null?9999:b.yb)).map(L=>{if(L.route)return'<tr><td><button class="plink" data-id="'+L.r.id+'"><i style="background:'+colorOf(L.r.p)+'"></i><span>'+esc(nm(L.r.p))+'</span><small>'+esc(yrs(L.r.p))+'</small></button></td><td>'+placeA(L.a)+' → '+placeA(L.b)+' <small>(a stop in the roster\'s route)</small></td><td>'+(L.und?'<span class="wide">date not recorded</span>':'arrived '+(L.seen?'by ':L.est?'about ':'')+L.yb)+'</td></tr>';const w=L.yb-L.ya;return'<tr><td><button class="plink" data-id="'+L.r.id+'"><i style="background:'+colorOf(L.r.p)+'"></i><span>'+esc(nm(L.r.p))+'</span><small>'+esc(yrs(L.r.p))+'</small></button></td><td>'+placeA(L.a)+' <small>('+L.sa+', '+L.ya+')</small> → '+placeA(L.b)+' <small>('+L.sb+', '+L.yb+')</small></td><td>'+(w>10?'<span class="wide">'+w+' years apart · stops in between not recorded</span>':w+' years')+'</td></tr>'}).join('');
   document.getElementById('pl-moves').innerHTML='<thead><tr><th>Person</th><th>Move, and the record on each side</th><th>Window</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No move on record in this family.</td></tr>')+'</tbody>'
 }
 function ensure(){if(M&&M.id===st.focus)return;stop();M=build(st.focus);world(M);capKey='';chrome();VW.forEach(k=>{const r=rangeOf(k),s=V[k];s.min=r[0];s.max=r[1];s.t=r[2];s.rg.min=r[0];s.rg.max=r[1];s.rg.step=.05;s.base=null;s.played=false})}

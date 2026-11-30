@@ -1467,7 +1467,8 @@ button.sllg{cursor:pointer}button.sllg:hover{border-color:var(--lk-accent)}butto
 .lfbar.fadeout{width:46px;border-right-color:transparent;-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent);mask-image:linear-gradient(90deg,#000 40%,transparent)}
 .lfbar.fadein{width:46px;transform:translateX(-100%);border-left-color:transparent;-webkit-mask-image:linear-gradient(270deg,#000 40%,transparent);mask-image:linear-gradient(270deg,#000 40%,transparent)}
 .lfm{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;box-sizing:border-box;background:var(--lk-card);border:2px solid var(--lk-ink);box-shadow:0 0 0 1.5px var(--lk-card);z-index:2}
-.lfm.marriage{transform:rotate(45deg);border-radius:2px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.lfm.move{transform:rotate(45deg);border-radius:2px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
+.lfm.move.est,.lfm.move.lfkey{border-style:dashed}
 .lfm.child{border-radius:50%}
 .lfm.lfkey{position:static;display:inline-block;margin:0;flex:none}
 .lfdash{display:inline-block;flex:none;width:26px;height:10px;box-sizing:border-box;border:2px dashed var(--lk-ink);border-radius:6px}
@@ -1594,8 +1595,7 @@ html:not(.ph):has(#info.on) #gv{right:340px}
 .hvt{position:relative;flex:none;min-height:46px}
 .hvb{position:absolute;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:var(--bc)}
 .hvb.open{background:linear-gradient(90deg,var(--bc) 0,var(--bc) 60%,transparent)}
-.hvu{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:7px;background:var(--bc);box-shadow:0 0 0 2px var(--lk-board)}
-.hvu.inf{background:repeating-linear-gradient(135deg,var(--bc) 0 4px,color-mix(in srgb,var(--bc) 30%,var(--lk-board)) 4px 8px);outline:2px dashed var(--bc);outline-offset:0}
+.hvu{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:7px;background:repeating-linear-gradient(135deg,var(--bc) 0 4px,color-mix(in srgb,var(--bc) 30%,var(--lk-board)) 4px 8px);outline:2px dashed var(--bc);outline-offset:0}
 .hvu.open{-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent)}
 .hvd{position:absolute;top:50%;width:15px;height:15px;margin-top:-7.5px;border-radius:50%;background:var(--bc);border:2.5px solid var(--lk-board);box-sizing:border-box;z-index:1}
 .hvr.out .hvb,.hvr.out .hvu{opacity:.3}
@@ -1898,11 +1898,12 @@ html:not(.ph):has(#info.on) .xv{right:352px}
         bp: r[6] >= 0 ? corpus.places[r[6]] : '', dy: r[7], dp: r[8] >= 0 ? corpus.places[r[8]] : '',
         f: r[9], m: r[10], fg: r[11], mg: r[12], sp: r[13].slice(), kids: r[14], page: r[15],
         occ: r[16] >= 0 ? (corpus.occs || [])[r[16]] : '', fl: r[17], living: !!(r[17] & 8), ghost: !!(r[17] & 32), standin: !!(r[17] & 128) && !(r[17] & 8), how: typeof r[21] === 'string' ? r[21] : '', surAlso: Array.isArray(r[18]) ? r[18] : [], ch: [],
-        /* 19: the stops an archive records between birth and death [[place idx, year|null, estimated]]; 20: marriage year (fl bit 16 = estimated). Absent in an older corpus. */
+        /* 19: the stops an archive records between birth and death [[place idx, year|null, estimated, seen]] (seen = recorded there that year, so arrived by then).
+           20: the year the person MOVED (never a marriage year): fl bit 16 = estimated, fl bit 256 = recorded there that year, neither = the file does not say. Absent in an older corpus. */
         bd: typeof r[22] === 'string' ? r[22] : '', dd: typeof r[23] === 'string' ? r[23] : '',
         /* 24: how many corrections the archive has recorded about this person (a count only; never what they say) */
         cx: Number.isInteger(r[24]) && r[24] > 0 ? r[24] : 0,
-        route: Array.isArray(r[19]) ? r[19].map(x => ({ name: corpus.places[x[0]], year: x[1], est: !!x[2] })) : [], my: r[20] || null,
+        route: Array.isArray(r[19]) ? r[19].map(x => ({ name: corpus.places[x[0]], year: x[1], est: !!x[2], seen: !!x[3] })) : [], my: r[20] || null,
       };
       p.name = (p.given + ' ' + p.sur).trim() || '(no name recorded)';
       return p;
@@ -2397,6 +2398,14 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const b = p.by == null ? '?' : (p.fl & 1 ? '~' : '') + p.by, d = p.dy == null ? '' : (p.fl & 2 ? '~' : '') + p.dy;
     return b + (d ? '–' + d : '–?');
   }
+  /* what may be said of a person's move year, as the words after "Moved". It is often an estimate (the converters put it at 60% of the life), so it is never worded as
+     a recorded date unless the file says so; a file that says neither is worded as possibly an estimate. null when there is no move year. */
+  function moveWords(p) {
+    if (!p || !p.my) return null;
+    if (p.fl & 16) return 'about ' + p.my + ' (year estimated, not recorded)';
+    if (p.fl & 256) return 'by ' + p.my + ' (recorded there that year)';
+    return 'around ' + p.my + ' (the year may be an estimate)';
+  }
   /* a place as one archive knows it: its Record Atlas id (for the link), its country, and the flag in force there in a given year (index into M.flags, -1 if none) */
   function placeAt(M, p, name, year) {
     if (!name) return null;
@@ -2668,7 +2677,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const N = [...nodes.values()].map(n => ({ ...n, depth: depth.get(n.key), parent: parent.get(n.key) || null }));
     return { root: rk, nodes: N, edges: E, desc: D, people: mem.size, ancestors: gen.size, scope: scope === 'all' ? 'all' : blood ? 'blood' : 'anc' };
   }
-  const API = { nameTree, playSet, playSteps, family, lifeEvents, eraChanges, lines, arrange, bloodSet, bloodChoices, fold, foldSplit, squash, build, search, attachNames, buildNames, variantsOf, nameForms, findPath, weakest, describePath, strengthSentence, bridgeState, bridgeOther, bridgeNotes, bridgeDoubtful, dupsOf,
+  const API = { moveWords, nameTree, playSet, playSteps, family, lifeEvents, eraChanges, lines, arrange, bloodSet, bloodChoices, fold, foldSplit, squash, build, search, attachNames, buildNames, variantsOf, nameForms, findPath, weakest, describePath, strengthSentence, bridgeState, bridgeOther, bridgeNotes, bridgeDoubtful, dupsOf,
     placeAt, dateText, neighbours, edgeCost, parentLinks, ancestorStats, stopReason, otherSideHasParents, evidenceSummary, years, url, corrUrl, wikitreeUrl, searchLinks, levelOfGrade, LEVELS, playSteps, kinshipOps, opsOf, reverseOps, bloodTerm, siblingKind, archivesOnPath, ord };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TC = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2707,6 +2716,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   const ATLAS = 'https://recordatlas.org';
   const placeHref = id => ATLAS + '/place/' + encodeURIComponent(id) + '/';
 
+  const moveWords = (root.TC || (typeof require !== 'undefined' ? require('./logic.js') : null)).moveWords;
+
   /* ---------------- the person's facts ---------------- */
   /* An event is {kind, year, est, place:{name,id,cn}|null}. placeAt is TC.placeAt (a place as an archive knows it: Atlas id and country). */
   function factsOf(M, p, placeAt) {
@@ -2715,18 +2726,13 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       who: p.name, living: !!p.living,
       born: (p.bp || p.by != null) ? ev('birth', p.bp, p.by, p.fl & 1) : null,
       died: (p.dp || p.dy != null) ? ev('death', p.dp || '', p.dy, p.fl & 2) : null,
-      married: p.my ? { kind: 'marriage', year: p.my, est: !!(p.fl & 16), place: null } : null,
-      stops: (p.route || []).map(s => ev('move', s.name, s.year, s.est)),
-      clues: [], from: p.by == null ? null : p.by, to: null, toAssumed: false,
+      /* no tree records a marriage year or place. p.my is the year the person MOVED (often an estimate): it is shown as a move and never planned around as a marriage */
+      moved: p.my ? { kind: 'move', year: p.my, est: !!(p.fl & 16), words: moveWords(p), to: p.dp && p.dp !== p.bp ? p.dp : '' } : null,
+      stops: (p.route || []).map(s => Object.assign(ev('move', s.name, s.year, s.est), { seen: !!s.seen })),
+      from: p.by == null ? null : p.by, to: null, toAssumed: false,
     };
-    if (F.living) { F.born = F.died = F.married = null; F.stops = []; return F; }   /* a living person has no dates and no places: nothing to plan */
+    if (F.living) { F.born = F.died = F.moved = null; F.stops = []; return F; }   /* a living person has no dates and no places: nothing to plan */
     /* a death place that equals the birth place is not a second place to visit, but a death is still its own record */
-    /* marriage: no tree records WHERE, so list the places a marriage leaves clues in: the spouse's birthplace, then the first child's */
-    const rel = (q, role) => ({ role, name: q.name, year: q.by, place: q.bp ? placeAt(M, q, q.bp, q.by) : null });
-    for (const s of p.sp || []) { const q = M.P[s]; if (q && q.bp) F.clues.push(rel(q, 'spouse')); }
-    const kids = (p.ch || []).map(x => M.P[x.c]).filter(q => q && q.bp);
-    if (kids[0]) F.clues.push(rel(kids[0], 'first child on record'));
-    for (const [id, role] of [[p.f, 'father'], [p.m, 'mother']]) { const q = id >= 0 ? M.P[id] : null; if (q && q.bp) F.clues.push(rel(q, role)); }
     if (p.dy != null) F.to = p.dy; else if (p.by != null) { F.to = Math.min(p.by + 80, 2026); F.toAssumed = true; }
     return F;
   }
@@ -2734,7 +2740,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   function placesNeeded(F) {
     const ids = new Set();
     const add = e => { if (e && e.place && e.place.id) ids.add(e.place.id); };
-    add(F.born); add(F.died); F.stops.forEach(add); F.clues.forEach(c => c.place && c.place.id && ids.add(c.place.id));
+    add(F.born); add(F.died); F.stops.forEach(add);
     return [...ids];
   }
 
@@ -2864,11 +2870,10 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   /* ---------------- the plan ---------------- */
   const HOW = {
     death: 'A death or burial entry usually gives the age, the parents and who reported it. Start here when a death is known: it points back to the marriage and the birth.',
-    marriage: 'A marriage entry names both fathers, often both mothers, and gives ages and birthplaces. Marriages were often held in the bride\'s parish, so the first place listed is a clue, not a fact.',
     birth: 'A baptism or birth entry names the parents and the godparents, who were often relatives. It is the record that makes the next generation findable.',
     move: 'Look for the arrival: a passenger list, an immigration or naturalisation record, a first census or directory entry.',
   };
-  const TITLE = { death: 'Their death and burial', marriage: 'Their marriage', birth: 'Their birth or baptism', move: 'Where else they lived' };
+  const TITLE = { death: 'Their death and burial', birth: 'Their birth or baptism', move: 'Where else they lived' };
 
   function plan(F, data) {
     const D = data || {}, byId = D.providers || {}, det = D.details || {};
@@ -2884,9 +2889,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     P.countries = [...countries];
 
     /* one step: a kind of record, a place, a year */
-    const step = (kind, ev, kinds, o) => {
-      o = o || {};
-      const s = { kind, title: TITLE[kind], how: HOW[kind], year: ev ? ev.year : null, est: ev ? ev.est : false, where: null, regime: null, sources: [], more: 0, fs: [], neighbours: null, burial: [], parishes: [], names: [], gaps: [], clues: o.clues || [], exact: true };
+    const step = (kind, ev, kinds) => {
+      const s = { kind, title: TITLE[kind], how: HOW[kind], year: ev ? ev.year : null, est: ev ? ev.est : false, seen: !!(ev && ev.seen), where: null, regime: null, sources: [], more: 0, fs: [], neighbours: null, burial: [], parishes: [], names: [], gaps: [], exact: true };
       const pl = ev && ev.place;
       if (pl && pl.name) s.where = { name: pl.name, id: pl.id, cn: pl.cn, fi: pl.fi == null ? -1 : pl.fi, era: pl.era || null, href: pl.id ? placeHref(pl.id) : ATLAS + '/?q=' + encodeURIComponent(pl.name) };
       const x = d(ev);
@@ -2911,14 +2915,6 @@ html:not(.ph):has(#info.on) .xv{right:352px}
 
     /* the order of work: from the most recent event back, each record naming the people for the next */
     if (F.died && (F.died.year != null || F.died.place)) P.steps.push(step('death', F.died, ['d']));
-    if (F.married) {
-      /* no tree records where: offer the places a marriage leaves clues in, each with its own plan */
-      const cl = F.clues.filter(c => c.place && c.place.name).slice(0, 3);
-      const first = cl.find(c => c.place.id) || cl[0];
-      const s = step('marriage', { year: F.married.year, est: F.married.est, place: first ? first.place : null }, ['m'], { clues: cl.map(c => ({ role: c.role, name: c.name, place: c.place.name, id: c.place.id, href: c.place.id ? placeHref(c.place.id) : null })) });
-      s.placeNote = first ? 'The place of the marriage is not recorded in any tree. This is the ' + first.role + '\'s birthplace (' + first.name + '), a common place for it: check the others listed if it is not there.' : 'The place of the marriage is not recorded, and no relative\'s birthplace is known to try.';
-      P.steps.push(s);
-    }
     if (F.born && (F.born.year != null || F.born.place)) P.steps.push(step('birth', F.born, ['b']));
     /* a route usually starts at the birth place and ends at the death place: those are already steps, so a stop is a MOVE only when it is somewhere
        else (a return to the birth town is still the birth town), and each place-and-year once */
@@ -2983,11 +2979,12 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       /* an archive that publishes a living person's NAME (and nothing else) on their own page sends `living: true`: the canvas draws them as a living card, name and family
          only, with no dates, places, route or records, exactly as the archive prints them. A person the archive does not name is not sent, so is not drawn. */
       const lv = !!(rich && !hid && p.living === true), blank = hid || lv;
-      const fl = (p.bye ? 1 : 0) | (p.dye ? 2 : 0) | (p.bpe ? 4 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
+      const fl = (p.bye ? 1 : 0) | (p.dye ? 2 : 0) | (p.bpe ? 4 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (p.my && p.mye != null && !p.mye ? 256 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
       /* an archive's route: the stops between birth and death; one that only repeats birth then death adds nothing */
       let stops = 0;
       if (rich && !blank && Array.isArray(p.route)) {
-        const st = p.route.filter(s => s && s[0]).map(s => [P(s[0]), s.length > 1 ? s[1] : null, s.length > 2 && s[2] ? 1 : 0]);
+        /* a 4th value 1: a record puts them there that year, so they had arrived by then */
+        const st = p.route.filter(s => s && s[0]).map(s => [P(s[0]), s.length > 1 ? s[1] : null, s.length > 2 && s[2] ? 1 : 0, ...(s.length > 3 && s[3] && s[1] != null ? [1] : [])]);
         const two = [P(p.bp), P(p.dp)].filter(x => x >= 0);
         stops = (st.length < 3 && st.map(x => x[0]).join() === two.join()) ? 0 : (st.length ? st : 0);
       }
@@ -4359,7 +4356,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
  *
  * WHAT IT IS. One bar per person from birth to death on one shared year axis: the selected person, their ancestors (up to six generations), their spouses and their descendants (three generations), or the people on the canvas.
  * Sorted by birth year, or in generations. Colour is direction and distance (ancestors blue, descendants vermillion, paler the further from the selected person) or the country of birth. Small marks sit on a bar for a
- * marriage and for each child's birth; hatched bands behind the bars are the Atlas's events (a war, a famine) that touched a place where one of them was born or died.
+ * move (dashed unless a record gives the year) and for each child's birth; hatched bands behind the bars are the Atlas's events (a war, a famine) that touched a place where one of them was born or died.
  *
  * WHAT IT NEVER DOES. A person who may be living is drawn as a name-and-family bar with no dates and no place, and never sets the axis, a mark or an age; they are put after everyone else in their group so the
  * order says nothing about when they were born. A year that is an estimate is shown with "~" and its bar has a dashed edge. A person with one known year gets a bar that fades out (no death recorded) or in (no birth
@@ -4410,11 +4407,11 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     return { i: p.i, key: p.key, gen: m.gen, kind: m.kind, name: V.fullName(p), sur: clean(p.sur), given: clean(p.given), living: hid(p), ghost: !!p.ghost, b, d, age, bar,
       est: !!((b && b.est) || (d && d.est)), bp: q ? '' : clean(p.bp), dp: q ? '' : clean(p.dp), country: q || !p.bp ? '' : ((LG.placeAt(M, p, p.bp, p.by) || {}).cn || ''), sex: p.sex };
   }
-  /* small marks on a bar: a marriage, and each child's birth; never one that would tell a living person's year (a living spouse, a living child) */
+  /* small marks on a bar: a move, and each child's birth; never one that would tell a living person's year. p.my is the year they moved (often an estimate), not a marriage */
   function marks(M, i) {
     const p = M.P[i]; if (nodate(p)) return [];
     const out = [];
-    if (p.my != null && p.sp.every(s => !hid(M.P[s]))) out.push({ y: p.my, est: !!(p.fl & 16), t: 'marriage' });
+    if (p.my != null) out.push({ y: p.my, est: !(p.fl & 256), t: 'move', say: LG.moveWords(p) });   /* est: no record gives this year */
     p.ch.forEach(c => { const k = M.P[c.c]; if (k && !nodate(k) && k.by != null) out.push({ y: k.by, est: !!(k.fl & 1), t: 'child', who: V.fullName(k) }); });
     return out.sort((a, b) => a.y - b.y);
   }
@@ -4732,7 +4729,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
  * No DOM; tested by test/test-household.js (and, for colour, test/test-gh-contrast.js). Loaded after generations.js (it shares the partner and children rules, and the colour helpers).
  *
  * THE HOUSEHOLD of a person is the people nearest them: their parents, their brothers and sisters (a choice), the person, their partners and their children. Each is a row on a timeline of years,
- * a bar from birth to death. Where a partner and the person were together (the marriage year when it is recorded; else a year before their first child, said to be inferred) a stronger stretch
+ * a bar from birth to death. Where a partner and the person had a child together (from a year before the first child, said to be inferred: no tree records a marriage year) a stronger stretch
  * is drawn on the partner's bar. Move to a year and the page names who was alive then and how old they were. Everything is the record's own: no year is invented. A bar that has no recorded death
  * fades out instead of stopping; a living person has no bar at all, the name and the family only.
  */
@@ -4781,15 +4778,12 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     partners.forEach(pt => {
       const q = P[pt.i], kids = kidsAll.filter(c => G.otherParent(M, c, root) === pt.i).map(c => P[c].by).filter(y => y != null);
       const firstKid = kids.length ? Math.min(...kids) : null;
-      /* when they were together: the marriage year if either of them records one (the partner's own, else the focus person's when they have only one spouse), else a year before the first child (inferred) */
-      let from = null, est = false, inferred = false;
-      if (q.my != null && !V.hidden(q)) { from = q.my; est = !!(q.fl & 16); }
-      else if (p.my != null && p.sp.length === 1 && p.sp[0] === pt.i && !V.hidden(p)) { from = p.my; est = !!(p.fl & 16); }
-      else if (firstKid != null) { from = firstKid - 1; inferred = true; }
+      /* when they were together: a year before the first child, always said to be inferred. No tree records a marriage year (p.my is a move year and plays no part here) */
+      const from = firstKid == null ? null : firstKid - 1;
       const m = add(pt.i, 'partners', pt.married ? 'spouse or partner' : 'partner', null, { married: pt.married });
       if (from != null && !V.hidden(p) && !V.hidden(q)) {
         const ends = [p.dy, q.dy].filter(y => y != null), to = ends.length ? Math.min(...ends) : null;
-        m.union = { from, to, est, inferred, openEnd: ends.length === 0 };
+        m.union = { from, to, openEnd: ends.length === 0 };
       }
     });
     kidsAll.slice(0, CHILD_CAP).forEach(c => add(c, 'children', kinOfChild(P[c].sex), null));
@@ -4855,8 +4849,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       if (q.bp && !V.hidden(q)) t += ' in ' + q.bp;
       out.push({ year: m.start, est: m.startEst, kind: 'born', who: m.id, group: m.group, text: t });
       if (m.end != null) out.push({ year: m.end, est: m.endEst, kind: 'died', who: m.id, group: m.group, text: first + ' dies' + (q.dp && !V.hidden(q) ? ' in ' + q.dp : '') + ', aged ' + (m.end - m.start) });
-      if (m.union) out.push({ year: m.union.from, est: m.union.est, kind: 'together', who: m.id, group: m.group, inferred: m.union.inferred,
-        text: m.union.inferred ? first + ' and ' + fn + ' are together by now (a child was born the next year; the year is inferred)' : first + ' and ' + fn + ' marry or settle together' });
+      if (m.union) out.push({ year: m.union.from, est: false, kind: 'together', who: m.id, group: m.group, inferred: true,
+        text: first + ' and ' + fn + ' are together by now (a child was born the next year; the year is inferred)' });
     });
     return out.sort((a, b) => a.year - b.year || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || (a.who < b.who ? -1 : 1)).map(e => Object.assign(e, { when: yt(e.year, e.est) }));
   }
@@ -5143,7 +5137,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       if (a != null && b != null && b >= a) out.segs.push({ place: s.name, a, b, kind: 'span', est: !!s.est });
       else if (start != null) out.marks.push({ kind: 'seen', place: s.name, year: start, est: !!s.est });
     });
-    stops.forEach((s, k) => { if (k > 0 && arr[k] != null && s.year != null) out.marks.push({ kind: 'moved', place: s.name, year: arr[k], est: !!s.est }); });
+    stops.forEach((s, k) => { if (k > 0 && arr[k] != null && s.year != null) out.marks.push({ kind: 'moved', place: s.name, year: arr[k], est: !!s.est, ...(s.seen ? { seen: true } : {}) }); });
     if (dy != null) { const dp = p.dp || stops[n - 1].name; if (dp) out.marks.push({ kind: 'died', place: dp, year: dy, est: dyE }); }
     return out;
   }
@@ -5171,13 +5165,13 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       const p = M.P[i]; if (hidden(p)) { livingN++; return; }
       const s = stays(M, p); let any = false;
       if (!s) return;
-      const add = (name, a, b, kind, role, est) => {
+      const add = (name, a, b, kind, role, est, seen) => {
         if (!name || a == null) return;
         const key = laneOfPlace(M, p, name, a, group), L = lane(key, name, p, a); L.people.add(p.key); L.first = Math.min(L.first, a); L.last = Math.max(L.last, b);
-        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name }); any = true;
+        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name, ...(seen ? { seen: true } : {}) }); any = true;
       };
       s.segs.forEach(g => add(g.place, g.a, g.b, g.kind, g.kind === 'span' ? 'recorded here, year not given' : 'lived', g.est));
-      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est));
+      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est, m.seen));
       s.joins.forEach(j => { const ka = laneOfPlace(M, p, j.from, j.a, group), kb = laneOfPlace(M, p, j.to, j.b, group); if (ka !== kb && lanes.has(ka) && lanes.has(kb)) items.push({ k: p.key, i, kind: 'join', lane: ka, lane2: kb, a: j.a, b: j.b, role: 'moved', est: false, place: j.from, place2: j.to }); });
       if (!any) undrawn.push(i);
     });
@@ -5267,7 +5261,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   /* the table: one row for each person in each lane, in lane order, oldest first; a living person is the name only and not in a lane */
   function tableRows(M, model) {
     const rows = [], by = new Map();
-    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
+    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : it.seen ? 'recorded here, arrived by then' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
     const order = new Map(model.lanes.map(L => [L.key, L]));
     [...by.values()].sort((x, y) => order.get(x.lane).i - order.get(y.lane).i || x.a - y.a).forEach(r => {
       const L = order.get(r.lane), p = M.P[r.i];
@@ -6513,7 +6507,7 @@ function nxPlace(pl, year, what, href) {
   const fl = typeof flagHTML === 'function' && pl.fi != null && pl.fi >= 0 ? flagHTML(pl, year, flagTip(pl, year, what), true) + ' ' : '';
   return fl + alink(href, pl.name, 'Open in the Record Atlas') + (pl.cn ? ` <small class="nx-cn">${esc(pl.cn)}</small>` : '');
 }
-const yr = (y, est) => y == null ? 'year not recorded' : (est ? 'about ' : '') + y;
+const yr = (y, est, seen) => y == null ? 'year not recorded' : (seen ? 'by ' : est ? 'about ' : '') + y;
 
 function srcHTML(c) {
   const years = c.from != null ? (c.from === c.to ? c.from : c.from + '–' + c.to) : '';
@@ -6526,10 +6520,9 @@ function regimeHTML(r) {
   return `<p class="nx-reg"><b>${esc(r.polity)}</b> <small>${r.from}–${r.to}</small>.${arch}</p>${note}`;
 }
 function stepHTML(s) {
-  const when = yr(s.year, s.est);
+  const when = yr(s.year, s.est, s.seen);
   const where = s.where ? nxPlace(s.where, s.year, 'At', s.where.href) : '<i>place not recorded</i>';
   const known = s.names && s.names.length ? `<p class="nx-small">Also written: ${s.names.map(esc).join(', ')}. Search each name.</p>` : '';
-  const clues = s.clues && s.clues.length ? `<p class="nx-small">Places a marriage leaves clues in: ${s.clues.map(c => `${esc(c.role)} (${esc(c.name)}) ${c.href ? alink(c.href, c.place) : esc(c.place)}`).join(' · ')}</p>` : '';
   const srcs = s.sources.length ? `<ul class="nx-src">${s.sources.map(srcHTML).join('')}</ul>${s.more ? `<p class="nx-small">and ${s.more} more at ${s.where && s.where.id ? alink(s.where.href, 'the Atlas place page') : 'the Atlas'}.</p>` : ''}` : '';
   const fs = s.fs.length ? `<p class="nx-small"><b>FamilySearch collections that reach here:</b></p><ul class="nx-src">${s.fs.map(f => `<li>${alink(f.href, f.t)} <small>${f.from}–${f.to}</small></li>`).join('')}</ul>` : '';
   const nb = s.neighbours && (s.neighbours.withVolumes.length || s.neighbours.without.length)
@@ -6539,8 +6532,8 @@ function stepHTML(s) {
   const gaps = s.gaps.map(g => `<div class="warnbox">${esc(g)}</div>`).join('');
   return `<li class="nx-step"><h5><span class="nx-n">${s.n}</span> ${esc(s.title)}</h5>
     <p class="nx-when"><b>${esc(when)}</b> · ${where}</p>
-    <p class="nx-how">${esc(s.how)}</p>${s.placeNote ? `<p class="nx-small">${esc(s.placeNote)}</p>` : ''}
-    ${regimeHTML(s.regime)}${known}${clues}${srcs}${gaps}${fs}${nb}${grave}${par}</li>`;
+    <p class="nx-how">${esc(s.how)}</p>
+    ${regimeHTML(s.regime)}${known}${srcs}${gaps}${fs}${nb}${grave}${par}</li>`;
 }
 function periodHTML(P) {
   if (!P.period.length) return '';
@@ -6557,8 +6550,8 @@ function surnameHTML(p) {
 function glanceHTML(p, F, plan) {
   const reg = k => { const s = plan && plan.steps.find(x => x.kind === k); return s && s.regime ? ` <small>${esc(s.regime.polity.split(';')[0])}</small>` : ''; };
   const line = (label, e, k) => e && (e.year != null || e.place) ? `<li><b>${label}</b> ${yr(e.year, e.est)}${e.place && e.place.name ? ' · ' + nxPlace(e.place, e.year, label + ' at', e.place.id ? TCR.placeHref(e.place.id) : 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name)) : ''}${reg(k)}</li>` : '';
-  const mar = F.married ? `<li><b>Married</b> ${yr(F.married.year, F.married.est)} · <i>place not recorded</i></li>` : '';
-  return `<ul class="nx-glance">${line('Born', F.born, 'birth')}${mar}${line('Died', F.died, 'death')}</ul>`;
+  const mv = F.moved ? `<li><b>Moved</b> ${esc(F.moved.words)}${F.moved.to ? ' · to ' + esc(F.moved.to) : ''}</li>` : '';
+  return `<ul class="nx-glance">${line('Born', F.born, 'birth')}${mv}${line('Died', F.died, 'death')}</ul>`;
 }
 
 function nextPanel() {
@@ -6578,7 +6571,7 @@ function nextPanel() {
 }
 /* Without the Atlas's data (an archive's own site, or a read that failed): the order of work and a link per place, nothing invented. */
 function offlineHTML(p, F) {
-  const ev = [['death', 'Their death and burial', F.died], ['marriage', 'Their marriage', F.married && { year: F.married.year, est: F.married.est, place: (F.clues.find(c => c.place && c.place.name) || {}).place }], ['birth', 'Their birth or baptism', F.born]]
+  const ev = [['death', 'Their death and burial', F.died], ['birth', 'Their birth or baptism', F.born]]
     .filter(x => x[2] && (x[2].year != null || x[2].place));
   const li = ev.map(([k, t, e], i) => `<li class="nx-step"><h5><span class="nx-n">${i + 1}</span> ${t}</h5><p class="nx-when"><b>${esc(yr(e.year, e.est))}</b> · ${e.place && e.place.name ? (e.place.id ? nxPlace(e.place, e.year, 'At', TCR.placeHref(e.place.id)) : nxPlace(e.place, e.year, 'At', 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name))) : '<i>place not recorded</i>'}</p><p class="nx-how">${esc({ death: 'A death or burial entry usually gives the age, the parents and who reported it.', marriage: 'A marriage entry names the fathers and gives ages. The place is not recorded in any tree; the spouse\'s birthplace is a common place for it.', birth: 'A baptism or birth entry names the parents and the godparents.' }[k])}</p></li>`).join('');
   return `<ol class="nx">${li}</ol><div class="warnbox">The full plan (which collections cover each year, who ruled the place then and where its books went, neighbouring parishes, and the sources for the wars) is built from live Record Atlas data, so it is on <b>recordatlas.org</b>. ${alink('https://recordatlas.org/roots/', 'Open Roots & Routes on the Atlas')}.</div>`;
@@ -6588,9 +6581,8 @@ function planText(p, st) {
   const L = [], F = st.F, P = st.plan;
   L.push(`WHERE TO FROM HERE: ${p.name} (${TC.years(p)})`, 'From the Record Atlas, https://recordatlas.org/', '');
   for (const s of P.steps) {
-    L.push(`${s.n}. ${s.title}: ${yr(s.year, s.est)}${s.where ? ', ' + s.where.name + ' ' + s.where.href : ''}`);
+    L.push(`${s.n}. ${s.title}: ${yr(s.year, s.est, s.seen)}${s.where ? ', ' + s.where.name + ' ' + s.where.href : ''}`);
     if (s.regime) L.push(`   Then: ${s.regime.polity} (${s.regime.from}-${s.regime.to}). Records filed with: ${s.regime.filedUnder.slice(0, 5).map(f => f.name).join(', ') || 'unknown'}${s.regime.filedUnder.length > 5 ? ' and ' + (s.regime.filedUnder.length - 5) + ' more' : ''}`);
-    if (s.placeNote) L.push('   ' + s.placeNote);
     s.sources.forEach(c => L.push(`   - [${c.access}] ${c.t}${c.from != null ? ' ' + c.from + '-' + c.to : ''} ${c.href || ''}`));
     s.fs.forEach(f => L.push(`   - FamilySearch: ${f.t} ${f.from}-${f.to} ${f.href}`));
     s.gaps.forEach(g => L.push('   NOTE: ' + g));
@@ -6661,7 +6653,7 @@ function aipMissing(p) {
   if (p.dy == null) m.push(['death year (or whether they were living at the end of the records)', 'death']);
   else if (!p.dd) m.push(['the exact death date, if the archive page does not already give it (this view holds the year only)', 'death']);
   if (!p.dp) m.push(['death or burial place', 'death']);
-  if ((p.sp || []).length && !p.my) m.push(['marriage year and place', 'marriage']);
+  if ((p.sp || []).length) m.push(['marriage year and place', 'marriage']);
   if (!(p.sp || []).length && p.by != null && (p.dy == null || p.dy - p.by >= 18)) m.push(['whether they married (no spouse is recorded)', 'marriage']);
   if (p.f < 0) m.push(['father', 'parents']); if (p.m < 0) m.push(['mother (with her maiden name)', 'parents']);
   return m;
@@ -6702,8 +6694,8 @@ function buildPrompt(p, st, o) {
   L.push(`- Person: ${p.name}${p.sex === 'f' ? ' (female)' : p.sex === 'm' ? ' (male)' : ''}. Years: ${TC.years(p)}${(p.fl & 1 || p.fl & 2) ? ' (a "~" means the year is estimated, not read from a record)' : ''}.`);
   L.push(`- Born: ${p.bd ? TC.dateText(p.bd) + ' (full date, as the archive gives it)' : aipYr(p.by, p.fl & 1) + ' (a year only in this view)'}; ${aipPlace(F.born && F.born.place)}.`);
   L.push(`- Died: ${p.dd ? TC.dateText(p.dd) + ' (full date, as the archive gives it)' : aipYr(p.dy, p.fl & 2) + (p.dy != null ? ' (a year only in this view)' : '')}; ${aipPlace(F.died && F.died.place)}.`);
-  if (p.my) L.push(`- Married: ${aipYr(p.my, p.fl & 16)}; place not recorded.`);
-  F.stops.filter(s => s.place && s.place.name).forEach(s => L.push(`- Lived at: ${aipPlace(s.place)}${s.year != null ? ' from ' + (s.est ? 'about ' : '') + s.year : ''}.`));
+  if (F.moved) L.push(`- Moved${F.moved.to ? ' to ' + F.moved.to : ''}: ${F.moved.words}. This is a move, not a marriage: the tree records no marriage year.`);
+  F.stops.filter(s => s.place && s.place.name).forEach(s => L.push(`- Lived at: ${aipPlace(s.place)}${s.year != null ? (s.seen ? ' by ' + s.year + ' (recorded there that year)' : ' from ' + (s.est ? 'about ' : '') + s.year) : ''}.`));
   const fa = p.f >= 0 ? M.P[p.f] : null, mo = p.m >= 0 ? M.P[p.m] : null, sp = (p.sp || []).map(i => M.P[i]).filter(Boolean), ch = (p.ch || []).map(e => M.P[e.c]).filter(Boolean);
   L.push(`- Father: ${fa ? aipRel(fa) : 'not known'}. Mother: ${mo ? aipRel(mo) : 'not known'}.`);
   if (sp.length) L.push(`- Spouse${sp.length > 1 ? 's' : ''}: ${sp.map(aipRel).join('; ')}.`);
@@ -7010,7 +7002,7 @@ function namesEdge(a, b, tree) {   /* a gentle curve between two names; a marria
   if (NAMES.lay === 'country') { cx = (x0 + x1) / 2; cy = (y0 + y1) / 2 - (Math.abs(y1 - y0) < 8 ? 46 : 0); }   /* lanes have no centre to bow toward: a straight line, lifted a little when both names are in one row */
   return { d: `M${f1(x0)} ${f1(y0)}Q${f1(cx)} ${f1(cy)} ${f1(x1)} ${f1(y1)}`, mx: 0.25 * x0 + 0.5 * cx + 0.25 * x1, my: 0.25 * y0 + 0.5 * cy + 0.25 * y1 };
 }
-/* the couples behind a marriage pill: who married whom, their years, when and where the archive says. A couple with a living person is counted but not named. */
+/* the couples behind a marriage pill: who married whom and their years (no tree records when or where they married). A couple with a living person is counted but not named. */
 function namesCouples(e, by, q) {
   const yr = p => p.by != null ? p.by + (p.dy != null ? '–' + p.dy : '') : '';
   const who = p => `<a href="#" class="nmp" data-nmp="${esc(p.key)}" title="Show ${esc(p.name)}">${esc(p.name)}</a>${yr(p) ? ' <small>' + yr(p) + '</small>' : ''}`;
@@ -7020,11 +7012,11 @@ function namesCouples(e, by, q) {
     const a = by.get(e.a), b = by.get(e.b);
     return `<div class="nmcouples" style="left:${f1(q.mx)}px;top:${f1(q.my)}px"><b>${esc(a.label || 'Surname not recorded')} &rarr; ${esc(b.label || 'Surname not recorded')}</b><small>a parent&rsquo;s name and their child&rsquo;s</small><ul>${dl}</ul></div>`;
   }
-  const rows = e.c.map(([x, y, imp]) => { const A = M.P[x], B = M.P[y]; return { A, B, imp, yr: (A.my || B.my) || null, est: !!((A.my ? A.fl : B.fl) & 16) }; })
+  const rows = e.c.map(([x, y, imp]) => ({ A: M.P[x], B: M.P[y], imp }))
     .sort((r, s) => (r.yr == null) - (s.yr == null) || r.yr - s.yr);
   const li = rows.map(r => (r.A.living || r.B.living)
     ? '<li>A marriage with a living person <small>(not named)</small></li>'
-    : `<li>${who(r.A)} <span class="nmand">&amp;</span> ${who(r.B)}${r.yr ? ` <small>married ${r.est ? 'c. ' : ''}${r.yr}</small>` : ' <small>no marriage year recorded</small>'}${r.imp ? ' <small>(implied: the child carries the father\'s name)</small>' : ''}</li>`).join('');
+    : `<li>${who(r.A)} <span class="nmand">&amp;</span> ${who(r.B)} <small>no marriage year recorded</small>${r.imp ? ' <small>(implied: the child carries the father\'s name)</small>' : ''}</li>`).join('');
   const a = by.get(e.a), b = by.get(e.b);
   return `<div class="nmcouples" style="left:${f1(q.mx)}px;top:${f1(q.my)}px"><b>${esc(a.label || 'Surname not recorded')} &amp; ${esc(b.label || 'Surname not recorded')}</b><ul>${li}</ul></div>`;
 }
@@ -8568,13 +8560,13 @@ LFV.render = () => {
   const controls = slvGroup('Colour by', slvSeg('c:gen', byDir, 'Direction', 'Ancestors blue, descendants vermillion, paler the further from the selected person', LFV.scope === 'canvas') + slvSeg('c:country', !byDir, 'Country of birth', 'The country of the birthplace, the same colours as the Surnames view'))
     + slvGroup('Order', slvSeg('o:birth', LFV.sort === 'birth', 'Birth year', 'Everyone in order of birth') + slvSeg('o:gen', LFV.sort === 'gen', 'Generations', 'The oldest generation first, each in order of birth'))
     + slvGroup('Who', slvSeg('w:fam', LFV.scope === 'fam', 'Family', 'The selected person’s ancestors (6 generations), spouses and descendants (3 generations)', !roots.length) + slvSeg('w:anc', LFV.scope === 'anc', 'Ancestors', '', !roots.length) + slvSeg('w:desc', LFV.scope === 'desc', 'Descendants', '', !roots.length) + slvSeg('w:canvas', LFV.scope === 'canvas', 'On the canvas', 'Everyone who has a card on the canvas', !S.cards.size))
-    + slvGroup('Show', slvSeg('m:marks', LFV.marks, 'Marriages, births', 'Marks on a bar: a diamond for a marriage, a dot for each child’s birth') + slvSeg('m:hist', LFV.hist, 'History', 'Bands behind the bars: events (a war, a famine) in a place where one of them was born or died'))
+    + slvGroup('Show', slvSeg('m:marks', LFV.marks, 'Moves, births', 'Marks on a bar: a diamond for a move (dashed unless a record gives the year), a dot for each child’s birth') + slvSeg('m:hist', LFV.hist, 'History', 'Bands behind the bars: events (a war, a famine) in a place where one of them was born or died'))
     + slvGroup('Show as', slvSeg('v:chart', LFV.view === 'chart', 'Chart') + slvSeg('v:table', LFV.view === 'table', 'Table', 'The same facts as a table: name, relation, born, died, age'))
     + (canCentre ? `<button type="button" class="fbs" data-sl="centre" title="Draw the chart round ${esc(sel1.name)}">Centre on ${esc((sel1.given || sel1.sur || sel1.name).split(' ')[0])}</button>` : '');
 
   /* the key */
   let legend = '';
-  const mk = '<span class="sllg"><i class="lfm marriage lfkey"></i><span>marriage</span></span><span class="sllg"><i class="lfm child lfkey"></i><span>a child’s birth</span></span><span class="sllg"><i class="lfdash"></i><span>dashed edge: a year is an estimate (~)</span></span><span class="sllg"><i class="lfdash fade"></i><span>fades out: only one year is known</span></span>';
+  const mk = '<span class="sllg"><i class="lfm move lfkey"></i><span>a move (dashed: year not from a record)</span></span><span class="sllg"><i class="lfm child lfkey"></i><span>a child’s birth</span></span><span class="sllg"><i class="lfdash"></i><span>dashed edge: a year is an estimate (~)</span></span><span class="sllg"><i class="lfdash fade"></i><span>fades out: only one year is known</span></span>';
   if (byDir) {
     const cnt = k => rows.filter(r => r.kind === k).length, step = k => [1, 3, 5].map(g => `<i class="slsw" style="background:${TCLF.dirFill({ kind: k, gen: k === 'anc' ? -g : g }, tk.card)}"></i>`).join('');
     legend = '<span class="slvlgt">Colour is direction; paler is further from the selected person:</span>'
@@ -8612,7 +8604,7 @@ function lfChart(rows, ax, fillOf, o) {
     else if (r.bar === 'living') bar = '<span class="lfliv"><span>living: name and family only, no dates</span></span>';
     else bar = `<span class="lfnone"><span>${r.ghost ? 'named only: no dates' : 'no years recorded'}</span></span>`;
     let mk = '';
-    if (LFV.marks && (r.bar === 'closed' || r.bar === 'openEnd' || r.bar === 'openStart')) TCLF.marks(M, r.i).forEach(m => { if (m.y >= ax.lo && m.y <= ax.hi) mk += `<i class="lfm ${m.t}" style="left:${ax.pct(m.y)}%"></i>`; });
+    if (LFV.marks && (r.bar === 'closed' || r.bar === 'openEnd' || r.bar === 'openStart')) TCLF.marks(M, r.i).forEach(m => { if (m.y >= ax.lo && m.y <= ax.hi) mk += `<i class="lfm ${m.t}${m.t === 'move' && m.est ? ' est' : ''}" style="left:${ax.pct(m.y)}%"></i>`; });
     const sublabel = TCLF.lifeLine(r) + (r.kind !== 'self' ? ' · ' + TCLF.kindWord(r) : '');
     return head + `<li class="lfli"><button type="button" class="lfrow${on ? ' on' : ''}${root ? ' root' : ''}" data-kk="${esc(r.key)}" aria-pressed="${on}"${root ? ' aria-current="true"' : ''} aria-label="${esc(TCLF.ariaOf(r))}"><span class="lfl"><b class="lfn">${esc(r.name)}</b><span class="lfs">${esc(sublabel)}</span></span><span class="lft">${bar}${mk}</span></button></li>`;
   }).join('');
@@ -8659,8 +8651,8 @@ function lfTip(r) {
   if (r.age) h += `<div><b>Age</b> ${r.age.about ? 'about ' : ''}${r.age.n}</div>`;
   if (!r.b && !r.d) h += '<div>No years recorded.</div>'; else if (r.bar === 'openEnd') h += '<div>No death recorded.</div>'; else if (r.bar === 'openStart') h += '<div>No birth recorded.</div>';
   const ms = LFV.marks ? TCLF.marks(M, r.i) : [];
-  const mar = ms.find(m => m.t === 'marriage'), kids = ms.filter(m => m.t === 'child');
-  if (mar) h += `<div><b>Married</b> ${mar.est ? '~' : ''}${mar.y}</div>`;
+  const mv = ms.find(m => m.t === 'move'), kids = ms.filter(m => m.t === 'child');
+  if (mv) h += `<div><b>Moved</b> ${esc(mv.say)}</div>`;
   if (kids.length) h += `<div><b>${kids.length === 1 ? 'Child' : 'Children'}</b> ${kids.slice(0, 6).map(k => esc(k.who.split(' ')[0]) + ' ' + (k.est ? '~' : '') + k.y).join(', ')}${kids.length > 6 ? ' and ' + (kids.length - 6) + ' more' : ''}</div>`;
   return h + `<div class="ftx">${S.sel.has(r.key) ? (LFV.roots.includes(r.key) ? 'The chart is drawn round them.' : 'Selected. Click again to draw the chart round them.') : 'Click to select on the canvas.'}</div>`;
 }
@@ -8987,7 +8979,7 @@ function genListHtml(root, m) {
  * a partner, who was alive, the events, colour) are in household.js and tested there.
  *
  * Painted Lines drew this as a canvas animation: a ribbon the width of the household, a caption sliding past. Here every fact is text as well as shape: the rows are buttons, the year is a slider, the events are a list.
- * A stretch drawn taller on a partner's bar is when they were together (the marriage year when it is recorded; dashed when it is only inferred from the first child). A bar that fades has no recorded death. A living
+ * A stretch drawn taller on a partner's bar is when they were together, inferred from the first child's birth (so always dashed). A bar that fades has no recorded death. A living
  * person has no bar at all, the name and the family only. Nothing is stored or sent here beyond the one small field of the tree's record that viewsui.js keeps. */
 const TCH = window.TCH;
 
@@ -9025,7 +9017,7 @@ function hvRender() {
       track += `<i class="hvb${m.openEnd ? ' open' : ''}${m.startEst || m.endEst ? ' est' : ''}"${fade}></i>`;
       if (m.union) {
         const u = m.union, u0 = Math.max(s.t0, u.from), u1 = Math.min(m.drawEnd, u.to == null ? m.drawEnd : u.to);
-        if (u1 > u0) track += `<i class="hvu${u.inferred ? ' inf' : ''}${u.to == null ? ' open' : ''}" style="left:${(u0 - s.t0) * ppy}px;width:${Math.max(3, (u1 - u0) * ppy)}px;--bc:${c}" title="${esc(u.inferred ? 'Together by ' + u.from + ' (inferred from the first child)' : 'Together from ' + (u.est ? '~' : '') + u.from)}"></i>`;
+        if (u1 > u0) track += `<i class="hvu${u.to == null ? ' open' : ''}" style="left:${(u0 - s.t0) * ppy}px;width:${Math.max(3, (u1 - u0) * ppy)}px;--bc:${c}" title="${esc('Together by ' + u.from + ' (inferred from the first child)')}"></i>`;
       }
       if (m.group === 'focus' || m.group === 'partners') kidsOf(m.group === 'focus' ? null : p.i).forEach(k => { const kc = col.get(k.id); track += `<b class="hvd" style="left:${(k.start - s.t0) * ppy - 5}px;--bc:${kc}" title="${esc(k.name.split(' ')[0] + ' is born in ' + (k.startEst ? '~' : '') + k.start)}"></b>`; });
     } else track = `<span class="hvnb">${p.living ? 'no bar: the dates of a living person are not shown' : 'no birth year recorded'}</span>`;
@@ -9083,7 +9075,7 @@ function hvNote(mod) {
   n.className = 'gvnote';
   n.innerHTML = gvNoteOpen() + `<div class="gvkey" role="group" aria-label="What the colours and shapes mean">`
     + (fa ? sw(TCH.barColour(fa, tk), 'Father') : '') + (mo ? sw(TCH.barColour(mo, tk), 'Mother') : '') + sw(tk.ink, 'The person') + sw(TCG.neutralBar(tk), 'Brothers and sisters, partners, children')
-    + `<span class="fli"><i class="hvk1"></i>together (taller; dashed = inferred)</span><span class="fli"><i class="hvk2"></i>fades: no death recorded</span><span class="fli"><i class="hvk3"></i>a child is born</span></div></details>`
+    + `<span class="fli"><i class="hvk1"></i>together, inferred from the first child (taller, dashed)</span><span class="fli"><i class="hvk2"></i>fades: no death recorded</span><span class="fli"><i class="hvk3"></i>a child is born</span></div></details>`
     + (h.span && !GV.list ? `<p class="hvsum" id="hvSum"></p>` : '');
 }
 
@@ -9096,7 +9088,7 @@ function hvListHtml(root, mod) {
   const by = {}; mod.members.forEach(m => (by[m.group] = by[m.group] || []).push(m));
   const li = m => {
     const p = M.P[m.i], life = TCV.lifeText(p), bar = TCH.barColour(m, GV.tk);
-    const un = m.union ? (m.union.inferred ? 'together by ' + m.union.from + ' (inferred from the first child)' : 'together from ' + (m.union.est ? '~' : '') + m.union.from) : '';
+    const un = m.union ? 'together by ' + m.union.from + ' (inferred from the first child)' : '';
     return `<li class="gvli"><button type="button" data-hr="${m.id}" data-hk="${esc(p.key)}" data-gk="${esc(p.key)}" class="${S.sel.has(p.key) ? 'on' : ''}" style="--fc:${bar}"><span class="flk">${esc(m.kin || 'the person')}</span><b>${esc(m.name)}</b>${life ? ' <span class="fly">' + esc(life) + '</span>' : ''}${!p.living && !p.ghost && p.bp ? ' <span class="flp">' + esc(p.bp) + '</span>' : ''}${p.living ? ' <span class="flp">living: name only</span>' : ''}${m.openEnd ? ' <span class="flp">no death recorded</span>' : ''}${un ? ' <span class="flp">' + esc(un) + '</span>' : ''}</button></li>`;
   };
   return `<div class="gvlistin"><h3>${esc(root.name)}</h3>` + TCH.GROUPS.filter(g => by[g[0]]).map(g => `<section class="gvls" aria-label="${esc(g[1] || 'The person')}"><h4>${esc(g[1] || 'The person')}</h4><ol class="gvli2">${by[g[0]].map(li).join('')}</ol></section>`).join('')
@@ -10182,7 +10174,7 @@ function sourcesPanel() {
   if (page) parts.push(`<h4>The archive's own page</h4><ul class="srx"><li><span class="srk">Page</span><a href="${esc(page)}" target="_blank" rel="noopener">${esc(p.name)} in the ${esc(a.name)} archive &nearr;</a></li></ul>`);
   if (brs.length) parts.push(`<h4>The same person in another archive</h4><ul class="srx">${brs.map(b => { const o = M.P[TC.bridgeOther(b, p.i)], st = TC.bridgeState(M, b); return `<li><span class="srk">${st === 'confirmed' ? 'Confirmed' : 'Possible'}</span>${plinkHTML(o.i)}<small>${esc(M.archives[o.a].name)} archive &middot; ${esc(TC.bridgeNotes(b).join(', '))}</small></li>`; }).join('')}</ul>`);
   if (nCorr) parts.push(`<h4 id="sr-corr">Corrections and fixes (${nCorr})</h4><ul class="srx">${p.cx > 0 && corr ? `<li><span class="srk">Archive</span><a href="${esc(corr)}" target="_blank" rel="noopener">${p.cx} ${p.cx === 1 ? 'correction or note' : 'corrections and notes'} the ${esc(a.name)} archive has recorded about them: read them on its page &nearr;</a></li>` : ''}${fx.slice(0, 6).map(i => `<li><span class="srk">Fix list</span><span>${esc(i.head || i.t)}</span></li>`).join('')}</ul>${fx.length ? `<p class="plines"><a href="#" data-tab-go="fix">${fx.length === 1 ? 'See how to fix it' : 'See all ' + fx.length + ' and how to fix them'}</a></p>` : ''}`);
-  /* real places to go: the collections the Record Atlas holds for the places and years of their life, each a link, by the order of work (death, marriage, birth) */
+  /* real places to go: the collections the Record Atlas holds for the places and years of their life, each a link, by the order of work (death, then birth, then moves) */
   parts.push(`<h4 id="sr-go">Records you can open</h4>` + goHTML(p));
   return `<h3>${esc(p.name)}</h3>` + parts.join('');
 }

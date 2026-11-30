@@ -156,13 +156,22 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   for (const id of dropped) keep.delete(id);
   for (const p of keep.values()) {
     const dr = ok(p.dpRaw);
-    p.dp = dr ? dr.name : p.bp; p.my = null; p.mye = false;
+    /* my is the year a person MOVED (never a marriage year); mye says it is an estimate. A residence never replaces a recorded place of death: where the two
+       differ the life is carried as a route (birth, residence, death) with my null; a stop's 4th value 1 means a record puts them there that year */
+    p.dp = dr ? dr.name : p.bp; p.my = null; p.mye = false; p.route = null;
     if (!p.liv) {
-      for (const [y, rp] of [...p.resi].sort((a, b) => (a[0] === null) - (b[0] === null) || (a[0] || 0) - (b[0] || 0))) {
+      const died = dr ? dr.name : null, res = [...p.resi].sort((a, b) => (a[0] === null) - (b[0] === null) || (a[0] || 0) - (b[0] || 0));
+      for (const [y, rp] of res) {
         const r = ok(rp);
-        if (r && r.name !== p.bp && y && y > p.by + 14) { p.my = y; p.dp = r.name; break; }
+        if (r && r.name !== p.bp && y && y > p.by + 14) {
+          if (died && died !== r.name) {
+            const back = (res.find(([z, q]) => z && z > y && ok(q)?.name === died) || [null])[0];   // a later residence there, if one is dated
+            p.route = [[p.bp, null, 0], [r.name, y, 0, 1], [died, back, 0, back ? 1 : 0]];
+          } else { p.my = y; p.dp = r.name; }
+          break;
+        }
       }
-      if (p.my === null && p.dp !== p.bp && p.dy && p.dy - p.by > 24) { p.my = p.by + Math.floor((p.dy - p.by) * .6); p.mye = true; }
+      if (p.route === null && p.my === null && p.dp !== p.bp && p.dy && p.dy - p.by > 24) { p.my = p.by + Math.floor((p.dy - p.by) * .6); p.mye = true; }
       if (p.dp === p.bp) p.my = null;
     }
   }
@@ -201,9 +210,9 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   for (const [i, p] of keep) {
     const li = order.indexOf(sk(p.sur));
     people.push({ id: i, sex: p.sex === 'f' ? 'f' : 'm', given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
-      by: hide(p) ? Math.floor(p.by / 10) * 10 : p.by, hid: hide(p) ? 1 : 0, sk: sk(p.sur) || null, bp: p.bp, bpr: hide(p) ? null : p.bpRaw || null, dpr: hide(p) ? null : p.dpRaw || null, dy: hide(p) ? null : p.dy, dp: hide(p) ? null : p.dp, my: p.my,
+      by: hide(p) ? Math.floor(p.by / 10) * 10 : p.by, hid: hide(p) ? 1 : 0, sk: sk(p.sur) || null, bp: p.bp, bpr: hide(p) ? null : p.bpRaw || null, dpr: hide(p) ? null : p.dpRaw || null, dy: hide(p) ? null : p.dy, dp: hide(p) ? null : p.dp, my: p.my, mye: p.mye,
       occ: hide(p) ? null : p.occ, father: p.father, mother: p.mother, spouse: p.spouseK, kids: p.kidsK, gi: p.gi, cg: p.cg, up: p.up, srcs: hide(p) ? [] : p.srcs,
-      bye: est.has(p.id) || (p.byApprox && !hide(p)), dye: dest.has(p.id), bpe: p.bpe, slug: hide(p) ? null : slugify(p.given + ' ' + p.sur) });
+      bye: est.has(p.id) || (p.byApprox && !hide(p)), dye: dest.has(p.id), bpe: p.bpe, slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });
   }
   const tree = { meta: { title: 'Roots & Routes', sub: 'Your tree, drawn in this browser. Click anyone and every view follows.', living, generated: new Date().toISOString().slice(0, 10), source: 'your GEDCOM' },
     lines, focus, people, undrawn };

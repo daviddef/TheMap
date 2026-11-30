@@ -748,7 +748,7 @@ function loadTree(T){
   const P={},list=[];
   for(const r of T.people){
     const p={id:r.id,sex:r.sex==='f'?'f':'m',fi:r.line==null?7:r.line,sur:r.sur||'',given:r.given||'',by:r.by,bp:r.bp,dy:r.dy==null?null:r.dy,hid:r.hid===1?1:0,cg:r.cg==null?null:r.cg,gi:r.gi==null?null:r.gi,up:r.up===1?1:0,dp:r.dp||r.bp,my:r.my||null,occ:r.occ||null,
-      father:r.father||null,mother:r.mother||null,spouse:r.spouse||[],kids:r.kids||[],g:0,src:(r.srcs||[]).length,srcs:r.srcs||null,slug:r.slug||null,href:r.href||null,page:r.page||null,route:r.route||null,mye:!!r.mye,bye:!!r.bye,dye:!!r.dye,bpe:!!r.bpe,bpr:r.bpr||null,dpr:r.dpr||null,sk:r.sk||null,note:r.note||null,fg:r.fg==null?null:r.fg,mg:r.mg==null?null:r.mg,gaps:r.gaps||null};
+      father:r.father||null,mother:r.mother||null,spouse:r.spouse||[],kids:r.kids||[],g:0,src:(r.srcs||[]).length,srcs:r.srcs||null,slug:r.slug||null,href:r.href||null,page:r.page||null,route:r.route||null,mye:r.mye==null?null:!!r.mye,bye:!!r.bye,dye:!!r.dye,bpe:!!r.bpe,bpr:r.bpr||null,dpr:r.dpr||null,sk:r.sk||null,note:r.note||null,fg:r.fg==null?null:r.fg,mg:r.mg==null?null:r.mg,gaps:r.gaps||null};
     if(p.dy==null)p.dp=null;
     P[p.id]=p;list.push(p);
   }
@@ -982,7 +982,7 @@ function routeBlock(p){
   const n=p.route.length;
   let h='<h3 class="at">The whole route · order as recorded</h3><ol class="rte">';
   p.route.forEach((s,i)=>{const pl=PL[s[0]];
-    const how=i===0?'born '+p.by:i===n-1?'died '+p.dy+(s[1]?', arrived '+(s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[2]?'about ':'')+s[1]:'date not recorded');
+    const how=i===0?'born '+p.by:i===n-1?'died '+p.dy+(s[1]?', arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:'date not recorded');
     const tn=nameAt(pl,i===0?p.by:s[1]);
     h+='<li>'+placeA(s[0])+' <small>'+esc(pl.cn)+' · '+how+(tn&&tn!==pl.n?' · then called <em>'+esc(tn)+'</em>':'')+'</small></li>'});
   return h+'</ol><p class="note rtn">Dashed on the Movements map unless a year is recorded. Between undated stops this person is not placed on a map for a given year.</p>';
@@ -1101,7 +1101,7 @@ function renderPanel(){
   // birth place and death place sit side by side (one column when there is only one place)
   const two=!living(p)&&p.dp!==p.bp;
   h+='<h3 class="at">Places · from Record Atlas</h3><div class="plcs'+(two?'':' one')+'">'+placeBlock('Born'+(p.bpe?' · place taken from a relative, not recorded':''),p.bp,p.by)
-    +(two?placeBlock(p.route?'Died':'Died, moved '+(p.mye?'about ':'c.')+p.my,p.dp,p.route?p.dy:p.my||p.dy):'')+'</div>';
+    +(two?placeBlock(p.route?'Died':'Died, moved '+(p.mye?'about '+p.my+' · year estimated, not recorded':p.mye===false?'by '+p.my:'around '+p.my+' · may be an estimate'),p.dp,p.route?p.dy:p.my||p.dy):'')+'</div>';
   if(p.route)h+=routeBlock(p);
   if(!living(p)){
     const end=p.dy==null?2026:p.dy;

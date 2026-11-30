@@ -55,8 +55,10 @@ import { u } from "../../lib/url.js";
       <tr><td><code>bp</code>, <code>dp</code></td><td>Birth place, death place, as text (see Places below)</td><td>Optional</td></tr>
       <tr><td><code>father</code>, <code>mother</code></td><td>Ids of the parents</td><td>Optional</td></tr>
       <tr><td><code>spouse</code>, <code>kids</code></td><td>Lists of ids. Where a child names a parent, or a parent lists a child, the other side is filled in.</td><td>Optional</td></tr>
-      <tr><td><code>occ</code>, <code>my</code></td><td>Occupation; marriage year</td><td>Optional</td></tr>
-      <tr><td><code>route</code></td><td>Places lived, in order: <code>[place, year, estimated]</code>, up to 40</td><td>Optional</td></tr>
+      <tr><td><code>occ</code></td><td>Occupation</td><td>Optional</td></tr>
+      <tr><td><code>my</code></td><td>The year the person moved from the birth place. It is <b>not</b> a marriage year; the format has no field for one.</td><td>Optional</td></tr>
+      <tr><td><code>mye</code></td><td><code>true</code> when <code>my</code> is an estimate, <code>false</code> when a record puts them there that year. Left out, the canvas says the year may be an estimate.</td><td>Optional</td></tr>
+      <tr><td><code>route</code></td><td>Places lived, in order: <code>[place, year, estimated, recorded]</code>, up to 40. A fourth value of <code>1</code> (it may be left off) means a record puts them there that year, so they had arrived by then.</td><td>Optional</td></tr>
       <tr><td><code>page</code></td><td>The person's own page, a path on your site such as <code>/people/ivan/</code>. It is used only when <code>meta.site</code> names your site.</td><td>Optional</td></tr>
       <tr><td><code>cx</code></td><td>How many corrections and notes you have recorded about them (a count). It links to their <code>page</code>.</td><td>Optional</td></tr>
       <tr><td><code>srcs</code></td><td>Sources: <code>{"{ t: title, u: https link }"}</code>, up to 20. Links that are not https are dropped.</td><td>Optional</td></tr>

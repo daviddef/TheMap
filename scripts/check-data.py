@@ -12,6 +12,7 @@ from geo import country_of, km_to, region_for
 
 import os as _os
 import gazetteer as _gazetteer
+import dazd_places
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _os.chdir(_ROOT)
 
@@ -1598,6 +1599,23 @@ def archive_errands_gate():
     print(f"archive errands: {sum(len(a.get('errands') or []) for a in doc.get('archives') or [])} open errands, institutions, kinds, statuses and months only")
 
 
+def dazd_places_gate():
+    """data/dazd-378-places.json says which place pages the Zadar archive's books go on. Every heading of the inventory is in it, matched or
+    unmatched with a reason, and every matched place is a Croatian one the atlas draws: a re-import must not move or drop books silently."""
+    try:
+        registers, join = dazd_places.load()
+        countries = {p["id"]: p.get("country") for p in json.load(open("data/places.json", encoding="utf-8"))["places"]}
+        for f, k in (("data/fs-volumes-promote.json", "places"), ("data/antenati-volumes.json", "promote")):
+            if os.path.exists(f):
+                for p in json.load(open(f, encoding="utf-8"))[k]:
+                    countries.setdefault(p["id"], p.get("country"))
+    except (OSError, ValueError, KeyError) as e:
+        err(f"dazd-378 places: cannot read ({e.__class__.__name__}: {e})")
+        return
+    for m in dazd_places.problems(registers, join, countries):
+        err("dazd-378-places: " + m)
+
+
 def support_link_gate():
     """The Support page's donation link must be a LIVE Stripe Payment Link. The sandbox link (buy.stripe.com/test_...) opens
     a page that cannot take money, so a build that carries it is refused rather than shipped."""
@@ -2228,6 +2246,7 @@ def main():
     walked_alias_gate(places)
     place_ids_valid(places)
     book_pins_valid(places)
+    dazd_places_gate()
 
     for w in WARN[:12]:
         print("warn:", w)

@@ -22,7 +22,7 @@ const rows = [
   P("Jardim América", "BR", -43.3, -22.8, { c: 0 }), P("Johannesburg", "ZA", 28.04, -26.2), P("Botswana", "BW", 24.6, -22.5, { c: 0 }),
   P("Falls Church", "US", -77.17, 38.88, { c: 0 }), P("Christ Church", "GB", -1.8, 50.7, { c: 0 }), P("Berlin", "DE", 13.4, 52.52),
 ];
-const given = [["Ivan"], ["Anna"]].map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
+const given = [["Mirko"], ["Anna"]].map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
 const countries = { HR: "Croatia", IT: "Italy", AU: "Australia", CA: "Canada", US: "United States of America", ZW: "Zimbabwe", BR: "Brazil", ZA: "South Africa", DE: "Germany", GB: "United Kingdom", BW: "Botswana" };
 const ctx = () => {
   const c = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries };

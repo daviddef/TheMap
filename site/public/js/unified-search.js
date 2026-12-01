@@ -273,6 +273,6 @@
 
   /* the one-box idea in a sentence, for the placeholder */
   var narrow = window.matchMedia && window.matchMedia("(max-width: 560px)");
-  function holder() { q.setAttribute("placeholder", narrow && narrow.matches ? "A place, surname or story" : "Find a place or a surname, or tell a story — Gallignana · Žubrinić · my father is Ivan from Senj…"); }
+  function holder() { q.setAttribute("placeholder", narrow && narrow.matches ? "Place, name or story" : "Find a place or a surname, or tell a story — Gallignana · Žubrinić · my father is Ivan from Senj…"); }
   holder(); if (narrow && narrow.addEventListener) narrow.addEventListener("change", holder);
 })();

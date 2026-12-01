@@ -10,8 +10,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const load = (f) => { const m = { exports: {} }; new Function("module", fs.readFileSync(path.join(here, "../public/js", f), "utf8"))(m); return m.exports; };
 const S = load("stories.js"), RF = load("research-file.js");
 
-const story = (o = {}) => ({ id: "s1", name: "Ivan to Hamilton", line: "kosina-senj", created: "2026-11-01T00:00:00Z", updated: "2026-11-01T00:00:00Z",
-  pieces: [{ id: "p1", kind: "story", label: "The family story", text: "Ivan left Gračišće in 1905 for Hamilton, Ohio.", added: "2026-11-01T00:00:00Z" }], pgone: {}, ...o });
+const story = (o = {}) => ({ id: "s1", name: "Mirko to Hamilton", line: "kosina-senj", created: "2026-11-01T00:00:00Z", updated: "2026-11-01T00:00:00Z",
+  pieces: [{ id: "p1", kind: "story", label: "The family story", text: "Mirko left Gračišće in 1905 for Hamilton, Ohio.", added: "2026-11-01T00:00:00Z" }], pgone: {}, ...o });
 const doc = (...ss) => ({ v: 1, stories: Object.fromEntries(ss.map((s) => [s.id, s])), gone: {} });
 
 test("clean keeps only what a story may hold", () => {
@@ -39,9 +39,9 @@ test("the pieces read together, in the order they were added", () => {
 
 test("merge adds pieces from both devices and loses neither", () => {
   const a = story({ updated: "2026-11-02T00:00:00Z", pieces: [...story().pieces, { id: "pa", kind: "note", label: "", text: "From laptop", added: "2026-11-02T00:00:00Z" }] });
-  const b = story({ updated: "2026-11-03T00:00:00Z", name: "Ivan, renamed", pieces: [...story().pieces, { id: "pb", kind: "document", label: "", text: "From phone", added: "2026-11-03T00:00:00Z" }] });
+  const b = story({ updated: "2026-11-03T00:00:00Z", name: "Mirko, renamed", pieces: [...story().pieces, { id: "pb", kind: "document", label: "", text: "From phone", added: "2026-11-03T00:00:00Z" }] });
   const m = S.merge(doc(a), doc(b)).stories.s1;
-  assert.equal(m.name, "Ivan, renamed");                       // the later change takes the fields
+  assert.equal(m.name, "Mirko, renamed");                       // the later change takes the fields
   assert.deepEqual(m.pieces.map((p) => p.id), ["p1", "pa", "pb"]);
 });
 

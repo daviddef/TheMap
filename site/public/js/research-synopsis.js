@@ -44,7 +44,7 @@
 
   /* THE BOOK ITSELF, NOT THE TOWN. A volume mark carries the town page as its address (the family sessions' marks and the ones made on this
      site), so every book title on My research opened the town. The town's own file (p/<id>.json) holds each book's FamilySearch viewer address
-     beside its waypoint (`volumes`, the oldest 60, and `moreBooks`, the later ones the family sessions have marked). The address is looked up by
+     beside its waypoint (`volumes`, the oldest 60 and the later browser-walked ones, and `moreBooks`, the others a family session has marked). The address is looked up by
      waypoint and never built from it: a book the file does not list has none here, and the page links the town instead. A mark that already
      holds a FamilySearch address keeps it. */
   var FS = /^https:\/\/(www\.)?familysearch\.org\//i;

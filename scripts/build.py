@@ -14,6 +14,7 @@ actually clicks. Worldwide, the index grows linearly and the panel never does.
 """
 import collections, datetime, glob, hashlib, json, math, os, re, shutil, sys, unicodedata
 import record_kinds  # one classifier, shared with the other scripts
+import dazd_places  # the Zadar archive's register books, joined to places
 import fs_book_places  # which place a book belongs on, where its pages settled it
 import volume_merge  # one book, one row, across the two FamilySearch walks
 KIND_BIT = record_kinds.BIT
@@ -108,16 +109,20 @@ def marked_waypoints(path="record-atlas-research-import.json"):
 
 
 def cap_volumes(vols, cap, marked):
-    """(the oldest `cap` books for the place file, and the link of each later book a family session has marked).
+    """(the books for the place file, and the link of each book left out that a family session has marked).
 
-    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file. The file carries the oldest
-    books only, so a marked book past the cap would fall back to the town page; its waypoint and address (never the whole row) travel too."""
+    The file carries the oldest `cap` books, and every later one from the browser walk (a row with a film number). Those are few, and cut
+    they were on no page of the atlas at all: Zadar's 1871 church census, 26 of Pag's books. The harvest's millions of rows stay capped.
+
+    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file, so a marked book left out
+    would fall back to the town page; its waypoint and address (never the whole row) travel too."""
     if len(vols) <= cap:
         return vols, []
     ordered = sorted(vols, key=lambda r: (r.get("from") or 9999))
-    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in ordered[cap:]
-            if r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
-    return ordered[:cap], more
+    later = ordered[cap:]
+    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in later
+            if not r.get("film") and r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
+    return ordered[:cap] + [r for r in later if r.get("film")], more
 
 
 def fold(s):
@@ -1099,6 +1104,8 @@ def main():
     with open(os.path.join(OUT, "place-doubt.json"), "w", encoding="utf-8") as _fh:
         json.dump(dubious, _fh, ensure_ascii=False, separators=(",", ":"))
     research_books = marked_waypoints()
+    # THE ZADAR ARCHIVE'S OWN BOOKS, on the places the join in data/dazd-378-places.json names. A heading it leaves unmatched goes nowhere.
+    zadar_books = dazd_places.by_place(*dazd_places.load())
     for p in places:
         cs = p.get("collections", [])
         acc = min((c["access"] for c in cs if c.get("access") in RANK),
@@ -1278,6 +1285,8 @@ def main():
             detail["parishes"] = near_ch
         if near_cm:
             detail["graves"] = near_cm
+        if p["id"] in zadar_books:
+            detail["registers"] = zadar_books[p["id"]]
         if hits:
             # `cc` IS A FAMILYSEARCH COLLECTION NUMBER, and a National
             # Archives of Ireland county does not have one. It was required
@@ -1313,10 +1322,13 @@ def main():
         # volumes, the names, the parishes, the burials — and deliberately
         # NOT on the build date or on counts derived from elsewhere, or every
         # place would "change" on every build and the line would be noise.
+        # The Zadar books join the fingerprint only where there are some: a key that is empty everywhere would «change» every place.
+        noticed = {k: detail.get(k) for k in
+                   ("collections", "volumes", "names", "parishes", "graves", "fs")}
+        if detail.get("registers"):
+            noticed["registers"] = detail["registers"]
         sig = hashlib.sha1(json.dumps(
-            {k: detail.get(k) for k in
-             ("collections", "volumes", "names", "parishes", "graves", "fs")},
-            ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            noticed, ensure_ascii=False, sort_keys=True, separators=(",", ":")
         ).encode()).hexdigest()[:12]
         was = history["places"].get(p["id"])
         if was is None:

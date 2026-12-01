@@ -32,7 +32,7 @@ const rows = [
   /* the US villages that shadow a world city, and a state that is also a given name */
   P("Alexandria", "US", -77.05, 38.8, { c: 0, v: 139 }), P("Warsaw", "US", -85.85, 41.24, { c: 0, v: 3 }), P("Athens", "US", -83.4, 33.95, { c: 0, v: 112 }), P("Virginia", "US", -78.5, 37.5, { c: 0, v: 1800 }), P("Georgia", "US", -83.5, 32.7, { c: 0, v: 7000 }),
 ];
-const given = [["Marco"], ["Lucia"], ["Ivan"], ["Anton"], ["Giovanni"], ["Maria"], ["Florence"], ["Victoria"], ["Sydney"], ["Charlotte"], ["Johan"], ["Abraham"], ["George"], ["Anna"], ["Cheryl"], ["Virginia"], ["Georgia"], ["Sean"], ["Nora"], ["Thomas"]]
+const given = [["Marco"], ["Lucia"], ["Mirko"], ["Stipe"], ["Giovanni"], ["Maria"], ["Florence"], ["Victoria"], ["Sydney"], ["Charlotte"], ["Johan"], ["Abraham"], ["George"], ["Anna"], ["Elena"], ["Virginia"], ["Georgia"], ["Sean"], ["Nora"], ["Thomas"]]
   .map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
 const countries = { IE: "Ireland", GB: "United Kingdom", US: "United States of America", IT: "Italy", HR: "Croatia", AU: "Australia", ZA: "South Africa", DE: "Germany", LV: "Latvia", AR: "Argentina", ZW: "Zimbabwe" };
 const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries };
@@ -50,7 +50,7 @@ const years = (p) => (p.stops || []).map((s) => s.year);
 const PLACES = [
   ["My grandfather was born in Cork in 1900 and moved to Boston in 1923.", ["Cork", "Boston"]],
   ["My grandmother came from Naples and ended up in New York.", ["Naples", "New York"]],
-  ["My great grandfather was called Anton Kovac and he died young.", []],
+  ["My great grandfather was called Stipe Kovac and he died young.", []],
   ["I know nothing about my family.", []],
   ["", []],
   ["1923", []],
@@ -77,8 +77,8 @@ const PLACES = [
   ["Mio nonno nacque a Udine nel 1900 e si trasferì a Buenos Aires nel 1925.", ["Udine", "Buenos Aires"]],
   ["Moj djed je rođen u Senj 1880. godine.", ["Senj"]],
   ["Moj djed je rođen u Senju 1880. godine.", ["Senj"]],
-  ["Ivan \"Johnny\" Horvat was born in Senj.", ["Senj"]],
-  ["The Horvat brothers, Ivan and Petar, left Senj in 1905.", ["Senj"]],
+  ["Mirko \"Johnny\" Horvat was born in Senj.", ["Senj"]],
+  ["The Horvat brothers, Mirko and Petar, left Senj in 1905.", ["Senj"]],
   ["He lived at 1923 Main Street in Cork.", ["Cork"]],
   ["He\u00a0was\u00a0born\u00a0in\u00a0Cork\u200b.", ["Cork"]],
   ["Born in Cork in 1900. He died in Boston.", ["Cork", "Boston"]],
@@ -265,14 +265,14 @@ test("a wife who is from somewhere else keeps her own place, on her own card", (
 });
 
 /* THE FAMILY TOLD WITH UNNAMED GRANDPARENTS. David's story: his father's parents have no name ("his mother was a singer ... his father"), and "they" is that couple. */
-const kinStory = "my father ivan defranceski was from senj, croatia and move to johannesburg. his mother was a singer at a hotel in crikvenica, croatia and met his father there who was born in crikvenica. they moved to harare in rhodesia and then my dad moved to johannesburg and met my mum cheryl.";
+const kinStory = "my father mirko defranceski was from senj, croatia and move to johannesburg. his mother was a singer at a hotel in crikvenica, croatia and met his father there who was born in crikvenica. they moved to harare in rhodesia and then my dad moved to johannesburg and met my mum elena.";
 const kinCtx = () => { const base = rows.concat([P("Crikvenica", "HR", 14.69, 45.18)]); return { ...ctx, map: A.buildMap(base), countries: { ...countries, ZW: "Zimbabwe" } }; };
 const stopsOf = (p, key) => ((p.kin || []).filter((k) => k.key === key)[0] || { stops: [] }).stops.map((s) => s.row.n);
 
 test("unnamed grandparents: 'his mother was a singer ... met his father there who was born in X' makes both, unnamed, with their places", () => {
   const p = F.parseStory(kinStory, kinCtx());
   const by = (r) => (p.people || []).filter((x) => x.key === r)[0];
-  assert.ok(by("FM") && by("FF"), "Ivan's mother and father are on the tree: " + (p.people || []).map((x) => x.key).join());
+  assert.ok(by("FM") && by("FF"), "Mirko's mother and father are on the tree: " + (p.people || []).map((x) => x.key).join());
   assert.equal(by("FM").name, "", "not named, and not given a name");
   assert.equal(by("FM").occupation, "singer", "kept as told");
   assert.equal(by("FM").role, "mother", "the subject's mother, as the card for any subject's parents says"); assert.equal(by("FF").role, "father");
@@ -284,31 +284,31 @@ test("'they moved to Harare in Rhodesia' is the couple just introduced, not the 
   const p = F.parseStory(kinStory, kinCtx());
   assert.deepEqual(stopsOf(p, "FM"), ["Crikvenica", "Harare"]);
   assert.deepEqual(stopsOf(p, "FF"), ["Crikvenica", "Harare"]);
-  assert.ok(!places({ stops: p.stops }).includes("Harare"), "Ivan's own route does not borrow his parents' move");
+  assert.ok(!places({ stops: p.stops }).includes("Harare"), "Mirko's own route does not borrow his parents' move");
   assert.deepEqual(places({ stops: p.stops }), ["Senj", "Johannesburg"], "and Johannesburg is said once");
 });
 
-test("'my dad ... met my mum Cheryl' still gives the father a wife named Cheryl, and the earlier readings hold", () => {
+test("'my dad ... met my mum Elena' still gives the father a wife named Elena, and the earlier readings hold", () => {
   const p = F.parseStory(kinStory, kinCtx());
-  assert.ok((p.people || []).some((x) => x.role === "spouse" && x.name === "Cheryl"), "Cheryl is Ivan's wife");
-  assert.equal(p.people.filter((x) => x.key === "F").length, 1, "Ivan is one person, not two");
+  assert.ok((p.people || []).some((x) => x.role === "spouse" && x.name === "Elena"), "Elena is Mirko's wife");
+  assert.equal(p.people.filter((x) => x.key === "F").length, 1, "Mirko is one person, not two");
 });
 
 test("grandparents who are named, or 'his parents moved', are read the same way", () => {
-  const a = F.parseStory("My father is Ivan from Senj. His mother was Hedviga born in Zagreb and his father was Anton born in Zagreb. They moved to Harare.", kinCtx());
+  const a = F.parseStory("My father is Mirko from Senj. His mother was Milica born in Zagreb and his father was Stipe born in Zagreb. They moved to Harare.", kinCtx());
   assert.deepEqual(stopsOf(a, "FM"), ["Zagreb", "Harare"]); assert.deepEqual(stopsOf(a, "FF"), ["Zagreb", "Harare"]);
 });
 
 /* "has a mother X and a father Y", and "when my father was 3 they moved": David's own sentence, which drew a chart with a grandfather and no grandmother. */
-const hasStory = "my father Ivan Defranceski has a mother Hedviga and a father Ivan . from Senj Croatia. when my father was around 3 they moved to Botswana, and later settled in Salisbury, Rhodesia.";
+const hasStory = "my father Mirko Defranceski has a mother Milica and a father Mirko . from Senj Croatia. when my father was around 3 they moved to Botswana, and later settled in Salisbury, Rhodesia.";
 const hasCtx = () => { const base = rows.concat([P("Botswana", "BW", 24.7, -22.3), P("Salisbury", "ZW", 31.05, -17.83)]); return { ...ctx, map: A.buildMap(base), countries: { ...countries, BW: "Botswana", ZW: "Zimbabwe" } }; };
 
-test("'has a mother Hedviga and a father Ivan' makes both parents of the man just named, with their own first names", () => {
+test("'has a mother Milica and a father Mirko' makes both parents of the man just named, with their own first names", () => {
   const p = F.parseStory(hasStory, hasCtx());
   const by = (r) => (p.people || []).filter((x) => x.key === r)[0];
   assert.ok(by("FM") && by("FF"), "his mother and his father: " + (p.people || []).map((x) => x.key).join());
-  assert.equal(by("FM").name, "Hedviga"); assert.equal(by("FF").name, "Ivan");
-  assert.equal(by("F").name, "Ivan Defranceski", "the man they belong to is one person, not three");
+  assert.equal(by("FM").name, "Milica"); assert.equal(by("FF").name, "Mirko");
+  assert.equal(by("F").name, "Mirko Defranceski", "the man they belong to is one person, not three");
   assert.equal((p.people || []).length, 3, "nobody else is invented");
 });
 
@@ -324,21 +324,21 @@ test("'when my father was around 3 they moved to Botswana, and later settled in 
   assert.deepEqual(places({ stops: p.stops }), ["Botswana", "Salisbury"], "the boy went with them");
 });
 
-test("'his mother was Hedviga and his father was Anton' still reads as before", () => {
-  const p = F.parseStory("My father is Ivan from Senj. His mother was Hedviga born in Zagreb and his father was Anton born in Zagreb.", kinCtx());
+test("'his mother was Milica and his father was Stipe' still reads as before", () => {
+  const p = F.parseStory("My father is Mirko from Senj. His mother was Milica born in Zagreb and his father was Stipe born in Zagreb.", kinCtx());
   assert.deepEqual(stopsOf(p, "FM"), ["Zagreb"]); assert.deepEqual(stopsOf(p, "FF"), ["Zagreb"]);
 });
 
-/* David's longer family, 22 Nov 2026: a great-grandfather told by "Ivan seniors fathers name was anton", a family line that is not anybody's route, a child's own move
+/* David's longer family, 22 Nov 2026: a great-grandfather told by "Mirko seniors fathers name was stipe", a family line that is not anybody's route, a child's own move
    after the family's, and the teller's own two children. */
-const longStory = "my father Ivan Defranceski has a mother Hedviga from senj, croatia and a father Ivan who was from crikvenica, Croatia. His father came from a long line of defranceschi family who were from gologoriga croatia and originally cam from carnia, in northern italy. Ivan seniors fathers name was anton. when my father was around 3 they moved to Botswana, and later settled in Salisbury, Rhodesia, and when he was around 18 he moved to johannesburg, south africa. He met my mother cheryl there and they has 1 son. i then has 2 children, alessio and mateo. My fathers dad ivan died in senj croatia, and was a mechanic his whole life. his mother hedviga was a singer in a hotel.";
+const longStory = "my father Mirko Defranceski has a mother Milica from senj, croatia and a father Mirko who was from crikvenica, Croatia. His father came from a long line of defranceschi family who were from gologoriga croatia and originally cam from carnia, in northern italy. Mirko seniors fathers name was stipe. when my father was around 3 they moved to Botswana, and later settled in Salisbury, Rhodesia, and when he was around 18 he moved to johannesburg, south africa. He met my mother elena there and they has 1 son. i then has 2 children, tomas and danica. My fathers dad mirko died in senj croatia, and was a mechanic his whole life. his mother milica was a singer in a hotel.";
 const longCtx = () => { const base = rows.concat([P("Crikvenica", "HR", 14.69, 45.18), P("Botswana", "BW", 24.7, -22.3), P("Salisbury", "ZW", 31.05, -17.83), P("Carnia", "IT", 12.95, 46.4), P("Northern Cape", "ZA", 21, -29, { c: 0 })]); return { ...ctx, map: A.buildMap(base), countries: { ...countries, BW: "Botswana", ZW: "Zimbabwe" } }; };
 
-test("'Ivan seniors fathers name was anton' is the great-grandfather, one step above the elder Ivan", () => {
+test("'Mirko seniors fathers name was stipe' is the great-grandfather, one step above the elder Mirko", () => {
   const p = F.parseStory(longStory, longCtx());
   const by = (r) => (p.people || []).filter((x) => x.key === r)[0];
-  assert.equal(by("FFF") && by("FFF").name, "Anton", "Ivan senior's father");
-  assert.equal(by("FF").name, "Ivan", "Anton did not take the grandfather's place");
+  assert.equal(by("FFF") && by("FFF").name, "Stipe", "Mirko senior's father");
+  assert.equal(by("FF").name, "Mirko", "Stipe did not take the grandfather's place");
   assert.equal(by("FF").occupation, "mechanic"); assert.ok(by("FF").events.some((e) => e.type === "died" && e.place.row.n === "Senj"));
 });
 
@@ -349,26 +349,26 @@ test("a move told 'and when he was around 18 he moved to Johannesburg' is the so
   assert.deepEqual(stopsOf(p, "FF"), ["Crikvenica", "Botswana", "Salisbury", "Senj"], "a long line from Carnia is not a route he took; Senj is where he died, told as such");
 });
 
-test("'i then has 2 children, alessio and mateo' puts the teller's two children on the tree", () => {
+test("'i then has 2 children, tomas and danica' puts the teller's two children on the tree", () => {
   const p = F.parseStory(longStory, longCtx());
-  assert.deepEqual((p.people || []).filter((x) => x.role === "child").map((x) => x.name), ["Alessio", "Mateo"]);
-  assert.ok((p.people || []).some((x) => x.role === "spouse" && x.name === "Cheryl"), "Cheryl is still his wife");
+  assert.deepEqual((p.people || []).filter((x) => x.role === "child").map((x) => x.name), ["Tomas", "Danica"]);
+  assert.ok((p.people || []).some((x) => x.role === "spouse" && x.name === "Elena"), "Elena is still his wife");
 });
 
 /* "MY FATHER WAS A STRONG MAN, WITH BLUE EYES AND DARK HAIR. HE WAS BORN IN CROATIA. WHEN HE WAS YOUNGER HE HAD DIPTHERIA AND NEARLY DIED. he had a brother and sister , Robert and Ada."
    came back as Robert's story (his brother's name taken for his), with "As told: DIED" under How they died (he nearly died, and did not), no brother, no sister, and the
    illness nowhere. Siblings are people of their own; "nearly died" is a life that went on; an illness is kept, spelt properly, as told. */
-const named = { ...ctx, given: A.buildGiven([["Ivan"], ["Robert"], ["Ada"], ["Anton"]].map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }))) };
+const named = { ...ctx, given: A.buildGiven([["Mirko"], ["Robert"], ["Ada"], ["Stipe"]].map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }))) };
 const SHOUT = "MY FATHER WAS A STRONG MAN, WITH BLUE EYES AND DARK HAIR. HE WAS BORN IN CROATIA. WHEN HE WAS YOUNGER HE HAD DIPTHERIA AND NEARLY DIED.   he had a brother and sister , Robert and Ada. ";
 
 test("brothers and sisters are kept, and their names are not the person's", () => {
   const p = F.parseStory(SHOUT, named, null);
   assert.equal(p.name, "", "the father is not called Robert");
   assert.deepEqual(p.siblings.map((x) => [x.rel, x.name, x.label]), [["brother", "Robert", "his brother"], ["sister", "Ada", "his sister"]]);
-  const q = F.parseStory("My father Ivan was born in Senj. His brother Robert and sister Ada were born there too.", named, null);
-  assert.equal(q.name, "Ivan");
+  const q = F.parseStory("My father Mirko was born in Senj. His brother Robert and sister Ada were born there too.", named, null);
+  assert.equal(q.name, "Mirko");
   assert.deepEqual(q.siblings.map((x) => x.rel + " " + x.name), ["brother Robert", "sister Ada"]);
-  const r = F.parseStory("I have a brother Robert. My father Ivan was born in Senj.", named, null);
+  const r = F.parseStory("I have a brother Robert. My father Mirko was born in Senj.", named, null);
   assert.equal(r.siblings[0].label, "your brother", "the teller's own brother is not the father's");
 });
 
@@ -392,32 +392,32 @@ test("'then to rhodesia' is a stop, at Zimbabwe, named as the family named it; '
   assert.ok(!places({ stops: q.stops }).includes("Rhodesia"), "the country name only chooses the place");
 });
 
-test("'my mother Cheryl who's grandfather was from Argentina' does not make the mother Argentine", () => {
-  const p = F.parseStory("My dad was born in 1951 and moved from Senj, Croatia to Brisbane and then to Johannesburg. He married my mother Cheryl who's grandfather was from Argentina.", ctx);
+test("'my mother Elena who's grandfather was from Argentina' does not make the mother Argentine", () => {
+  const p = F.parseStory("My dad was born in 1951 and moved from Senj, Croatia to Brisbane and then to Johannesburg. He married my mother Elena who's grandfather was from Argentina.", ctx);
   const mother = (p.people || []).filter((x) => x.role === "mother")[0];
   assert.ok(!mother || !mother.place, "the mother has no place from her grandfather's");
   assert.deepEqual((p.kin || []).filter((x) => /^(?:your |his )?mother$/.test(x.label || "")).map((x) => x.stops.length), [], "her own line has no stops; her grandfather's is a line of its own");
   /* and the plain form still reads: she is from there */
-  const q = F.parseStory("My dad was born in Senj and moved to Brisbane. He married my mother Cheryl who was from Argentina.", ctx);
+  const q = F.parseStory("My dad was born in Senj and moved to Brisbane. He married my mother Elena who was from Argentina.", ctx);
   const m2 = (q.people || []).filter((x) => x.role === "mother")[0];
   assert.ok(m2 && m2.place && m2.place.row.n === "Argentina" || (q.kin || []).some((x) => /mother/.test(x.label || "") && x.stops.some((s) => s.row.n === "Argentina")));
 });
 
 test("a mother's given name is read in lower case, and before a 'who's grandfather' clause", () => {
-  for (const t of ["he married my mother cheryl who's grandfather was from Argentina.", "He married my mother Cheryl whose grandfather was from Argentina.", "he married my mother cheryl who was from Argentina.", "he married my mother cheryl."]) {
+  for (const t of ["he married my mother elena who's grandfather was from Argentina.", "He married my mother Elena whose grandfather was from Argentina.", "he married my mother elena who was from Argentina.", "he married my mother elena."]) {
     const p = F.parseStory("My dad was born in 1951 and moved from Senj, Croatia to Brisbane. " + t, ctx);
     const mother = (p.people || []).filter((x) => x.role === "mother")[0];
-    assert.equal(mother && mother.name, "Cheryl", t);
+    assert.equal(mother && mother.name, "Elena", t);
   }
   /* a lower-case word that is not a given name is not taken for one */
   const q = F.parseStory("My dad was born in Senj and moved to Brisbane. He married my mother worked in Perth.", ctx);
   assert.ok(!(q.people || []).some((x) => x.name === "Worked"));
 });
 
-test("'my father was named Ivan Kovač' gives the father his name and surname (not the word 'named')", () => {
-  const p = F.parseStory("My dad was born in 1951 in Senj. He married my mother Cheryl. My father was named Ivan Kovač. He worked as a stonemason.", ctx);
+test("'my father was named Mirko Kovač' gives the father his name and surname (not the word 'named')", () => {
+  const p = F.parseStory("My dad was born in 1951 in Senj. He married my mother Elena. My father was named Mirko Kovač. He worked as a stonemason.", ctx);
   const fa = (p.people || []).filter((x) => x.role === "father")[0];
-  assert.ok(fa && fa.name === "Ivan Kovač", fa && fa.name);
+  assert.ok(fa && fa.name === "Mirko Kovač", fa && fa.name);
 });
 
 /* "My mother Ana was born in Split. My father died in 1999 in Brisbane.": the teller's own two parents, each told with "my". The page is the teller's family; the
@@ -430,8 +430,8 @@ test("the teller's two parents, one named, are a family told from the middle, an
   assert.deepEqual((b.people || []).map((x) => x.role), (a.people || []).map((x) => x.role));
   const f = (b.kin || []).find((k) => /father/.test(k.label));
   assert.deepEqual(f.stops.map((x) => [x.row.n.replace(/ \(.*/, ""), x.year]), [["Senj", 1920], ["Brisbane", 1999]], "his death place is on his line, at the year told");
-  const c = F.parseStory("My father Ivan was born in Senj in 1920. My mother Ana was born in Split in 1925.", named, null);
-  assert.equal(c.name, "Ivan", "both parents named: the first is the one the page follows");
+  const c = F.parseStory("My father Mirko was born in Senj in 1920. My mother Ana was born in Split in 1925.", named, null);
+  assert.equal(c.name, "Mirko", "both parents named: the first is the one the page follows");
 });
 
 const parse = (t) => F.parseStory(t, ctx);
@@ -459,13 +459,13 @@ test("'my husband Tom ... his father Sean' is the husband's father: the teller's
   assert.equal(p.rel, "");
   assert.notEqual(p.name, "Sean");
   assert.deepEqual(p.stops.map((s) => s.row.n), ["Galway", "Cork", "Dublin"]);
-  const q = parse("My father Marco was born in Florence. His father Ivan was born in Siena.");
+  const q = parse("My father Marco was born in Florence. His father Mirko was born in Siena.");
   assert.deepEqual([q.rel, q.name], ["father", "Marco"]);
 });
 
 test("a name straight after 'his father' is not the story's own person unless the story is about that father", () => {
   assert.equal(parse("Thomas was born in Galway. his father Sean was born in Cork").name, "Thomas");
-  assert.equal(parse("My great grandfather Ivan was born in Senj in 1880.").name, "Ivan");
+  assert.equal(parse("My great grandfather Mirko was born in Senj in 1880.").name, "Mirko");
 });
 
 test("gazMerge: a place that has the name as its own name comes before, and instead of, one that only lists it among its other names", () => {
@@ -511,20 +511,20 @@ test("gazWants: a town known only as its county (Peoria County) is asked for in 
 /* David's own story, typed in lower case: the journey stopped at Botswana and nobody above his parents was drawn. */
 test("a lower-case journey with 'and then' keeps every place, and the parents' parents are drawn by name", () => {
   const w = { ...ctx, countries: { ...countries, BW: "Botswana" }, map: A.buildMap(rows.concat([P("Gaborone", "BW", 25.9, -24.65)])) };
-  const g = ctx.given; ["Nuno", "Catherine", "Hedviga"].forEach((n) => { w.given = w.given === g ? A.buildGiven(given.concat(["Nuno", "Catherine", "Hedviga"].map((x) => ({ canon: x, id: x.toLowerCase(), langs: { english: [{ form: x, status: "same" }] } })))) : w.given; });
-  const t = "my father ivan was from senj and moved to botswana, then salisbury, rhodesia, and then johannesburg and then brisbane. my mother was cheryl who had an argentinian grandfather. her father was nuno and mother catherine. my fathers father was ivan and his mother was hedviga.";
+  const g = ctx.given; ["Andrej", "Clara", "Milica"].forEach((n) => { w.given = w.given === g ? A.buildGiven(given.concat(["Andrej", "Clara", "Milica"].map((x) => ({ canon: x, id: x.toLowerCase(), langs: { english: [{ form: x, status: "same" }] } })))) : w.given; });
+  const t = "my father mirko was from senj and moved to botswana, then salisbury, rhodesia, and then johannesburg and then brisbane. my mother was elena who had an argentinian grandfather. her father was andrej and mother clara. my fathers father was mirko and his mother was milica.";
   const p = F.parseStory(t, w);
   const father = (p.kin || []).filter((x) => x.label === "your father")[0];
   const route = father.stops.map((x) => x.row.n);
   assert.deepEqual([route[0], route[1], route[route.length - 2], route[route.length - 1]], ["Senj", "Botswana", "Johannesburg", "Brisbane"], "the journey runs to the end");
   const by = {}; (p.people || []).forEach((x) => { by[x.key] = x.name; });
-  assert.deepEqual([by.FF, by.FM, by.MF, by.MM], ["Ivan", "Hedviga", "Nuno", "Catherine"], "her father is her father, not his");
+  assert.deepEqual([by.FF, by.FM, by.MF, by.MM], ["Mirko", "Milica", "Andrej", "Clara"], "her father is her father, not his");
   const aj = (p.kin || []).filter((x) => /mother's grandfather/.test(x.label))[0];
   assert.deepEqual(aj && aj.stops.map((x) => x.row.n), ["Argentina"], "the Argentinian grandfather is a line of his own");
 });
 
 test("a lower-case story still offers a near miss ('brisban'), and a given name is never offered as a place", () => {
-  const p = F.parseStory("my father ivan was from senj and moved to johannesburg and then brisban.", ctx);
+  const p = F.parseStory("my father mirko was from senj and moved to johannesburg and then brisban.", ctx);
   assert.ok((p.suggest || []).some((x) => x.typed === "brisban" && x.options[0].n === "Brisbane"), "the near miss is offered, not used");
   assert.ok(!places(p).includes("Brisbane"), "and not used until the reader says so");
 });

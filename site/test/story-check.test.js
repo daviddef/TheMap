@@ -90,31 +90,31 @@ const P0 = (o) => Object.assign({ rel: "", name: "", surname: "", stops: [], kin
 const placeSet = (...a) => { const s = new Set(a); return { isPlace: (k) => s.has(k), isGiven: () => false }; };
 
 test("NOTHING LOST: a name, a place and a year in the words must be somewhere in the reading", () => {
-  const r = K.check("My grandfather Ivan Horvat was born in Senj in 1880 and moved to Zagreb.", P0({ rel: "grandfather", name: "Ivan Horvat", surname: "Horvat", people: [{ role: "self", rel: "grandfather", name: "Ivan Horvat", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1880 }] }), placeSet("senj", "zagreb"));
+  const r = K.check("My grandfather Mirko Horvat was born in Senj in 1880 and moved to Zagreb.", P0({ rel: "grandfather", name: "Mirko Horvat", surname: "Horvat", people: [{ role: "self", rel: "grandfather", name: "Mirko Horvat", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1880 }] }), placeSet("senj", "zagreb"));
   assert.ok(r.problems.some((x) => x.code === "unread-place" && x.words[0] === "Zagreb"), "Zagreb was dropped: " + JSON.stringify(codes(r)));
   assert.equal(r.confidence, "low");
-  const y = K.check("My grandfather Ivan Horvat was born in Senj in 1880.", P0({ rel: "grandfather", name: "Ivan Horvat", people: [{ role: "self", rel: "grandfather", name: "Ivan Horvat", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born" }] }), placeSet("senj"));
+  const y = K.check("My grandfather Mirko Horvat was born in Senj in 1880.", P0({ rel: "grandfather", name: "Mirko Horvat", people: [{ role: "self", rel: "grandfather", name: "Mirko Horvat", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born" }] }), placeSet("senj"));
   assert.ok(y.problems.some((x) => x.code === "unread-year" && x.words[0] === "1880"), "the year is not on the page");
 });
 
 test("NOTHING LOST: a count of children is reconciled with the children listed", () => {
   const kids = (n) => Array.from({ length: n }, (_, i) => ({ role: "child", name: "K" + i, events: [] }));
-  const base = (n) => P0({ rel: "grandfather", name: "Ivan", people: [{ role: "self", rel: "grandfather", name: "Ivan", events: [] }].concat(kids(n)) });
-  const t = "My grandfather Ivan had 2 children, K0, K1 and K2.";
+  const base = (n) => P0({ rel: "grandfather", name: "Mirko", people: [{ role: "self", rel: "grandfather", name: "Mirko", events: [] }].concat(kids(n)) });
+  const t = "My grandfather Mirko had 2 children, K0, K1 and K2.";
   assert.ok(K.check(t, base(3), placeSet()).problems.some((x) => x.code === "count-over" && x.severity === "high"), "three listed, two said");
-  assert.ok(!K.check("My grandfather Ivan had 3 children, K0, K1 and K2.", base(3), placeSet()).problems.some((x) => /^count-/.test(x.code)));
-  assert.ok(K.check("My grandfather Ivan had 5 children, K0, K1 and K2.", base(3), placeSet()).problems.some((x) => x.code === "count-short"), "five said, three listed");
+  assert.ok(!K.check("My grandfather Mirko had 3 children, K0, K1 and K2.", base(3), placeSet()).problems.some((x) => /^count-/.test(x.code)));
+  assert.ok(K.check("My grandfather Mirko had 5 children, K0, K1 and K2.", base(3), placeSet()).problems.some((x) => x.code === "count-short"), "five said, three listed");
 });
 
 test("NOTHING INVENTED: a name, a place or a year on the page that the words never say", () => {
-  const t = "My grandfather Ivan was born in Senj in 1880.";
-  const mk = (extra) => P0(Object.assign({ rel: "grandfather", name: "Ivan", people: [{ role: "self", rel: "grandfather", name: "Ivan", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1880 }] }, extra));
+  const t = "My grandfather Mirko was born in Senj in 1880.";
+  const mk = (extra) => P0(Object.assign({ rel: "grandfather", name: "Mirko", people: [{ role: "self", rel: "grandfather", name: "Mirko", events: [] }], stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1880 }] }, extra));
   assert.deepEqual(serious(K.check(t, mk({}), placeSet("senj"))), []);
-  assert.ok(K.check(t, mk({ people: [{ role: "self", rel: "grandfather", name: "Ivan", events: [] }, { role: "spouse", name: "Marija Kos", events: [] }] }), placeSet("senj")).problems.some((x) => x.code === "invented-name"), "a spouse the words never name");
+  assert.ok(K.check(t, mk({ people: [{ role: "self", rel: "grandfather", name: "Mirko", events: [] }, { role: "spouse", name: "Marija Kos", events: [] }] }), placeSet("senj")).problems.some((x) => x.code === "invented-name"), "a spouse the words never name");
   assert.ok(K.check(t, mk({ stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1880 }, { row: { n: "Rijeka", cc: "HR" }, word: "rijeka", role: "lived" }] }), placeSet("senj")).problems.some((x) => x.code === "invented-place"), "a place the words never say");
   assert.ok(K.check(t, mk({ stops: [{ row: { n: "Senj", cc: "HR" }, word: "senj", role: "born", year: 1956 }] }), placeSet("senj")).problems.some((x) => x.code === "invented-date" && x.words[0] === "1956"), "a year the words never say");
   /* an unnamed, factless parent card is the path between an ancestor and the teller, not an invention */
-  assert.deepEqual(serious(K.check(t, mk({ people: [{ role: "self", rel: "grandfather", name: "Ivan", events: [] }, { role: "father", name: "", events: [] }, { role: "mother", name: "", events: [] }] }), placeSet("senj"))), []);
+  assert.deepEqual(serious(K.check(t, mk({ people: [{ role: "self", rel: "grandfather", name: "Mirko", events: [] }, { role: "father", name: "", events: [] }, { role: "mother", name: "", events: [] }] }), placeSet("senj"))), []);
 });
 
 test("CONSISTENT: a place is read as a country when the word is a country's name, and the teller is not given another's facts", () => {
@@ -136,7 +136,7 @@ test("the check is pure, never throws, and only «high» or two «medium» lower
   const f = fx("maiden-priest"), before = JSON.stringify(f.reading);
   K.check(f.text, f.reading, optsOf(f));
   assert.equal(JSON.stringify(f.reading), before, "the reading was not changed");
-  for (const [t, p] of [["", null], ["   ", {}], ["x", undefined], ["My grandfather Ivan.", { people: [null, 3, "x"], kin: "no", stops: [{}], others: {} }], ["I have​ a story about Ĉ", {}]]) assert.doesNotThrow(() => K.check(t, p, {}));
+  for (const [t, p] of [["", null], ["   ", {}], ["x", undefined], ["My grandfather Mirko.", { people: [null, 3, "x"], kin: "no", stops: [{}], others: {} }], ["I have​ a story about Ĉ", {}]]) assert.doesNotThrow(() => K.check(t, p, {}));
   assert.deepEqual(K.check("", {}, {}), { ok: true, confidence: "high", problems: [] });
   const r = run("nickname");
   const sev = r.problems.map((x) => x.severity), hi = sev.filter((s) => s === "high").length, med = sev.filter((s) => s === "medium").length;

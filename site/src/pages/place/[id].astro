@@ -19,6 +19,7 @@ import { flagFor } from "../../lib/flags.js";
 import ProgressKit from "../../components/ProgressKit.astro";
 import VolumeMarks from "../../components/VolumeMarks.astro";
 import { u } from "../../lib/url.js";
+import { bookTotal } from "../../lib/book-total.js";
 import full from "../../data/places-full.json";
 import regions from "../../../public/regions.json";
 import provs from "../../../public/providers.json";
@@ -104,7 +105,7 @@ try {
      place pages to 570 MB across the site, which is more than half of what
      GitHub Pages will publish. */
   volumes = (det.volumes || []).slice(0, 25);
-  volumesTotal = det.volumesTotal || volumes.length;
+  volumesTotal = bookTotal(det);       // counted off the file, never off the 25 listed here
 } catch (e) { volumes = []; det = {}; }
 /* Narrowed to what is near, not merely in the same country — see
    sources-by-country.js. Italy put 126 archives on every Italian page. */

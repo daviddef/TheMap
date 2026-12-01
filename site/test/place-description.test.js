@@ -10,6 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { placeDescription, MIN, MAX } from "../src/lib/place-description.js";
+import { bookTotal } from "../src/lib/book-total.js";
 
 const base = { name: "Montenaken", whereFull: "Liège, Belgium", older: [], span: [1600, 1900] };
 
@@ -52,7 +53,19 @@ test("the place page feeds the description and the body from one number", () => 
   assert.ok(!/cs\.length\} record volume/.test(page), "the old count is back in the sentence");
 });
 
-/* REAL PLACES, read the way the page reads them: public/p/<id>.json's volumesTotal, else the collections the place lists. */
+/* THE COUNT IS THE FILE'S, NOT THE LIST THE PAGE PRINTS. Found 1 Dec 2026: the page counted the 25 books it lists whenever the file carried
+   no volumesTotal (written only where the build capped it), so /place/vukovar/ said «25 record volumes» over a file holding 40. */
+test("every book in the place file is counted, not only the 25 the page lists", () => {
+  const books = (n) => Array.from({ length: n }, (_, i) => ({ t: `Book ${i}` }));
+  for (const n of [1, 25, 26, 40, 60, 86]) assert.equal(bookTotal({ volumes: books(n) }), n);
+  assert.equal(bookTotal({ volumes: books(60), volumesTotal: 757 }), 757);
+  assert.equal(bookTotal({ volumes: [] }), 0);
+  assert.equal(bookTotal({}), 0);
+  const page = readFileSync(new URL("../src/pages/place/[id].astro", import.meta.url), "utf8");
+  assert.match(page, /volumesTotal = bookTotal\(det\);/);
+});
+
+/* REAL PLACES, read the way the page reads them: the books public/p/<id>.json accounts for, else the collections the place lists. */
 const P = new URL("../public/p/", import.meta.url);
 const FULL = new URL("../src/data/places-full.json", import.meta.url);
 const haveData = existsSync(P) && existsSync(FULL);
@@ -60,7 +73,7 @@ const haveData = existsSync(P) && existsSync(FULL);
 test("real places: the description's count is the body's count, including a place whose count was 0", { skip: !haveData }, () => {
   const full = JSON.parse(readFileSync(FULL, "utf8"));
   const by = new Map(full.places.map((p) => [p.id, p]));
-  let checked = 0, wasZero = 0, none = 0;
+  let checked = 0, wasZero = 0, none = 0, long = 0;
   const files = readdirSync(P).filter((f) => f.endsWith(".json")), step = Math.max(1, Math.floor(files.length / 400));
   for (let i = 0; i < files.length; i += step) {                 // an even, repeatable spread over the whole directory
     const f = files[i];
@@ -68,7 +81,8 @@ test("real places: the description's count is the body's count, including a plac
     if (!place) continue;
     const det = JSON.parse(readFileSync(new URL(f, P), "utf8"));
     const csAll = place.collections || [];
-    const body = det.volumesTotal || csAll.length;               // PlaceGlance's volumeCount
+    const body = bookTotal(det) || csAll.length;                 // PlaceGlance's volumeCount
+    if (!det.volumesTotal && (det.volumes || []).length > 25) long++;
     const old = Math.min(csAll.length, 20);                      // what the description used to say
     const d = placeDescription({ name: place.name, whereFull: "Somewhere", older: [], volumes: body, span: [1800, 1900] });
     if (body > 0) assert.ok(d.includes(`${body.toLocaleString("en-GB")} record volume`), `${id}: body ${body}, description "${d}"`);
@@ -77,7 +91,7 @@ test("real places: the description's count is the body's count, including a plac
     checked++;
   }
   assert.ok(checked >= 20, `only ${checked} places read`);
-  console.log(`  ${checked} real places read; ${wasZero} would have said 0 before; ${none} truly hold none`);
+  console.log(`  ${checked} real places read; ${wasZero} would have said 0 before; ${none} truly hold none; ${long} list more than 25 uncapped`);
 });
 
 /* THE BUILT PAGES: every place page in a build, the description against the paragraph. */
@@ -96,6 +110,10 @@ test("built: every place page's description count equals its paragraph's count",
     if (desc !== ogd) bad.push(`${id}: og:description differs`);
     if (/\b0 record volume/.test(desc)) bad.push(`${id}: says 0 record volumes`);
     if (bodyN !== descN) bad.push(`${id}: body ${bodyN}, description ${descN}`);
+    /* and both are the file's count: the two agreed with each other while both said 25 */
+    const file = new URL(`${id}.json`, P);
+    const held = existsSync(file) ? bookTotal(JSON.parse(readFileSync(file, "utf8"))) : 0;
+    if (held && Number((bodyN || "").replace(/,/g, "")) !== held) bad.push(`${id}: file holds ${held}, body ${bodyN}`);
     if (!bodyN && !/No register volumes/.test(desc)) bad.push(`${id}: no volumes but the description does not say so`);
     if (desc.length < 70 || desc.length > 175) bad.push(`${id}: ${desc.length} characters`);
     n++;

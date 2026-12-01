@@ -223,7 +223,7 @@ export function createCompass(deps) {
       c.style.setProperty('--c', a.color); c.classList.add('arch'); arch.append(c);
     }
     const who = h('div', 'cp-chips', null, { role: 'group', 'aria-label': 'Which people' });
-    for (const [v, l, t] of [['all', 'Everyone', ''], ['f', "Father's side", "The selected person's father and his ancestors"], ['m', "Mother's side", "The selected person's mother and her ancestors"], ['line', 'This family line', 'People with the selected person’s surname family']]) {
+    for (const [v, l, t] of [['all', 'Everyone', ''], ['f', "Father's side", "The selected person's ancestors on the father's side"], ['m', "Mother's side", "The selected person's ancestors on the mother's side"], ['line', 'This family line', 'People with the selected person’s surname family']]) {
       const c = chip(l, f.scope === v, () => { st.filter = { ...st.filter, scope: v }; draw(); drawFilters(); }, { title: t || undefined });
       if (v !== 'all' && !hasFocus) c.disabled = true;
       who.append(c);

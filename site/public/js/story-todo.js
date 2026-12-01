@@ -370,7 +370,7 @@
     function about(p) {
       /* a partner is often given the place the other lived in: only a birthplace is said to be theirs. Nor is anyone in the teller's own tree «from» where they only married or moved to. */
       var wedOrMoved = !!(me2 && p !== self && toldWed && !bornAt(p) && !p.place);
-      var d = toldWhen(p, "born"), at = p.role === "spouse" ? bornAt(p) : wedOrMoved ? null : placeOf(p) || (p === self && r0 && r0.role === "born" && r0.info) || null, t = [d ? d.say : "", at ? "from " + bare(at.name) : ""].filter(Boolean).join(", ");
+      var d = toldWhen(p, "born"), at = p.role === "spouse" ? bornAt(p) : wedOrMoved ? null : placeOf(p) || (p === self && r0 && r0.role === "born" && r0.info) || null, t = [d ? d.say : "", at ? p.placeNat || "from " + bare(at.name) : ""].filter(Boolean).join(", ");
       return t ? cap(t) + "." : "The story tells no birth year or place.";
     }
     function maidenStep(p) { return step("Search the birth name " + p.maiden + " on its own", "Registers file her under it. Search the same books and the neighbouring parishes, with its other spellings. A shared surname is a lead, not proof of descent.", {}); }
@@ -576,8 +576,10 @@
       } else if (selfB && !alive(told1) && !(me2 && alive(d))) steps.push(record("Death or burial", "d", est(sl, sHi + 60), "No death is told; the child’s papers and the gravestone may give it.", ""));
       cards.push({ title: who + " (" + (me2 ? "your " + p.role : p.role + " of " + me) + ")", why: about(p), steps: steps, who: [p] });
     });
-    if (!me2) eldersOf(grands, function (p) { return /F.$/.test(p.key || "") ? fa : /M.$/.test(p.key || "") ? mo : null; });
-    eldersOf(people.filter(function (x) { return x.role === "inlaw" && /^S[FM]$/.test(x.key || ""); }), function () { return spouse; });
+    /* the other parent's parents, and theirs (keys S, then F or M up the line), belong to that side: each one's child is the person one step down */
+    var theirs = people.filter(function (x) { return /^S[FM]+$/.test(x.key || "") && /^(inlaw|grandfather|grandmother)$/.test(x.role); });
+    if (!me2) eldersOf(grands.filter(function (x) { return theirs.indexOf(x) < 0; }), function (p) { return /F.$/.test(p.key || "") ? fa : /M.$/.test(p.key || "") ? mo : null; });
+    eldersOf(theirs, function (p) { return p.key.length === 2 ? spouse : theirs.filter(function (q) { return q.key === p.key.slice(0, -1); })[0] || null; });
     if (sibs.length && selfB) {
       var names = sibs.map(function (x) { return x.name; }).filter(Boolean), kinds = sibs.every(function (x) { return x.rel === "sister"; }) ? "sister" : sibs.every(function (x) { return x.rel === "brother"; }) ? "brother" : "brother or sister";
       cards.push({ title: (sibs.length === 1 ? "The " + kinds : "The " + sibs.length + " " + kinds.replace("brother or sister", "brothers and sisters").replace(/^(brother|sister)$/, "$1s")) + (names.length ? ": " + names.join(", ") : ", not named"), why: "The same parents, so the same books.", steps: [

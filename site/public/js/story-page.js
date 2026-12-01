@@ -426,7 +426,7 @@
     var lb = E.lifeBlock(g.life, g.mort), lbox = $("sp-lifebox"); lbox.textContent = ""; if (lb) lbox.append(lb);
     var nb = E.namesBlock(g.names, BASE), nbox = $("sp-namesbox"); nbox.textContent = "";
     if (nb) { nbox.append(nb); [].forEach.call(nb.querySelectorAll("details:not(.lf-cn-more):not(.lf-cn-around)"), function (d) { d.open = true; }); }
-    var tr = E.treeBlock(g.people, f.rel, { onEdit: editBox, kin: f.kin, base: BASE, siblings: f.siblings, teller: f.teller }), ob = E.othersBlock(g.others, f.siblings), tbox = $("sp-tree"); tbox.textContent = ""; secShow("sp-family", !!(tr || ob)); if (tr) tbox.append(tr); if (ob) tbox.append(ob); E.linkPeople(tr, nb); peopleRail();
+    var tr = E.treeBlock(g.people, f.rel, { onEdit: editBox, kin: f.kin, base: BASE, siblings: f.siblings, godparents: f.godparents, teller: f.teller }), ob = E.othersBlock(g.others, f.siblings), tbox = $("sp-tree"); tbox.textContent = ""; secShow("sp-family", !!(tr || ob)); if (tr) tbox.append(tr); if (ob) tbox.append(ob); E.linkPeople(tr, nb); peopleRail();
     secShow("sp-three", here); secShow("sp-keep", here);
     mapDrawn = ""; nearC = null; nearShown = false; paintNear(); $("sp-map-near").hidden = true; $("sp-moments").textContent = ""; $("sp-mapnote").textContent = ""; $("sp-cap").textContent = "";
     if (!here) J.clear();
@@ -723,7 +723,7 @@
     /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to ivan and hedviga» is two parents and not a journey to a
        village called Ivan. The page shows how it read the words. */
     return LD.load().then(function (d0) {
-      var K = window.raStoryKin; if (K) { rw = K.rewrite(t, function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); }); if (rw.changed) t = rw.text; }
+      var K = window.raStoryKin; if (K) { rw = K.rewrite(t, function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); }, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw.changed) t = rw.text; }
       readingNow = t; drawRead(rw, raw);
       return LD.resolveMissing(t);
     }).catch(function () { return LD.load(); }).then(function (d) {

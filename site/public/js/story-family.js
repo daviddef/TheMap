@@ -184,7 +184,7 @@
     var k = kinOf(f, p), stops = k ? (k.stops || []).filter(function (s) { return s.info; }) : [];
     if (!stops.length) return null;
     var born = stops.filter(function (s) { return s.role === "born" && s.year != null; })[0];
-    return Object.assign({}, f, { route: stops.map(function (s) { return { info: s.info, year: s.year != null ? s.year : null, approx: !!s.approx, age: null, role: s.role, ev: s.ev, said: s.said }; }), kin: [], ancestors: [], from: null, to: null,
+    return Object.assign({}, f, { route: stops.map(function (s) { return { info: s.info, year: s.year != null ? s.year : null, approx: !!s.approx, age: null, role: s.role, ev: s.ev, said: s.said, nat: s.nat }; }), kin: [], ancestors: [], from: null, to: null,
       born: born ? born.year : null, left: null, endYear: null, name: p.name, near: [] });
   }
 
@@ -218,12 +218,20 @@
         var roleEl = c.querySelector(".lf-card-role"), nameEl = c.querySelector(".lf-card-name");
         var role = roleEl ? [].filter.call(roleEl.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.nodeValue; }).join("").trim() : "";
         /* the box keeps the role, the name and one line about them; the rest of what the story says moves to the person's own panel */
-        var facts = el("div", null, "sp-who-more"), line = null;
+        /* with the line about them, the box always says when they were born, married and died, if the story does: a date is not tucked away */
+        var facts = el("div", null, "sp-who-more"), line = null, born = null, wed = null, died = null;
         [].slice.call(c.children).forEach(function (n) {
           if (n === roleEl || n === nameEl) return;
+          var ev = n.classList && n.classList.contains("lf-card-ev");
+          if (ev && !born && /^Born\b/.test(n.textContent)) { born = n; return; }
+          if (ev && !wed && /^Married\b/.test(n.textContent)) { wed = n; return; }
+          if (ev && !died && /^Died\b/.test(n.textContent)) { died = n; return; }
           if (!line && n.classList && n.classList.contains("lf-card-place")) { line = n; return; }
           facts.append(n);
         });
+        if (born) c.insertBefore(born, line);
+        if (wed) c.append(wed);
+        if (died && line && /\bDied\b/.test(line.textContent)) facts.append(died); else if (died) c.append(died);
         /* where the story gives no line about them the box says nothing: the family reading can know less than the words do, so it must not claim nothing was told */
         if (!line && p.empty) c.append(el("div", "Add what you know about them", "sp-fam-line"));
         var pick = button(null, "sp-fam-pick"); pick.setAttribute("aria-pressed", "false");

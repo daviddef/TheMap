@@ -159,7 +159,7 @@
 
     /* what the reading holds, as words and as years */
     var bag = { strings: [], years: [] };
-    harvest(people, bag, 0); harvest(p.kin, bag, 0); harvest(p.stops, bag, 0); harvest(p.route, bag, 0); harvest(p.others, bag, 0); harvest(p.suggest, bag, 0); harvest(p.siblings, bag, 0); harvest(p.life, bag, 0);
+    harvest(people, bag, 0); harvest(p.kin, bag, 0); harvest(p.stops, bag, 0); harvest(p.route, bag, 0); harvest(p.others, bag, 0); harvest(p.suggest, bag, 0); harvest(p.siblings, bag, 0); harvest(p.godparents, bag, 0); harvest(p.life, bag, 0);
     /* a record copied out as a list: its suggested readings, and a search already made, are in the reading too */
     if (p.sheet) [p.sheet, p.sheet.father, p.sheet.mother, p.sheet.origin, p.sheet.asked].forEach(function (o) {
       Object.keys(o || {}).forEach(function (k) { [].concat(o[k]).forEach(function (v) { if (typeof v === "string") bag.strings.push(v); }); });
@@ -329,7 +329,7 @@
     var seenPl = {};
     stopsAll.forEach(function (s) {
       if (!s || !s.row) return; var w = s.word || s.row.n; if (!w || seenPl[w]) return; seenPl[w] = 1;
-      var alts = [w, s.row.n].concat((s.alts || []).map(function (x) { return x && x.n; })).filter(Boolean);
+      var alts = [w, s.row.n, s.nat].concat((s.alts || []).map(function (x) { return x && x.n; })).filter(Boolean);   /* «Irish» is the words for the Ireland of a nationality */
       if (SHORT.nyc === fold(w) && /\bNYC\b/.test(text)) return;
       if (!alts.some(inText) && !alts.some(function (x) { return fuzzyText(x); })) {
         var fw = fold(w).replace(/[^\p{L}\p{N}]+/gu, "");

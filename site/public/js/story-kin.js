@@ -315,9 +315,17 @@
   }
   function nameOk(w, isGiven) { return !!w && w.length > 1 && !NOTNAME.test(w) && (isGiven(w) || /^\p{Lu}/u.test(w)); }
 
-  /* rewrite(text, isGiven) -> { text, changed, notes: [what was understood, in words] } */
-  function rewrite(text, isGiven) {
+  var WEDSLIP = /\b(he|she|they|we)((?:\s+(?:also|then|later|finally))?)\s+(marries|maried|marryed|marryd|marrid)\b/gi;
+
+  /* rewrite(text, isGiven, takesWhole) -> { text, changed, notes: [what was understood, in words] }
+     takesWhole(plain) says the family reader (story-engine.js, both sides of a family) reads the story as typed: then only slipped and everyday words are put right,
+     and no sentence is reworded. Rewording «her father» or «Pietro's mum» into «my ...» chains chose a person before the reader could, and sometimes the wrong one. */
+  function rewrite(text, isGiven, takesWhole) {
     isGiven = isGiven || function () { return false; };
+    if (takesWhole) {
+      var said = [], plain = everyday(mendKin(birthWords(String(text || ""), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
+      if (takesWhole(plain)) return { text: plain, changed: plain !== String(text || ""), notes: said };
+    }
     var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(String(text || ""), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
     function lastSubjectPoss() { return !subj ? "" : subj.self ? "my" : MALE.test(subj.kin) ? "his" : "her"; }
 

@@ -489,16 +489,15 @@ export function createCompass(deps) {
     const ol = h('ol', 'cp-route');
     p.stays.forEach((s, i) => {
       const pl = st.idx.places.get(s.k), li = h('li', s.est ? 'est' : ''); const b = btn('cp-plink', pl.name, () => selectPlace(s.k)); li.append(b);
-      /* the last stretch of a life with no recorded death year has no end to print, and an approximate death year stays marked */
-      const last = i === p.stays.length - 1, when = !last || !(p.dye || p.dya) ? yrs(s.a, s.b) : p.dye ? 'from ' + s.a : (s.a === s.b ? '' : s.a + '–') + 'c. ' + s.b;
-      li.append(h('span', 'cp-py', when + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : last && M.diedHere(p, s.k) ? ' · died' : '')));
+      const last = i === p.stays.length - 1;
+      li.append(h('span', 'cp-py', M.stayWhen(p, s, last) + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : last && M.diedHere(p, s.k) ? ' · died' : '')));
       ol.append(li);
     });
     B.append(ol);
     const canvasKey = srcOf(p).ck + ':' + p.id;
     const row = h('p', 'cp-acts'); row.append(btn('stbtn small', 'Show on the canvas', () => deps.showOnCanvas(canvasKey), { title: 'Close Compass and select them on the canvas' }));
     B.append(row);
-    B.append(h('p', 'cp-fine', 'Dashed stretches are estimated: the file gives no year or place for them, so they are worked out from relatives or from the life’s length.'));
+    B.append(h('p', 'cp-fine', 'Dashed stretches are estimated: the file gives no year or birthplace for them, so they are worked out from relatives, a christening place or the life’s length.'));
   }
 
   function placePanel(B) {

@@ -2749,7 +2749,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const ev = (kind, name, year, est) => ({ kind, year: year == null ? null : year, est: !!est, place: name ? placeAt(M, p, name, year) : null });
     const F = {
       who: p.name, living: !!p.living,
-      born: (p.bp || p.by != null) ? ev('birth', p.bp, p.by, p.fl & 1) : null,
+      born: (p.bp || p.by != null) ? Object.assign(ev('birth', p.bp, p.by, p.fl & 1), p.bp && p.fl & 512 ? { chr: true } : {}) : null,
       /* said: a recorded place of death that is on no map, in the record's words */
       died: (p.dp || p.dpt || p.dy != null) ? Object.assign(ev('death', p.dp || '', p.dy, p.fl & 2), p.dpt ? { said: p.dpt } : {}) : null,
       /* no tree records a marriage year or place. p.my is the year the person MOVED (often an estimate): it is shown as a move and never planned around as a marriage */
@@ -3008,7 +3008,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
          only, with no dates, places, route or records, exactly as the archive prints them. A person the archive does not name is not sent, so is not drawn. */
       const lv = !!(rich && !hid && p.living === true), blank = hid || lv;
       const dp = blank || p.dpu ? null : (p.dp || null);
-      const fl = (p.bye ? 1 : 0) | (p.dye || p.dya ? 2 : 0) | (p.bpe ? 4 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (p.my && p.mye != null && !p.mye ? 256 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
+      const fl = (p.bye ? 1 : 0) | (p.dye || p.dya ? 2 : 0) | (p.bpe ? 4 : 0) | (p.bpe && p.bpc ? 512 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (p.my && p.mye != null && !p.mye ? 256 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
       /* a route: the stops of a life in order (the last is the place of death only when it is dp); one that only repeats birth then death adds nothing */
       let stops = 0;
       if (!blank && Array.isArray(p.route)) {
@@ -3794,8 +3794,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   const relOf = (rel, q) => (rel === 'father' || rel === 'mother') ? TC.parentWord(q.sex, rel === 'father' ? 'f' : 'm') : rel;
   function personText(M, res, s, q) {
     const L = ['Name: ' + q.name];
-    const born = [yrTxt(q.by, q.fl & 1), q.bp].filter(Boolean).join(', '), died = [yrTxt(q.dy, q.fl & 2), q.dp].filter(Boolean).join(', ');
-    if (born) L.push('Born: ' + born); if (died) L.push('Died: ' + died);
+    const born = [yrTxt(q.by, q.fl & 1), q.fl & 512 ? '' : q.bp].filter(Boolean).join(', '), died = [yrTxt(q.dy, q.fl & 2), q.dp].filter(Boolean).join(', ');
+    if (born) L.push('Born: ' + born); if (q.bp && q.fl & 512) L.push('Christened at: ' + q.bp); if (died) L.push('Died: ' + died);
     if (q.sex === 'm' || q.sex === 'f') L.push('Sex: ' + (q.sex === 'm' ? 'male' : 'female'));
     const via = s.via != null && res.bySlot ? res.bySlot.get(s.via) : null, vf = via && via.f >= 0 ? M.P[via.f] : null;
     const word = { father: relOf('father', q), mother: relOf('mother', q), child: 'child', spouse: 'spouse' }[s.rel];
@@ -3916,7 +3916,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   function trailCard(M, i, gen) {
     const p = M.P[i], hid = hidden(p), place = !hid && !p.ghost ? clean(p.bp) : '';
     return { i, key: p.key, gen, given: clean(p.given), sur: clean(p.sur), name: fullName(p), place, year: hid || p.ghost ? null : p.by, est: !hid && !p.ghost && p.by != null && !!(p.fl & 1), pest: !hid && !p.ghost && !!place && !!(p.fl & 4),
-      life: lifeText(p), living: !!p.living, ghost: !!p.ghost, standin: !!p.standin, sex: p.sex };
+      ...(place && p.fl & 512 ? { chr: true } : {}), life: lifeText(p), living: !!p.living, ghost: !!p.ghost, standin: !!p.standin, sex: p.sex };
   }
   /* {side, counts:{f,m}, anc:[card] oldest first (gen -n ... -1), focus:card, stub:{gen, why}|null (where the line stops), more:n generations further back not drawn} */
   function trailModel(M, i, side, opt) {
@@ -4880,7 +4880,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       const first = m.name.split(' ')[0] || m.name;
       const fn = focus ? focus.name.split(' ')[0] : 'the person';
       let t = m.group === 'focus' ? first + ' is born' : first + ' is born (' + fn + '\u2019s ' + m.kin + ')';
-      if (q.bp && !V.hidden(q)) t += ' in ' + q.bp;
+      if (q.bp && !V.hidden(q)) t += (q.fl & 512 ? '; christened at ' : ' in ') + q.bp;
       out.push({ year: m.start, est: m.startEst, kind: 'born', who: m.id, group: m.group, text: t });
       if (m.end != null) out.push({ year: m.end, est: m.endEst, kind: 'died', who: m.id, group: m.group, text: first + ' dies' + (q.dp && !V.hidden(q) ? ' in ' + q.dp : '') + ', aged ' + (m.startEst || m.endEst ? 'about ' : '') + (m.end - m.start) });
       if (m.union) out.push({ year: m.union.from, est: false, kind: 'together', who: m.id, group: m.group, inferred: true,
@@ -5153,7 +5153,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const out = { segs: [], marks: [], joins: [] }, by = p.by, dy = p.dy, byE = !!(p.fl & 1), dyE = !!(p.fl & 2);
     const stops = (Array.isArray(p.route) ? p.route : []).filter(s => s && s.name);
     const away = !p.dp && !!p.dpt;   /* they died somewhere on no map: the last place drawn is theirs only for the year recorded there */
-    if (by != null && p.bp) out.marks.push({ kind: 'born', place: p.bp, year: by, est: byE });
+    if (by != null && p.bp) out.marks.push({ kind: 'born', place: p.bp, year: by, est: byE, ...(p.fl & 512 ? { chr: true } : {}) });
     if (!stops.length) {
       if (dy != null && p.dp) out.marks.push({ kind: 'died', place: p.dp, year: dy, est: dyE });
       if (by != null && dy != null && p.bp && p.dp && p.bp === p.dp && dy >= by) out.segs.push({ place: p.bp, a: by, b: dy, kind: 'bar', est: byE || dyE });
@@ -5201,13 +5201,13 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       const p = M.P[i]; if (hidden(p)) { livingN++; return; }
       const s = stays(M, p); let any = false;
       if (!s) return;
-      const add = (name, a, b, kind, role, est, seen) => {
+      const add = (name, a, b, kind, role, est, seen, chr) => {
         if (!name || a == null) return;
         const key = laneOfPlace(M, p, name, a, group), L = lane(key, name, p, a); L.people.add(p.key); L.first = Math.min(L.first, a); L.last = Math.max(L.last, b);
-        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name, ...(seen ? { seen: true } : {}) }); any = true;
+        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name, ...(seen ? { seen: true } : {}), ...(chr ? { chr: true } : {}) }); any = true;
       };
       s.segs.forEach(g => add(g.place, g.a, g.b, g.kind, g.kind === 'span' ? 'recorded here, year not given' : 'lived', g.est));
-      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est, m.seen));
+      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est, m.seen, m.chr));
       s.joins.forEach(j => { const ka = laneOfPlace(M, p, j.from, j.a, group), kb = laneOfPlace(M, p, j.to, j.b, group); if (ka !== kb && lanes.has(ka) && lanes.has(kb)) items.push({ k: p.key, i, kind: 'join', lane: ka, lane2: kb, a: j.a, b: j.b, role: 'moved', est: false, place: j.from, place2: j.to }); });
       if (!any) undrawn.push(i);
     });
@@ -5297,7 +5297,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   /* the table: one row for each person in each lane, in lane order, oldest first; a living person is the name only and not in a lane */
   function tableRows(M, model) {
     const rows = [], by = new Map();
-    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : it.seen ? 'recorded here, arrived by then' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
+    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : it.seen ? 'recorded here, arrived by then' : it.chr ? 'christened here, birthplace not recorded' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
     const order = new Map(model.lanes.map(L => [L.key, L]));
     [...by.values()].sort((x, y) => order.get(x.lane).i - order.get(y.lane).i || x.a - y.a).forEach(r => {
       const L = order.get(r.lane), p = M.P[r.i];
@@ -5636,7 +5636,7 @@ function cardInner(c) {
   const yrOf = (y, est) => y == null ? '?' : (est ? '~' : '') + y;
   const row = (lab, yr, pl, name, what, y) => `<div class="yr"><b>${lab}</b> ${yr}${name ? ` &middot; ${pl ? flagHTML(pl, y, flagTip(pl, y, what)) : ''}${esc(name)}` : ''}</div>`;
   const dates = (p.ghost || p.living) ? `<div class="yr">${TC.years(p)}</div>`
-    : row('b.', yrOf(p.by, p.fl & 1), bpl, p.bp, 'Born at', p.by) + (p.dy != null || p.dp || p.dpt || (p.fl & 2) ? row('d.', yrOf(p.dy, p.fl & 2), dpl, p.dp || p.dpt, 'Died at', p.dy) : '');
+    : row('b.', yrOf(p.by, p.fl & 1), bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at', p.by) + (p.dy != null || p.dp || p.dpt || (p.fl & 2) ? row('d.', yrOf(p.dy, p.fl & 2), dpl, p.dp || p.dpt, 'Died at', p.dy) : '');
   const seals = [];
   if (p.f >= 0 && TC.levelOfGrade(p.fg) !== 'ungraded') seals.push(`<span title="${parentLabel(p.f, 'f', true)} link: ${TC.LEVELS[TC.levelOfGrade(p.fg)].short}">${sealMini(TC.levelOfGrade(p.fg), colour(p.a))}</span>`);
   if (p.m >= 0 && TC.levelOfGrade(p.mg) !== 'ungraded') seals.push(`<span title="${parentLabel(p.m, 'm', true)} link: ${TC.LEVELS[TC.levelOfGrade(p.mg)].short}">${sealMini(TC.levelOfGrade(p.mg), colour(p.a))}</span>`);
@@ -6587,7 +6587,7 @@ function surnameHTML(p) {
 }
 function glanceHTML(p, F, plan) {
   const reg = k => { const s = plan && plan.steps.find(x => x.kind === k); return s && s.regime ? ` <small>${esc(s.regime.polity.split(';')[0])}</small>` : ''; };
-  const line = (label, e, k) => e && (e.year != null || e.place || e.said) ? `<li><b>${label}</b> ${yr(e.year, e.est)}${e.said ? ' · ' + esc(e.said) + ' <small>(not on the map)</small>' : ''}${e.place && e.place.name ? ' · ' + nxPlace(e.place, e.year, label + ' at', e.place.id ? TCR.placeHref(e.place.id) : 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name)) : ''}${reg(k)}</li>` : '';
+  const line = (label, e, k) => e && (e.year != null || e.place || e.said) ? `<li><b>${label}</b> ${yr(e.year, e.est)}${e.said ? ' · ' + esc(e.said) + ' <small>(not on the map)</small>' : ''}${e.place && e.place.name ? ' · ' + (e.chr ? 'christened at ' : '') + nxPlace(e.place, e.year, e.chr ? 'Christened at' : label + ' at', e.place.id ? TCR.placeHref(e.place.id) : 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name)) : ''}${reg(k)}</li>` : '';
   const mv = F.moved ? `<li><b>Moved</b> ${esc(F.moved.words)}${F.moved.to ? ' · to ' + esc(F.moved.to) : ''}</li>` : '';
   return `<ul class="nx-glance">${line('Born', F.born, 'birth')}${mv}${line('Died', F.died, 'death')}</ul>`;
 }
@@ -6730,7 +6730,7 @@ function buildPrompt(p, st, o) {
   /* 2: what the tree holds */
   L.push('## 2. What the tree already says');
   L.push(`- Person: ${p.name}${p.sex === 'f' ? ' (female)' : p.sex === 'm' ? ' (male)' : ''}. Years: ${TC.years(p)}${(p.fl & 1 || p.fl & 2) ? ' (a "~" means the year is estimated or approximate, not an exact date read from a record; "?" means no year is held)' : ''}.`);
-  L.push(`- Born: ${p.bd ? TC.dateText(p.bd) + ' (full date, as the archive gives it)' : aipYr(p.by, p.fl & 1) + ' (a year only in this view)'}; ${aipPlace(F.born && F.born.place)}.`);
+  L.push(`- Born: ${p.bd ? TC.dateText(p.bd) + ' (full date, as the archive gives it)' : aipYr(p.by, p.fl & 1) + ' (a year only in this view)'}; ${p.fl & 512 && F.born && F.born.place ? 'no birthplace is recorded; christened or baptised at ' : ''}${aipPlace(F.born && F.born.place)}.`);
   L.push(`- Died: ${p.dd ? TC.dateText(p.dd) + ' (full date, as the archive gives it)' : aipYr(p.dy, p.fl & 2) + (p.dy != null ? ' (a year only in this view)' : '')}; ${F.died && F.died.said ? 'at “' + F.died.said + '”, as the tree writes it (not located on the map)' : aipPlace(F.died && F.died.place)}.`);
   if (F.moved) L.push(`- Moved${F.moved.to ? ' to ' + F.moved.to : ''}: ${F.moved.words}. This is a move, not a marriage: the tree records no marriage year.`);
   F.stops.filter(s => s.place && s.place.name).forEach(s => L.push(`- Lived at: ${aipPlace(s.place)}${s.year != null ? (s.seen ? ' by ' + s.year + ' (recorded there that year)' : ' from ' + (s.est ? 'about ' : '') + s.year) : ''}.`));
@@ -8043,7 +8043,7 @@ function fanTip(n, at) {
   const p = M.P[s.i], hid = p.living || p.ghost, bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, dpl = !hid && p.dp ? TC.placeAt(M, p, p.dp, p.dy) : null;
   const line = (lab, y, est, pl, nm, what) => (y != null || nm) ? `<div><b>${lab}</b> ${y != null ? (est ? '~' : '') + y : '?'}${nm ? ' &middot; ' + (pl ? flagHTML(pl, y, flagTip(pl, y, what)) : '') + esc(nm) : ''}</div>` : '';
   t.innerHTML = `<div class="ftn">${esc(p.name)}</div><div class="ftk">${s.g ? esc(TCV.kinWord(s.g, s.n, p.sex)) + ' &middot; ' + esc(TCV.routeWords(s.n, M, LV.byN.get(1).i)) : 'The centre of the fan'}</div>`
-    + (hid ? `<div>${p.living ? 'May be living: only the name and the family are shown.' : 'Named only: no dates recorded.'}</div>` : line('b.', p.by, p.fl & 1, bpl, p.bp, 'Born at') + line('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at'))
+    + (hid ? `<div>${p.living ? 'May be living: only the name and the family are shown.' : 'Named only: no dates recorded.'}</div>` : line('b.', p.by, p.fl & 1, bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at') + line('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at'))
     + `<div class="ftx">${S.sel.has(p.key) ? (p.key === LV.root ? 'The centre of the fan.' : 'Selected. Click again to make them the centre.') : 'Click to select on the canvas.'}</div>`;
   const wd = TCV.wedge(s.g, s.j), [wx, wy] = TCV.pt(wd.rm, wd.am), v = S.view;
   let x = at ? at.x + 14 : v.x + wx * v.k, y = at ? at.y + 14 : v.y + wy * v.k;
@@ -8096,7 +8096,7 @@ function trailSide(i) { return LV.side || TCV.defaultSide(M, i); }
 function trailTitle(c) {
   const bits = [c.name];
   if (c.living) bits.push('may be living: only the name and the family are shown'); else if (c.ghost) bits.push('named only: no dates recorded');
-  else { bits.push(c.year != null ? 'born ' + (c.est ? 'about ' : '') + c.year + (c.place ? ' in ' + c.place : '') : (c.place ? 'born in ' + c.place : 'birth not recorded')); if (c.life && /–.+/.test(c.life)) bits.push('lived ' + c.life); }
+  else { bits.push(c.year != null ? 'born ' + (c.est ? 'about ' : '') + c.year + (c.place ? (c.chr ? ', christened at ' : ' in ') + c.place : '') : (c.place ? (c.chr ? 'christened at ' : 'born in ') + c.place : 'birth not recorded')); if (c.life && /–.+/.test(c.life)) bits.push('lived ' + c.life); }
   bits.push(c.gen === 0 ? 'the person the line is drawn from' : 'generation ' + c.gen + (c.gen === -1 ? ' (a parent)' : ''));
   return bits.join(' · ');
 }
@@ -8109,8 +8109,8 @@ function trailKindIcon(c, pl) {
 }
 function trailCardHtml(c, cls, side) {
   const q = !!c.living || !!c.ghost, t = trailTitle(c);
-  const pl = !q && c.place ? TC.placeAt(M, M.P[c.i], c.place, c.year) : null, fl = pl ? flagHTML(pl, c.year, flagTip(pl, c.year, 'Born at')) : '';
-  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? '<sup title="the place is an estimate" aria-hidden="true">*</sup>' : ''}</span>` : '<span class="trp mute">place not recorded</span>';
+  const pl = !q && c.place ? TC.placeAt(M, M.P[c.i], c.place, c.year) : null, fl = pl ? flagHTML(pl, c.year, flagTip(pl, c.year, c.chr ? 'Christened at' : 'Born at')) : '';
+  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? '<sup title="${c.chr ? 'where they were christened; birthplace not recorded' : 'the place is an estimate'}" aria-hidden="true">*</sup>' : ''}</span>` : '<span class="trp mute">place not recorded</span>';
   const yr = q ? '' : c.year != null ? (c.est ? '~' : '') + c.year : '';
   return `<li${c.moved ? ' class="mv"' : ''}><button type="button" class="trc${cls}${c.est || c.pest ? ' est' : ''}${c.gen === 0 ? ' foc' : ''}" data-tk="${esc(c.key)}" title="${esc(t)}" aria-label="${esc(t)}"${c.gen === 0 ? ' aria-current="true"' : ''}>`
     + `<span class="trtop">${q || !c.place ? icon('town', 'trhi') : trailKindIcon(c, pl)}<span class="trg">${TCV.genTag(c.gen)}</span>${fl ? `<span class="trfl">${fl}</span>` : ''}</span>${place}${yr ? `<span class="try">${yr}</span>` : '<span class="try mute">&nbsp;</span>'}`
@@ -8692,7 +8692,7 @@ function lfTip(r) {
   let h = `<div class="ftn">${esc(r.name)}</div><div class="ftk">${esc(TCLF.kindWord(r))}</div>`;
   if (r.living) return h + '<div>May be living: only the name and the family are shown.</div>';
   if (r.ghost) return h + '<div>Named only: no dates recorded.</div>';
-  h += line('b.', r.b, bpl, r.bp, 'Born at') + line('d.', r.d, dpl, r.dp, 'Died at');
+  h += line('b.', r.b, bpl, r.bp && p.fl & 512 ? r.bp + ' (christened)' : r.bp, p.fl & 512 ? 'Christened at' : 'Born at') + line('d.', r.d, dpl, r.dp, 'Died at');
   if (r.age) h += `<div><b>Age</b> ${r.age.about ? 'about ' : ''}${r.age.n}</div>`;
   if (!r.b && !r.d) h += '<div>No years recorded.</div>'; else if (r.bar === 'openEnd') h += '<div>No year of death recorded.</div>'; else if (r.bar === 'openStart') h += '<div>No birth recorded.</div>';
   const ms = LFV.marks ? TCLF.marks(M, r.i) : [];
@@ -8931,7 +8931,7 @@ function genBar(node, tk) {
   return TCG.sideBar(node, tk);
 }
 function genAria(n, lane) {
-  const p = M.P[n.i], who = p.living ? p.name + ' (living: name only)' : p.name + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.ghost && p.bp ? ', born ' + p.bp : '');
+  const p = M.P[n.i], who = p.living ? p.name + ' (living: name only)' : p.name + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.ghost && p.bp ? (p.fl & 512 ? ', christened at ' : ', born ') + p.bp : '');
   return (n.role === 'focus' ? 'Focus: ' : (n.kin ? n.kin.charAt(0).toUpperCase() + n.kin.slice(1) + ': ' : '')) + who + (n.dup > 1 ? '. ' + TCG.dupNote(n, n.lane) : '');
 }
 function genRender() {
@@ -8971,7 +8971,7 @@ function genRender() {
   m.lanes.forEach(l => {
     lanes += `<ol class="gvl" aria-label="${esc(l.label)}">` + l.nodes.map(x => {
       const p = M.P[x.i], r = geo.pos.get(x.id), hid = p.living || p.ghost, bar = cols.get(x.id), fill = TCG.cardFill(bar, tk);
-      const bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, fl = bpl ? flagHTML(bpl, p.by, flagTip(bpl, p.by, 'Born at')) : '';
+      const bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, fl = bpl ? flagHTML(bpl, p.by, flagTip(bpl, p.by, p.fl & 512 ? 'Christened at' : 'Born at')) : '';
       const life = TCV.lifeText(p), second = p.living ? 'living: name only' : p.ghost ? 'named only' : life || 'no dates recorded';
       const key = p.key, on = sel(x.id), kbId = GV.kb && m.byId.has(GV.kb) ? GV.kb : 'f0', tab = x.id === kbId ? 0 : -1;
       const fx = fixOf(p), cx = !hid && p.cx ? cxMark(p, M.archives[p.a]) : '';
@@ -9037,7 +9037,7 @@ function hvYearBar() {
 function hvTrack(m, s, ppy) { return m.bar ? { l: (m.start - s.t0) * ppy, w: Math.max(3, (m.drawEnd - m.start) * ppy) } : null; }
 function hvAria(m) {
   const p = M.P[m.i], hid = p.living ? ' (living: name only)' : '';
-  return (m.kin ? m.kin.charAt(0).toUpperCase() + m.kin.slice(1) + ': ' : 'The person: ') + m.name + hid + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.living && !p.ghost && p.bp ? ', born ' + p.bp : '');
+  return (m.kin ? m.kin.charAt(0).toUpperCase() + m.kin.slice(1) + ': ' : 'The person: ') + m.name + hid + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.living && !p.ghost && p.bp ? (p.fl & 512 ? ', christened at ' : ', born ') + p.bp : '');
 }
 function hvRender() {
   const root = gvPerson(), body = $('#gvBody'); $('#gv').hidden = false; GV.model = null;
@@ -9329,7 +9329,7 @@ function hvListHtml(root, mod) {
     const bpl = p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, dpl = p.dp ? TC.placeAt(M, p, p.dp, p.dy) : null;
     const ln = (lab, y, est, pl, nm, what) => (y != null || nm) ? `<span class="xvl"><b>${lab}</b> ${y != null ? (est ? '~' : '') + y : '?'}${nm ? ' &middot; ' + (pl ? flagHTML(pl, y, flagTip(pl, y, what)) : '') + esc(nm) : ''}</span>` : '';
     const lived = t.by != null && t.dy != null && t.dy >= t.by ? ` &middot; lived ${t.dy - t.by} years` : '';
-    r.innerHTML = `<b>${esc(t.name)}</b> <span class="xvk">${esc(SK.sideWord(t))} &middot; generation ${t.g}</span> ${ln('b.', p.by, p.fl & 1, bpl, p.bp, 'Born at')} ${ln('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at')} <span class="xvk">${esc(SK.factsWord(t))}${lived}${S.sel.has(t.key) ? ' &middot; selected' : ''}</span>`;
+    r.innerHTML = `<b>${esc(t.name)}</b> <span class="xvk">${esc(SK.sideWord(t))} &middot; generation ${t.g}</span> ${ln('b.', p.by, p.fl & 1, bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at')} ${ln('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at')} <span class="xvk">${esc(SK.factsWord(t))}${lived}${S.sel.has(t.key) ? ' &middot; selected' : ''}</span>`;
   }
   function skyHit(e, tol) {
     const svg = $('#skySvg'); if (!svg) return null; const b = svg.getBoundingClientRect();
@@ -10274,7 +10274,7 @@ function personPanel() {
       <p class="plines lvn">No parents or children are drawn for a name like this: the archive joins people to each other only from a record of their own.</p>` : ''}
     ${p.living ? `<p class="plines lvn">This person is living, so their archive records them by <strong>name and family only</strong> — no dates, no places, no records. Nothing is missing from the research.</p>` : ''}
     ${p.standin ? `<p class="plines lvn">A stand-in (the <b>?</b> on the card): the archive keeps this place in the tree for a person it does not name, so the line is not lost. It is shown, never hidden; nothing about them is recorded here.</p>` : ''}
-    <p class="plines"${p.living || p.ghost ? ' hidden' : ''}>${p.bp ? (() => { const pl = TC.placeAt(M, p, p.bp, p.by); return 'Born' + (p.bd ? ' <b>' + esc(TC.dateText(p.bd)) + '</b>' : '') + ': ' + flagHTML(pl, p.by, flagTip(pl, p.by, 'Born at'), true) + placeLinkHTML(pl) + eraNote(pl) + (p.fl & 4 ? ' <small>(place taken from a relative)</small>' : ''); })() : (p.bd ? 'Born <b>' + esc(TC.dateText(p.bd)) + '</b>. ' : '') + 'Birthplace not recorded.'}${diedLinesHTML(p)}</p>
+    <p class="plines"${p.living || p.ghost ? ' hidden' : ''}>${p.bp ? (() => { const pl = TC.placeAt(M, p, p.bp, p.by); return 'Born' + (p.bd ? ' <b>' + esc(TC.dateText(p.bd)) + '</b>' : '') + (p.fl & 512 ? '. Birthplace not recorded; christened at ' : ': ') + flagHTML(pl, p.by, flagTip(pl, p.by, p.fl & 512 ? 'Christened at' : 'Born at'), true) + placeLinkHTML(pl) + eraNote(pl) + (p.fl & 4 && !(p.fl & 512) ? ' <small>(place taken from a relative)</small>' : ''); })() : (p.bd ? 'Born <b>' + esc(TC.dateText(p.bd)) + '</b>. ' : '') + 'Birthplace not recorded.'}${diedLinesHTML(p)}</p>
     ${(p.fl & 64) ? `<p class="plines"><small>Not on the Roots &amp; Routes maps: ${p.bp ? 'the Atlas could not place “' + esc(p.bp) + '”, and no relative has a place it could use' : 'the file gives no birth place, and no relative has one'}${p.by == null ? ', and there is no year to place them in' : ''}. They are here because the canvas does not need a place.</small></p>` : ''}
     ${(p.fl & 3) ? `<p style="color:var(--lk-mute)"><small>~ marks a year that is estimated or approximate, not an exact recorded date.</small></p>` : ''}
     ${markRelHTML(p)}

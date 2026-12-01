@@ -103,6 +103,8 @@ export const nav = [
 /* The footer keeps only what no help or sources page already says: the licences and the privacy note. The project's own pages (what is
    being done, letters to send, what changed, my work) are linked from the end of About. */
 export const footLinks = [
+  ["/how-to-search/", "How to search"],
+  ["/start/#who", "About and contact"],
   ["/data/", "Use the data"],
   ["/connect/", "Connect to the Atlas"],
   ["/support/", "Support the atlas"],

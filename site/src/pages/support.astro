@@ -4,6 +4,7 @@ import { u } from "../lib/url.js";
 import { atlas as idx } from "../lib/atlas.js";
 import provs from "../../public/providers.json";
 import site from "../data/site.json";
+import AboutMe from "../components/AboutMe.astro";
 import full from "../data/places-full.json";
 import "../styles/kit.css";
 /* EVERY NUMBER ON THIS PAGE IS COUNTED, as on /start/. The one typed fact is the start month. The donation link lives in
@@ -38,7 +39,7 @@ const url = site.support?.url || "";
 
   <div class="k-bar"><h2>About this</h2></div>
   <ul class="k-grid sp-three">
-    <li class="k-card"><h3>About me</h3><p>I am David Defranceski. I research family history, mostly my own: the Defranceschi name, which runs from Istria and Dalmatia through Friuli to the Americas, and a few families I have been asked to help with. I do it on my own, with no institution behind me.</p></li>
+    <li class="k-card"><h3>About me</h3><AboutMe /></li>
     <li class="k-card"><h3>Why I built it</h3><p>Every family I worked on hit the same wall: which archive holds the register for a village, whether its images are free, and what the place was called in the year of the record. I built the atlas so that what one search learns is kept for the next.</p></li>
     <li class="k-card"><h3>Why it is free</h3><p>Research that only people who can pay can find is research that gets repeated. A paywall would have broken the one thing the atlas is for. I would rather it was used than earned from.</p></li>
   </ul>

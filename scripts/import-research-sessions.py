@@ -830,6 +830,14 @@ RECORD_WORDS = {"death", "deaths", "birth", "births", "marriage", "marriages", "
                 "burial", "burials", "census", "probate", "banns", "confirmation", "confirmations"}
 
 
+# A GIVEN NAME IS NOT A FAMILY. The surname list harvested from an archive's person records holds a few words that are a woman's first name
+# (a record whose surname field carries her given name), and a row tagged with one was filed under a family of that name: David, with the
+# Defranceschi archive's work sitting under «Maria» and «Francisca». Listed by name and by archive, with the reason each time, rather than by a
+# rule over the given-name catalogue: that catalogue also holds real surnames (Barry, Olivier), and a rule would have unfiled those.
+# Key: the archive as build_family_index() keys it; value: the words that are given names in THAT archive's own tree.
+GIVEN_NAMES_NOT_FAMILIES = {"defranceschi": {"maria", "francisca"}}
+
+
 def build_family_index():
     """Which tag words genuinely name a family, per archive.
 
@@ -855,7 +863,18 @@ def build_family_index():
     out = {}
     for arch, v in (doc.get("archives") or {}).items():
         names = v.get("surnames") or [] if isinstance(v, dict) else (v or [])
-        out[squash(arch)] = {squash(n): n.title() for n in names if n}
+        skip = GIVEN_NAMES_NOT_FAMILIES.get(squash(arch), set())
+        out[squash(arch)] = {squash(n): n.title() for n in names if n and squash(n) not in skip}
+    return out
+
+
+def refiled_lines():
+    """{old family slug: the archive's own family slug} for the given names that used to be filed as families, so a browser that already holds
+    one of those families folds it into the archive's own, through the alias the reader's browser already follows (progress-kit.js, fromJSON)."""
+    out = {}
+    for fam in ARCHIVES:
+        for w in GIVEN_NAMES_NOT_FAMILIES.get(squash(LINE_NAME.get(fam, fam)), ()):
+            out[slug_of(w)] = slug_of(fam)
     return out
 
 
@@ -1624,6 +1643,9 @@ def main():
                 json.dump(rec, fh, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     doc = {"v": 2, "exported": today, "lines": lines,
            "active": (sorted(lines)[0] if lines else None), "marks": marks}
+    alias = {k: v for k, v in refiled_lines().items() if k not in lines and v in lines}
+    if alias:
+        doc["alias"] = alias
     if used_arch:
         doc["archives"] = {i: {"name": showcase[i]["name"], "url": showcase[i]["url"]} for i in sorted(used_arch)}
     json.dump(doc, io.open(args.out, "w", encoding="utf-8"),

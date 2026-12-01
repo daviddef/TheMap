@@ -141,12 +141,21 @@
           (who.where ? " of " + esc(who.where) : "") + "</b> (change it at the top of the page)</span>";
       } else {
         var general = P.lines().some(function (l) { return l.name === "My research so far" || l.name === "Research Names"; });
+        /* THE FAMILIES BEING READ COME FIRST, and of those the ones that already have work on this book (a register a family archive has read is
+           that family's). Everyone else follows under a heading, so a long list never buries the likely answer. */
+        var rd = P.reading ? P.reading() : [], worked = P.workedBy ? P.workedBy(id) : [];
+        var opt = function (l) {
+          var gen = l.name === "My research so far" || l.name === "Research Names";
+          return '<option value="' + esc(l.slug) + '">' + esc(gen ? "Research Names (general, no particular family)" : l.name + (l.where ? " of " + l.where : "")) + "</option>";
+        };
+        var all = P.lines(), near = all.filter(function (l) { return rd.indexOf(l.slug) > -1 || worked.indexOf(l.slug) > -1; });
+        near.sort(function (a, b) { return ((rd.indexOf(a.slug) > -1 ? 0 : 2) + (worked.indexOf(a.slug) > -1 ? 0 : 1)) - ((rd.indexOf(b.slug) > -1 ? 0 : 2) + (worked.indexOf(b.slug) > -1 ? 0 : 1)) || a.name.localeCompare(b.name); });
+        var rest = all.filter(function (l) { return near.indexOf(l) < 0; });
         forRow = '<label class="vm-for-l">whose research is this? <select class="vm-fam" aria-label="Which family this belongs to">' +
           '<option value="">choose \u2026</option>' +
-          P.lines().map(function (l) {
-            var gen = l.name === "My research so far" || l.name === "Research Names";
-            return '<option value="' + esc(l.slug) + '">' + esc(gen ? "Research Names (general, no particular family)" : l.name + (l.where ? " of " + l.where : "")) + "</option>";
-          }).join("") +
+          (near.length ? '<optgroup label="' + (rd.length ? "The families you are reading" : "Families with work on this book") + '">' + near.map(opt).join("") + "</optgroup>" +
+                         (rest.length ? '<optgroup label="Other families">' + rest.map(opt).join("") + "</optgroup>" : "")
+                       : all.map(opt).join("")) +
           (general ? "" : '<option value="__general">Research Names (general, no particular family)</option>') +
           "</select></label>";
       }

@@ -2,7 +2,8 @@
    (site/test/tree-canvas-compass.test.js).
 
    WHAT IT DOES. From the trees the Tree Canvas holds (the loaded file, and the archives the Compare view has chosen) it works out, for any year, WHO IS WHERE:
-     - each DECEASED person is at the place the file says they were: the birthplace until the first recorded move, then each route stop that has a year, then the death place;
+     - each DECEASED person is at the place the file says they were: the birthplace until the first recorded move, then each route stop that has a year, then the death place.
+       A place of death is only ever the file's own; one the file names but the map cannot draw (`dpt`) means the last place drawn is shown only for the year recorded there;
      - a year or a place the file does not state, but that was worked out (a borrowed birthplace, an estimated year, a move put at three-fifths of a life), is flagged `est` and is
        drawn dashed and called estimated, never as a fact;
      - A LIVING PERSON IS NEVER PLACED. A person who may be alive (the canvas's own rule, mirrored here) has no stays at all, appears in no place total, and is counted only as
@@ -47,12 +48,19 @@ export function flagAt(fl, y) {
 /* ---- stays: where one person was, year by year ---- */
 /* A person's places in order, each with the years they were there. Returns [{a, b, k, est, me}]: from year a to year b (inclusive), at place name k; est = this stay rests on something
    worked out (a borrowed place, an estimated year or a move the file does not date); me = the move INTO this stay is estimated (not stated by the file). Only for a deceased person with a birth year; a living person gets []. */
+/* the year a person's time on the map ends: the death year, or (when the file records none) an end worked out from the length of a life, which is never shown as a year of death */
+const noDeathYear = p => num(p.dy) == null || !!p.dye;
+function endOf(p, now) {
+  const dy = num(p.dy) != null && p.dy >= p.by ? p.dy : p.by + 75;
+  return noDeathYear(p) ? Math.max(p.by, Math.min(dy, now)) : dy;   // an estimated death never lands in the future
+}
+/* the place of death a tree states: none where it says none is drawn */
+const diedAt = p => (p.dpu ? null : p.dp || null);
+
 export function staysOf(p, places, now) {
   if (isLiving(p, now) || num(p.by) == null) return [];
   now = now || new Date().getFullYear();
-  const by = p.by, dyEst = num(p.dy) == null || !!p.dye;
-  let dy = num(p.dy) != null && p.dy >= by ? p.dy : by + 75;
-  if (dyEst) dy = Math.max(by, Math.min(dy, now));   // an estimated death never lands in the future
+  const by = p.by, dyEst = noDeathYear(p), dy = endOf(p, now), dp = diedAt(p), away = !dp && !!p.dpt;
   const ok = n => (n && places.has(n) ? n : null);
   /* the stops, in order: [place, year or null, est] */
   let stops = [];
@@ -60,13 +68,13 @@ export function staysOf(p, places, now) {
   if (route.length) {
     if (!(ok(route[0][0]) === ok(p.bp) || !p.bp)) stops.push([p.bp, by, !!p.bye]);
     for (const s of route) stops.push([s[0], num(s[1]), !!s[2]]);
-    if (p.dp && route[route.length - 1][0] !== p.dp) stops.push([p.dp, dy, true]);
+    if (dp && route[route.length - 1][0] !== dp) stops.push([dp, dy, true]);
     if (stops.length && stops[0][1] == null) stops[0][1] = by;
   } else {
     stops.push([p.bp, by, !!(p.bpe || p.bye)]);
-    if (p.dp && p.dp !== p.bp) {
+    if (dp && dp !== p.bp) {
       const my = num(p.my), moveEst = my == null || !!p.mye;
-      stops.push([p.dp, my != null ? my : Math.max(by + 1, dy), moveEst]);
+      stops.push([dp, my != null ? my : Math.max(by + 1, dy), moveEst]);
     }
   }
   stops = stops.filter(s => ok(s[0]));
@@ -87,13 +95,14 @@ export function staysOf(p, places, now) {
     if (last && last.k === k) { last.b = b; last.est = last.est || est; continue; }
     out.push({ a, b, k, est, me: !!stops[i][2] });
   }
-  if (out.length) out[out.length - 1].b = dy;
+  /* died somewhere the map cannot place: nothing says they stayed at the last place drawn, so they are shown there only for the year it records */
+  if (out.length) { const l = out[out.length - 1]; l.b = away ? l.a : dy; }
   return out;
 }
 
 /* ---- the index ---- */
 /* sources: [{key, name, tree, atlas}], the file first, then each archive the Compare view holds. Returns {persons, places, stats}. persons[i]: {i, s (source index), id, name, sur,
-   sk, line, by, dy, bye, dye, stays, key}. stats[s]: the honest count of what the file holds. */
+   sk, line, by, dy, bye, dye, dya, dk, stays, key} (dy: where their time on the map ends; dye: that is not a recorded year of death; dk: the place of death the file states, or null). stats[s]: the honest count of what the file holds. */
 export function buildIndex(sources, o) {
   const now = (o && o.now) || new Date().getFullYear(), persons = [], places = new Map(), stats = [];
   sources.forEach((src, s) => {
@@ -109,8 +118,9 @@ export function buildIndex(sources, o) {
       if (ks.size > 1) { if (stays.slice(1).some(x => !x.me)) st.withMove++; else st.estMove++; }
       if (stays.some(x => x.est)) st.estimated++;
       for (const k of ks) { const pl = table.get(k); const key = placeKey(pl); if (!places.has(key)) places.set(key, { key, name: pl.name, lat: pl.lat, lon: pl.lon, cn: pl.cn, id: pl.id, fl: pl.fl, ev: pl.ev }); }
-      persons.push({ i: persons.length, s, id: String(p.id), name: personName(p), sur: text(p.sur, 80), sk: p.sk || surKey(p.sur), line: Number.isInteger(p.line) ? p.line : 0, by: p.by, dy: stays[stays.length - 1].b,
-        bye: !!p.bye, dye: !!p.dye || num(p.dy) == null, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me })), slug: text(p.slug, 80) || null });
+      const dp = diedAt(p);
+      persons.push({ i: persons.length, s, id: String(p.id), name: personName(p), sur: text(p.sur, 80), sk: p.sk || surKey(p.sur), line: Number.isInteger(p.line) ? p.line : 0, by: p.by, dy: endOf(p, now),
+        bye: !!p.bye, dye: noDeathYear(p), dya: !!p.dya, dk: dp && table.has(dp) ? placeKey(table.get(dp)) : null, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me })), slug: text(p.slug, 80) || null });
     }
     stats.push(st);
   });
@@ -191,14 +201,14 @@ export function stayAt(p, y) {
   for (const s of p.stays) if (y >= s.a && y <= s.b) return s;
   return null;
 }
-/* W: the window, in years, that "born" and "died" cover. Every person alive in y has exactly one role: born (within W years of their birth), died (within W years of their death), else
+/* W: the window, in years, that "born" and "died" cover. Every person alive in y has exactly one role: born (within W years of their birth), died (within W years of their death, at the place of death the file states), else
    lived; a chip that is off hides that role, so with all three on this is everyone alive in y. */
 export function peopleAt(index, y, f, ctx, W) {
   f = cleanFilter(f); W = Math.max(1, W | 0 || 1);
   const by = new Map(); let total = 0, est = 0;
   for (const p of index.persons) {
     const s = stayAt(p, y); if (!s) continue;
-    const role = y - p.by < W ? 'born' : p.dy - y < W ? 'died' : 'lived', born = role === 'born', died = role === 'died';
+    const role = y - p.by < W ? 'born' : diedHere(p, s.k) && p.dy - y < W ? 'died' : 'lived', born = role === 'born', died = role === 'died';
     if (!f[role]) continue;
     if (!passesWho(p, f, ctx)) continue;
     let e = by.get(s.k); if (!e) by.set(s.k, e = { key: s.k, n: 0, people: [], born: 0, died: 0, est: 0 });
@@ -234,6 +244,11 @@ export function colourOf(p, mode, ctx) {
   return r && r.side ? r.side : 'n';
 }
 export const colourHex = c => (c && c[0] === 'l' ? LINE_COLOURS[+c.slice(1) % LINE_COLOURS.length] : SIDE_COLOUR[c] || SIDE_COLOUR.n);
+
+/* a person's years as text: "c." before an estimated or approximate year, "?" for a death year the file does not record */
+export const lifeYears = p => (p.bye ? 'c. ' : '') + p.by + '–' + (p.dye ? '?' : (p.dya ? 'c. ' : '') + p.dy);
+/* did they die at this place (the file's own place of death, never just the last place drawn)? */
+export const diedHere = (p, key) => !p.dye && p.dk === key;
 
 /* one person's whole route, with its dated stops: [{k, a, b, est}] */
 export const routeOf = p => p.stays.map(s => ({ k: s.k, a: s.a, b: s.b, est: s.est }));

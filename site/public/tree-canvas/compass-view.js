@@ -477,7 +477,7 @@ export function createCompass(deps) {
     B.append(h('h2', 'cp-h', a.name + ' → ' + b.name));
     B.append(h('p', 'cp-muted', plural(m.n, 'person', 'people') + ' moved, ' + (m.est ? 'in or near ' : 'in ') + m.year + '. ' + (m.est ? 'The file does not date this move: it is worked out from other dates, so it is drawn dashed.' : 'The file states this move.')));
     const ul = h('ul', 'cp-pl');
-    for (const i of m.people.slice(0, st.more.p || 30)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', p.by + '–' + p.dy)); ul.append(li); }
+    for (const i of m.people.slice(0, st.more.p || 30)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', M.lifeYears(p))); ul.append(li); }
     B.append(ul);
     if (m.people.length > (st.more.p || 30)) B.append(btn('stbtn small', 'Show more', () => { st.more.p = (st.more.p || 30) + 30; renderBody(); }));
   }
@@ -485,11 +485,13 @@ export function createCompass(deps) {
   function personPanel(B) {
     const p = personRec(st.sel.i); back(B, 'Back');
     B.append(h('h2', 'cp-h', p.name));
-    B.append(h('p', 'cp-muted', 'Born ' + (p.bye ? 'about ' : '') + p.by + ', died ' + (p.dye ? 'about ' : '') + p.dy + '. Their whole route, with the years the file gives:'));
+    B.append(h('p', 'cp-muted', 'Born ' + (p.bye ? 'about ' : '') + p.by + ', ' + (p.dye ? 'no year of death recorded' : 'died ' + (p.dya ? 'about ' : '') + p.dy) + '. Their whole route, with the years the file gives:'));
     const ol = h('ol', 'cp-route');
     p.stays.forEach((s, i) => {
       const pl = st.idx.places.get(s.k), li = h('li', s.est ? 'est' : ''); const b = btn('cp-plink', pl.name, () => selectPlace(s.k)); li.append(b);
-      li.append(h('span', 'cp-py', yrs(s.a, s.b) + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : i === p.stays.length - 1 ? ' · died' : '')));
+      /* the last stretch of a life with no recorded death year has no end to print, and an approximate death year stays marked */
+      const last = i === p.stays.length - 1, when = !last || !(p.dye || p.dya) ? yrs(s.a, s.b) : p.dye ? 'from ' + s.a : (s.a === s.b ? '' : s.a + '–') + 'c. ' + s.b;
+      li.append(h('span', 'cp-py', when + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : last && M.diedHere(p, s.k) ? ' · died' : '')));
       ol.append(li);
     });
     B.append(ol);
@@ -515,13 +517,13 @@ export function createCompass(deps) {
     else {
       B.append(h('p', 'cp-muted', plural(e.n, 'person', 'people') + (e.est ? ' (' + e.est + ' estimated)' : '') + ', of whom ' + e.born + ' born and ' + e.died + ' dying in the last ' + (st.win === 1 ? 'year' : st.win + ' years') + '.'));
       const ul = h('ul', 'cp-pl');
-      for (const i of e.people.slice(0, st.more.p || 25)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', p.by + '–' + p.dy)); ul.append(li); }
+      for (const i of e.people.slice(0, st.more.p || 25)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', M.lifeYears(p))); ul.append(li); }
       B.append(ul);
       if (e.people.length > (st.more.p || 25)) B.append(btn('stbtn small', 'Show more people', () => { st.more.p = (st.more.p || 25) + 25; renderBody(); }));
     }
     /* births and deaths here, over the window */
     const [lo, hi] = M.rangeInView(st.year, st.win); let births = 0, deaths = 0;
-    for (const p of st.idx.persons) { if (!M.passesWho(p, st.filter, st.ctx)) continue; if (p.by >= lo && p.by <= hi && p.stays[0].k === key) births++; if (p.dy >= lo && p.dy <= hi && p.stays[p.stays.length - 1].k === key) deaths++; }
+    for (const p of st.idx.persons) { if (!M.passesWho(p, st.filter, st.ctx)) continue; if (p.by >= lo && p.by <= hi && p.stays[0].k === key) births++; if (p.dy >= lo && p.dy <= hi && M.diedHere(p, key)) deaths++; }
     B.append(h('p', 'cp-muted', 'In ' + yrs(lo, hi) + ': ' + plural(births, 'birth', 'births') + ' and ' + plural(deaths, 'death', 'deaths') + ' here. Marriages are not read onto the map yet.'));
     /* books */
     B.append(h('h3', 'cp-h3', 'Books for ' + yrs(lo, hi)));

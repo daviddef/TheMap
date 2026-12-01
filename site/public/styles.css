@@ -74,6 +74,8 @@
      ring and a button hover fill, never text, and non-text contrast asks
      3:1, not 4.5:1. Darkening it would be applying the wrong threshold. */
   --brass:#7E5A20; --brick:#9C3B28;
+  /* Words that say a state (done, part done, listed, a fault), readable on paper here and on the dark card below. */
+  --ok-ink:#1A6E3F; --busy-ink:#94560A; --list-ink:#2A5F9E; --bad-ink:#B3261E;
   --accent:#1F5C6B; --accent-2:#2E7C8C; --accent-wash:#DDE7E9;
   --ochre:#8E6216; --terra:#A8442B;
   --r-feudal:#7C8A91; --r-venice:#B08322; --r-habsburg:#3E5A66; --r-napo:#9184A8;
@@ -150,6 +152,10 @@
   /* The flag atlas's own dark values for the same two accents, so a reader
      moving between the flag pages and the rest sees one palette. */
   --brass:#D1A154; --brick:#D66E55;
+  --ok-ink:#4FB477; --busy-ink:#D9A441; --list-ink:#7FAEF0; --bad-ink:#F19A8F;
+  /* The access colours were chosen for map dots, which carry a white ring. The bare drawing of the same access on a dark card does not, and the greens
+     sank into it: at night it takes this much of its colour and the rest white. */
+  --acc-mix:55%;
   --rule:#2A3841; --rule-strong:#3F515C;
   --accent:#6FB6C6; --accent-2:#8FCEDC; --accent-wash:#1B2E36;
   --ochre:#D2A24A; --terra:#D97A5F;
@@ -179,6 +185,10 @@
   /* The flag atlas's own dark values for the same two accents, so a reader
      moving between the flag pages and the rest sees one palette. */
   --brass:#D1A154; --brick:#D66E55;
+  --ok-ink:#4FB477; --busy-ink:#D9A441; --list-ink:#7FAEF0; --bad-ink:#F19A8F;
+  /* The access colours were chosen for map dots, which carry a white ring. The bare drawing of the same access on a dark card does not, and the greens
+     sank into it: at night it takes this much of its colour and the rest white. */
+  --acc-mix:55%;
   --rule:#2A3841; --rule-strong:#3F515C;
   --accent:#6FB6C6; --accent-2:#8FCEDC; --accent-wash:#1B2E36;
   --ochre:#D2A24A; --terra:#D97A5F;

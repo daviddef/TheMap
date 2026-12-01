@@ -187,6 +187,16 @@
     return Object.keys(by).map(function (l) { return { lang: l, words: by[l] }; }).sort(function (a, b) { return b.words.length - a.words.length; });
   }
 
+  /* The United Kingdom's rows hold four flags' histories side by side (the union's, Scotland's, Wales's, Northern Ireland's), so «the newest» was Scotland's for a
+     place in England. A place takes the flags of its own nation, by its region or its name; any other gets the union's. */
+  var GB_NATION = { "scotland-flags": /scotland|orkney|shetland|hebrides|galloway|buchan/i, "wales-flags": /\bwales\b|anglesey|pembroke/i, "northern-ireland-flags": /northern ireland|county-down|^ireland$/i };
+  function nationFlags(rows, cc, regionId, name) {
+    if (!rows || String(cc || "").toUpperCase() !== "GB") return rows;
+    var own = Object.keys(GB_NATION).filter(function (k) { return GB_NATION[k].test(regionId || "") || GB_NATION[k].test(name || ""); })[0] || "uk-flags";
+    var mine = rows.filter(function (r) { return String(r[2]).indexOf(own + "--") === 0; });
+    return mine.length ? mine : rows;
+  }
+
   /* The flag of a country in a year: of the era rows [from, to, image] that hold the year, the one that began last (the most
      specific). With no year, the newest. Returns the image name or null. */
   function flagAt(rows, year) {
@@ -235,7 +245,7 @@
 
   var api = { fold: fold, serves: serves, yearIn: yearIn, buildMap: buildMap, candidates: candidates, eraAt: eraAt, volumesCovering: volumesCovering,
               neighbours: neighbours, pickVolumes: pickVolumes, eventsAt: eventsAt, buildGiven: buildGiven, givenIn: givenIn, kindsOf: kindsOf, inRing: inRing,
-              languageIn: languageIn, flagAt: flagAt, aroundYear: aroundYear, volumeId: volumeId };
+              languageIn: languageIn, flagAt: flagAt, nationFlags: nationFlags, aroundYear: aroundYear, volumeId: volumeId };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   window.raAtlasSummary = api;
 

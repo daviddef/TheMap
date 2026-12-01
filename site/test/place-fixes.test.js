@@ -52,6 +52,11 @@ test("a town's walked volumes are on its own row, not on the county marker of th
   }
 });
 
+test("Baljke and Albanasi do not carry the outside ids of Drniš and Zadar", () => {
+  const ids = data("place-ids.json").ids;
+  for (const [id, town] of [["baljke", "drnis"], ["albanasi", "zadar"]]) assert.notEqual(ids[id]?.wikidata, ids[town].wikidata, id);
+});
+
 test("the two Drežniks are two places, and the old address still names the Zagreb one", () => {
   assert.equal(places.get("dreznik").name, "Drežnik Brezovički");
   assert.match(places.get("drezniknovagradiska").name, /^Drežnik \(Nova Gradiška\)$/);

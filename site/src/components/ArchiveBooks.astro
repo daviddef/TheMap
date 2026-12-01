@@ -1,0 +1,62 @@
+---
+/* THE ARCHIVE'S OWN BOOKS, FROM ITS OWN INVENTORY. The Zadar State Archive publishes a finding aid naming every parish register book it holds,
+   and a letter or a visit has to quote the book number printed there. The join of its headings to places is data/dazd-378-places.json; build.py
+   puts each place's headings on its detail file as `registers`, and this prints them.
+
+   NOTHING IS TIDIED. A book with no years shows none; a date the inventory misprints is quoted as printed; a heading whose columns could not be
+   settled says so on every row; a number the inventory gives under two headings names the other one.
+
+   THE MARKUP IS KEPT SMALL, and the styles are in styles/kit.css: place pages are held to a mean weight (scripts/check-built.py), a <style>
+   block here would stamp a class on every cell, and this table is thousands of rows. */
+import { u } from "../lib/url.js";
+const { registers, archive } = Astro.props;
+const headings = registers.headings;
+const total = headings.reduce((n, h) => n + h.books.length, 0);
+const span = (x) => x.from ? (x.to && x.to !== x.from ? `${x.from}–${x.to}` : `${x.from}`) : "";
+const printed = (x) => x.yearsAsPrinted ? `printed as «${x.yearsAsPrinted}»` : "";
+/* The word joiner keeps «1667–1682» together where its cell is allowed to wrap. */
+const whole = (years) => years.replace("–", "–\u2060");
+/* A combined book is dated type by type: its outer years may span gaps, so they are not what is shown. */
+const yearLines = (b) => (b.parts
+  ? b.parts.map((p) => [p.k, whole(span(p)) || printed(p)].filter(Boolean).join(" "))
+  : [span(b) || printed(b)]).filter(Boolean);
+/* A single span of years stays on one line; a dated-by-type or quoted one may wrap, or a phone cuts it off. */
+const wraps = (b) => b.parts || (!b.from && b.yearsAsPrinted);
+const elsewhere = (b, h) => (b.alsoListedUnder || []).filter((n) => n !== h.parish);
+---
+<section id="archive-books">
+  <h2>Register books at {archive.name}</h2>
+  <p class="cap"><b>Read from the archive's 2014 inventory, not from the shelf.</b> It shows what the finding aid lists, not that a book is
+  legible or produced to readers today. <b>The archive is on-site only</b>: ask there, quoting HR-DAZD-378 and the book number. Any online
+  volumes on this page are a separate list, and nothing here says they are the same books.</p>
+  {headings.map((h) => (
+    <div class="ab-h">
+      <div class="lab">Listed under «{h.parish}»{h.note && <> ({h.note})</>} — {h.books.length} book{h.books.length === 1 ? "" : "s"}</div>
+      {h.uncertain && <p class="ab-trap">Uncertain: {h.uncertain}.</p>}
+      <div class="ab-x"><table class="k-table">
+        <thead><tr><th class="m">Book</th><th>Record</th><th class="m">Years</th></tr></thead>
+        <tbody>
+          {h.books.map((b) => (
+            <tr>
+              <td class="m">{b.book}</td>
+              <td>
+                {b.k || <i>type not given</i>}
+                {h.uncertain && <>{" "}<span class="ab-flag">uncertain</span></>}
+                {b.alsoListedUnder && (
+                  <small>{elsewhere(b, h).length
+                    ? `The inventory also gives number ${b.book} under ${elsewhere(b, h).map((n) => `«${n}»`).join(" and ")}.`
+                    : `The inventory gives number ${b.book} more than once under this heading.`}</small>
+                )}
+                {b.doubt && <small>{b.doubt}</small>}
+              </td>
+              <td class={wraps(b) ? "m ab-w" : "m"}>{yearLines(b).map((line, i) => <>{i > 0 && <br />}{line}</>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </div>
+  ))}
+  <p class="cap">{total.toLocaleString()} book{total === 1 ? "" : "s"} here, from {registers.source}.
+  {" "}<a href={u(`/archive/${registers.provider}/`)}>How to reach the archive</a>.</p>
+</section>
+

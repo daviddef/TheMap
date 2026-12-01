@@ -12,11 +12,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { holdsMember } from "./surname-families.js";
 
-/* A place has something of its own when a book or a collection is catalogued for it, or it is known by another name. */
+/* A place has something of its own when a book or a collection is catalogued for it, an archive's inventory lists its registers, or it is
+   known by another name. */
 export function placeHasOwn(det, place) {
   const d = det || {}, p = place || {};
   return ((d.volumes || []).length + (d.collections || []).length + (d.names || []).length
-        + (p.collections || []).length + (p.names || []).length) > 0;
+        + (p.collections || []).length + (p.names || []).length + (d.registers?.headings || []).length) > 0;
 }
 const _memo = new Map();   // the sitemap asks for the same set several times
 export function placeIndexable(place) {

@@ -1504,7 +1504,21 @@ header.site nav .ra-sources:focus-visible, .drawer .ra-sources-row:focus-visible
 .sp-list a.sp-main.sp-hasfl { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; align-content: center; }
 .sp-fl { grid-row: 1 / span 2; align-self: center; width: 34px; height: 23px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule-strong, #bbb); }
 .sp-fl svg { display: block; width: 100%; height: 100%; }
-.sp-list .sp-k { background: var(--accent-wash, #eef4f5); color: var(--accent, #1f5c6b); }
+/* ONE COLOUR PER KIND OF ANSWER. David: «can places and surnames for example not be the same colour?» The colours are the site's own (kit.css: places
+   terracotta, names teal, flags rose, history plum, sources green, blue for the whole), with gold to tell a given name from a surname. A filter carries a
+   dot of the same colour, so the row of filters is the key. A source's chip keeps the colour of what it costs. */
+.sp-ov { --sk-country: var(--h-blue, #2F6FBF); --sk-place: var(--h-terra, #C4572F); --sk-surname: var(--h-teal, #1F7A8C); --sk-given: var(--h-gold, #B9810F);
+  --sk-flags: var(--h-rose, #C23A5A); --sk-era: var(--h-plum, #7A4FA0); --sk-hub: var(--h-green, #3E8A55); }
+.sp-k-country { --k: var(--sk-country); } .sp-k-place { --k: var(--sk-place); } .sp-k-surname { --k: var(--sk-surname); } .sp-k-given { --k: var(--sk-given); }
+.sp-k-flags { --k: var(--sk-flags); } .sp-k-era { --k: var(--sk-era); } .sp-k-hub { --k: var(--sk-hub); }
+.sp-list .sp-k { background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--panel, #fff)); border-color: color-mix(in srgb, var(--k, var(--accent)) 55%, transparent);
+  color: color-mix(in srgb, var(--k, var(--accent)) 55%, var(--ink, #222)); }
+.sp-kinds button[data-kind="country"] { --k: var(--sk-country); } .sp-kinds button[data-kind="place"] { --k: var(--sk-place); }
+.sp-kinds button[data-kind="name"] { --k: var(--sk-surname); --k2: var(--sk-given); } .sp-kinds button[data-kind="flags"] { --k: var(--sk-flags); }
+.sp-kinds button[data-kind="era"] { --k: var(--sk-era); } .sp-kinds button[data-kind="hub"] { --k: var(--sk-hub); } .sp-kinds button[data-kind="source"] { --k: var(--ink-3, #777); }
+.sp-kinds button[data-kind]:not([data-kind="all"])::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%;
+  background: linear-gradient(90deg, var(--k) 50%, var(--k2, var(--k)) 50%); }
+.sp-kinds button[aria-pressed="true"]::before { box-shadow: 0 0 0 1.5px var(--on-accent, #fff); }
 .sp-list { list-style: none; margin: 0; padding: 6px; overflow: auto; }
 .sp-it { display: flex; align-items: stretch; gap: 4px; }
 .sp-it .sp-main { flex: 1; min-width: 0; }

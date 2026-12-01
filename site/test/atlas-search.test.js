@@ -79,5 +79,9 @@ test("the header box offers every kind as a filter and loads nothing until it is
   const pop = read("public/js/sources-pop.js");
   for (const kind of ["all", "country", "place", "name", "flags", "era", "hub", "source"]) assert.ok(pop.includes(`["${kind}", `), kind);
   assert.match(pop, /atlas-search\.js/);
+  /* each kind of row has its own colour: places and surnames looked alike */
+  const css = read("public/styles.css");
+  const colours = ["country", "place", "surname", "given", "flags", "era", "hub"].map((k) => css.match(new RegExp(`\\.sp-k-${k} \\{ --k: var\\((--sk-[a-z]+)\\)`))?.[1]);
+  assert.equal(new Set(colours.filter(Boolean)).size, 7);
   assert.doesNotMatch(read("src/layouts/Base.astro"), /atlas-search\.js|search-atlas\.json/);
 });

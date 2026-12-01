@@ -65,7 +65,7 @@
     var flag = r.svg ? '<span class="sp-fl" aria-hidden="true"><svg viewBox="0 0 300 200" preserveAspectRatio="none">' + r.svg + "</svg></span>" : "";
     var links = (r.links || []).map(function (l) { return '<a class="sp-site" href="' + esc(l[1]) + '">' + esc(l[0]) + "</a>"; }).join("");
     return '<li class="sp-it"><a role="option" class="sp-main' + (flag ? " sp-hasfl" : "") + '" href="' + esc(r.href) + '" data-i="' + i + '">' + flag + '<span class="sp-n">' + esc(r.n) + "</span>" +
-      '<span class="sp-m"><span class="chip sp-k">' + esc(r.kind) + "</span>" + (r.meta ? "<span>" + esc(r.meta) + "</span>" : "") + "</span></a>" + links + "</li>";
+      '<span class="sp-m"><span class="chip sp-k sp-k-' + esc(String(r.kind).split(" ")[0]) + '">' + esc(r.kind) + "</span>" + (r.meta ? "<span>" + esc(r.meta) + "</span>" : "") + "</span></a>" + links + "</li>";
   }
   function sourceRow(p, i) {
     var where = (p.countries || []).indexOf("*") >= 0 && p.countries.length === 1 ? "worldwide" : (p.countries || []).map(function (c) { return c === "*" ? "worldwide" : S.countryName(c); }).slice(0, 3).join(", ");

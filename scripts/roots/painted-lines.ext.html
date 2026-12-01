@@ -115,7 +115,7 @@ function build(id){
   R.forEach(r=>{r.s=r.b;r.e=r.d>r.b?r.d+.5:r.b+.4;if(r.p.dy==null&&r.b>NOWY-110)r.e=NOWY+3});   /* someone with no recorded death who could still be alive stays alive to the end, rather than 'dying' on an estimated date */
   const gen=r=>{if(r.g)return r.g;const ps=[r.f,r.m].filter(x=>I[x]&&!I[x].mi);r.g=ps.length?1+Math.max(...ps.map(x=>gen(I[x]))):1;return r.g};
   R.filter(r=>!r.mi).forEach(gen);
-  // a person with no recorded parents sits one row above their earliest child (not in row I), so Hedviga, mother of the focus, is not placed with a 1750 ancestor
+  // a person with no recorded parents sits one row above their earliest child (not in row I), so Milica, mother of the focus, is not placed with a 1750 ancestor
   R.filter(r=>!r.mi&&!I[r.f]&&!I[r.m]).forEach(r=>{const ks=R.filter(k=>k.f===r.id||k.m===r.id);if(ks.length)r.g=Math.min(...ks.map(k=>k.g))-1});
   R.filter(r=>r.mi).forEach(r=>{const ks=R.filter(k=>k.f===r.id||k.m===r.id);r.g=ks.length?Math.min(...ks.map(k=>k.g))-1:1});
   const g0=Math.min(...R.map(r=>r.g));R.forEach(r=>r.g-=g0-1);

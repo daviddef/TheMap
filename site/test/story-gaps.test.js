@@ -17,12 +17,12 @@ const L = load("story-link.js");
 let k = 0;
 const P = (n, cc, x, y) => ({ i: n.toLowerCase().replace(/[^a-z]+/g, "-") + "-" + cc + "-" + (++k), n, cc, c: 5, x, y });
 const rows = [P("Fužine", "HR", 14.7, 45.3), P("Pittsburgh", "US", -80, 40.4), P("Cork", "IE", -8.4, 51.9), P("Boston", "US", -71, 42.3)];
-const given = ["Ivan", "Maria", "Anna"].map((n) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
+const given = ["Mirko", "Maria", "Anna"].map((n) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
 const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries: { HR: "Croatia", US: "United States of America", IE: "Ireland" } };
 const ids = (t, o) => G.gaps(F.parseStory(t, ctx, o && o.files ? "photo" : null), t, o).map((g) => g.id);
 
 test("a story that names who, where, to where and when is not asked for those again", () => {
-  const got = ids("My great-grandfather Ivan Kauzlarić came from Fužine to Pittsburgh around 1928. All I have is this photo.", { files: 0 });
+  const got = ids("My great-grandfather Mirko Kauzlarić came from Fužine to Pittsburgh around 1928. All I have is this photo.", { files: 0 });
   for (const done of ["from", "village", "name", "surname", "given", "to", "when", "rel", "holds"]) assert.ok(!got.includes(done), done + " was answered");
   assert.ok(got.includes("faith") && got.includes("family") && got.includes("ship") && got.includes("end"), "the deeper questions come after");
 });
@@ -38,7 +38,7 @@ test("a country is not a village, a woman is asked her birth name, and a told bi
   assert.ok(ids("Kauzlarić from Croatia").includes("village"));
   assert.ok(ids("My grandmother Anna came from Cork.").includes("maiden"));
   assert.ok(!ids("My grandmother Anna, née Horvat, came from Cork.").includes("maiden"));
-  assert.ok(!ids("My grandfather Ivan came from Cork.").includes("maiden"), "only for a woman");
+  assert.ok(!ids("My grandfather Mirko came from Cork.").includes("maiden"), "only for a woman");
 });
 
 test("a surname told on its own is not asked for again: the first name is, because that is what lets the page read it", () => {
@@ -53,10 +53,10 @@ test("a surname told on its own is not asked for again: the first name is, becau
 });
 
 test("a photo already added counts, and an answer in the words removes its question", () => {
-  assert.ok(ids("My grandfather Ivan came from Cork to Boston in 1905.").includes("holds"));
-  assert.ok(!ids("My grandfather Ivan came from Cork to Boston in 1905.", { files: 1 }).includes("holds"));
-  assert.ok(!ids("My grandfather Ivan came from Cork to Boston in 1905. He sailed from Liverpool.").includes("ship"));
-  assert.ok(!ids("My grandfather Ivan came from Cork to Boston in 1905. He died in Boston.").includes("end"));
+  assert.ok(ids("My grandfather Mirko came from Cork to Boston in 1905.").includes("holds"));
+  assert.ok(!ids("My grandfather Mirko came from Cork to Boston in 1905.", { files: 1 }).includes("holds"));
+  assert.ok(!ids("My grandfather Mirko came from Cork to Boston in 1905. He sailed from Liverpool.").includes("ship"));
+  assert.ok(!ids("My grandfather Mirko came from Cork to Boston in 1905. He died in Boston.").includes("end"));
 });
 
 test("a tap adds a new sentence start for the reader to finish, never fills anything in", () => {
@@ -79,7 +79,7 @@ test("an old /looking-for/ link becomes a sentence the story reader understands"
 });
 
 test("the words ride after the #, are cut to a length an address can hold, and round-trip", () => {
-  const t = "My grandfather Ivan came from Cork. He was a stonemason; “Ivo” to everyone.";
+  const t = "My grandfather Mirko came from Cork. He was a stonemason; “Ivo” to everyone.";
   const h = L.hashFor(t);
   assert.ok(h.hash.startsWith("#story=") && !h.cut);
   assert.equal(L.textFromHash(h.hash), t);
@@ -144,22 +144,22 @@ test("a bare gazetteer name takes the gazetteer's first (largest) place before t
   assert.ok(map.dresden.some((r) => r.cc === "US" && r.i === "dresden-us-1"), "the index's rows stay as the other readings");
 });
 
-/* THE STORY READ BACK WITH ITS NAMES AND PLACES AS PILLS. David: «"my fathers name was ivan", can we flash/pill "ivan" and on tap show some things to ask?» */
+/* THE STORY READ BACK WITH ITS NAMES AND PLACES AS PILLS. David: «"my fathers name was mirko", can we flash/pill "mirko" and on tap show some things to ask?» */
 test("tokens: the names and places the reader found are spans in the words as typed, once each, never overlapping", () => {
-  const p = { rel: "", people: [{ role: "self", name: "Ivan" }, { role: "father", name: "Ivan" }, { role: "spouse", name: "Cheryl" }], siblings: [{ rel: "brother", name: "Robert", label: "his brother" }], stops: [{ word: "croatia", isCountry: true }, { word: "johannesburg" }, { word: "brisbane" }] };
-  const t = "my fathers name was ivan. he came from croatia, via johannesburg and then moved to brisbane in 2019. His wife was Cheryl and a brother Robert.";
+  const p = { rel: "", people: [{ role: "self", name: "Mirko" }, { role: "father", name: "Mirko" }, { role: "spouse", name: "Elena" }], siblings: [{ rel: "brother", name: "Robert", label: "his brother" }], stops: [{ word: "croatia", isCountry: true }, { word: "johannesburg" }, { word: "brisbane" }] };
+  const t = "my fathers name was mirko. he came from croatia, via johannesburg and then moved to brisbane in 2019. His wife was Elena and a brother Robert.";
   const k = G.tokens(t, p);
-  assert.deepEqual(k.map((x) => x.word), ["ivan", "johannesburg", "brisbane", "Cheryl", "Robert"], "a whole country is not pilled; each word once");
+  assert.deepEqual(k.map((x) => x.word), ["mirko", "johannesburg", "brisbane", "Elena", "Robert"], "a whole country is not pilled; each word once");
   assert.equal(k[0].ref, "my father", "the same name as the story's person and as «my father»: the relation is kept");
   for (let i = 1; i < k.length; i++) assert.ok(k[i].start >= k[i - 1].end);
 });
 
 test("what can be added about a person or a place becomes a sentence in that person's own words", () => {
   assert.equal(G.sentence("person", "my father", "born", "1951, Senj"), "My father was born in 1951, Senj.");
-  assert.equal(G.sentence("person", "Cheryl", "married", "Ivan, 1980."), "Cheryl married Ivan, 1980.");
-  assert.equal(G.sentence("person", "Ivan", "father", "Mate"), "Ivan's father was Mate.");
+  assert.equal(G.sentence("person", "Elena", "married", "Mirko, 1980."), "Elena married Mirko, 1980.");
+  assert.equal(G.sentence("person", "Mirko", "father", "Mate"), "Mirko's father was Mate.");
   assert.equal(G.sentence("place", "Brisbane", "when", "1975"), "Brisbane: they were there in 1975.");
-  assert.equal(G.sentence("person", "Ivan", "born", "  "), "", "nothing typed adds nothing");
+  assert.equal(G.sentence("person", "Mirko", "born", "  "), "", "nothing typed adds nothing");
   assert.ok(G.about("person").some((o) => o.id === "died") && G.about("place").some((o) => o.id === "what"));
 });
 
@@ -201,7 +201,7 @@ test("with a name or a place in the story the page shows only the pills in the w
 });
 
 test("the About pills tick what the story already tells, and ask nothing twice", () => {
-  const t = "my fathers name was ivan, he came from croatia via johannesburg and then moved to Pittsburgh in 2019. my dad was born in 1951, moved to botswana when he was 3 years old, then he moved to Salisbury, rhodesia,. I was married in 1990.";
+  const t = "my fathers name was mirko, he came from croatia via johannesburg and then moved to Pittsburgh in 2019. my dad was born in 1951, moved to botswana when he was 3 years old, then he moved to Salisbury, rhodesia,. I was married in 1990.";
   const p = F.parseStory(t, ctx);
   const tk = G.tokens(t, p).filter((k) => k.kind === "person")[0];
   const kn = G.known("person", tk, p, t);
@@ -211,12 +211,12 @@ test("the About pills tick what the story already tells, and ask nothing twice",
   const pl = G.tokens(t, p).filter((k) => k.kind === "place");
   const bris = pl.filter((k) => /pittsburgh/i.test(k.name))[0];
   assert.ok(bris && "when" in G.known("place", bris, p, t), "a year beside a place ticks When");
-  const none = G.known("person", tk, F.parseStory("my fathers name was ivan.", ctx), "my fathers name was ivan.");
+  const none = G.known("person", tk, F.parseStory("my fathers name was mirko.", ctx), "my fathers name was mirko.");
   assert.deepEqual(Object.keys(none), [], "a bare name has nothing told");
 });
 
 test("a sibling is ticked only by the sentences that name them", () => {
-  const t = "My father Ivan was born in 1951. His brother Marko died young in 1960.";
+  const t = "My father Mirko was born in 1951. His brother Marko died young in 1960.";
   const p = F.parseStory(t, ctx);
   const toks = G.tokens(t, p), mk = toks.filter((k) => /marko/i.test(k.name))[0];
   if (mk) { const kn = G.known("person", mk, p, t); assert.ok("died" in kn && !("born" in kn), "Marko died; his brother's birth year is not his"); }

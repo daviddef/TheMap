@@ -21,16 +21,16 @@ export const STORIES = {
   "mums-side": "My mum's side is from Slovenia. Her mother, Marija Kos, was born in Idrija in 1930 and her father Jože Kos was a miner. Mum was born in 1955 in Ljubljana and moved to Melbourne in 1975.",
   "step-family": "My dad's stepfather Franz Huber came from Graz. Dad's real father died in the war in 1944. Dad's mum Anna remarried in 1947 and they moved to Vienna.",
   "argentina": "My nonna Giuseppina was born in a small village near Udine called Ovaro in 1899. Her husband Luigi emigrated to Buenos Aires in 1923 and she followed in 1925 with their two sons Pietro and Mario.",
-  "maiden-priest": "My great aunt Katarina Horvat was a nun in Zagreb. Her brother, Father Josip Horvat, was a priest in Senj. Our grandmother was born Maria Horvat in 1901 and married Ivan Blažević.",
+  "maiden-priest": "My great aunt Katarina Horvat was a nun in Zagreb. Her brother, Father Josip Horvat, was a priest in Senj. Our grandmother was born Maria Horvat in 1901 and married Mirko Blažević.",
   "partial-dates": "Somebody told me my great grandfather came to Canada around 1910 from somewhere in Galicia. He had a brother who stayed behind and three sisters. Not sure of any names.",
   "nickname": "My grandfather Giovanni, who everyone called Nino, was born in Trieste in 1915. His brother 'Bepi' went to Canada.",
   "several-countries": "My grandmother was born in Pula in 1928 when it was Italy, grew up in Zadar, fled to Italy after the war, then went to Chicago in 1956.",
   "facebook-post": "Hello everyone, looking for info on my grandad Michael Murphy b. 1890 Cork. He went to Boston 1910 and married Bridget O'Sullivan. Their kids were Tom, Peg and Mary.",
   /* stories the reader reads well: the check must stay quiet */
   "clean-grandfather": "My grandfather was born in Cork in 1900 and moved to Boston in 1923.",
-  "clean-full-name": "Ivan Blazevic was born in Senj in 1880 and died in Rijeka in 1950.",
+  "clean-full-name": "Mirko Blazevic was born in Senj in 1880 and died in Rijeka in 1950.",
   "clean-occupation": "Giovanni Bianchi, farmer, born Udine 1890, emigrated to Buenos Aires 1912.",
-  "clean-photo": "My great-grandfather Ivan Kauzlarić came from Fužine to Pittsburgh around 1928. All I have is this photo.",
+  "clean-photo": "My great-grandfather Mirko Kauzlarić came from Fužine to Pittsburgh around 1928. All I have is this photo.",
 };
 
 const strip = (k, v) => {

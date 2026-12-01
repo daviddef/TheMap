@@ -30,7 +30,7 @@ test("the gazetteer is asked for a place told as near another, though the Atlas 
 });
 
 test("the namesake beside the told town is chosen", () => {
-  const s = lived(read("My great grandfather was Ivan. They lived in Dreznik near Nova Gradiska."));
+  const s = lived(read("My great grandfather was Mirko. They lived in Dreznik near Nova Gradiska."));
   assert.equal(s.row.cc, "HR");
   assert.ok(Math.abs(s.row.y - 45.2903) < 0.001, JSON.stringify(s.row));
   assert.equal(s.nearTo.row.i, "novagradiska");

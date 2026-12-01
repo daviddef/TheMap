@@ -12,11 +12,11 @@ const A = load("atlas-summary.js");
 const F = load("story-engine.js", { summary: A });
 const rows = [["Johannesburg", "ZA", 28, -26], ["Brisbane", "AU", 153, -27], ["Salisbury", "ZW", 31, -17.8], ["Harare", "ZW", 31, -17.8], ["Botswana", "BW", 24, -22], ["Zagreb", "HR", 16, 45.8]]
   .map(([n, cc, x, y], i) => ({ i: n.toLowerCase() + i, n, cc, c: 5, x, y }));
-const ctx = { map: A.buildMap(rows), given: A.buildGiven([{ canon: "Ivan", id: "ivan", langs: { english: [{ form: "Ivan", status: "same" }] } }]), skip: {}, countries: { ZA: "South Africa", AU: "Australia", ZW: "Zimbabwe", BW: "Botswana", HR: "Croatia" } };
+const ctx = { map: A.buildMap(rows), given: A.buildGiven([{ canon: "Mirko", id: "mirko", langs: { english: [{ form: "Mirko", status: "same" }] } }]), skip: {}, countries: { ZA: "South Africa", AU: "Australia", ZW: "Zimbabwe", BW: "Botswana", HR: "Croatia" } };
 const stop = (p, w) => p.route.filter((s) => s.word === w)[0];
 
 test("an age told right after a place is that place's: Botswana is age 3, 1954, and Salisbury no longer claims it", () => {
-  const p = F.parseStory("my fathers name was ivan, he came from croatia via johannesburg and then moved to brisbane in 2019. my dad was born in 1951, moved to botswana when he was 3 years old, then he moved to Salisbury, rhodesia,. My father was born in 1951.", ctx, null);
+  const p = F.parseStory("my fathers name was mirko, he came from croatia via johannesburg and then moved to brisbane in 2019. my dad was born in 1951, moved to botswana when he was 3 years old, then he moved to Salisbury, rhodesia,. My father was born in 1951.", ctx, null);
   const bw = stop(p, "botswana"), sa = stop(p, "salisbury");
   assert.equal(bw.age, 3); assert.equal(bw.year, 1954);
   assert.equal(sa.approx, true, "Salisbury's age is only between its neighbours, not told");

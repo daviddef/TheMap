@@ -1,4 +1,4 @@
-/* THE STORY ENGINE: what the Atlas can say about "my great-grandfather Ivan came from Gallignana to Hamilton around 1905".
+/* THE STORY ENGINE: what the Atlas can say about "my great-grandfather Mirko came from Gallignana to Hamilton around 1905".
 
    One engine, three front doors: the guided start in the home page's drawer (story-drawer.js), the guided Ask on /read/ (story-guide.js)
    and the story page (story-page.js). It reads a story out of free text, finds the places and years in it, says who held the
@@ -429,7 +429,7 @@
       if (n > 0 && k >= 0 && !marked && !PREP_PLACE.test(tokens[k] || "") && ((ctx && ctx.given && ctx.given[tokens[k] || ""]) || (n >= 2 && ci.capAt[k] && ci.capAt[k].cap))) person = true;   /* a name before a double particle (van der, de la) is a person even if it is also a month or a village */
     })();
     if (person) return true;
-    if (single && /^(?:brothers|sisters|cousins|twins|children|sons|daughters|siblings|uncles|aunts|friends|boys|girls|named|called)$/.test(p1) && ctx && ctx.given && ctx.given[c.word] && !(ca && ca.cap && marked)) return true;   /* «the brothers Ivan and Petar»: people */
+    if (single && /^(?:brothers|sisters|cousins|twins|children|sons|daughters|siblings|uncles|aunts|friends|boys|girls|named|called)$/.test(p1) && ctx && ctx.given && ctx.given[c.word] && !(ca && ca.cap && marked)) return true;   /* «the brothers Mirko and Petar»: people */
     if (single && !marked && /^(?:born|died|wed|lived|buried|baptised|baptized|christened|married)$/.test(c.word)) return true;   /* "Born in Krakow in 1880": the verb, not Born in the Netherlands */
     if (single && /^(?:navy|army|airforce|marines|regiment|battalion|infantry|artillery|cavalry|brigade|legion)$/.test(c.word)) return true;
     var win7 = tokens.slice(Math.max(0, c.at - 7), c.at).join(" "), aft = tokens.slice(c.at + c.word.split(" ").length, c.at + c.word.split(" ").length + 4).join(" ");
@@ -488,7 +488,7 @@
      from:{row, alts, word}, to:{row, alts, word}}. `ctx` is {map (buildMap rows), given (buildGiven rows), skip}.
      A word that is a catalogued given name is not taken for a place unless a place marker ("from", "to") stands before it, so "Ivan"
      is the man and "from Ivan" is the village. A story that gives one place is read as the place he started. */
-  /* "ivan" and "BLAZEVIC" are shown as names: an all-lower or all-upper word gets a capital, a word typed with its own capitals is left. */
+  /* "mirko" and "BLAZEVIC" are shown as names: an all-lower or all-upper word gets a capital, a word typed with its own capitals is left. */
   /* a surname with its particles: «de la Cruz», «van der Berg», «Di Marco»: a particle before the last word is written small, except Di/Mac-style forms the teller capitalised */
   function surnameCase(sn) { var ws = String(sn).split(/\s+/); return ws.map(function (w, i) { return i < ws.length - 1 && new RegExp("^(?:" + PARTICLES + ")$", "i").test(w) && w === w.toLowerCase() ? w : cased(w); }).join(" "); }
   /* THE SURNAME RIGHT AFTER A GIVEN NAME: "my grandfather Antonio Rossi", "my mum Peg Murphy", "Jan van der Berg". Written straight after the name, with no
@@ -1143,7 +1143,7 @@
     "south west africa": { cc: ["NA"], stop: "NA" }, "british honduras": { cc: ["BZ"], stop: "BZ" }, "gold coast": { cc: ["GH"], stop: "GH" }, "dutch east indies": { cc: ["ID"], stop: "ID" }, "east pakistan": { cc: ["BD"] },
     "burma": { cc: ["MM"], stop: "MM" }, "british guiana": { cc: ["GY"], stop: "GY" }, "persia": { cc: ["IR"] }, "siam": { cc: ["TH"], stop: "TH" }, "prussia": { cc: ["DE", "PL", "RU"] }
   };
-  /* "a woman named Cheryl", "married a man called Ivan Kosina", "his daughter named Anna": the person named is not the one the story is about */
+  /* "a woman named Elena", "married a man called Mirko Kosina", "his daughter named Anna": the person named is not the one the story is about */
   var KIN_NAMED = /\b(married(?:\s+an?\s+\p{L}+)?|woman|lady|wife|husband|spouse|partner|bride|groom|man|girl|daughter|son|boy|child)\s+(?:named|called)\s+([\p{L}'\u2019-]+)(?:\s+((?:(?:[Dd]e|[Dd]el|[Dd]ella|[Dd]i|[Dd]a|[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Ll]a|[Ll]e)\s+){0,3}[\p{Lu}][\p{L}'\u2019-]+))?/giu;
   /* "moved to America" is the United States (see withCountries: only straight after to / in / from, so "South America" and "Captain America" are not) */
   var COUNTRY_ALIAS = { "macedonia": "MK", "dominican republic": "DO", "bosnia": "BA", "bosnia herzegovina": "BA", "usa": "US", "united states": "US", "united states of america": "US", "america": "US", "uk": "GB", "united kingdom": "GB" };
@@ -1216,8 +1216,8 @@
     return keep.sort(function (a, b) { return a.at - b.at; });
   }
 
-  /* A STORY TYPED IN A HURRY: "once my dad Ivan defranceski travelled to his home town of senj croatia. His father iVan was born in israel and was
-     married to hedviga in south africa. she was from cape town." The reader looks for capitals to tell a name or a place from an ordinary word, so
+  /* A STORY TYPED IN A HURRY: "once my dad Mirko defranceski travelled to his home town of senj croatia. His father mIrko was born in israel and was
+     married to milica in south africa. she was from cape town." The reader looks for capitals to tell a name or a place from an ordinary word, so
      a name or place written small is first given its capital, and only where the sentence marks it: a place after in / at / from / to / near (not
      "married to"), after "town of", or straight after a place already found; a given name after a kin word or "married to"; a surname after that
      name when a verb follows. Letters are never changed, only the case, and an ordinary word is never touched. The story as typed is kept for
@@ -1271,14 +1271,14 @@
     for (var k = 0; k < info.length; k++) {
       var w = info[k], p1 = k ? info[k - 1].f : "", p2 = k > 1 ? info[k - 2].f : "";
       if (!w.core) continue;
-      /* odd capitals inside a word ("iVan") are the person's name typed fast */
+      /* odd capitals inside a word ("mIrko") are the person's name typed fast */
       if (/^\p{Ll}\p{Lu}/u.test(w.core) && given[w.f]) { set(k, capw(w.core.toLowerCase())); }
       /* a name after a kin word, or after "married to" / "named" / "called" */
       var afterKin = KINW.test(p1), afterWed = (p1 === "to" && /^(?:married|wed|engaged|betrothed)$/.test(p2)) || /^(?:named|called)$/.test(p1) || /^(?:married|marry|wed)$/.test(p1);
       if (!w.cap && (afterKin || afterWed) && !plain(w.f) && !(info[k - 1] && info[k - 1].trail.indexOf(",") > -1)) {
         if (given[w.f] || (afterWed && !(ctx.map[w.f] && ctx.map[w.f].length)) || (afterKin && !ctx.map[w.f])) { if (given[w.f] || afterWed || /^(?:was|is|had|and|lived|lives|live|works|stayed|moved|came|died|married|born|left|emigrated|worked|travelled|traveled|went)$/.test(k + 1 < info.length ? info[k + 1].f : "")) { set(k, capw(w.core)); lastName = k; continue; } }
       }
-      /* a surname after that name, when a verb follows: "my dad Ivan defranceski travelled" */
+      /* a surname after that name, when a verb follows: "my dad Mirko defranceski travelled" */
       if (!w.cap && lastName === k - 1 && info[k - 1].cap && !plain(w.f) && !ctx.map[w.f] && !given[w.f] && k + 1 < info.length && VERBW.test(info[k + 1].f) && /^[\p{L}'\u2019-]{4,}$/u.test(w.core)) { set(k, capw(w.core)); continue; }
       if (w.cap && afterKin && given[w.f]) lastName = k;
       /* a place: longest run first, three words down to one, where the sentence marks it */
@@ -1307,7 +1307,7 @@
     return parts.join("");
   }
 
-  /* A SURNAME TYPED IN LOWER CASE, «i am peter horvat, my father was ivan horvat»: both lost it, because a surname was read only with a capital. The word straight after a
+  /* A SURNAME TYPED IN LOWER CASE, «i am peter horvat, my father was mirko horvat»: both lost it, because a surname was read only with a capital. The word straight after a
      given name, said of the teller, a parent or a partner, is their surname when the story writes it more than once (or the teller gives it as their own); it gets its
      capital everywhere, and the rest of the reading goes on as if it had been typed that way. */
   function plainWord(f) { return !f || STOP[f] || COMMON[f] || MONTHS[f] || OCC[f] || KINW.test(f) || REL.test(f) || ADVERBISH.test(f) || CONNECT.test(f) || EV_BORN.test(f) || EV_DIED.test(f) || EV_WED.test(f) || EV_MOVE.test(f) || EV_CAUSE.test(f) || !!DEMONYM[f]; }
@@ -1370,7 +1370,7 @@
     }
     return { text: t, list: list };
   }
-  /* A PARENT CALLED BY NAME, «cheryls father was Nuno», after «my mother is Cheryl»: that is the mother's father. Read as «my mother's father», or he became the father's.
+  /* A PARENT CALLED BY NAME, «elenas father was Andrej», after «my mother is Elena»: that is the mother's father. Read as «my mother's father», or he became the father's.
      A name the partner also bears is left alone (that is the partner's parent). */
   function byParentName(t) {
     var m, re = /(?<![\p{L}])my\s+(mother|mum|mom|mam|father|dad)\s+(?:(?:is|was|named|called)\s+)?([\p{L}'\u2019-]{2,})/giu, names = Object.create(null), partners = Object.create(null), pr = new RegExp(OWN_PARTNER.source, "giu"), p;
@@ -1379,7 +1379,7 @@
     Object.keys(names).forEach(function (n) {
       t = t.replace(new RegExp("(?<![\\p{L}])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "['\u2019]?s(?=\\s+(?:father|dad|mother|mum|mom)(?![\\p{L}]))", "giu"), "my " + names[n] + "'s");
     });
-    /* «my mother's father was Nuno and her mother was …»: «her» cannot be Nuno, so it is the mother again, and it is said in full (or it was read as another woman's mother). */
+    /* «my mother's father was Andrej and her mother was …»: «her» cannot be Andrej, so it is the mother again, and it is said in full (or it was read as another woman's mother). */
     [["mother", "father|dad", "her", "mother|mum|mom|mam"], ["father", "mother|mum|mom|mam", "his", "father|dad"]].forEach(function (w) {
       t = t.replace(new RegExp("((?<![\\p{L}])my\\s+" + w[0] + "['\u2019]?s\\s+(?:" + w[1] + ")(?![\\p{L}])(?:(?!(?<![\\p{L}])my(?![\\p{L}]))[^.;!?\\n])*?),?\\s+and\\s+" + w[2] + "\\s+(" + w[3] + ")(?![\\p{L}])", "giu"), "$1. my " + w[0] + "'s $2");
     });
@@ -1392,7 +1392,7 @@
     return String(t).split(/[.!?]+(?:\s+|$)|\n+/).some(function (s) { return CHILD_LIST.test(s) || CHILD_LIST2.test(s); });
   }
 
-  /* THE YEARS OF THE MAIN PERSON ONLY. «he married my mother in 1980», «his father ivan was born in 1925», «my grandfather ivan was born in 1925»: the story's born and left years were
+  /* THE YEARS OF THE MAIN PERSON ONLY. «he married my mother in 1980», «his father mirko was born in 1925», «my grandfather mirko was born in 1925»: the story's born and left years were
      taken from every year in the text, so a marriage became a departure, a grandfather's birth year became the father's, and a father born in 1951 was drawn as born in 1955.
      The sentences that start with another relation (his father, her mother, my grandmother ...) are about someone else (the family reader reads those into the family tree), and a
      year that comes after married, died, buried or divorced is that event's, not the journey's. Words are not changed anywhere else; this only decides which years count here. */
@@ -1471,8 +1471,8 @@
     }
     if (got.died && out.endYear == null) out.endYear = got.died.year;
   }
-  /* «IVAN'S FATHER MATE WAS BORN IN SENJ», said of the person the story is about by his first name instead of «his father». David: «father still not showing». Once the story has
-     named its person, «Ivan's father» / «Ivan's mother» is read as «his father» / «his mother» when no parent of that kind has been found yet, and the story is read again. */
+  /* «MIRKO'S FATHER MATE WAS BORN IN SENJ», said of the person the story is about by his first name instead of «his father». David: «father still not showing». Once the story has
+     named its person, «Mirko's father» / «Mirko's mother» is read as «his father» / «his mother» when no parent of that kind has been found yet, and the story is read again. */
   /* WHAT PEOPLE PASTE IS NOT WHAT THEY MEANT. Invisible characters inside a word (a soft hyphen, a zero-width space), full-width letters and digits (Ｃｏｒｋ １９００), decomposed accents, a non-breaking space,
      «m.» for married, a ship's name after SS/RMS/HMS (which is neither a person nor a place), and a sentence that opens with Grandad, Nan, Mum or Dad (the teller's own, though it does not say «my»). */
   function cleanInput(text) {
@@ -1480,7 +1480,7 @@
     t = t.replace(/[\u00AD\u200B-\u200F\u2060\uFEFF\u202A-\u202E]/g, "").replace(/[\u00A0\u2007\u202F\u3000]/g, " ");
     t = t.replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
     try { t = t.normalize("NFC"); } catch (e) { /* old engines */ }
-    t = t.replace(/(\p{Lu}[\p{L}'\u2019-]+)\s+(?:"[\p{L} .'\u2019-]{1,25}"|\u201c[\p{L} .'\u2019-]{1,25}\u201d|\([\p{L} .'\u2019-]{1,25}\))\s+(\p{Lu}[\p{L}'\u2019-]+)/gu, "$1 $2");   /* Ivan "Johnny" Horvat, Ivan (Johnny) Horvat: the nickname between the names is not the surname */
+    t = t.replace(/(\p{Lu}[\p{L}'\u2019-]+)\s+(?:"[\p{L} .'\u2019-]{1,25}"|\u201c[\p{L} .'\u2019-]{1,25}\u201d|\([\p{L} .'\u2019-]{1,25}\))\s+(\p{Lu}[\p{L}'\u2019-]+)/gu, "$1 $2");   /* Mirko "Johnny" Horvat, Mirko (Johnny) Horvat: the nickname between the names is not the surname */
     t = t.replace(/\b\d{1,5}(?=\s+(?:\p{Lu}[\p{L}'\u2019-]*\s+){1,2}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Court|Terrace|Place|Way|Crescent|Gardens|Close|Boulevard|Blvd|Square)\b)/gu, "");   /* «1923 Main Street» is an address, not a year */
     t = t.replace(/\bAustria[-\u2013\u2014 ]Hungary\b/gi, "the Habsburg Empire").replace(/\bBosnia(?: and |[-\u2013\u2014 ])Herzegovina\b/gi, "Bosnia");
     t = t.replace(/(^|[;,(]\s*|\n\s*)m\.\s+(?=\p{Lu})/gu, "$1married ");
@@ -1876,7 +1876,7 @@
     var out = { rel: "", given: "", surname: "", name: "", holds: "story", left: null, born: null, from: null, to: null };
     Object.defineProperty(out, "typed", { value: typed, enumerable: false });   /* the story as typed, for the card labels */
     out.teller = teller;
-    /* A LIFE TOLD IN THE THIRD PERSON ("Born in 1898 in a village near Split, Ivan Kovač inherited his father's hands..."): nobody says "my", so "his father"
+    /* A LIFE TOLD IN THE THIRD PERSON ("Born in 1898 in a village near Split, Mirko Kovač inherited his father's hands..."): nobody says "my", so "his father"
        is the person's own father, not a relation of the reader; and the opening "Born in 1898 in X, Name verb" is the same as "Name was born in 1898 in X." */
     var firstPerson = /\b(?:my|our|me|mine|we)\b/i.test(t) || /\bI\b/.test(t);
     if (!firstPerson) t = t.replace(/^\s*Born in (\d{4})(?:,| in)?\s*([^]*?),\s*(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?=\p{Ll})/u, function (m, y, pl, nm) { return nm + " was born in " + y + (pl ? " in " + pl.replace(/^in\s+/i, "") : "") + ". " + nm + " "; });
@@ -1901,7 +1901,7 @@
     /* «born in 1920, later lived in X»: another verb after «born» takes X from the birth («born and raised in X» keeps it) */
     function notBirth(after) { return !/^born (?:and )?(?:bred|raised|brought up|grew up|lived|died)\b/.test(after) && /\b(?:lived|living|lives|grew|raised|resided|settled|stayed|worked|died|buried|married)\b/.test(after); }
     ctx = Object.assign({}, ctx, { hintTokens: tokens });
-    /* "he married a woman named Cheryl": Cheryl is his wife, not him. Names so introduced are taken out before the story's own name is looked for. */
+    /* "he married a woman named Elena": Elena is his wife, not him. Names so introduced are taken out before the story's own name is looked for. */
     var spouse = null, tg = t.replace(KIN_NAMED, function (m, who, g, sn) {
       var okSn = sn && /\p{Lu}/u.test(sn) && !STOP[lastWord(sn)] && !COMMON[lastWord(sn)] && !MONTHS[lastWord(sn)];
       if (!spouse && /^(?:married|woman|lady|wife|husband|spouse|partner|bride|groom|man|girl)/i.test(who)) spouse = { given: cased(g), surname: okSn ? surnameCase(sn) : "" };
@@ -1984,7 +1984,7 @@
         var fx = S.fold(nx), cap = /^[A-ZÀ-ÖØ-ÝČĆŽŠĐ][\p{L}'’-]+$/u.test(nx);
         if (/^[\p{L}'’-]{3,}$/u.test(nx) && !STOP[fx] && !REL.test(nx) && (cap || (!/[A-ZÀ-ÖØ-Þ]/.test(t) && !COMMON[fx] && !OCC[fx] && !(ctx.map && ctx.map[fx] && ctx.map[fx].length > 2)))) out.surname = partPre + nx;
       }
-      if (gi > 0 && !out.surname) {   /* «Horvat, Ivan b. Senj 1880», «HORVAT Ivan»: a capitalised word before the first name, with a comma or in capitals, and not a place or a common word, is the surname */
+      if (gi > 0 && !out.surname) {   /* «Horvat, Mirko b. Senj 1880», «HORVAT Mirko»: a capitalised word before the first name, with a comma or in capitals, and not a place or a common word, is the surname */
         var pv = raw[gi - 1].replace(/^[("']+/, ""), pvf = S.fold(pv.replace(/[,.;:]+$/, ""));
         if (/^\p{Lu}[\p{L}'\u2019-]{2,},$/u.test(pv) || /^\p{Lu}{3,}$/u.test(pv)) if (!STOP[pvf] && !COMMON[pvf] && !MONTHS[pvf] && !REL.test(pv) && !(ctx.map && ctx.map[pvf] && ctx.map[pvf].length) && !(ctx.given && ctx.given[pvf])) out.surname = pv.replace(/[,.;:]+$/, "");
       }
@@ -2053,7 +2053,7 @@
       suggest.push({ typed: c.word.charAt(0).toUpperCase() + c.word.slice(1), kind: "partial", options: c.rows.slice(0, 3).map(function (r) { return { n: String(r.n).replace(/\s*\([^)]*\)/g, ""), cc: r.cc, cn: ctx.countries && ctx.countries[r.cc] || r.cc }; }) });
       return false;
     });
-    /* a name the story gives a person ("my dad is Ivan", "his dad is Giovanni") is a person, never a place, unless a "from"/"in" comes before it */
+    /* a name the story gives a person ("my dad is Mirko", "his dad is Giovanni") is a person, never a place, unless a "from"/"in" comes before it */
     /* the partner's parents are found in the words as typed (the side relatives, «my mother-in-law», are lifted out of them above) and taken out of what the family readers see */
     var theirs = ctx.map && ownHousehold(preSide), lawsAll = theirs ? readInLaws(preSide, ctx).list : [], lawText = theirs ? readInLaws(t, ctx).text : t;
     var sides = ctx.map ? readSides(lawText, ctx, lawsAll, !ancestorTold(lawText)) : null, fam = sides && sides.fam, me = sides && sides.me, sought = ctx.map && !fam && !me ? readSought(t, ctx) : null, nameW = Object.create(null);
@@ -2284,7 +2284,7 @@
       var sur = full ? full.sur : ok ? cased(sn) : "";
       return { role: which, name: cased(g) + (sur ? " " + sur : ""), given: cased(g), surname: sur, presumed: false };
     }
-    /* "my father was Ivan Defranceski ... his father was Ivan": when the story is about the teller's own father, "his father" is HIS father, not the teller's */
+    /* "my father was Mirko Defranceski ... his father was Mirko": when the story is about the teller's own father, "his father" is HIS father, not the teller's */
     var ABOUT_PARENT = /^(?:father|mother|grandfather|grandmother)$/.test(out.rel || ""), POSS = ABOUT_PARENT ? "his|her|their" : "his|her|their|my";
     var fa = kin("father", new RegExp("\\b(?:" + POSS + ")\\s+(?:father|dad)(?:'?s)?(?:\\s+name)?\\s+(?:was|is|named|called)\\s+([\\p{L}'\u2019-]+)(?:\\s+([\\p{L}'\u2019-]+))?", "iu"));
     var mo = kin("mother", new RegExp("\\b(?:" + POSS + ")\\s+(?:mother|mum|mom)(?:'?s)?(?:\\s+name)?\\s+(?:was|is|named|called)\\s+([\\p{L}'\u2019-]+)(?:\\s+([\\p{L}'\u2019-]+))?", "iu"));
@@ -2430,14 +2430,14 @@
   }
 
   /* ---- THE FAMILY AS TOLD ----------------------------------------------------------------------------------------------
-     "my father is Ivan from Senj, he moved to Crikvenica then Harare ... he married my mother Cheryl in 1975 in Johannesburg and died in 2026
-     in Brisbane. His mother was Hedviga born in London in 1928 and father was Ivan born in Beijing in 1914. His father's father was Anton."
+     "my father is Mirko from Senj, he moved to Crikvenica then Harare ... he married my mother Elena in 1975 in Johannesburg and died in 2026
+     in Brisbane. His mother was Milica born in London in 1928 and father was Mirko born in Beijing in 1914. His father's father was Stipe."
      is a family, not one journey. This reads it sentence by sentence: who each person is (by their path from the teller: "FM" is the father's
      mother), and for each the events told of them: born, died, married, where they started and where they moved, each with the year and place
      it was given with. "his" is the person the story is about; "my" is the teller. Nothing is read that was not said. It stands down (returns
      null) unless two or more people are named, so a one-person story is still read by parseStory alone. */
   var CONNECT = /^(and|or|but|then|so|is|was|are|were|my|his|her|their|our|the|a|an|of|in|to|from|who|that|we|i)$/i;
-  /* "my mother Cheryl who's grandfather was from Argentina": the words after "who's grandfather" are about HER grandfather, not about her.
+  /* "my mother Elena who's grandfather was from Argentina": the words after "who's grandfather" are about HER grandfather, not about her.
      Returns the text about the person themselves, and what is told of the relative (with the word that names them), if any. */
   var OF_RELATIVE = /\b(?:who(?:['\u2019]?s|se)|whose)\s+((?:(?:great|step)[- ]?)*(?:grand)?(?:father|mother|dad|mum|mom|parents?|ancestors?|family|people))\b/i;
   function cutRelative(rest) {
@@ -2549,7 +2549,7 @@
     cands.forEach(function (c) {
       var p1 = ft[c.at - 1] || "", role = PLACE_BEFORE[p1] || "";
       if (notPlace(c, ft, ci, ctx)) return;
-      if (/^(?:married|wed|wedded|marry)$/.test(p1) || (p1 === "to" && /^(?:married|wed|wedded|engaged)$/.test(ft[c.at - 2] || ""))) return;   /* "married to Hedviga": a person */
+      if (/^(?:married|wed|wedded|marry)$/.test(p1) || (p1 === "to" && /^(?:married|wed|wedded|engaged)$/.test(ft[c.at - 2] || ""))) return;   /* "married to Milica": a person */
       if (KINW.test(p1) && c.word.indexOf(" ") < 0 && ci.capAt[c.at] && ci.capAt[c.at].cap) return;                                              /* "his mother Nora": a person */
       var one = c.word.indexOf(" ") < 0;
       var bornThere = /^(?:in|at|near)$/.test(p1) && (/^(?:born|died|lived|lives|live|living|buried|settled|baptised|baptized)$/.test(ft[c.at - 2] || "") || (/^(?:1[5-9]|20)\d\d$/.test(ft[c.at - 2] || "") && /\b(?:born|died|passed|moved|married|met)\b/.test(ft.slice(Math.max(0, c.at - 6), c.at - 2).join(" "))));
@@ -3206,7 +3206,7 @@
     }
     /* WHO "SHE" IS: the last person mentioned who can be a woman; a man's sentence is never given to her */
     function heFor(pro) { var want = /^he$/i.test(pro) ? "M" : "F"; for (var i = hist.length - 1; i >= 0; i--) { var sx = sexOf(hist[i]); if (!sx || sx === want) return hist[i]; } return null; }
-    /* "was married to Hedviga": a wife (or husband) of that person, a person of her own. The subject's is S, anyone else's is their key and S. */
+    /* "was married to Milica": a wife (or husband) of that person, a person of her own. The subject's is S, anyone else's is their key and S. */
     function spouseOf(key, chunk) {
       var sm = /\bmarried\s+(?:to\s+)?(\p{Lu}[\p{L}'’-]{2,})(?:\s+(\p{Lu}[\p{L}'’-]{2,}))?/u.exec(chunk) || /\b(?:[Hh]is|[Hh]er|[Tt]heir)\s+(?:wife|husband|spouse|partner)\s+(?:(?:was|is|named|called)\s+)?(\p{Lu}[\p{L}'’-]{2,})(?:\s+(\p{Lu}[\p{L}'’-]{2,}))?/u.exec(chunk);
       if (!sm || STOP[S.fold(sm[1])] || COMMON[S.fold(sm[1])] || MONTHS[S.fold(sm[1])] || /^(?:In|On|At|My|His|Her|Their|The|And)$/.test(sm[1])) return;
@@ -3239,7 +3239,7 @@
       sentNo++;
       var re = new RegExp(INTRO.source, "giu"), ms = [], m;
       while ((m = re.exec(sent))) ms.push({ at: m.index, end: m.index + m[0].length, poss: (m[1] || "").toLowerCase(), steps: stepsOf(m[2]), name: m[3] });
-      /* "his mother ... met his father there", "my dad moved to Johannesburg": a parent named without a verb after the word. The first one is only the subject when it is "my dad Ivan". */
+      /* "his mother ... met his father there", "my dad moved to Johannesburg": a parent named without a verb after the word. The first one is only the subject when it is "my dad Mirko". */
       { var bre = /\b(my|his|her|their)\s+((?:(?:father|dad|mother|mum|mom)(?:'?s)?\s+)*(?:father|dad|mother|mum|mom))\b(?!(?:'?s)?\s+(?:name\s+)?(?:was|is|named|called)\b)/giu, bm;
         while ((bm = bre.exec(sent))) {
           var bs = bm.index, be = bm.index + bm[0].length;
@@ -3248,8 +3248,8 @@
           ms.push({ at: bs, end: be, poss: bm[1].toLowerCase(), steps: stepsOf(bm[2]), name: "", bare: true });
         }
         ms.sort(function (x, y) { return x.at - y.at; }); }
-      /* "HIS FATHER IVAN AND MOTHER HEDVIGA": the second parent shares the "his" of the first, so it has no word of its own to be found by. It is
-         read as "his mother Hedviga" (and "her father X and mother Y" the same), or Hedviga was lost and her places went to the father. */
+      /* "HIS FATHER MIRKO AND MOTHER MILICA": the second parent shares the "his" of the first, so it has no word of its own to be found by. It is
+         read as "his mother Milica" (and "her father X and mother Y" the same), or Milica was lost and her places went to the father. */
       { var sre = /^\s*,?\s*(?:and|&)\s+(mother|mum|mom|father|dad)\s+(?:named\s+|called\s+)?([\p{L}'’-]+)/iu, extra = [];
         ms.slice().forEach(function (o) {
           if (!o.poss || o.poss === "has" || o.bare || !o.steps || o.steps.length !== 1) return;
@@ -3261,7 +3261,7 @@
           extra.push({ at: k0, end: k1, poss: o.poss, steps: KIN_STEP[sm[1].toLowerCase()], name: sm[2], grp: true });
         });
         if (extra.length) { ms = ms.concat(extra); ms.sort(function (x, y) { return x.at - y.at; }); } }
-      /* "HAS A MOTHER HEDVIGA AND A FATHER IVAN": the parents of the person just named, told as a list instead of "his mother was ... his father was ...".
+      /* "HAS A MOTHER MILICA AND A FATHER MIRKO": the parents of the person just named, told as a list instead of "his mother was ... his father was ...".
          The person they belong to is the one named just before "has" (the entry before them), so each is a parent of THAT person. */
       { var hre = /\b(?:has|had|have)\s+(?:a|an)\s+(mother|mum|mom|father|dad)\s+(?:named\s+|called\s+)?([\p{L}'’-]+)/giu, hm, hasAt = -1;
         while ((hm = hre.exec(sent))) {
@@ -3274,15 +3274,15 @@
             ms.push({ at: lm.index, end: lm.index + lm[0].length, poss: "has", steps: KIN_STEP[lm[1].toLowerCase()], name: lm[2] });
           ms.sort(function (x, y) { return x.at - y.at; });
         } }
-      /* "IVAN SENIOR'S FATHER'S NAME WAS ANTON": the father (or mother) of a man already named, told by his name and "senior" rather than by "his father".
+      /* "MIRKO SENIOR'S FATHER'S NAME WAS STIPE": the father (or mother) of a man already named, told by his name and "senior" rather than by "his father".
          The elder of the people with that first name is the one meant (a namesake son is the younger), and the new person is one step above him. */
       { var sn1 = /([\p{L}'’-]+)\s+(?:senior|snr|sr)\.?(?:'?s)?\s+(father|dad|mother|mum|mom)(?:'?s)?\s+(?:name\s+)?(?:was|is|named|called)\s+([\p{L}'’-]+)/iu.exec(sent);
         if (sn1) {
           var hk = null; order.forEach(function (k) { if (people[k].given && S.fold(people[k].given) === S.fold(sn1[1]) && (!hk || k.length > hk.length)) hk = k; });
           if (hk && nameWord(sn1[3])) { var nk = hk + KIN_STEP[sn1[2].toLowerCase()]; person(nk, sn1[3]); return; }   /* not "mentioned": the couple that "they" means is still the parents */
         } }
-      /* "IVAN'S FATHER MATE WAS BORN IN SENJ IN 1920", "Ivan's father was Mate": the father (or mother) of a person already NAMED, told with his name rather than "his father".
-         David: «Ivan's father Mate was born in Senj in 1920 ... father still not showing». The person is the one step up from whoever has that first name; what is said of the new
+      /* "MIRKO'S FATHER MATE WAS BORN IN SENJ IN 1920", "Mirko's father was Mate": the father (or mother) of a person already NAMED, told with his name rather than "his father".
+         David: «Mirko's father Mate was born in Senj in 1920 ... father still not showing». The person is the one step up from whoever has that first name; what is said of the new
          one after his name is kept for him. A name no one in the story bears is left to the rules below. */
       { var np1 = /(\p{Lu}[\p{L}'\u2019-]+?)(?:'s|\u2019s)\s+(father|dad|mother|mum|mom)\s+(?:name\s+)?(?:(?:was|is|named|called)\s+)?(\p{Lu}[\p{L}'\u2019-]+)/u.exec(sent);
         if (np1) {
@@ -3329,7 +3329,7 @@
         if (LINE_OF.test(sent)) { mention(to); return; }
         people[to].chunks.push(sent); spouseOf(to, sent); mention(to); return;
       }
-      /* "BY 1955 HIM AND HIS FATHER IVAN AND MOTHER HEDVIGA WERE LIVING IN SALISBURY, AND BY THE TIME HE WAS 18 HE MOVED TO JOHANNESBURG": the person told
+      /* "BY 1955 HIM AND HIS FATHER MIRKO AND MOTHER MILICA WERE LIVING IN SALISBURY, AND BY THE TIME HE WAS 18 HE MOVED TO JOHANNESBURG": the person told
          of so far and the people named after "and" are one party. What they did together is told of each of them, and the clause that starts again with
          "he" is the first of them (the one the page is about) alone, not whoever was named last. */
       var coll = null, gk = [];
@@ -3346,7 +3346,7 @@
         if (x.bare && !subject && !(x.poss === "my" && x.steps.length === 1)) return;
         if (!unnamed && !x.bare && (!x.steps || /^(a|the|an|my|his|her|their|not|also|now)$/i.test(x.name) || STOP[S.fold(x.name)] || COMMON[S.fold(x.name)] || OCC[S.fold(x.name)] || MONTHS[S.fold(x.name)] || EV_BORN.test(S.fold(x.name)) || EV_DIED.test(S.fold(x.name)) || EV_WED.test(S.fold(x.name)) || EV_MOVE.test(S.fold(x.name)) || /^(?:murdered|killed|drowned|executed|hanged|shot|lost|ill|sick|dead|buried|married|single|widowed|divorced|alive|old|young|tall|short|poor|rich)$/.test(S.fold(x.name)))) return;   /* "my father was from Cork": from is not his name */
         var base = x.poss === "my" || !subject ? "" : subject, key;
-        /* "her father was Nuno" after a man's story: her is the woman last told of, not him */
+        /* "her father was Andrej" after a man's story: her is the woman last told of, not him */
         if ((x.poss === "her" && sexOf(subject) === "M") || (x.poss === "his" && sexOf(subject) === "F")) { var ow = heFor(x.poss === "his" ? "he" : "she"); if (ow && ow !== subject) base = ow; }
         /* «MY FATHER'S MOTHER WAS BARBARA, AND HIS FATHER WAS LUKA ... MY MOTHER'S FATHER WAS ANTON AND HER MOTHER WAS JULIA»: after a parent's parent, «his» and «her» are
            the nearest one in that line who can be a man or a woman: the one just named, else the parent they were reached through. Only just after it. */
@@ -3376,7 +3376,7 @@
         else if (chain && (x.poss === "his" || x.poss === "her") && pk.indexOf(chain.key.charAt(0)) === 0 && pk.length > 1) chain = { key: pk, at: sentNo };
         else chain = null;
         if (x.poss !== "has") prevKey = pk;
-        /* "met his father there who was born in X" / "married my mother Cheryl in 1975": a person met, not the one the next words are about, unless "who" says so */
+        /* "met his father there who was born in X" / "married my mother Elena in 1975": a person met, not the one the next words are about, unless "who" says so */
         var objOf = x.bare && cur && cur !== pk && /\b(?:married|marry|wed|met|meet|to|with)\s*$/i.test(sent.slice(0, x.at)) && !/^\s*(?:there\s*)?,?\s*(?:who|that)\b/i.test(rest);
         if (objOf) {
           /* «he married my mother Rosa in 1971 in Cape Town and they moved to Perth»: the year and the place are the marriage's, and «they» are the two of them */
@@ -3387,7 +3387,7 @@
           else if (met) p.chunks.push("met " + rest.split(/,|;|\band\b/i)[0]);   /* where and when they met is told of them both */
           mention(pk); return;
         }
-        rest = cutRelative(rest).own;   /* "my mother Cheryl who's grandfather was from X": X is her grandfather's, not hers */
+        rest = cutRelative(rest).own;   /* "my mother Elena who's grandfather was from X": X is her grandfather's, not hers */
         if (coll) {
           if (gk.indexOf(pk) < 0) gk.push(pk);
           if (i === ms.length - 1) {
@@ -3422,7 +3422,7 @@
        not "the subject" just because they came first, and adding a sentence about the other one must not change who the page is about.
        (Only for a short telling, one or two sentences about each parent: a life told at length, "My father ... went to Cracow ... married ... moved to Danzig", is the parent's own story. When BOTH are named, "My father Marco ... My mother Lucia ...", the first named is the person the page follows: that is the reading the tests fix.) */
     if ((subject === "F" || subject === "M") && myParents.F && myParents.M && people[subject].chunks.length <= 2 && !(people[subject].name && (people.S || people[subject === "F" ? "M" : "F"] || {}).name) && !order.some(function (k) { return k.length > 1 && k !== "S"; })) return null;
-    /* «my father was Ivan ... my wife is Maria and I have 2 children»: a short word about the parents inside the teller's own household is the family told from the middle */
+    /* «my father was Mirko ... my wife is Maria and I have 2 children»: a short word about the parents inside the teller's own household is the family told from the middle */
     if ((subject === "F" || subject === "M") && ownHousehold(t) && ["F", "M", "S"].every(function (k) { return !people[k] || people[k].chunks.length <= 2; }) && !order.some(function (k) { return k.length > 2; })) return null;
     /* each stretch is read on its own: the place finder names a word once per text, and a town may be told twice ("then Johannesburg ... married in Johannesburg") */
     order.forEach(function (k) {
@@ -3438,7 +3438,7 @@
     /* nobody but the subject has anything told of them: the one-person reading (ages, "father from Senj") says it better */
     var told = function (e) { return !!(e.born || e.origin || e.died || e.married || e.nat || (e.moves && e.moves.length)); };
     if (!order.some(function (k) { return k !== subject && told(people[k].ev); })) return null;
-    /* the subject's own married clause names the spouse when no sentence did ("he married my mother Cheryl") */
+    /* the subject's own married clause names the spouse when no sentence did ("he married my mother Elena") */
     var sp = people[subject].ev.married;
     if (sp && sp.spouse && !people.S) { var s2 = person("S", sp.spouse); s2.ev = readEvents("", ctx); s2.ev.married = { year: sp.year, place: sp.place, spouse: "" }; }
     else if (sp && people.S && !people.S.ev.married) people.S.ev.married = { year: sp.year, place: sp.place, spouse: "" };
@@ -3446,13 +3446,13 @@
   }
 
   /* ---- THE TELLER'S OWN FAMILY ---------------------------------------------------------------------------------------------
-     "I have two children, Alessio and Mateo, both born in Brisbane. My mum is from Argentina and my dad from Senj, Croatia. They were
+     "I have two children, Tomas and Danica, both born in Brisbane. My mum is from Argentina and my dad from Senj, Croatia. They were
      married in Johannesburg." is a family told from the middle: the teller, the children, and two parents who need no name to be on the
      tree. Keys: ME is the teller, F and M the parents, S a partner, C1, C2 ... the children. Only what was said is read. */
   var CHILD_LIST = /\b(?:i|we)\s+(?:then\s+|later\s+|now\s+)?(?:have|has|had)\s+(?:(?:two|three|four|five|six|\d)\s+)?(?:children|kids|sons|daughters|boys|girls)\b\s*[,:]?\s*(?:named|called)?\s*([^.;]*)/i;
   var CHILD_LIST2 = /\bmy\s+(?:children|kids|sons|daughters)\s+(?:are|were)\s+(?:named\s+|called\s+)?([^.;]*)/i;
   var NOT_NAME = /^(one|both|all|born|from|in|who|they|are|were|is|was|aged|each|and|also|then|now|the|a|an|of|to|my|his|her|their|our)$/i;
-  /* THE TELLER'S OWN CHILDREN, read from a family told through the teller's father: "i then has 2 children, alessio and mateo." Names only; the teller is not
+  /* THE TELLER'S OWN CHILDREN, read from a family told through the teller's father: "i then has 2 children, tomas and danica." Names only; the teller is not
      otherwise on the tree, so they are drawn under "You". */
   function readKids(t, ctx) {
     var kids = [];
@@ -3496,10 +3496,10 @@
           var ke = readEvents(tail, ctx); kids.forEach(function (k) { merge(k, ke); });
         }
       }
-      /* "my son Alessio", "my daughter Mateo" */
+      /* "my son Tomas", "my daughter Danica" */
       var sre = /\bmy\s+(?:son|daughter|child)\s+(?:is\s+|named\s+|called\s+)?([\p{L}'’-]+)([^.;]*)/giu, sm;
       while ((sm = sre.exec(sent))) if (okName(sm[1])) { var k1 = person("C" + (++nKids), sm[1]); merge(k1, readEvents(sm[2], ctx)); kids.push(k1); }
-      /* "Alessio was born in Brisbane in 2010" about a child already named */
+      /* "Tomas was born in Brisbane in 2010" about a child already named */
       if (!cm) order.filter(function (k) { return /^C/.test(k); }).forEach(function (k) {
         var nm = P[k].name, at = nm ? S.fold(sent).split(" ").indexOf(S.fold(nm)) : -1;
         if (at > -1) { var after = sent.split(/\s+/).slice(at + 1).join(" "); merge(P[k], readEvents(after, ctx)); }
@@ -3520,14 +3520,14 @@
           mention(x.key); return;
         }
         if (nm && okName(nm[1])) {
-          var full = nm[1];   /* "my father was named Ivan Kovač": the surname that follows */
+          var full = nm[1];   /* "my father was named Mirko Kovač": the surname that follows */
           rest = rest.slice(nm[0].length);
           var sn2 = surnameAfter(rest); if (sn2) { full += " " + sn2.sur; rest = rest.slice(sn2.len); }
           person(x.key, full);
         }
         else if (nm) rest = rest.slice(nm[0].length - nm[1].length);
         else {
-          /* "my mother Cheryl who's grandfather...", "my mother cheryl": the name follows with no "is/was", capitalised or typed in lower case but a given name the Atlas knows */
+          /* "my mother Elena who's grandfather...", "my mother elena": the name follows with no "is/was", capitalised or typed in lower case but a given name the Atlas knows */
           var bn = /^\s+([\p{L}'\u2019-]{2,})(?=\s|,|$)/u.exec(rest);
           if (bn && okName(bn[1]) && !KINW.test(bn[1]) && !REL.test(bn[1]) && (/^\p{Lu}/u.test(bn[1]) || (ctx.given && S.givenIn(bn[1], ctx.given, ctx.skip).length))) {
             var bfull = bn[1].charAt(0).toUpperCase() + bn[1].slice(1); rest = rest.slice(bn[0].length);
@@ -3535,7 +3535,7 @@
             person(x.key, bfull);
           }
         }
-        rest = cutRelative(rest).own;   /* "my mother Cheryl who's grandfather was from X": that is HER grandfather, your great-grandfather, who the tree does not draw yet, so X is not put on her */
+        rest = cutRelative(rest).own;   /* "my mother Elena who's grandfather was from X": that is HER grandfather, your great-grandfather, who the tree does not draw yet, so X is not put on her */
         /* «he married my mother Rosa in 1971 in Cape Town and they moved to Perth»: said of the other parent, so the wedding and what «they» did are both parents' */
         var wed = /\b(married|marry|wed)\s*$/i.exec(sent.slice(0, x.at)), other = x.key === "F" ? "M" : "F", by = wed && (lead ? heFor(lead[1]) === other : i > 0 && ms[i - 1].key === other);
         if (by) {
@@ -3546,7 +3546,7 @@
         }
         merge(p, readEvents(rest, ctx)); p.occ = p.occ || occIn(rest); mention(x.key);
       });
-      /* THE PARENTS' PARENTS: "my father's father was Ivan and his mother was Hedviga", "her father was Nuno and mother Catherine". The owner is the parent
+      /* THE PARENTS' PARENTS: "my father's father was Mirko and his mother was Milica", "her father was Andrej and mother Clara". The owner is the parent
          named ("my father's ..."), or the parent a "his" / "her" can be: the one just told of when it is the right sex, else the last mentioned. They are
          told by name here, so the tree can draw them even when no place is said of them yet. */
       { var DEEPLY = /\b[Mm]y\s+((?:(?:father|dad|mother|mum|mom)['\u2019]s?\s+){2,})(father|dad|mother|mum|mom)\s+(?:(?:was|is|named|called)\s+)?([\p{L}'\u2019-]+)/u.exec(sent);
@@ -3569,12 +3569,12 @@
           if (gsur) grest = grest.slice(gsur.len);
           lastOwn = own; if (g.own) said = { own: own, at: sentNo }; var gkey = own + g.step, gper = person(gkey, g.name + (gfull ? " " + gfull.names : gsur ? " " + gsur.sur : ""));
           if (gfull && gper.given === cased(g.name)) { gper.surname = gfull.surname; gper.name = gper.given + " " + gfull.middle + " " + gfull.surname; }
-          /* "... was Nuno and mother Catherine": the other parent of the same person, with no "his" or "her" of its own */
+          /* "... was Andrej and mother Clara": the other parent of the same person, with no "his" or "her" of its own */
           var oth = /^\s*,?\s*(?:and|&)\s+(?:(?:his|her)\s+)?(mother|mum|mom|father|dad)\s+(?:was\s+|is\s+|named\s+|called\s+)?([\p{L}'\u2019-]+)/iu.exec(grest);
           if (oth && KIN_STEP[oth[1].toLowerCase()] !== g.step && okName(oth[2])) { grest = grest.slice(oth[0].length); var osur = surnameAfter(grest); if (osur) grest = grest.slice(osur.len); person(own + KIN_STEP[oth[1].toLowerCase()], oth[2] + (osur ? " " + osur.sur : "")); }
           merge(gper, readEvents(cutRelative(grest).own, ctx)); gper.occ = gper.occ || occIn(grest); mention(gkey);
         }); }
-      /* "my mother Cheryl who had an Argentinian grandfather", "whose grandfather was from Argentina": a line the tree does not draw yet, kept as a note on her
+      /* "my mother Elena who had an Argentinian grandfather", "whose grandfather was from Argentina": a line the tree does not draw yet, kept as a note on her
          and as a place on the map, so it is not lost. Which of her grandparents is not said, so none is guessed. */
       { var HR = /\b(?:my\s+(mother|mum|mom|father|dad)\b[^.;]*?)?(?:had|has|have|with)\s+(?:an?|their)\s+(\p{L}+)\s+(grand(?:father|mother|parent)|great[- ]grand(?:father|mother|parent))\b/iu, hr = HR.exec(sent), dem = hr && DEMONYM[S.fold(hr[2])];
         var WH = /\bmy\s+(mother|mum|mom|father|dad)\b[^.;]*?\bwho(?:['\u2019]?s|se)\s+(grand(?:father|mother|parent))\s+(?:was|is)\s+([^.;]*)/iu, wh = WH.exec(sent);
@@ -5596,7 +5596,7 @@
   function namesBlock(names, base) {
     var box = el("div", null, "lf-names"), any = false, seen = [];
     base = (base || "/").replace(/\/?$/, "/");
-    /* two people who share a first name and a surname (the person asked about and his father, both Ivan) read the same: one card says both */
+    /* two people who share a first name and a surname (the person asked about and his father, both Mirko) read the same: one card says both */
     var people = ((names && names.people) || []), cards = [];
     people.forEach(function (pe, i) {
       var inner = personNames(pe.given, pe.surname, base, pe.langs);
@@ -5849,7 +5849,7 @@
       besides.filter(function (x) { return !(x.role === "psib" && x.side === "father"); }).forEach(putBeside);
       if (twoSides) { var r2 = sideBox(rowEl, false); otherUp.forEach(function (o) { r2.append(card(o.pe, o.label)); }); if (!otherUp.length) r2.parentNode.classList.add("lf-side-none"); }
       tree.append(el("div", null, "lf-tie")); }
-    /* the people between are drawn even when the story names nobody there: "my grandfather was Ivan" has a parent between him and you */
+    /* the people between are drawn even when the story names nobody there: "my grandfather was Mirko" has a parent between him and you */
     function gap(n, above) { for (var i = 0; i < n; i++) { if (!above) tree.append(el("div", null, "lf-tie")); var gg = gen("lf-gap"), ph = el("div", null, "lf-card lf-card-you"); ph.append(el("div", n > 1 && i === 0 ? "Parent of yours, not named" : i === n - 1 && self.parentSide ? "Your " + self.parentSide + ", not named" : "Your parent, not named", "lf-card-role"), el("div", "Not in the story yet: name them to add them here", "lf-card-place")); gg.append(ph); if (above) tree.append(el("div", null, "lf-tie")); } }
     if (self.me && !fa && !mo && gps.length) gap(1, true);
     /* BROTHERS AND SISTERS HAVE PARENTS. David: «if he has siblings, surely we should show unknown parents». When the story names the person's brothers or sisters but not their parents,

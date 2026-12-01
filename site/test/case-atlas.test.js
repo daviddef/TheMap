@@ -13,7 +13,7 @@ const H = load("handover.js");
 
 const docs = [
   { n: 1, doc: { doc_type: "Census", date_on_document: "1 April 1950", places_named: ["Brooklyn, New York"], persons: [
-    { name_as_written: "Ivan Slavich", role: "Head", details: { born: "1905", birthplace: "Senj, Yugoslavia", residence: "Brooklyn, New York" } },
+    { name_as_written: "Mirko Slavich", role: "Head", details: { born: "1905", birthplace: "Senj, Yugoslavia", residence: "Brooklyn, New York" } },
     { name_as_written: "Maria Slavich", role: "Wife", details: {} }, { name_as_written: "Peter Slavich", role: "Son", details: {} }] } },
   { n: 2, doc: { doc_type: "Declaration of intention", date_on_document: "12 May 1938", persons: [
     { name_as_written: "John Slavich", role: "Declarant", details: { born: "1905", birthplace: "Senj" } }, { name_as_written: "A. Smith", role: "Witness", details: {} }] } },
@@ -26,7 +26,7 @@ const cf = { timeline: [
 test("events come from the timeline and from each document's own fields", () => {
   const ev = CA.events(docs, cf);
   assert.ok(ev.some((e) => e.from === "timeline" && e.place === "Senj, Yugoslavia" && e.year === 1905 && e.docs.join() === "1,2"));
-  assert.ok(ev.some((e) => e.from === "document" && /birthplace of Ivan Slavich/.test(e.what) && e.year === 1905));
+  assert.ok(ev.some((e) => e.from === "document" && /birthplace of Mirko Slavich/.test(e.what) && e.year === 1905));
   assert.ok(ev.some((e) => e.from === "document" && /residence of/.test(e.what) && e.year === 1950));
 });
 
@@ -107,9 +107,9 @@ test("registers: those covering the year, else the nearest in time; sources rank
 test("the people: merged by name, each document's subject, relations by role", () => {
   const pe = CA.people(docs), t = CA.tree(pe);
   assert.equal(pe.length, 5);
-  assert.ok(["Ivan Slavich", "John Slavich", "Maria Slavich", "Peter Slavich", "A. Smith"].every((n) => pe.some((p) => p.name === n)));
+  assert.ok(["Mirko Slavich", "John Slavich", "Maria Slavich", "Peter Slavich", "A. Smith"].every((n) => pe.some((p) => p.name === n)));
   assert.equal(t.spouse[0].name, "Maria Slavich"); assert.equal(t.children[0].name, "Peter Slavich"); assert.equal(t.others[0].name, "A. Smith");
-  assert.deepEqual(t.focus.map((p) => p.name), ["Ivan Slavich", "John Slavich"], "each document names its own subject; the case file says whether they are one man");
+  assert.deepEqual(t.focus.map((p) => p.name), ["Mirko Slavich", "John Slavich"], "each document names its own subject; the case file says whether they are one man");
   assert.deepEqual(CA.splitName("SLAVICH, John Peter"), { given: ["John", "Peter"], surname: "SLAVICH", guess: true });
   assert.equal(CA.splitName("Mrs. Maria Slavich").surname, "Slavich");
 });
@@ -125,10 +125,10 @@ test("name variants come from the catalogues and carry their status; typography 
 });
 
 test("highlighting finds whole words, longest first, never inside a longer word", () => {
-  const layer = { stops: [{ n: 1, text: "Senj, Yugoslavia", place: { name: "Senj" } }], people: [{ name: "Ivan Slavich" }] };
+  const layer = { stops: [{ n: 1, text: "Senj, Yugoslavia", place: { name: "Senj" } }], people: [{ name: "Mirko Slavich" }] };
   const spec = CA.highlightSpec(layer);
-  const hits = CA.findNames("Ivan Slavich of Senj; the Slavichs; Senjska", spec);
-  assert.deepEqual(hits.map((h) => h.item.kind + ":" + "Ivan Slavich of Senj; the Slavichs; Senjska".slice(h.start, h.end)), ["person:Ivan Slavich", "place:Senj"]);
+  const hits = CA.findNames("Mirko Slavich of Senj; the Slavichs; Senjska", spec);
+  assert.deepEqual(hits.map((h) => h.item.kind + ":" + "Mirko Slavich of Senj; the Slavichs; Senjska".slice(h.start, h.end)), ["person:Mirko Slavich", "place:Senj"]);
   assert.equal(CA.findNames("slavich", spec)[0].item.kind, "surname", "case does not matter");
 });
 

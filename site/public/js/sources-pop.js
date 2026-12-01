@@ -26,12 +26,15 @@
     s.onload = function () { done(); }; s.onerror = function () { done(true); };
     document.head.appendChild(s);
   }
+  /* A FILE THAT ARRIVES MAY BE WHAT ANOTHER WAS WAITING FOR: the files of places and names are chosen by shards.json. So ask again as well as redraw, or a
+     word pasted whole stops after shards.json and says «Nothing matches» for every smaller place and surname until another letter is typed. */
+  function arrived() { load(); render(); }
   function want(key, path, make) {
     if (got[key] !== undefined) return;
     got[key] = null;
     fetch(base + path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (j) { got[key] = make ? make(j) : j; render(); })
-      .catch(function () { got[key] = false; render(); });
+      .then(function (j) { got[key] = make ? make(j) : j; arrived(); })
+      .catch(function () { got[key] = false; arrived(); });
   }
   /* what the words and the filter need, and no more */
   function load() {
@@ -55,9 +58,14 @@
       if (key) want(x[1] + ":" + key, x[1] + "/" + encodeURIComponent(key) + ".json");
     });
   }
+  /* the rows of the shard these letters fall in: still on their way (wait), lost (failed), or here */
   function shard(dir, k) {
-    var key = window.raShardKey && got.shards !== undefined && got.shards !== null && k.length >= 3 ? window.raShardKey(k, (got.shards || {})[dir]) : null;
-    return key ? got[dir + ":" + key] || [] : [];
+    var none = { rows: [], wait: false, failed: false };
+    if (k.length < 3) return none;
+    if (!window.raShardKey || got.shards === undefined || got.shards === null) return { rows: [], wait: got.libK !== false, failed: got.libK === false };
+    var key = window.raShardKey(k, (got.shards || {})[dir]), v = key ? got[dir + ":" + key] : [];
+    if (v === undefined || v === null) return { rows: [], wait: true, failed: false };
+    return { rows: v || [], wait: false, failed: v === false };
   }
   function say(t, bad) { if (list) list.innerHTML = '<li class="sp-msg' + (bad ? " bad" : "") + '">' + esc(t) + "</li>"; }
 
@@ -79,9 +87,9 @@
     if (x === "place") {
       if (got.places === undefined || got.places === null) return null;
       var cc = (got.places && got.places.countries) || {};
-      return A.places(got.places ? got.places.places : [], shard("g", k), k, base, cc, got.atlas ? A.countryPlaces(got.atlas, k) : []);
+      return A.places(got.places ? got.places.places : [], shard("g", k).rows, k, base, cc, got.atlas ? A.countryPlaces(got.atlas, k) : []);
     }
-    if (x === "name") { if (got.given === undefined || got.given === null) return null; return A.names(shard("s", k), got.given || [], k, base); }
+    if (x === "name") { if (got.given === undefined || got.given === null) return null; return A.names(shard("s", k).rows, got.given || [], k, base); }
     if (!ix) return ix === false ? [] : null;
     return (x === "country" ? A.countries : x === "flags" ? A.flags : x === "era" ? A.eras : A.hubs)(ix, k, base);
   }
@@ -102,7 +110,9 @@
       if (kind !== "all" && kind !== K[0]) return;
       var rows = rowsOf(K[0], q, k);
       if (rows === null) { waiting.push(K[1].toLowerCase()); return; }
-      if ((K[0] === "source" && got.sources === false) || (K[0] === "place" && got.places === false) || (K[0] !== "source" && K[0] !== "place" && K[0] !== "name" && got.atlas === false)) failed.push(K[1].toLowerCase());
+      var part = K[0] === "place" ? shard("g", k) : K[0] === "name" ? shard("s", k) : null;
+      if (part && part.wait) waiting.push("more " + K[1].toLowerCase());
+      if ((part && part.failed) || (K[0] === "source" && got.sources === false) || (K[0] === "place" && got.places === false) || (K[0] === "name" && got.given === false) || (K[0] !== "source" && K[0] !== "place" && K[0] !== "name" && got.atlas === false)) failed.push(K[1].toLowerCase());
       if (!rows.length) return;
       var cap = kind === "all" ? K[2] : 40, top = rows.slice(0, cap);
       if (kind === "all") h.push('<li class="sp-h" role="presentation"><span>' + K[1] + "</span>" + (rows.length > cap ? '<button type="button" data-kind="' + K[0] + '">More ' + K[1].toLowerCase() + " →</button>" : "") + "</li>");

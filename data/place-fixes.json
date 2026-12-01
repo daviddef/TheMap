@@ -37,6 +37,36 @@
     "question": "Where are this parish’s entries from 1825? Sample pages dated 1834 to 1846 in two books FamilySearch files under «Čista (Skradin)», 9R2S-K6P and 9R2S-K6G, are headed Cista in the district of Imotski. Neither book was read through, so how much of them is this parish’s is not established."
    },
    "evidence": "Images of 9R2S-K6P and 9R2S-K6G, 30 November 2026 (data/fs-book-places.json)."
+  },
+  {
+   "id": "evrske",
+   "set": {
+    "name": "Đevrske",
+    "names": [
+     {
+      "n": "Ðevrske",
+      "kind": "alt"
+     }
+    ]
+   },
+   "evidence": "The Croatian letter is Đ (U+0110); the row carried Ð (U+00D0), the Icelandic eth. The State Archive in Zadar's inventory HR-DAZD-378 (data/dazd-378-registers.json) and hr.wikipedia («Đevrske», Općina Kistanje) write Đevrske. FamilySearch's catalogue writes Ðevrske, kept as another name so the catalogue walk still matches. Read 1 December 2026."
+  },
+  {
+   "id": "skradin",
+   "set": {
+    "name": "Skradin"
+   },
+   "evidence": "This row is the town of Skradin (data/place-ids.json: Wikidata Q400036, GeoNames 3190692, 0.19 km). Its name «Skradin, Čista» left its eight FamilySearch books, all of parish 391794401 «Skradin», unmatched by name, so a second dot «g-skradin-hr» was drawn 0.3 km away for the same parish. Čista has its own rows. 1 December 2026."
+  },
+  {
+   "id": "gradac",
+   "set": {
+    "name": "Gradac (Drniš)",
+    "lat": 43.8217,
+    "lon": 16.2778,
+    "collections": []
+   },
+   "evidence": "FamilySearch lists two parishes, «Gradac (Drniš)» (392326501, three books) and «Gradac (Makarska)» (392177301, one book, 9R24-92Z). This row was named «Gradac, Drniš», stood in the town of Drniš and held the Makarska parish's book. The point is the GeoNames Gradac east of Drniš. The names are FamilySearch's own; no register page was opened. 1 December 2026."
   }
  ],
  "add": [
@@ -76,6 +106,31 @@
     "rc"
    ],
    "note": "Audited 28 Nov 2026. The Roman Catholic parish of Lešće na Dobri, by Generalski Stol. No settlement of that name is in the gazetteer there today: the point is Gorinci, where the parish church of St George stood from at least the second half of the 17th century (T. Matić, 2024, https://hrcak.srce.hr/clanak/477595) and which was listed as Lešće until 1900 (https://hr.wikipedia.org/wiki/Gorinci). Split from «lesce», Ličko Lešće, which had carried this parish's name."
+  },
+  {
+   "id": "g-gradac-hr",
+   "name": "Gradac (Makarska)",
+   "lat": 43.1058,
+   "lon": 17.3417,
+   "country": "HR",
+   "collections": [
+    {
+     "provider": "familysearch",
+     "title": "Births (Rođeni) 1825-1830",
+     "kinds": [
+      "b"
+     ],
+     "from": 1825,
+     "to": 1830,
+     "access": "account",
+     "url": "https://www.familysearch.org/ark:/61903/3:1:3QSQ-G99X-X7JT?cc=2040054&wc=9R24-92Z%3A391644801%2C392177301%2C391778101",
+     "denom": "rc"
+    }
+   ],
+   "denoms": [
+    "rc"
+   ],
+   "note": "FamilySearch's parish «Gradac (Makarska)» (392177301). The point is the GeoNames Gradac by Makarska, which the atlas already drew from the gazetteer; the book listed under this name was on the row for Gradac by Drniš until 1 December 2026."
   }
  ]
 }

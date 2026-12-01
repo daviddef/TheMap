@@ -223,7 +223,16 @@ if not asset:
 else:
     A = L(asset)
     bp = A["byPlace"]
-    join("asset.byPlace->place", bp.keys(), allplaces)
+    # As the build reads it: a parish in parish-places.json takes its books to its own row, so the asset's key for them
+    # may name a promoted dot that is no longer drawn.
+    ph = L("data/parish-places.json")
+    homed = set()
+    for k, rows in bp.items():
+        for v in rows:
+            tree = (v.get("wp") or "").partition(":")[2].split(",")
+            home = ph["parishes"].get(tree[1]) if v.get("col") == ph["collection"] and len(tree) > 1 else None
+            homed.add(home["place"] if home else k)
+    join("asset.byPlace->place", homed, allplaces)
     cols = [v.get("col") for rows in bp.values() for v in rows]
     join("asset.volumes.col->colTitles", set(cols), set(A["colTitles"]))
     join("asset.volumes.col->collection.cc", set(cols), {str(c) for c in ccset})

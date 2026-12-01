@@ -83,7 +83,7 @@ export function urlsFor(set) {
                page is added under src/pages and is in neither this list nor its
                short list of pages deliberately left out. */
             ["flags/", "0.8"], ...flagSlugs().map((f) => [`flags/${f}/`, "0.6"]),
-            ["history/", "0.7"], ["help/", "0.5"], ["my-work/", "0.5"],
+            ["history/", "0.7"], ["help/", "0.5"], ["how-to-search/", "0.7"], ["my-work/", "0.5"],
             /* The lookup that answers for the 922,645 names with no page of
                their own. One URL, not 922,645 doorways. */
             ["surname/", "0.8"],

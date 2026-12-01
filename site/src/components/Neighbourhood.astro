@@ -81,10 +81,8 @@ if ((d.graves || []).length)
     {volsNear > 0 && <> These neighbours hold <b>{volsNear.toLocaleString()}</b> catalogued
     {" "}volume{volsNear === 1 ? "" : "s"} between them.</>}</p>
 
-    <p class="cap">A register belongs to a <b>parish</b>, not to a village. A
-    hamlet with no church of its own was written into the book of the church it
-    walked to — and that book is catalogued under the <i>other</i> place's name.
-    This is the ground to search before concluding a record does not exist.</p>
+    <p class="cap">A register may be catalogued under a neighbour's name: search these before concluding a record does not exist.
+    {" "}<a class="ra-how" href={u("/how-to-search/#neighbours")}>Why neighbours matter</a></p>
 
     {withVols.length > 0 && (
       <>
@@ -111,9 +109,7 @@ if ((d.graves || []).length)
           ))}
           {without.length > 40 && <> · and {without.length - 40} more</>}
         </p>
-        <p class="cap">Correctly placed and unread. A gap here is this atlas's
-        silence, not the record's — the registers may well exist and nobody has
-        walked them.</p>
+        <p class="cap">Unread by this atlas, which is not proof that no registers exist.</p>
       </>
     )}
   </section>

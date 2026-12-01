@@ -308,4 +308,4 @@ export function headOf(s, i) {
 }
 /* an Orphans row as one sentence, for a screen reader's label and the row's own head */
 export function orphanHead(i) { return i.size + (i.size === 1 ? ' person' : ' people') + ' born at ' + i.place + (i.pk === 'clus' ? ', in detached families' : ', joined to no one'); }
-export const REL_WORD = { father: 'father', mother: 'mother', child: 'child', spouse: 'spouse', self: 'starting person' };
+export const REL_WORD = { father: 'father', mother: 'mother', parent: 'parent', child: 'child', spouse: 'spouse', self: 'starting person' };

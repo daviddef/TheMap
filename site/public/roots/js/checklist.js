@@ -197,7 +197,7 @@ export function buildChecklist(env) {
       { key: 'years', title: 'People without a birth year', how: 'A year puts the person on the map. Estimated years come from relatives and are not evidence.', items: years },
       { key: 'names', title: 'People without a full name', how: 'The file gives no name, or only a given name or a surname. The family around them is shown so you can tell who they are.', items: names },
       { key: 'dates', title: 'Dates that do not add up', how: 'Recorded years only. Each one is a place to look for a typo or a wrong person.', items: dates },
-      { key: 'dupes', title: 'Maybe the same person', how: 'Same name, same sex, births within two years, not related to each other. Check before merging; MyHeritage and others keep a merge tool.', items: dupes },
+      { key: 'dupes', title: 'Maybe the same person', how: 'Same name, births within two years, not recorded as different sexes, not related to each other. Check before merging; MyHeritage and others keep a merge tool.', items: dupes },
       { key: 'apart', title: 'Groups not joined to the main tree', how: 'Each group has no link of any kind to the largest tree, not even through an unknown person. Finding one parent or spouse joins it.', items: apart },
       { key: 'viaph', title: 'Joined only through an unknown person', how: 'These people are in the main tree, but only through a placeholder (“Unknown”, “not real”, no name). Name the unknown person, or find who they were, and the link is real.', items: viaph },
     ],

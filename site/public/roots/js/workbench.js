@@ -21,7 +21,7 @@ export class Overlay {
   of(who) { return this.edits.filter(x => x.who === who || x.other === who); }
 }
 
-/* Pairs that may be one person entered twice: same given name and surname, births within two years, same sex, not related as parent, child or spouse,
+/* Pairs that may be one person entered twice: same given name and surname, births within two years, no recorded difference of sex, not related as parent, child or spouse,
    neither living. `est` = ids whose year is only estimated (they never make a suggestion). Sorted by name, A to Z. */
 export function suggestMerges(P, est, overlay) {
   const fold = s => (s || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').trim();
@@ -36,7 +36,7 @@ export function suggestMerges(P, est, overlay) {
     if (g.length < 2) continue;
     g.sort((a, b) => a.by - b.by);
     for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length && g[j].by - g[i].by <= 2; j++) {
-      const a = g[i], b = g[j]; if (a.sex !== b.sex) continue;
+      const a = g[i], b = g[j]; if (a.sex !== 'u' && b.sex !== 'u' && a.sex !== b.sex) continue;     // an unrecorded sex rules nothing out
       if (a.father === b.id || a.mother === b.id || b.father === a.id || b.mother === a.id || a.spouse.includes(b.id)) continue;
       const key = [a.id, b.id].sort().join('|');
       if (overlay.dismissed.has(key) || overlay.edits.some(x => x.op === 'merge' && [x.who, x.other].sort().join('|') === key)) continue;

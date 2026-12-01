@@ -432,9 +432,9 @@ const BASE_ = u("/");
             var label = (wh && wh !== pid && wh.toLowerCase().replace(/[^a-z0-9]/g, "") !==
                          pid.replace(/[^a-z0-9]/g, "") ? wh : null) ||
                         (pc && pc.name) || wh || pid;
-            /* THE TRUE TOTAL, NOT THE CAPPED LIST. The place file carries at most
-               60 volumes, oldest first, and says how many it is not showing in
-               `volumesTotal`. This counted the 60, so a place with 12,656 books
+            /* THE TRUE TOTAL, NOT THE CAPPED LIST. The place file carries the oldest
+               60 volumes and any later ones from the browser walk, and gives the
+               true count in `volumesTotal`. This counted the 60, so a place with 12,656 books
                read «of 60». */
             var pcv = PLACEC[pid];
             var vols = pcv ? (pcv.volumes || []) : null;
@@ -448,7 +448,7 @@ const BASE_ = u("/");
             }).length;
             var pct = held ? Math.min(100, Math.round(100 * books / held)) : 0;
             /* WHAT THE MAP COLOURS BY. «Completed» is claimed only on evidence: every book the atlas lists for the place has been read
-               to its last page (or marked «read everything») for this family or in full for anyone. A place whose list is capped at 60
+               to its last page (or marked «read everything») for this family or in full for anyone. A place whose list is capped
                can never be called complete, because the books past the cap were not looked at. */
             var nDone = 0, anyFound = false, nPlan = 0, lastSince = "", inFlight = false;
             (vols || []).forEach(function (v) {
@@ -513,7 +513,7 @@ const BASE_ = u("/");
               h.push('<details class="mrmore" data-more="' + esc(pid) + '"' +
                 (openMore[pid] ? " open" : "") + "><summary>" + todo.length + " book" +
                 (todo.length === 1 ? "" : "s") + " not yet marked" +
-                (capped ? " <span>(the oldest " + vols.length + " of " + held + ")</span>" : "") +
+                (capped ? " <span>(" + vols.length + " of " + held + " listed)</span>" : "") +
                 "</summary>" +
                 '<div class="mrmorebar"><button type="button" class="mraddall" data-pid="' +
                 esc(pid) + '">Add all ' + todo.length + " to my to-do list</button></div>" +

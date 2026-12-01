@@ -128,7 +128,7 @@ function build(id){
     tier.forEach(r=>{if(!r.mi)return;const k=R.find(k=>k.f===r.id||k.m===r.id),o=k&&[k.f,k.m].find(x=>x&&x!==r.id&&I[x]&&!I[x].mi);r.key=(o?I[o].key:.5)+.0008});
     tier.sort((a,b)=>a.key-b.key||a.b-b.b);tier.forEach((r,i)=>r.fx=(i+.5)/tier.length)});
   // evidence of where each person was: own birth, birthplaces of children that are not doubtful rows, a recorded move, death
-  R.forEach(r=>{const p=r.p,born=()=>[r.b,r.bp,p.bpe?'born; place taken from a relative':'born',false,rby(r)],pts=[born()];   // point: year, place, what, move estimated, year as text
+  R.forEach(r=>{const p=r.p,born=()=>[r.b,r.bp,p.bpc?'born; christened here, birthplace not recorded':p.bpe?'born; place taken from a relative':'born',false,rby(r)],pts=[born()];   // point: year, place, what, move estimated, year as text
     R.filter(k=>!k.mi&&(k.f===r.id||k.m===r.id)&&!k.dup&&k.bp&&!k.p.bpe&&PL[k.bp]).forEach(k=>pts.push([k.b,k.bp,'child born',false,rby(k)]));
     if(p.my&&r.dp&&r.dp!==r.bp)pts.push([p.my,r.dp,p.mye?'move year estimated, not recorded':p.mye===false?'recorded there':'move year, may be estimated',p.mye!==false,(p.mye===false?'':'c.')+p.my]);
     if(p.route&&!r.dp)p.route.slice(1).forEach(s=>{if(s[1]!=null)pts.push([s[1],s[0],'recorded there',false,(s[2]?'c.':'')+s[1]])});
@@ -411,8 +411,8 @@ function drawRoutes(s,t){
   txt(c,n+' living in '+inPl+' place'+(inPl===1?'':'s'),W-14,54,'400 12px '+FONT,MUT(1),'right',HALO());
   txt(c,'Around '+nm(P[M.id]),14,32,'italic 17px '+SERIF,INK(.95),'left',HALO());
   const mv=M.legs.filter(L=>t>=L.yb).length;txt(c,M.legs.length?mv+' of '+M.legs.length+' moves on record by now':'No move on record in this family',14,52,'400 12px '+FONT,MUT(1),'left',HALO());
-  const nb=M.R.filter(r=>r.p.bpe).length;
-  if(nb)txt(c,P[M.id].bpe?'Birthplace not recorded for '+P[M.id].given+(nb>1?' and '+(nb-1)+' more':'')+': shown at a relative’s':nb+' shown at a relative’s birthplace, their own not recorded',14,68,'italic 11.5px '+SERIF,MUT(1),'left',HALO())
+  const nb=M.R.filter(r=>r.p.bpe&&!r.p.bpc).length;
+  if(nb)txt(c,P[M.id].bpe&&!P[M.id].bpc?'Birthplace not recorded for '+P[M.id].given+(nb>1?' and '+(nb-1)+' more':'')+': shown at a relative’s':nb+' shown at a relative’s birthplace, their own not recorded',14,68,'italic 11.5px '+SERIF,MUT(1),'left',HALO())
 }
 
 /* ---- the stages ---- */

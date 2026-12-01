@@ -55,7 +55,8 @@ import { u } from "../../lib/url.js";
       <tr><td><code>dya</code></td><td><code>true</code> when a recorded year of death is approximate, or comes from a burial. The canvas marks it <code>~</code>.</td><td>Optional</td></tr>
       <tr><td><code>bd</code>, <code>dd</code></td><td>Full date, such as <code>1851-03-02</code> or <code>2 Mar 1851</code></td><td>Optional</td></tr>
       <tr><td><code>bp</code>, <code>dp</code></td><td>Birth place, death place, as text (see Places below). Give <code>dp</code> only where a place of death is recorded: never copy the birth place, a residence or a burial place into it.</td><td>Optional</td></tr>
-      <tr><td><code>bpe</code></td><td><code>true</code> when the birth place is borrowed from a relative</td><td>Optional</td></tr>
+      <tr><td><code>bpe</code></td><td><code>true</code> when <code>bp</code> is not a recorded birthplace: it is borrowed from a relative, or (with <code>bpc</code>) it is a christening place</td><td>Optional</td></tr>
+      <tr><td><code>bpc</code></td><td><code>true</code>, together with <code>bpe</code>, when <code>bp</code> is where the person was christened or baptised and no birth place is recorded</td><td>Optional</td></tr>
       <tr><td><code>dpu</code>, <code>dpt</code></td><td><code>dpu</code> is <code>true</code> when no place of death is drawn (any <code>dp</code> and <code>my</code> are then ignored). <code>dpt</code> is the words of a recorded place of death that is not on your map; the person's panel quotes them.</td><td>Optional</td></tr>
       <tr><td><code>father</code>, <code>mother</code></td><td>Ids of the parents</td><td>Optional</td></tr>
       <tr><td><code>spouse</code>, <code>kids</code></td><td>Lists of ids. Where a child names a parent, or a parent lists a child, the other side is filled in.</td><td>Optional</td></tr>

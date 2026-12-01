@@ -433,6 +433,35 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
   .fd2-stage .ra-bar-find #ra-count { order: 10; }   /* its full-width line used to wedge itself between the buttons and the Year, which has order 9 */
 }
 
+/* ON A PHONE: ONE LINE, THE BOX AND FILTERS. The Year and the saved views are moved into Filters by RecordMap (which sets .ra-phonebar). The box is one measured height, so
+   the "+" sits in its middle and the button beside it matches: it was 57px tall while the "+" and the buttons were placed for 46px. */
+@media (max-width: 560px) {
+  .fd2-stage .ra-bar-find { --ra-ctl: 52px; column-gap: 8px; }
+  .fd2-stage.ra-phonebar .ra-bar-find .ra-find { flex: 1 1 0; min-width: 0; }
+  .fd2-stage.ra-phonebar .ra-bar-find .ra-bar-views { display: none; }
+  .fd2-stage.ra-phonebar .ra-bar-find .ra-filters-one { flex: 0 0 auto; width: auto; }
+  .fd2-stage.ra-phonebar .ra-bar-find .ra-filters-one > summary { width: var(--ra-ctl); height: var(--ra-ctl); }
+  .fd2-stage .ra-find #ra-q { min-height: var(--ra-ctl); padding: 12.5px 48px 12.5px 16px !important; line-height: 24px; }
+  .fd2-stage .ra-find .ra-q-add { right: 10px; }
+  /* the box is narrower now, and an invitation that wraps shows half a second line: one line, cut with an ellipsis. Typed words still wrap. */
+  .fd2-stage .ra-find #ra-q:placeholder-shown { white-space: nowrap; overflow: hidden !important; }
+  .fd2-stage .ra-find #ra-q::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fd2-stage .ra-find.ra-story-on #ra-q { padding-right: 112px !important; }
+  .fd2-stage .ra-q-badge { right: 44px; }
+  .fd2-stage.ra-phonebar .ra-drop-in .ra-drop-in { position: static; width: auto; min-width: 0; max-width: none; max-height: none; overflow: visible; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .fd2-stage.ra-phonebar .ra-drop-in #ra-viewin > .ra-fgroup-h:first-child { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .fd2-stage .ra-bar-find .ra-phone-year .ra-time { width: 100%; margin: 0; }
+  /* with an answer open the sheet covers the map, so the count of places on it says nothing and only pushes the answer down */
+  .fd2-stage.fd2-has-result .ra-bar-find #ra-count { display: none; }
+  .fd2-stage .at-tools { top: 0; right: 0; }
+}
+
+/* the same on a wider screen: the box is 58px and the "+" was placed for 50, four pixels high */
+@media (min-width: 561px) { .fd2-stage .ra-find .ra-q-add, .fd2-stage .ra-find .ra-q-badge { top: 29px; } }
+
+/* an open menu of the search line sits over the phone's answer sheet (z 1200), not under it */
+@media (max-width: 700px) { .fd2-stage .ra-bar.ra-bar-raised { position: relative; z-index: 1300; } }
+
 /* removed on the new front door (David: «remove this all»): the base-map "looks" strip (the line about volumes marked is removed too, near the top of this file) */
 /* ...and the choice of looks comes back as ONE button in the map's icon column (the home page cannot have a map nobody can re-dress): the strip opens
    from it and closes again after a pick. */

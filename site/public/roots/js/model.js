@@ -47,6 +47,12 @@ function nameOf(n) {
   return [clean(given), clean(sur)];
 }
 
+/* 'm' or 'f' only where the file says so; no SEX line, "U", "X" or anything else is 'u'. Nothing guesses it, from a name or from a husband or wife slot. */
+function sexOf(n) {
+  const s = n && n.val ? n.val.trim().charAt(0).toLowerCase() : '';
+  return s === 'm' || s === 'f' ? s : 'u';
+}
+
 /* an event's year and place, each from the first of `tags` that has one (so a christening fills in a birth with no date). The first tag is the event itself: a year from
    any other tag, or from a date that is not exact, comes back with circa set */
 function evOf(node, tags) {
@@ -90,7 +96,7 @@ export function readPeople(parsed) {
       }
     }
     const id = r.xref.replace(/@/g, '');
-    P.set(id, { id, sex: sx && sx.val ? sx.val[0].toLowerCase() : 'm', given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, dy: d.year, dya: d.circa, dpRaw: diedAt,
+    P.set(id, { id, sex: sexOf(sx), given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, dy: d.year, dya: d.circa, dpRaw: diedAt,
       resi, occ: occ ? occ.val : null, srcs: srcs.slice(0, 6), deathKnown: !!(get(r, 'DEAT') || get(r, 'BURI') || get(r, 'CREM')), father: null, mother: null, spouse: [], kids: [], gone: 0 });
   }
   for (const f of fams) {
@@ -152,7 +158,7 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
      person who is hidden carries nothing but "Living person". */
   const bye = p => est.has(p.id) || !!p.bya, dya = p => !!p.dya && !dest.has(p.id), words = p => (!p.liv && !saysNothing(p.dpRaw) ? p.dpRaw : null);
   const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra,
-    ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex === 'f' || p.sex === 'm' ? p.sex : 'u', by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
+    ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex, by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
       spouse: p.spouse.slice(), kids: p.kids.slice(), bye: bye(p), dye: dest.has(p.id), ...(dya(p) ? { dya: true } : {}), ...(words(p) ? { dpt: words(p) } : {}) }) });
   const ok = raw => (raw ? placeFor(raw) : null);
   for (const p of P.values()) {
@@ -236,7 +242,7 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   const people = [];
   for (const [i, p] of keep) {
     const li = order.indexOf(sk(p.sur));
-    people.push({ id: i, sex: p.sex === 'f' ? 'f' : 'm', given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
+    people.push({ id: i, sex: p.sex, given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
       by: hide(p) ? Math.floor(p.by / 10) * 10 : p.by, hid: hide(p) ? 1 : 0, sk: sk(p.sur) || null, bp: p.bp, bpr: hide(p) ? null : p.bpRaw || null, dpr: hide(p) ? null : p.dpRaw || null, dy: hide(p) ? null : p.dy, dp: hide(p) ? null : p.dp, my: p.my, mye: p.mye,
       occ: hide(p) ? null : p.occ, father: p.father, mother: p.mother, spouse: p.spouseK, kids: p.kidsK, gi: p.gi, cg: p.cg, up: p.up, srcs: hide(p) ? [] : p.srcs,
       bye: bye(p) || hide(p), dye: dest.has(p.id), bpe: p.bpe, ...(p.dpu ? { dpu: true } : {}), ...(p.dpt && !hide(p) ? { dpt: p.dpt } : {}), ...(dya(p) && !hide(p) ? { dya: true } : {}), slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });

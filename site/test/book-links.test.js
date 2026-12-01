@@ -38,13 +38,17 @@ vols = [{"waypoint": "W%02d:%d" % (i, i), "url": "https://www.familysearch.org/x
 vols[6].pop("url")
 kept, more = b.cap_volumes(list(reversed(vols)), 3, {"W02", "W05", "W07"})
 same, none = b.cap_volumes(vols[:2], 3, {"W02"})
+vols[4]["film"] = vols[5]["film"] = "1"   # two later books from the browser walk, one of them marked
+walk, rest = b.cap_volumes(list(reversed(vols)), 3, {"W02", "W05"})
 sys.stdout.write(json.dumps({"kept": [v["waypoint"] for v in kept], "more": more, "same": len(same), "none": none,
-  "missing": sorted(b.marked_waypoints("no-such-file.json"))}))
+  "walk": [v["waypoint"] for v in walk], "rest": rest, "missing": sorted(b.marked_waypoints("no-such-file.json"))}))
 `;
   const out = JSON.parse(execFileSync("python3", ["-c", py], { cwd: path.join(here, ".."), encoding: "utf8" }));
   assert.deepEqual(out.kept, ["W01:1", "W02:2", "W03:3"]);
   assert.deepEqual(out.more, [{ waypoint: "W05:5", url: "https://www.familysearch.org/x/5" }], "marked, past the cap and with an address; only the two fields");
   assert.equal(out.same, 2); assert.deepEqual(out.none, []); assert.deepEqual(out.missing, []);
+  assert.deepEqual(out.walk, ["W01:1", "W02:2", "W03:3", "W05:5", "W06:6"], "a walked book is never cut, and the list stays oldest first");
+  assert.deepEqual(out.rest, [], "a walked book already listed is not repeated among the marked links");
 });
 
 test("every place on My research that names a book uses its address, and fetches the town's file when it is not there yet", () => {

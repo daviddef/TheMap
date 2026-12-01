@@ -85,7 +85,7 @@ test("a place card's books are two lists, FamilySearch and the rest, with no tal
   assert.match(map, /function areaIsFS\(v\)/);
   assert.match(map, /\(TSV2 && R\.place \? "" : '<p class="at-sub ra-area-what"/);
   assert.match(map, /total: d\.volumesTotal \|\| 0/);
-  assert.match(map, /T\("The oldest"\)/);
+  assert.match(map, /T\("books are listed here\./);
 });
 
 test("the country's flag band scrolls sideways instead of cutting off, and the card's flag words are short", () => {

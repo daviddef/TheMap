@@ -3668,9 +3668,9 @@ window.addEventListener("load", async function () {
       });
       h.push('<div class="at-sec at-sec-wide"><div class="lab">The volumes themselves</div>');
       h.push('<p class="at-sub">' +
-             (d.volumesTotal
+             (d.volumesTotal > d.volumes.length
                 ? esc(d.volumesTotal.toLocaleString()) + " books catalogued for " +
-                  "this place, of which the oldest " + d.volumes.length +
+                  "this place, of which " + d.volumes.length +
                   " are listed here. "
                 : d.volumes.length + " book" +
                   (d.volumes.length === 1 ? "" : "s") + " catalogued for this place. ") +
@@ -9670,9 +9670,9 @@ window.addEventListener("load", async function () {
         var yl = ys[0] === ys[1] ? ys[0] : ys[0] + "\u2013" + ys[1];
         note = vs.length === all ? "" : '<li class="ra-vnote">' + (vs.length ? "Only the books that cover " + yl + ". " : "No book here covers " + yl + ". ") + 'Clear the year to see all ' + all + ".</li>";
       }
-      /* THE DETAIL FILE KEEPS ONLY THE OLDEST 60 BOOKS OF A PLACE (build.py, to keep the files small) AND CARRIES THE TRUE TOTAL, which the card now says. David, on
-         France: «it only shows the first 60 books?» It did, and nothing said so. */
-      var more = e.total && e.total > e.vols.length && !ys ? '<li class="ra-vnote">' + esc(T("The oldest") + " " + e.vols.length + " " + T("of") + " " + nfl(e.total) + " " + T("books are listed here. The rest are on the catalogue itself, and the place page counts them all.")) + "</li>" : "";
+      /* THE DETAIL FILE CAPS A PLACE'S BOOKS (build.py cap_volumes: the oldest 60, plus any later ones from the browser walk) AND CARRIES THE TRUE TOTAL, which
+         the card says. David, on France: «it only shows the first 60 books?» It did, and nothing said so. */
+      var more = e.total && e.total > e.vols.length && !ys ? '<li class="ra-vnote">' + esc(e.vols.length + " " + T("of") + " " + nfl(e.total) + " " + T("books are listed here. The rest are on the catalogue itself, and the place page counts them all.")) + "</li>" : "";
       var fsV = vs.filter(areaIsFS), otV = vs.filter(function (v) { return !areaIsFS(v); }), lastG = otV.length ? "ot" : "fs";
       boxes.forEach(function (box) {
         var g = box.getAttribute("data-grp");

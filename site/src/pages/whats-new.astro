@@ -89,15 +89,22 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
     <span class="wn-n" id="wn-n" role="status" aria-live="polite"></span></div>
 
   <p class="tally" aria-label="Summary and filters">
-    <span class="wn-total"><b>{entries.length}</b> things since {part(days[days.length - 1][0], { day: "numeric", month: "long" })}</span>
+    <span class="wn-total"><b id="wn-total">{entries.length}</b> <span id="wn-span">things in all</span></span>
+    <span class="wn-periods" id="wn-periods" role="group" aria-label="Period" hidden>
+      <button type="button" class="wn-per" data-days="7" aria-pressed="false">Last 7 days</button>
+      <button type="button" class="wn-per" data-days="30" aria-pressed="false">Last 30 days</button>
+      <button type="button" class="wn-per" data-days="0" aria-pressed="true">Everything</button>
+    </span>
+    <span class="wn-break" aria-hidden="true"></span>
     {["new", "better", "fixed", "research"].map((k) => count(k) > 0 && (
       <button type="button" class={`chip ${k}`} data-f={k} aria-pressed="false"><i aria-hidden="true">{KINDS[k].glyph}</i> {count(k)} {KINDS[k].label.toLowerCase()}</button>
     ))}
     {sourceEntries.length > 0 && (
       <button type="button" class="chip src" data-f="src" aria-pressed="false" title="The days the sources directory grew"><i aria-hidden="true">▤</i> {sourceEntries.length} sources</button>
     )}
-    <button type="button" class="clear" id="wn-clear" hidden>Show everything</button>
+    <button type="button" class="clear" id="wn-clear" hidden>Clear the filter</button>
   </p>
+  <p class="wn-none" id="wn-none" role="status" aria-live="polite" hidden></p>
 
   {rn.families.length > 0 && (
     <details class="rpanel" id="research">
@@ -205,16 +212,41 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
   </ol>
 
   <script is:inline>
+    /* PERIODS (1 December 2026): the page opens on the last 7 days (the last 30 where the 7 are empty, everything where both are), counted from the
+       reader's own date, and the badges count what the chosen period holds. Nothing is taken off the page: without the script it is all there.
+       Typing a word looks through everything. */
     (function () {
       var pills = [].slice.call(document.querySelectorAll(".tally [data-f]")), clear = document.getElementById("wn-clear");
       var items = [].slice.call(document.querySelectorAll(".item")), daysEl = [].slice.call(document.querySelectorAll(".day"));
       var on = null, qEl = document.getElementById("wn-q"), nEl = document.getElementById("wn-n"), text = "";
       var hay = items.map(function (i) { return i.textContent.toLowerCase(); });
+      var box = document.getElementById("wn-periods"), pers = [].slice.call(box.querySelectorAll(".wn-per"));
+      var total = document.getElementById("wn-total"), span = document.getElementById("wn-span"), none = document.getElementById("wn-none");
+      var per = 0, kept = 0, searching = false;
+      var now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
+      var when = items.map(function (i) { return Date.parse(i.closest(".day").querySelector("time").getAttribute("datetime") + "T00:00:00Z") / 864e5; });
+      function within(ix, n) { return !n || when[ix] > today - n; }
+      function some(n) { return when.some(function (d, ix) { return within(ix, n); }); }
+      function isKind(i, f) { return f === "src" ? i.getAttribute("data-src") === "1" : i.getAttribute("data-kind") === f; }
+      function count() {
+        var inP = items.filter(function (i, ix) { return within(ix, per); });
+        total.textContent = inP.length.toLocaleString("en-GB");
+        span.textContent = (inP.length === 1 ? "thing" : "things") + (per ? " in the last " + per + " days" : " in all");
+        pills.forEach(function (p) {
+          var f = p.getAttribute("data-f"), n = inP.filter(function (i) { return isKind(i, f); }).length, t = p.lastChild;
+          t.textContent = t.textContent.replace(/\d[\d,]*/, n);
+          p.hidden = !n;
+          if (!n && on === f) on = null;
+        });
+        pers.forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-days") === per ? "true" : "false"); });
+        none.hidden = inP.length > 0;
+        none.textContent = inP.length ? "" : "Nothing in the last " + per + " days. Choose a longer period.";
+      }
       function apply() {
+        count();
         var shown = 0;
         items.forEach(function (i, ix) {
-          var kindOk = !on || (on === "src" ? i.getAttribute("data-src") === "1" : i.getAttribute("data-kind") === on);
-          i.hidden = !(kindOk && (!text || hay[ix].indexOf(text) >= 0));
+          i.hidden = !(within(ix, per) && (!on || isKind(i, on)) && (!text || hay[ix].indexOf(text) >= 0));
           if (!i.hidden) shown++;
         });
         if (nEl) nEl.textContent = text || on ? shown + " shown" : "";
@@ -222,10 +254,17 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
         pills.forEach(function (p) { p.setAttribute("aria-pressed", p.getAttribute("data-f") === on ? "true" : "false"); });
         clear.hidden = !on && !text;
       }
-      if (qEl) qEl.addEventListener("input", function () { text = qEl.value.toLowerCase().trim(); apply(); });
+      pers.forEach(function (b) { b.addEventListener("click", function () { per = kept = +b.getAttribute("data-days"); apply(); }); });
+      if (qEl) qEl.addEventListener("input", function () {
+        text = qEl.value.toLowerCase().trim();
+        if (text && !searching) { kept = per; per = 0; } else if (!text && searching) { per = kept; }
+        searching = !!text; apply();
+      });
       pills.forEach(function (p) { p.addEventListener("click", function () { var f = p.getAttribute("data-f"); on = on === f ? null : f; apply(); }); });
-      clear.addEventListener("click", function () { on = null; text = ""; if (qEl) qEl.value = ""; apply(); });
-      if (location.hash === "#sources") { on = "src"; apply(); }
+      clear.addEventListener("click", function () { on = null; text = ""; if (searching) per = kept; searching = false; if (qEl) qEl.value = ""; apply(); });
+      per = kept = some(7) ? 7 : some(30) ? 30 : 0;
+      if (location.hash === "#sources") { on = "src"; per = kept = 0; }
+      box.hidden = false; apply();
     })();
   </script>
 
@@ -248,6 +287,14 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
 
   .wn-n { font: 12px var(--mono); color: var(--ink-3); padding-right: 14px; white-space: nowrap; }
   .wn-total { font-weight: 500; }
+  .wn-break { flex-basis: 100%; height: 0; }
+  .wn-periods { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 999px; overflow: hidden; }
+  .wn-per { font: 13px/1 var(--sans); padding: 8px 13px; border: 0; border-radius: 0; background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .wn-per + .wn-per { border-left: 1px solid var(--rule-strong); }
+  .wn-per:hover { color: var(--hue-ink); }
+  .wn-per[aria-pressed="true"] { background: var(--hue-solid); color: var(--on-hue); font-weight: 600; }
+  .wn-per:focus-visible { outline: 2px solid var(--hue); outline-offset: -3px; }
+  .wn-none { margin: -14px 0 22px; font: 14px var(--sans); color: var(--ink-2); }
   .chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--sans);
           font-size: 12.5px; font-weight: 600; line-height: 1.2;
           padding: 5px 12px 5px 10px; border-radius: 999px; border: 1px solid var(--rule-strong);
@@ -307,7 +354,7 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
   button.chip[aria-pressed="true"] { background: var(--hue-solid); border-color: transparent; color: var(--on-hue); }
   .clear { background: none; border: 0; padding: 0; font: 13px var(--sans); color: var(--hue-ink); text-decoration: underline; cursor: pointer; }
   .wn-search { margin: 0 0 14px; }
-  .item[hidden], .day[hidden], .clear[hidden] { display: none !important; }
+  .item[hidden], .day[hidden], .clear[hidden], .chip[hidden], .wn-periods[hidden], .wn-none[hidden] { display: none !important; }
 
   /* The timeline: a rule down the left, a date on it, a card per change. */
   .line { list-style: none; margin: 0; padding: 0; position: relative; }

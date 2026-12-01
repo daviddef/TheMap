@@ -679,7 +679,7 @@ export function createCompass(deps) {
         const e = pa.by.get(fk), line = M.mainLine(st.idx, e, st.ctx.focus), fam = line ? (st.idx.persons.find(p => p.sk === line) || {}).sur : '';
         const run = M.stayRun(st.idx, fk, st.year, line, f, st.ctx);
         cap = run ? M.stayCaption(run, st.idx.places.get(fk).name, fam) : '';
-        if (!st.playing && cap === '') cap = plural(pa.total, 'person', 'people') + ' recorded in ' + st.year + '.';
+        if (!st.playing && cap === '') cap = plural(pa.total, 'person', 'people') + ' on the map in ' + st.year + '.';
       }
     }
     el.caption.textContent = cap; el.caption.hidden = !cap;

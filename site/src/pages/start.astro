@@ -11,6 +11,8 @@ import Base from "../layouts/Base.astro";
 import { u } from "../lib/url.js";
 import { startNumbers } from "../lib/start-data.js";
 import { countries } from "../lib/inventory.js";
+import AboutMe from "../components/AboutMe.astro";
+import { noteHref, noteTitle, noteAsk } from "../lib/contact.js";
 const n = startNumbers({ countriesKnown: countries });
 ---
 <Base
@@ -142,6 +144,12 @@ const n = startNumbers({ countriesKnown: countries });
     <li class="k-card"><h3>Downloaded, not scraped</h3><p>Outlines are Natural Earth, the gazetteer is GeoNames (CC BY 4.0), maps are OpenStreetMap. Historical regions are drawn by hand, roughly, to say which filing system applied, not to settle a border.</p></li>
   </ul>
 
+  <div class="k-bar st-who" id="who"><h2>Who runs this, and how to get in touch</h2></div>
+  <div class="k-hi is-plain">
+    <AboutMe />
+    {noteHref && <p><a href={noteHref} title={noteTitle}><span data-i18n>{noteAsk}</span></a></p>}
+  </div>
+
   <div class="k-bar"><h2>Behind the atlas</h2></div>
   <ul class="k-pills st-also">
     <li><a class="k-pill is-plain" href={u("/worklist/")}>What is being done</a></li>
@@ -201,6 +209,7 @@ const n = startNumbers({ countriesKnown: countries });
   .st-key-chips li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--k); border: 2px solid var(--ink-2); box-sizing: border-box; }   /* the ring keeps the dark greens visible on the dark ground */
 
   .st-also { margin: 14px 0 6px; }
+  .st-who { scroll-margin-top: 80px; }
   .st-more { margin: 10px 0 8px; max-width: 78ch; }
   .st-more .prose p { font-size: 14px; line-height: 1.65; color: var(--ink-2); margin: 0 0 10px; }
   main .k-hi { max-width: none; border-radius: 18px; }

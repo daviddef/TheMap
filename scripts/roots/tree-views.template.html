@@ -444,7 +444,7 @@ html.embed body{background:transparent}
           <div class="trailbar"><b>Place trail</b><span class="seg" data-key="tline"><button data-v="pat">Father's line</button><button data-v="mat">Mother's line</button><button data-v="down">Down</button></span><span>Birthplace by generation. Dashed = not surveyed in the Atlas yet. A bold link means the family moved. Click a card to re-centre.</span></div>
           <div class="trail" id="trail"></div>
           <div class="scroll"><svg id="hg" role="group" aria-label="Hourglass tree"></svg></div>
-          <div class="foot"><span>Dashed card = spouse</span><span id="weaknote" hidden>Dashed line = parent link from an index entry only, no register read</span><span>Flag = the flag over the birthplace in the birth year (Flag Atlas)</span><span>Drag or swipe to move around</span><span>Ctrl/⌘-click a person to open their page</span><span id="bpenote" hidden>* place taken from a relative, not recorded</span></div>
+          <div class="foot"><span>Dashed card = spouse</span><span id="weaknote" hidden>Dashed line = parent link from an index entry only, no register read</span><span>Flag = the flag over the birthplace in the birth year (Flag Atlas)</span><span>Drag or swipe to move around</span><span>Ctrl/⌘-click a person to open their page</span><span id="bpenote" hidden>* not a recorded birthplace: taken from a relative, or a christening place</span></div>
         </div>
       </section>
 
@@ -751,8 +751,8 @@ function loadTree(T){
   for(const r of T.people){
     /* No place of death unless the data names one: never the birth place in its stead. dpt = the record's words for a place the map cannot show. */
     const dp=r.dpu?null:(r.dp||null);
-    const p={id:r.id,sex:r.sex==='f'?'f':'m',fi:r.line==null?7:r.line,sur:r.sur||'',given:r.given||'',by:r.by,bp:r.bp,dy:r.dy==null?null:r.dy,hid:r.hid===1?1:0,cg:r.cg==null?null:r.cg,gi:r.gi==null?null:r.gi,up:r.up===1?1:0,dp:dp,dpt:(!dp&&r.dpt)||null,dya:!!r.dya,my:(dp&&r.my)||null,occ:r.occ||null,
-      father:r.father||null,mother:r.mother||null,spouse:r.spouse||[],kids:r.kids||[],g:0,src:(r.srcs||[]).length,srcs:r.srcs||null,slug:r.slug||null,href:r.href||null,page:r.page||null,route:r.route||null,mye:r.mye==null?null:!!r.mye,bye:!!r.bye,dye:!!r.dye,bpe:!!r.bpe,bpr:r.bpr||null,dpr:r.dpr||null,sk:r.sk||null,note:r.note||null,fg:r.fg==null?null:r.fg,mg:r.mg==null?null:r.mg,gaps:r.gaps||null};
+    const p={id:r.id,sex:r.sex==='f'?'f':r.sex==='m'?'m':'u',fi:r.line==null?7:r.line,sur:r.sur||'',given:r.given||'',by:r.by,bp:r.bp,dy:r.dy==null?null:r.dy,hid:r.hid===1?1:0,cg:r.cg==null?null:r.cg,gi:r.gi==null?null:r.gi,up:r.up===1?1:0,dp:dp,dpt:(!dp&&r.dpt)||null,dya:!!r.dya,my:(dp&&r.my)||null,occ:r.occ||null,
+      father:r.father||null,mother:r.mother||null,spouse:r.spouse||[],kids:r.kids||[],g:0,src:(r.srcs||[]).length,srcs:r.srcs||null,slug:r.slug||null,href:r.href||null,page:r.page||null,route:r.route||null,mye:r.mye==null?null:!!r.mye,bye:!!r.bye,dye:!!r.dye,bpe:!!r.bpe,bpc:!!r.bpc,bpr:r.bpr||null,dpr:r.dpr||null,sk:r.sk||null,note:r.note||null,fg:r.fg==null?null:r.fg,mg:r.mg==null?null:r.mg,gaps:r.gaps||null};
     if(p.dy==null)p.dp=null;
     P[p.id]=p;list.push(p);
   }
@@ -889,14 +889,16 @@ const byt=p=>(p.bye?'c.':'')+p.by,dyt=p=>p.dy==null?'':p.dye?'?':(p.dya?'c.':'')
 const yrs=p=>living(p)?'living':byt(p)+'–'+dyt(p);   // c. = estimated or approximate year, ? = deceased, death year not recorded
 const colorOf=p=>'var(--l'+p.fi+')';
 function slots(p,g){let row=[p];const out=[row];for(let i=1;i<=g;i++){const next=[];for(const q of row){next.push(q&&q.father?P[q.father]:null,q&&q.mother?P[q.mother]:null)}out.push(next);row=next}return out}
-function rel(g,sex){const m=sex==='m';
+/* A person whose sex the record does not hold is 'u' and gets the neutral word. Nothing here guesses: the viewer never turns an unknown into 'm'. */
+const SX=(sex,m,f,u)=>sex==='m'?m:sex==='f'?f:u;
+function rel(g,sex){
   if(g===0)return 'Focus';
-  if(g===1)return m?'Son':'Daughter';
-  if(g===2)return m?'Grandson':'Granddaughter';
+  if(g===1)return SX(sex,'Son','Daughter','Child');
+  if(g===2)return SX(sex,'Grandson','Granddaughter','Grandchild');
   const n=-g;
-  if(n===1)return m?'Father':'Mother';
-  if(n===2)return m?'Grandfather':'Grandmother';
-  return (n===3?'Great-':(n-2)+'× great-')+(m?'grandfather':'grandmother');
+  if(n===1)return SX(sex,'Father','Mother','Parent');
+  if(n===2)return SX(sex,'Grandfather','Grandmother','Grandparent');
+  return (n===3?'Great-':(n-2)+'× great-')+SX(sex,'grandfather','grandmother','grandparent');
 }
 // every view's filters live in one full-width panel that opens from the Filters button; zoom stays on the chart
 (function(){
@@ -987,7 +989,7 @@ function routeBlock(p){
   const n=p.route.length;
   let h='<h3 class="at">The whole route · order as recorded</h3><ol class="rte">';
   p.route.forEach((s,i)=>{const pl=PL[s[0]];
-    const how=i===0?'born '+byt(p):i===n-1&&p.dp?(p.dye?'died, year not recorded':'died '+dyt(p))+(s[1]?', arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:'date not recorded');
+    const how=i===0?(p.bpc?'christened or baptised here · born ':'born ')+byt(p):i===n-1&&p.dp?(p.dye?'died, year not recorded':'died '+dyt(p))+(s[1]?', arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:'date not recorded');
     const tn=nameAt(pl,i===0?p.by:s[1]);
     h+='<li>'+placeA(s[0])+' <small>'+esc(pl.cn)+' · '+how+(tn&&tn!==pl.n?' · then called <em>'+esc(tn)+'</em>':'')+'</small></li>'});
   return h+'</ol><p class="note rtn">Dashed on the Movements map unless a year is recorded. Between undated stops this person is not placed on a map for a given year.</p>';
@@ -1053,7 +1055,7 @@ function lookBlock(p){
     const rest=pl.cols.filter(c=>near.indexOf(c)<0),cat=pl.cat||[];
     const from=s.y?s.lo:null,when=s.lo===s.hi?String(s.lo):s.lo+'–'+s.hi;
     const loose=p.bye||p.dya||p.dye?'about ':'';
-    h+='<li><b>'+esc(s.place)+'</b> <small class="lyr">'+esc(pl.cn)+' · '+(p.bpe&&s.place===p.bp?'a relative’s place, not recorded for them':from?'there '+loose+when:'years not recorded')+'</small>';
+    h+='<li><b>'+esc(s.place)+'</b> <small class="lyr">'+esc(pl.cn)+' · '+(p.bpe&&s.place===p.bp?(p.bpc?'christened or baptised here; birthplace not recorded':'a relative’s place, not recorded for them'):from?'there '+loose+when:'years not recorded')+'</small>';
     // the archives responsible in those years (the Atlas's region table)
     const es=pl.reg&&ERA[pl.reg]?ERA[pl.reg].filter(e=>e.to>s.lo&&e.from<=s.hi&&e.filed.length):[];
     if(near.length)h+='<small class="lh">Volumes for those years</small><ul class="lv">'+near.slice(0,8).map(c=>'<li>'+aLink(c[1],c[0])+' <em>'+yr([c[2],c[3]])+'</em></li>').join('')+'</ul>'+(near.length>8?'<small>and '+(near.length-8)+' more</small>':'');
@@ -1106,7 +1108,7 @@ function renderPanel(){
   }
   // birth place and death place sit side by side (one column when there is only one place)
   const two=!living(p)&&!!p.dp&&p.dp!==p.bp;
-  h+='<h3 class="at">Places · from Record Atlas</h3><div class="plcs'+(two?'':' one')+'">'+placeBlock('Born'+(p.bpe?' · place taken from a relative, not recorded':''),p.bp,p.by)
+  h+='<h3 class="at">Places · from Record Atlas</h3><div class="plcs'+(two?'':' one')+'">'+placeBlock(p.bpc?'Christened or baptised · birthplace not recorded':'Born'+(p.bpe?' · place taken from a relative, not recorded':''),p.bp,p.by)
     +(two?placeBlock(p.route||!p.my?'Died':'Died, moved '+(p.mye?'about '+p.my+' · year estimated, not recorded':p.mye===false?'by '+p.my:'around '+p.my+' · may be an estimate'),p.dp,p.route?p.dy:p.my||p.dy):'')+'</div>';
   if(!living(p)&&p.dpt)h+='<p class="note">Died at '+esc(p.dpt)+'. This place is not on the map, so no place of death is drawn.</p>';
   if(p.route)h+=routeBlock(p);
@@ -1233,7 +1235,7 @@ function renderHG(){
   function card(p,n,o){
     o=o||{};
     const g=S('g',{class:'card'+(o.focus?' focus':'')+(o.dash?' dash':'')+(simple?' simple':''),transform:'translate('+n.x+','+n.y+')',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)+', '+yrs(p)},gC);
-    S('title',{},g,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+    S('title',{},g,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
     S('rect',{class:'cbody',width:CW,height:CH,rx:mini?4:simple?9:5},g);
     S('rect',mini?{width:CW,height:5,rx:2,fill:colorOf(p)}:simple?{x:14,y:CH-5,width:CW-28,height:3,rx:1.5,fill:colorOf(p)}:{width:5,height:CH,rx:2,fill:colorOf(p)},g);
     if(mini){
@@ -1327,7 +1329,7 @@ function renderFan(){
       if(!p){S('path',{d,class:'gap'},svg);continue}
       counts[p.fi]++;
       const gp=S('g',{class:'sec',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)+', '+yrs(p)},svg);
-      S('title',{},gp,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+      S('title',{},gp,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
       S('path',{d,fill:colorOf(p)},gp);
       const am=a1-span/2,rm=(r1+r2)/2,T=pt(rm,am);
       if(g===1){
@@ -1990,7 +1992,7 @@ function renderEras(){
   for(const p of people){
     const yy=yFam+8+(p.by%3)*8;
     const c=S('circle',{class:'dot',cx:x(p.by),cy:yy,r:people.length>300?2:2.8,fill:colorOf(p),opacity:.9,'data-id':p.id},svg);
-    S('title',{},c,nm(p)+' born '+byt(p)+', '+p.bp+(p.bpe?' (place taken from a relative)':''));
+    S('title',{},c,nm(p)+' born '+byt(p)+', '+(p.bpc?'christened at ':'')+p.bp+(p.bpe&&!p.bpc?' (place taken from a relative)':''));
     (p.route?p.route.slice(1).filter(s=>s[1]!=null).map(s=>[s[1],s[0],s[2],s[3]]):p.my?[[p.my,p.dp,p.mye===false?0:1,p.mye===false?1:0]]:[]).forEach(([my,to,est,seen])=>{const d=S('path',{class:'dot',d:'M'+x(my)+','+(yy-3.4)+'l3.4,3.4l-3.4,3.4l-3.4,-3.4Z',fill:'var(--brick)',opacity:est?.7:1,'data-id':p.id},svg);S('title',{},d,nm(p)+' moved to '+to+', '+(seen?'by ':est?'about ':'')+my)});
     if(p.dy!=null&&!p.dye&&people.length<=300){const d=S('circle',{class:'dot',cx:x(p.dy),cy:yy,r:2.6,fill:'var(--panel)',stroke:colorOf(p),'stroke-width':1.4,'data-id':p.id},svg);S('title',{},d,nm(p)+' died '+dyt(p)+(p.dp?', '+p.dp:''))}
   }
@@ -2089,7 +2091,7 @@ function renderUndrawn(){
   /* A ROW IS A BUTTON THAT OPENS THE PERSON'S PANEL. It used to be a link to the archive's own page for the person, which exists only on a page that was given a host and only
      for people who have a page, so on most pages a click did nothing. The panel shows what the file holds, why they are not drawn, who they are related to, and every link
      the page can honestly build: the MyHeritage profile and tree (when the page around this one was given a MyHeritage link) and the Atlas's records for the place and year. */
-  const row=u=>'<button class="plink" data-und="'+esc(u.id)+'"><i style="background:var(--hair)"></i><span>'+esc(u.name)+'</span><small>'+esc((u.b?'b. '+(u.bye?'c.':'')+u.b+' · ':'')+(u.place||u.why))+'</small></button>';
+  const row=u=>'<button class="plink" data-und="'+esc(u.id)+'"><i style="background:var(--hair)"></i><span>'+esc(u.name)+'</span><small>'+esc((u.b?'b. '+(u.bye?'c.':'')+u.b+' · ':'')+(u.bpc&&u.place?'christened at ':'')+(u.place||u.why))+'</small></button>';
   const n=st.undN||400;
   $('#orlist').innerHTML='<h3>Not drawn yet ('+U.length+')</h3><div class="orgrid">'+U.slice(0,n).map(row).join('')+'</div>'+(U.length>n?'<p class="amsub">Showing '+n+' of '+U.length+'. <button class="btn" data-undmore="1">Show 400 more</button></p>':'');
 }
@@ -2106,7 +2108,9 @@ function showUndrawn(id){
   else{
     h+='<dl>'+(u.occ?'<dt>Occupation</dt><dd>'+esc(u.occ)+'</dd>':'')+'<dt>Born</dt><dd>'+(by!=null?(u.bye?'about ':'')+by:'no year recorded')+'</dd><dt>Died</dt><dd>'+(u.dy==null?'no death recorded':u.dye?'not recorded':(u.dya?'about ':'')+u.dy)+'</dd>'+(u.place?'<dt>Place, as written</dt><dd>'+esc(u.place)+'</dd>':'')+'</dl>';
     h+='<p class="note"><b>Why not drawn.</b> '+(u.why==='year'?'There is no birth or death year, and no relative with one, so there is nothing to place them in time.':'There is a year, but no place the archive can put on a map'+(u.place?' (the text recorded is “'+esc(u.place)+'”)':'')+'.')+' Give them '+(u.why==='year'?'a year (a baptism, burial or census entry will do)':'a place (a parish, a town or a country is enough)')+' and they join the maps.</p>';
-    const rel=[['Father',u.father?[u.father]:[]],['Mother',u.mother?[u.mother]:[]],['Spouse',u.spouse||[]],['Children',u.kids||[]]].map(([t,ids])=>{const r=ids.map(undRel).join('');return r?'<h3>'+t+'</h3><div class="openlist">'+r+'</div>':''}).join('');
+    const pw=(id,w)=>{const q=id&&(P[id]||UND.get(id));return q&&(q.sex==='m'||q.sex==='f')?w:'Parent'};   // "Parent" where their sex is not recorded (or is withheld)
+    const fl=pw(u.father,'Father'),ml=pw(u.mother,'Mother'),par=fl===ml?[[fl==='Parent'&&u.father&&u.mother?'Parents':fl,[u.father,u.mother].filter(Boolean)]]:[[fl,u.father?[u.father]:[]],[ml,u.mother?[u.mother]:[]]];
+    const rel=[...par,['Spouse',u.spouse||[]],['Children',u.kids||[]]].map(([t,ids])=>{const r=ids.map(undRel).join('');return r?'<h3>'+t+'</h3><div class="openlist">'+r+'</div>':''}).join('');
     h+=rel||'<p class="note">No relatives are recorded for them in the file.</p>';
   }
   const links=[];
@@ -2147,12 +2151,11 @@ function renderOrphans(){
 const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
 const greats=n=>n<=1?'':n===2?'great-':(n-1)+'× great-';
 function kinName(dA,dB,sex,half){
-  const m=sex==='m';
-  if(dA===0)return dB===1?(m?'son':'daughter'):dB===2?(m?'grandson':'granddaughter'):greats(dB-1)+(m?'grandson':'granddaughter');
-  if(dB===0)return dA===1?(m?'father':'mother'):dA===2?(m?'grandfather':'grandmother'):greats(dA-1)+(m?'grandfather':'grandmother');
-  if(dA===1&&dB===1)return (half?'half-':'')+(m?'brother':'sister');
-  if(dB===1)return greats(dA-1)+(m?'uncle':'aunt');
-  if(dA===1)return greats(dB-1)+(m?'nephew':'niece');
+  if(dA===0)return dB===1?SX(sex,'son','daughter','child'):dB===2?SX(sex,'grandson','granddaughter','grandchild'):greats(dB-1)+SX(sex,'grandson','granddaughter','grandchild');
+  if(dB===0)return dA===1?SX(sex,'father','mother','parent'):dA===2?SX(sex,'grandfather','grandmother','grandparent'):greats(dA-1)+SX(sex,'grandfather','grandmother','grandparent');
+  if(dA===1&&dB===1)return (half?'half-':'')+SX(sex,'brother','sister','sibling');
+  if(dB===1)return greats(dA-1)+SX(sex,'uncle','aunt','uncle or aunt');
+  if(dA===1)return greats(dB-1)+SX(sex,'nephew','niece','nephew or niece');
   const c=Math.min(dA,dB)-1,rem=Math.abs(dA-dB);
   return ord(c)+' cousin'+(rem?' '+(rem===1?'once':rem===2?'twice':rem+'×')+' removed':'');
 }
@@ -2184,7 +2187,7 @@ function marriagePath(a,b){   // fallback: through marriages, as a chain of step
   if(!prev.has(b.id))return null;
   const out=[];let c=b.id;
   while(c){const e=prev.get(c),p=P[c];
-    out.push({p,how:e?(e[1]==='parent'?(p.sex==='m'?'father':'mother'):e[1]==='spouse'?(p.sex==='m'?'husband':'wife'):(p.sex==='m'?'son':'daughter')):null});
+    out.push({p,how:e?(e[1]==='parent'?SX(p.sex,'father','mother','parent'):e[1]==='spouse'?SX(p.sex,'husband','wife','spouse'):SX(p.sex,'son','daughter','child')):null});
     c=e?e[0]:null}
   return out.reverse();
 }
@@ -2200,7 +2203,7 @@ function defaultKin(a){
 }
 function kcard(parent,p,x,y,o){
   const W=156,H=58,g=S('g',{class:'kc',transform:'translate('+x+','+y+')',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)},parent);
-  S('title',{},g,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+  S('title',{},g,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
   S('rect',{class:'kcbody',width:W,height:H,rx:8,style:'stroke:'+o.col+';stroke-width:'+(o.thick?2.6:1.5)},g);
   S('text',{class:'sgen',x:10,y:13,style:'fill:'+o.col},g,o.tag||'');
   S('text',{class:'sname',x:10,y:29},g,clip(nm(p),15));

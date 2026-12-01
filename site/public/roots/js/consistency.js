@@ -49,6 +49,7 @@ export function buildConsistency(env) {
     }
   }
 
+  const parentOf = f => f.sex === 'm' || f.sex === 'f' ? 'father' : 'parent';     // the person in a father place: "parent" where their sex is not recorded
   const rows = new Map();                                                  // id -> {p, reasons: [{code, text}]}
   const why = (p, code, text) => { if (!keep(p)) return; let r = rows.get(p.id); if (!r) rows.set(p.id, r = { p, reasons: [] }); if (!r.reasons.some(x => x.text === text)) r.reasons.push({ code, text }); };
   const recB = p => (p.by !== null && !est.has(p.id) ? p.by : null), recD = p => (p.dy !== null && p.dy !== undefined && !dest.has(p.id) ? p.dy : null);
@@ -77,7 +78,7 @@ export function buildConsistency(env) {
     /* a wife written under her husband's surname while her father has another: her married name, not her birth name */
     const w = m.wife, h = m.husb;
     if (w && h && w.sur && h.sur && sameName(w.sur, h.sur) && w.father && P.get(w.father) && P.get(w.father).sur && !sameName(P.get(w.father).sur, w.sur))
-      why(w, 'maiden', 'Recorded as ' + w.sur + ', her husband’s surname, but her father is ' + P.get(w.father).sur + ': a married name entered as a birth name?');
+      why(w, 'maiden', 'Recorded as ' + w.sur + ', ' + (w.sex === 'f' ? 'her' : 'their') + ' ' + (h.sex === 'm' ? 'husband' : 'spouse') + '’s surname, but ' + (w.sex === 'f' ? 'her' : 'their') + ' ' + parentOf(P.get(w.father)) + ' is ' + P.get(w.father).sur + ': a married name entered as a birth name?');
   }
 
   /* ---- Atlas: period-wrong place, journeys, surname breaks ---- */
@@ -102,8 +103,8 @@ export function buildConsistency(env) {
       if (dt <= 1 && d > fast * (dt + 1)) why(p, 'journey', evName(a.tag) + ' in ' + a.y + ' at ' + a.t.name + ' and ' + evName(b.tag) + ' in ' + b.y + ' at ' + b.t.name + ' are ' + d.toLocaleString('en') + ' km apart');
     }
     for (const pid of [p.father]) {
-      const f = pid && P.get(pid); if (!f || !f.sur || !p.sur || p.sex === 'f') continue;
-      if (!sameName(f.sur, p.sur)) why(p, 'surname', 'Surname ' + p.sur + ' differs from their father’s (' + f.sur + ')' + (lev(sfold(p.sur), sfold(f.sur)) <= 2 ? ': a close spelling, not yet in the Atlas surname catalogue. If it is the same name, it is a variant to record there, not an error here' : ': the Atlas surname catalogue does not list them as one name'));
+      const f = pid && P.get(pid); if (!f || !f.sur || !p.sur || p.sex === 'f' || (p.sex !== 'm' && p.spouse.length)) continue;     // a married surname may differ: a woman's, or anyone's of unrecorded sex who has a spouse
+      if (!sameName(f.sur, p.sur)) why(p, 'surname', 'Surname ' + p.sur + ' differs from their ' + parentOf(f) + '’s (' + f.sur + ')' + (lev(sfold(p.sur), sfold(f.sur)) <= 2 ? ': a close spelling, not yet in the Atlas surname catalogue. If it is the same name, it is a variant to record there, not an error here' : ': the Atlas surname catalogue does not list them as one name'));
     }
   }
 

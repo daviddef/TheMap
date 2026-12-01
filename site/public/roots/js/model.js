@@ -47,6 +47,12 @@ function nameOf(n) {
   return [clean(given), clean(sur)];
 }
 
+/* 'm' or 'f' only where the file says so; no SEX line, "U", "X" or anything else is 'u'. Nothing guesses it, from a name or from a husband or wife slot. */
+function sexOf(n) {
+  const s = n && n.val ? n.val.trim().charAt(0).toLowerCase() : '';
+  return s === 'm' || s === 'f' ? s : 'u';
+}
+
 /* an event's year and place, each from the first of `tags` that has one (so a christening fills in a birth with no date). The first tag is the event itself: a year from
    any other tag, or from a date that is not exact, comes back with circa set */
 function evOf(node, tags) {
@@ -74,6 +80,7 @@ export function readPeople(parsed) {
     if (r.tag !== 'INDI' || !r.xref) continue;
     const [given, sur] = nameOf(get(r, 'NAME'));
     const b = evOf(r, ['BIRT', 'CHR', 'BAPM']), d = evOf(r, ['DEAT', 'BURI', 'CREM']);
+    const bpc = b.place !== null && evOf(r, ['BIRT']).place === null;      // the only place is where they were christened or baptised, which is not a birthplace
     const diedAt = evOf(r, ['DEAT']).place;                       // a burial or cremation place is not a place of death
     const resi = [];
     for (const e of all(r, 'RESI')) { const dd = get(e, 'DATE'), pp = get(e, 'PLAC'), y = dd && yearOf(dd.val); if (pp && pp.val.trim()) resi.push([y ? y.y : null, pp.val.trim(), y && !exactDate(dd.val) ? 1 : 0]); }
@@ -90,7 +97,7 @@ export function readPeople(parsed) {
       }
     }
     const id = r.xref.replace(/@/g, '');
-    P.set(id, { id, sex: sx && sx.val ? sx.val[0].toLowerCase() : 'm', given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, dy: d.year, dya: d.circa, dpRaw: diedAt,
+    P.set(id, { id, sex: sexOf(sx), given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, chr: bpc, dy: d.year, dya: d.circa, dpRaw: diedAt,
       resi, occ: occ ? occ.val : null, srcs: srcs.slice(0, 6), deathKnown: !!(get(r, 'DEAT') || get(r, 'BURI') || get(r, 'CREM')), father: null, mother: null, spouse: [], kids: [], gone: 0 });
   }
   for (const f of fams) {
@@ -151,8 +158,8 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
      canvas, which needs no place, can search and draw them too; the viewer here only reads id, name, why, place and b, so the extra fields change nothing for it. A living
      person who is hidden carries nothing but "Living person". */
   const bye = p => est.has(p.id) || !!p.bya, dya = p => !!p.dya && !dest.has(p.id), words = p => (!p.liv && !saysNothing(p.dpRaw) ? p.dpRaw : null);
-  const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra,
-    ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex === 'f' || p.sex === 'm' ? p.sex : 'u', by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
+  const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra, ...(p.chr && extra.place && !hide(p) ? { bpc: true } : {}),
+    ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex, by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
       spouse: p.spouse.slice(), kids: p.kids.slice(), bye: bye(p), dye: dest.has(p.id), ...(dya(p) ? { dya: true } : {}), ...(words(p) ? { dpt: words(p) } : {}) }) });
   const ok = raw => (raw ? placeFor(raw) : null);
   for (const p of P.values()) {
@@ -160,14 +167,15 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
     if (p.by === null) { undrawn.push(und(p, 'year', p.bpRaw && !hide(p) ? { place: p.bpRaw } : {})); continue; }
     keep.set(p.id, p);
   }
-  for (const p of keep.values()) { const r = ok(p.bpRaw); p.bp = r ? r.name : null; p.bpe = false; }
+  /* bpe: this is not a recorded birthplace; bpc: ...because it is the place of a christening or baptism (otherwise it is a relative's) */
+  for (const p of keep.values()) { const r = ok(p.bpRaw); p.bp = r ? r.name : null; p.bpc = !!(p.bp && p.chr); p.bpe = p.bpc; }
   let borrowed = 0;
   for (let round = 0; round < 3; round++) {
     for (const p of keep.values()) {
       if (p.bp) continue;
       for (const rid of [p.father, p.mother, ...p.spouse, ...p.kids]) {
         const q = rid && keep.get(rid);
-        if (q && q.bp && !q.bpe) { p.bp = q.bp; p.bpe = true; borrowed++; break; }     // only a place the file itself states is borrowed, never a borrowed one
+        if (q && q.bp && (!q.bpe || q.bpc)) { p.bp = q.bp; p.bpe = true; borrowed++; break; }     // only a place the file itself states is borrowed, never a borrowed one
       }
     }
   }
@@ -236,10 +244,10 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
   const people = [];
   for (const [i, p] of keep) {
     const li = order.indexOf(sk(p.sur));
-    people.push({ id: i, sex: p.sex === 'f' ? 'f' : 'm', given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
+    people.push({ id: i, sex: p.sex, given: hide(p) ? '' : p.given, sur: p.sur, line: li < 0 ? maxLines - 1 : li,
       by: hide(p) ? Math.floor(p.by / 10) * 10 : p.by, hid: hide(p) ? 1 : 0, sk: sk(p.sur) || null, bp: p.bp, bpr: hide(p) ? null : p.bpRaw || null, dpr: hide(p) ? null : p.dpRaw || null, dy: hide(p) ? null : p.dy, dp: hide(p) ? null : p.dp, my: p.my, mye: p.mye,
       occ: hide(p) ? null : p.occ, father: p.father, mother: p.mother, spouse: p.spouseK, kids: p.kidsK, gi: p.gi, cg: p.cg, up: p.up, srcs: hide(p) ? [] : p.srcs,
-      bye: bye(p) || hide(p), dye: dest.has(p.id), bpe: p.bpe, ...(p.dpu ? { dpu: true } : {}), ...(p.dpt && !hide(p) ? { dpt: p.dpt } : {}), ...(dya(p) && !hide(p) ? { dya: true } : {}), slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });
+      bye: bye(p) || hide(p), dye: dest.has(p.id), bpe: p.bpe, ...(p.bpc && !hide(p) ? { bpc: true } : {}), ...(p.dpu ? { dpu: true } : {}), ...(p.dpt && !hide(p) ? { dpt: p.dpt } : {}), ...(dya(p) && !hide(p) ? { dya: true } : {}), slug: hide(p) ? null : slugify(p.given + ' ' + p.sur), ...(p.route && !hide(p) ? { route: p.route } : {}) });
   }
   const tree = { meta: { title: 'Roots & Routes', sub: 'Your tree, drawn in this browser. Click anyone and every view follows.', living, generated: new Date().toISOString().slice(0, 10), source: 'your GEDCOM' },
     lines, focus, people, undrawn };

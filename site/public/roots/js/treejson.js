@@ -74,7 +74,7 @@ export function readTreeJson(text) {
     const p = {
       id, sex: r.sex === 'm' || r.sex === 'f' ? r.sex : 'u', given: str(r.given, 120), sur: str(r.sur, 120),
       by, dy, bye: bool(r.bye), dye: bool(r.dye), bd: day(r.bd), dd: day(r.dd), bp: str(r.bp, 200) || null, dp,
-      ...(r.dpu === true ? { dpu: true } : {}), ...(dpt ? { dpt } : {}), ...(bool(r.dya) && dy != null && !bool(r.dye) ? { dya: true } : {}), ...(bool(r.bpe) ? { bpe: true } : {}),
+      ...(r.dpu === true ? { dpu: true } : {}), ...(dpt ? { dpt } : {}), ...(bool(r.dya) && dy != null && !bool(r.dye) ? { dya: true } : {}), ...(bool(r.bpe) ? { bpe: true } : {}), ...(bool(r.bpe) && bool(r.bpc) ? { bpc: true } : {}),
       father: idOf(r.father) || null, mother: idOf(r.mother) || null,
       spouse: Array.isArray(r.spouse) ? [...new Set(r.spouse.map(idOf).filter(Boolean))].slice(0, 40) : [],
       kids: Array.isArray(r.kids) ? [...new Set(r.kids.map(idOf).filter(Boolean))].slice(0, 80) : [],

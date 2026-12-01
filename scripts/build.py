@@ -108,16 +108,20 @@ def marked_waypoints(path="record-atlas-research-import.json"):
 
 
 def cap_volumes(vols, cap, marked):
-    """(the oldest `cap` books for the place file, and the link of each later book a family session has marked).
+    """(the books for the place file, and the link of each book left out that a family session has marked).
 
-    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file. The file carries the oldest
-    books only, so a marked book past the cap would fall back to the town page; its waypoint and address (never the whole row) travel too."""
+    The file carries the oldest `cap` books, and every later one from the browser walk (a row with a film number). Those are few, and cut
+    they were on no page of the atlas at all: Zadar's 1871 church census, 26 of Pag's books. The harvest's millions of rows stay capped.
+
+    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file, so a marked book left out
+    would fall back to the town page; its waypoint and address (never the whole row) travel too."""
     if len(vols) <= cap:
         return vols, []
     ordered = sorted(vols, key=lambda r: (r.get("from") or 9999))
-    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in ordered[cap:]
-            if r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
-    return ordered[:cap], more
+    later = ordered[cap:]
+    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in later
+            if not r.get("film") and r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
+    return ordered[:cap] + [r for r in later if r.get("film")], more
 
 
 def fold(s):

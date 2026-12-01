@@ -193,7 +193,7 @@ test("the three filters are one control, and none of them shoves the map", async
      it, and nothing structural noticed, because the popover was positioned,
      sized and on screen in every sense except the one that matters. */
   const vh = page.viewportSize().height;
-  const fit = await page.locator("#ra-layersw .ra-drop-in").boundingBox();
+  const fit = await page.locator("#ra-layersw > .ra-drop-in").boundingBox();
   expect(fit.y + fit.height, "the filter popover runs below the fold")
     .toBeLessThanOrEqual(vh + 1);
   /* And a click anywhere else closes it. */
@@ -213,7 +213,7 @@ test("a dropdown opens ON TOP of the map, not behind it", async ({ page }) => {
      only test that catches it is asking what is actually painted. */
   await page.locator("#ra-layersw summary").click();
   await page.waitForTimeout(400);
-  const b = await page.locator("#ra-layersw .ra-drop-in").boundingBox();
+  const b = await page.locator("#ra-layersw > .ra-drop-in").boundingBox();
   const map = await page.locator("#ra-map").boundingBox();
   expect(b.y + b.height, "the popover should overlap the map, or this proves nothing")
     .toBeGreaterThan(map.y);
@@ -242,7 +242,9 @@ test("a dropdown stays on screen at every width the bar wraps at", async ({ page
     for (const id of ["ra-layersw"]) {
       await page.locator(`#${id} summary`).click();
       await page.waitForTimeout(220);
-      const b = await page.locator(`#${id} .ra-drop-in`).boundingBox();
+      /* The popover itself, as a direct child: on a phone (560px and under) the saved views move inside Filters and bring
+         a .ra-drop-in of their own, so a descendant match finds two. */
+      const b = await page.locator(`#${id} > .ra-drop-in`).boundingBox();
       expect(b.x, `${id} at ${width}px runs off the left`).toBeGreaterThanOrEqual(-1);
       expect(b.x + b.width, `${id} at ${width}px runs off the right`)
         .toBeLessThanOrEqual(width + 1);

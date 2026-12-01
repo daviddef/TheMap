@@ -50,9 +50,11 @@ import { u } from "../lib/url.js";
   .vm-pill-part { --walked: #7E5A20; }
   .vm-pill-on { --walked: #176B3A; }
   @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .vm-pill { --walked: #AC9C7D; }
     :root:not([data-theme="light"]) .vm-pill-on { --walked: #4FB477; }
     :root:not([data-theme="light"]) .vm-pill-part { --walked: #D9A441; }
   }
+  :root[data-theme="dark"] .vm-pill { --walked: #AC9C7D; }
   :root[data-theme="dark"] .vm-pill-on { --walked: #4FB477; }
   :root[data-theme="dark"] .vm-pill-part { --walked: #D9A441; }
 
@@ -113,7 +115,7 @@ import { u } from "../lib/url.js";
      pill is the state. */
   /* STARTED IS A RING, FINISHED IS A DISC — so the two are told apart by fill
      as well as by hue, which is the part a colour-blind reader relies on. */
-  .vm-pill-part { background: none; color: #7E5A20; border-color: #7E5A20; }
+  .vm-pill-part { background: none; color: var(--walked); border-color: var(--walked); }
   .vm-detail { flex-basis: 100%; font-family: var(--sans); font-size: 12px;
     color: var(--ink-2); }
   .vm-detail b { font-family: var(--mono); }

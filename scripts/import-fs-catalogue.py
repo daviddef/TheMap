@@ -111,6 +111,10 @@ def main():
     districts = dn.Districts(doc["places"])
     refused = []  # a bare name found only far from the district in the bracket
     pins, drawn = fs_book_places.load(), {p["id"] for p in doc["places"]}
+    # PARISHES WHOSE ROW IS SAID OUTRIGHT, by FamilySearch's parish number (data/parish-places.json). A town's
+    # parish filed «Zagreb» matches the county's marker of that name as readily as the town's own row.
+    homes = json.load(open("data/parish-places.json", encoding="utf-8"))["parishes"]
+    byid = {p["id"]: p for p in hr}
     out, matched, unmatched, vols = {}, 0, [], 0
     loose = []  # bracket stripped, bare name taken: a place of that NAME, not necessarily THE place
     for layer, parish, way in parishes:
@@ -120,8 +124,9 @@ def main():
         # «Albanasi (Zadar)» — the bracket disambiguates, and the shelf knows
         # the bare name. Try both, widest first.
         bare = re.sub(r"\s*\([^)]*\)\s*$", "", parish).strip()
-        hit = None
-        for cand in (parish, bare):
+        number = way.partition(":")[2].split(",")[1:2]
+        hit = byid.get(homes.get(number[0], {}).get("place")) if number else None
+        for cand in () if hit else (parish, bare):
             for p in by_fold.get(fold(cand), []):
                 # The bare name is any place so called. Where the district is a
                 # place, one far from it is a namesake, not this parish.

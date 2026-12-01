@@ -97,7 +97,7 @@ export function readPeople(parsed) {
       }
     }
     const id = r.xref.replace(/@/g, '');
-    P.set(id, { id, sex: sexOf(sx), given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, bpc, dy: d.year, dya: d.circa, dpRaw: diedAt,
+    P.set(id, { id, sex: sexOf(sx), given, sur, by: b.year, byApprox: b.approx, bya: b.circa, bpRaw: b.place, chr: bpc, dy: d.year, dya: d.circa, dpRaw: diedAt,
       resi, occ: occ ? occ.val : null, srcs: srcs.slice(0, 6), deathKnown: !!(get(r, 'DEAT') || get(r, 'BURI') || get(r, 'CREM')), father: null, mother: null, spouse: [], kids: [], gone: 0 });
   }
   for (const f of fams) {
@@ -158,7 +158,7 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
      canvas, which needs no place, can search and draw them too; the viewer here only reads id, name, why, place and b, so the extra fields change nothing for it. A living
      person who is hidden carries nothing but "Living person". */
   const bye = p => est.has(p.id) || !!p.bya, dya = p => !!p.dya && !dest.has(p.id), words = p => (!p.liv && !saysNothing(p.dpRaw) ? p.dpRaw : null);
-  const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra,
+  const und = (p, why, extra) => ({ id: p.id, name: hide(p) ? 'Living person' : clean(p.given + ' ' + p.sur), why, ...extra, ...(p.chr && extra.place && !hide(p) ? { bpc: true } : {}),
     ...(hide(p) ? {} : { given: p.given, sur: p.sur, sex: p.sex, by: p.by, dy: p.dy, occ: p.occ || null, father: p.father || null, mother: p.mother || null,
       spouse: p.spouse.slice(), kids: p.kids.slice(), bye: bye(p), dye: dest.has(p.id), ...(dya(p) ? { dya: true } : {}), ...(words(p) ? { dpt: words(p) } : {}) }) });
   const ok = raw => (raw ? placeFor(raw) : null);
@@ -168,7 +168,7 @@ export function buildTree(P, placeFor, est, dest, opts = {}) {
     keep.set(p.id, p);
   }
   /* bpe: this is not a recorded birthplace; bpc: ...because it is the place of a christening or baptism (otherwise it is a relative's) */
-  for (const p of keep.values()) { const r = ok(p.bpRaw); p.bp = r ? r.name : null; p.bpc = !!(p.bp && p.bpc); p.bpe = p.bpc; }
+  for (const p of keep.values()) { const r = ok(p.bpRaw); p.bp = r ? r.name : null; p.bpc = !!(p.bp && p.chr); p.bpe = p.bpc; }
   let borrowed = 0;
   for (let round = 0; round < 3; round++) {
     for (const p of keep.values()) {

@@ -2992,7 +2992,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
        draw as cards here (fl bit 64 says so). Only people the page handed over with their details (not a hidden living person, who carries nothing). */
     const und = ((tree && tree.undrawn) || []).filter(u => u && (u.given !== undefined || u.sur !== undefined)).map(u => ({
       id: u.id, sex: u.sex || 'u', given: u.given || '', sur: u.sur || '', by: u.by == null ? null : u.by, bp: u.place || null, dy: u.dy == null ? null : u.dy, dp: null, dpt: u.dpt || null, dya: !!u.dya,
-      father: u.father, mother: u.mother, spouse: u.spouse || [], kids: u.kids || [], occ: u.occ || null, bye: !!u.bye, dye: !!u.dye, bpe: false, unplaced: 1, hid: 0, living: u.living === true, placeholder: u.placeholder === true })).filter(u => !arch || u.living === true || !((u.dy == null || u.dye) && (u.by || 0) > 1920));   /* an `undrawn` row may carry `living: true` too: name and family only, like a living row in people */
+      father: u.father, mother: u.mother, spouse: u.spouse || [], kids: u.kids || [], occ: u.occ || null, bye: !!u.bye, dye: !!u.dye, bpe: !!u.bpc, bpc: !!u.bpc, unplaced: 1, hid: 0, living: u.living === true, placeholder: u.placeholder === true })).filter(u => !arch || u.living === true || !((u.dy == null || u.dye) && (u.by || 0) > 1920));   /* an `undrawn` row may carry `living: true` too: name and family only, like a living row in people */
     const src = drawn.concat(und);
     /* a drawn person's own father, mother and spouse fields stop at the people the page could draw: put back the ones that point to a person only this canvas draws */
     const extraF = new Map(), extraM = new Map(), extraS = new Map();
@@ -8110,7 +8110,7 @@ function trailKindIcon(c, pl) {
 function trailCardHtml(c, cls, side) {
   const q = !!c.living || !!c.ghost, t = trailTitle(c);
   const pl = !q && c.place ? TC.placeAt(M, M.P[c.i], c.place, c.year) : null, fl = pl ? flagHTML(pl, c.year, flagTip(pl, c.year, c.chr ? 'Christened at' : 'Born at')) : '';
-  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? '<sup title="${c.chr ? 'where they were christened; birthplace not recorded' : 'the place is an estimate'}" aria-hidden="true">*</sup>' : ''}</span>` : '<span class="trp mute">place not recorded</span>';
+  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? `<sup title="${c.chr ? 'where they were christened; birthplace not recorded' : 'the place is an estimate'}" aria-hidden="true">*</sup>` : ''}</span>` : '<span class="trp mute">place not recorded</span>';
   const yr = q ? '' : c.year != null ? (c.est ? '~' : '') + c.year : '';
   return `<li${c.moved ? ' class="mv"' : ''}><button type="button" class="trc${cls}${c.est || c.pest ? ' est' : ''}${c.gen === 0 ? ' foc' : ''}" data-tk="${esc(c.key)}" title="${esc(t)}" aria-label="${esc(t)}"${c.gen === 0 ? ' aria-current="true"' : ''}>`
     + `<span class="trtop">${q || !c.place ? icon('town', 'trhi') : trailKindIcon(c, pl)}<span class="trg">${TCV.genTag(c.gen)}</span>${fl ? `<span class="trfl">${fl}</span>` : ''}</span>${place}${yr ? `<span class="try">${yr}</span>` : '<span class="try mute">&nbsp;</span>'}`

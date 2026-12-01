@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,6 +38,12 @@ test("the reader: a christening or baptism place is flagged, a birth place is no
   assert.deepEqual(flags("LOST"), ["Pula", true, false]);    // their own christening place is not on the map: what is drawn is a relative's
 });
 
+test("a person who is not drawn keeps the mark on a christening place", () => {
+  const { people: P } = readPeople(parseGedcom(new TextEncoder().encode(["0 HEAD", "1 CHAR UTF-8", ...indi("U", "1 CHR", "2 DATE 1850", "2 PLAC Nowhere", "1 DEAT", "2 DATE 1912"), "0 TRLR"].join("\n") + "\n")));
+  const { est, dest } = prepare(P), { tree } = buildTree(P, () => null, est, dest, { living: "show" });
+  assert.deepEqual([tree.undrawn[0].place, tree.undrawn[0].bpc], ["Nowhere", true]);
+});
+
 const person = (o) => ({ by: 1850, dy: 1912, dye: false, dya: false, dk: null, ...o });
 
 test("a stay's end year is printed only where the file records it", () => {
@@ -57,4 +64,13 @@ test("both viewers and the publishing page word a christening place as one", () 
   assert.match(views, /Christened or baptised · birthplace not recorded/);
   assert.match(lines, /christened here, birthplace not recorded/);
   assert.match(read("../src/pages/tree-canvas/publish.astro"), /<code>bpc<\/code>/);
+});
+
+/* the view code inside the two templates runs in a browser only, so a broken quote would pass every other test: parse each script */
+test("every script in the tree view templates parses", () => {
+  for (const f of ["tree-views.template.html", "tree-canvas.template.html"]) {
+    const scripts = [...read("../../scripts/roots/" + f).matchAll(/<script(?![^>]*(?:application|module|src=))[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(x => x.trim());
+    assert.ok(scripts.length, f);
+    scripts.forEach((x, i) => assert.doesNotThrow(() => new vm.Script(x), f + " script " + (i + 1)));
+  }
 });

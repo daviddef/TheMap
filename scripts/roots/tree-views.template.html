@@ -989,7 +989,7 @@ function routeBlock(p){
   const n=p.route.length;
   let h='<h3 class="at">The whole route · order as recorded</h3><ol class="rte">';
   p.route.forEach((s,i)=>{const pl=PL[s[0]];
-    const how=i===0?'born '+byt(p):i===n-1&&p.dp?(p.dye?'died, year not recorded':'died '+dyt(p))+(s[1]?', arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:'date not recorded');
+    const how=i===0?(p.bpc?'christened or baptised here · born ':'born ')+byt(p):i===n-1&&p.dp?(p.dye?'died, year not recorded':'died '+dyt(p))+(s[1]?', arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:' · arrival not dated'):(s[1]?'arrived '+(s[3]?'by ':s[2]?'about ':'')+s[1]:'date not recorded');
     const tn=nameAt(pl,i===0?p.by:s[1]);
     h+='<li>'+placeA(s[0])+' <small>'+esc(pl.cn)+' · '+how+(tn&&tn!==pl.n?' · then called <em>'+esc(tn)+'</em>':'')+'</small></li>'});
   return h+'</ol><p class="note rtn">Dashed on the Movements map unless a year is recorded. Between undated stops this person is not placed on a map for a given year.</p>';
@@ -1235,7 +1235,7 @@ function renderHG(){
   function card(p,n,o){
     o=o||{};
     const g=S('g',{class:'card'+(o.focus?' focus':'')+(o.dash?' dash':'')+(simple?' simple':''),transform:'translate('+n.x+','+n.y+')',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)+', '+yrs(p)},gC);
-    S('title',{},g,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+    S('title',{},g,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
     S('rect',{class:'cbody',width:CW,height:CH,rx:mini?4:simple?9:5},g);
     S('rect',mini?{width:CW,height:5,rx:2,fill:colorOf(p)}:simple?{x:14,y:CH-5,width:CW-28,height:3,rx:1.5,fill:colorOf(p)}:{width:5,height:CH,rx:2,fill:colorOf(p)},g);
     if(mini){
@@ -1329,7 +1329,7 @@ function renderFan(){
       if(!p){S('path',{d,class:'gap'},svg);continue}
       counts[p.fi]++;
       const gp=S('g',{class:'sec',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)+', '+yrs(p)},svg);
-      S('title',{},gp,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+      S('title',{},gp,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
       S('path',{d,fill:colorOf(p)},gp);
       const am=a1-span/2,rm=(r1+r2)/2,T=pt(rm,am);
       if(g===1){
@@ -2091,7 +2091,7 @@ function renderUndrawn(){
   /* A ROW IS A BUTTON THAT OPENS THE PERSON'S PANEL. It used to be a link to the archive's own page for the person, which exists only on a page that was given a host and only
      for people who have a page, so on most pages a click did nothing. The panel shows what the file holds, why they are not drawn, who they are related to, and every link
      the page can honestly build: the MyHeritage profile and tree (when the page around this one was given a MyHeritage link) and the Atlas's records for the place and year. */
-  const row=u=>'<button class="plink" data-und="'+esc(u.id)+'"><i style="background:var(--hair)"></i><span>'+esc(u.name)+'</span><small>'+esc((u.b?'b. '+(u.bye?'c.':'')+u.b+' · ':'')+(u.place||u.why))+'</small></button>';
+  const row=u=>'<button class="plink" data-und="'+esc(u.id)+'"><i style="background:var(--hair)"></i><span>'+esc(u.name)+'</span><small>'+esc((u.b?'b. '+(u.bye?'c.':'')+u.b+' · ':'')+(u.bpc&&u.place?'christened at ':'')+(u.place||u.why))+'</small></button>';
   const n=st.undN||400;
   $('#orlist').innerHTML='<h3>Not drawn yet ('+U.length+')</h3><div class="orgrid">'+U.slice(0,n).map(row).join('')+'</div>'+(U.length>n?'<p class="amsub">Showing '+n+' of '+U.length+'. <button class="btn" data-undmore="1">Show 400 more</button></p>':'');
 }
@@ -2203,7 +2203,7 @@ function defaultKin(a){
 }
 function kcard(parent,p,x,y,o){
   const W=156,H=58,g=S('g',{class:'kc',transform:'translate('+x+','+y+')',tabindex:0,role:'button','data-id':p.id,'aria-label':nm(p)},parent);
-  S('title',{},g,nm(p)+' · '+yrs(p)+' · born '+p.bp);
+  S('title',{},g,nm(p)+' · '+yrs(p)+(p.bpc?' · christened at ':' · born ')+p.bp);
   S('rect',{class:'kcbody',width:W,height:H,rx:8,style:'stroke:'+o.col+';stroke-width:'+(o.thick?2.6:1.5)},g);
   S('text',{class:'sgen',x:10,y:13,style:'fill:'+o.col},g,o.tag||'');
   S('text',{class:'sname',x:10,y:29},g,clip(nm(p),15));

@@ -58,6 +58,21 @@ test("a stay's end year is printed only where the file records it", () => {
   assert.match(read("../public/tree-canvas/compass-view.js"), /M\.stayWhen\(p, s, last\)/);
 });
 
+test("the Compass says born only at a recorded birthplace: a christening place says christened, a borrowed one says neither", () => {
+  const place = n => ({ name: n, lat: 45, lon: 14 + n.length / 10 });
+  const row = (id, extra) => ({ id, given: id, sur: "Kestrel", by: 1850, dy: 1912, ...extra });
+  const ix = M.buildIndex([{ key: "file", name: "Invented", tree: { places: ["Senj", "Pula"].map(place), people: [
+    row("born", { bp: "Senj" }), row("chr", { bp: "Senj", bpe: true, bpc: true }), row("borrowed", { bp: "Senj", bpe: true })] }, atlas: { places: ["Senj", "Pula"].map(n => ({ n, ...place(n) })) } }], { now: 2026 });
+  const [born, chr, borrowed] = ix.persons, note = p => M.stayNote(p, p.stays[0], 0, false);
+  assert.deepEqual([note(born), note(chr), note(borrowed)], ["born", "christened", ""]);
+  assert.deepEqual([born, chr, borrowed].map(p => M.bornHere(p, p.stays[0].k)), [true, false, false]);
+  assert.match(read("../public/tree-canvas/compass-view.js"), /M\.stayNote\(p, s, i, last\)/);
+});
+
+test("a Not drawn yet panel builds a records link only for a place the map holds", () => {
+  assert.match(read("../../scripts/roots/tree-views.template.html"), /u\.place&&PL\[u\.place\]&&by!=null\)\{const lk=recLink/);
+});
+
 test("both viewers and the publishing page word a christening place as one", () => {
   const views = read("../../scripts/roots/tree-views.template.html"), lines = read("../../scripts/roots/painted-lines.ext.html");
   assert.match(views, /bpc:!!r\.bpc/);

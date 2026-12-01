@@ -6,7 +6,7 @@ API (data/fs-volumes-world.json.gz) calls the same book
 
 Matching on the whole id never matched, and matching on title and years missed
 every book whose two rows computed different years: the browser walk's parser
-does not know the word «Baptisms», so «Births 1800-1817 Baptisms 1773-1825»
+did not then read the word «Baptisms», so «Births 1800-1817 Baptisms 1773-1825»
 came out as 1800-1817 from one walk and 1773-1825 from the other, and Pula
 listed the book twice.
 

@@ -30,7 +30,7 @@ test("the home with no year of its own is dated by the birth, the wedding and th
 
 test("a decade said of a birth or a wedding is kept as told, never read as the year someone left", { skip: !BUILT && "needs the built public/ data" }, async () => {
   const { read } = await import("./plan/harness.mjs");
-  for (const [text, label] of [["My grandfather Ivan Horvat was born in the 1890s. He lived in Senj.", "Born in the 1890s"], ["My grandfather Ivan Horvat lived in Senj. He married in the late 1920s.", "Married in the late 1920s"]]) {
+  for (const [text, label] of [["My grandfather Mirko Horvat was born in the 1890s. He lived in Senj.", "Born in the 1890s"], ["My grandfather Mirko Horvat lived in Senj. He married in the late 1920s.", "Married in the late 1920s"]]) {
     const { g } = await read(text);
     assert.equal(g.facts.left, null, text);
     assert.deepEqual(g.facts.dated.map((d) => d.label), [label]);

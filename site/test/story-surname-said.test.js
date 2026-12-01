@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 const { parse } = await import("./stress/ctx.mjs");
 
 test("«the surname was Kosina» is read as the surname, with or without a capital", () => {
-  for (const t of ["my fathers name was ivan. The surname was Kosina.", "My grandfather Ivan came from Senj. The surname was kosina.", "Ivan, family name: Kosina."]) {
+  for (const t of ["my fathers name was mirko. The surname was Kosina.", "My grandfather Mirko came from Senj. The surname was kosina.", "Mirko, family name: Kosina."]) {
     const p = parse(t); assert.match(p.surname, /^Kosina$/, t); assert.match(p.name, /Kosina/, t);
   }
 });
 
 test("a sentence about a surname that is not a name is left alone", () => {
-  for (const t of ["Ivan came from Senj. His surname was changed in 1921.", "Ivan came from Senj. The surname is common there."]) assert.equal(parse(t).surname, "", t);
+  for (const t of ["Mirko came from Senj. His surname was changed in 1921.", "Mirko came from Senj. The surname is common there."]) assert.equal(parse(t).surname, "", t);
 });

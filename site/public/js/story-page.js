@@ -17,7 +17,7 @@
   var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var text = $("sp-text"), chips = $("sp-chips"), status = $("sp-status"), shots = $("sp-shots"), drop = $("sp-drop");
   var files = [], ov = Object.create(null), lastSig = "", parsed = null, token = 0, shown = Object.create(null), last = null, stopItems = [], lastPlan = null;
-  var HINT = "My great-grandfather Ivan Kosina came from Gallignana to Hamilton around 1905. All I have is this photo.";
+  var HINT = "My great-grandfather Mirko Kosina came from Gallignana to Hamilton around 1905. All I have is this photo.";
   var LEDE0 = ($("sp-lede") && $("sp-lede").textContent) || "";
   var DRAFT = "ra-story-page-draft", HAND = "ra-story-handoff";
 
@@ -178,7 +178,7 @@
        They sit inside the story box, under the words: a pill for each clue still open. Tap one and a single answer line opens right there, with the question; answer it and
        the words go into the story as a sentence, the pill is ticked off, and the next clue's pill is waiting. */
     var STICKER = { from: "\ud83c\udfe1", village: "\ud83c\udfe1", name: "\ud83d\udd0e", given: "\ud83d\udcac", surname: "\ud83c\udff7\ufe0f", to: "\ud83e\udded", when: "\u23f3", rel: "\ud83d\udc6a", holds: "\ud83d\udcf7", maiden: "\ud83c\udf38", faith: "\u26ea", family: "\ud83d\udc8d", ship: "\ud83d\udea2", end: "\ud83d\udd6f\ufe0f" };
-    /* THE STORY, READ BACK WITH ITS NAMES AND PLACES AS PILLS. David: «"my fathers name was ivan", can we flash/pill "ivan" and on tap show some things to ask? e.g. add his
+    /* THE STORY, READ BACK WITH ITS NAMES AND PLACES AS PILLS. David: «"my fathers name was mirko", can we flash/pill "mirko" and on tap show some things to ask? e.g. add his
        year of birth, death, etc.» The words are the ones typed; a recognised person or place is a bold pill. Tap it and what can be added about it opens underneath; answer, and
        the sentence goes into the story, in that person's name. */
     var raw = text.value, toks = G.tokens ? G.tokens(raw, p) : [], keyOf = function (k) { return k.kind + ":" + k.name.toLowerCase(); };
@@ -224,7 +224,7 @@
         box.append(panel);
       }
     }
-    /* with a name or a place in the story the pills in the words are the whole experience: no second row of clues, no count (David: «stick to the pill ... tap ivan, show religion») */
+    /* with a name or a place in the story the pills in the words are the whole experience: no second row of clues, no count (David: «stick to the pill ... tap mirko, show religion») */
     if (toks.length) return;
     var head = el("div", null, "sp-gaps-top");
     head.append(el("span", list.length ? (toks.length ? "Also missing" : "Add a clue") : "Every clue found", "sp-gaps-h"));
@@ -720,8 +720,8 @@
     var raw = text.value, t = readingText(raw), rw = null; checkLang(raw);
     $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim();
     if (t.trim().length > 12) say("Reading your story…");
-    /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to ivan and hedviga» is two parents and not a journey to a
-       village called Ivan. The page shows how it read the words. */
+    /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to mirko and milica» is two parents and not a journey to a
+       village called Mirko. The page shows how it read the words. */
     return LD.load().then(function (d0) {
       var K = window.raStoryKin; if (K) { rw = K.rewrite(t, function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); }, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw.changed) t = rw.text; }
       readingNow = t; drawRead(rw, raw);

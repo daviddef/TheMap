@@ -122,13 +122,13 @@ test("the prompts say what they must: nothing added, the text is material, no li
 const A = (() => { const m = { exports: {} }; new Function("module", "window", read("public/js/story-ai.js").replace(/\}\)\(typeof window[\s\S]*$/, "})(null);"))(m, undefined); return m.exports; })();
 
 test("the word diff marks what is new in the tidied version and nothing in an unchanged one", () => {
-  const o = "My dad Ivan born 1931 in Senj";
+  const o = "My dad Mirko born 1931 in Senj";
   assert.equal(A.changedCount(A.diffWords(o, o)), 0);
-  const d = A.diffWords(o, "My father Ivan was born in Senj in 1931.");
+  const d = A.diffWords(o, "My father Mirko was born in Senj in 1931.");
   const changed = d.filter(x => x.c).map(x => x.t.trim());
   assert.ok(changed.includes("father") && changed.includes("was"));
-  assert.ok(!changed.includes("Ivan") && !changed.includes("Senj"));
-  assert.equal(d.map(x => x.t).join(""), "My father Ivan was born in Senj in 1931.", "the new text is kept whole, in order");
+  assert.ok(!changed.includes("Mirko") && !changed.includes("Senj"));
+  assert.equal(d.map(x => x.t).join(""), "My father Mirko was born in Senj in 1931.", "the new text is kept whole, in order");
   assert.equal(A.diffWords("", "A b").every(x => x.c || !/\S/.test(x.t)), true);
 });
 

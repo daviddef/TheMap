@@ -45,13 +45,13 @@ export const C = [
  { id:"adv-hypothetical", t:"He planned to go to Boston but stayed in Cork.", e:{stops:["Cork"]} },
  { id:"adv-negated", t:"He never went to Boston; he lived all his life in Cork.", e:{stops:["Cork"]} },
  // ---- names in awkward dress
- { id:"adv-nickname-quoted", t:"Ivan \"Johnny\" Horvat was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Ivan Horvat"} },
- { id:"adv-nickname-paren", t:"Ivan (Johnny) Horvat was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Ivan Horvat"} },
- { id:"adv-brothers-are-people", t:"The Horvat brothers, Ivan and Petar, left Senj in 1905.", e:{stops:["Senj"], years:[1905]} },
- { id:"adv-brothers-lead", t:"Brothers Ivan and Petar left Senj in 1905.", e:{stops:["Senj"], years:[1905]} },
+ { id:"adv-nickname-quoted", t:"Mirko \"Johnny\" Horvat was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Mirko Horvat"} },
+ { id:"adv-nickname-paren", t:"Mirko (Johnny) Horvat was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Mirko Horvat"} },
+ { id:"adv-brothers-are-people", t:"The Horvat brothers, Mirko and Petar, left Senj in 1905.", e:{stops:["Senj"], years:[1905]} },
+ { id:"adv-brothers-lead", t:"Brothers Mirko and Petar left Senj in 1905.", e:{stops:["Senj"], years:[1905]} },
  { id:"adv-particle-de-la", t:"Maria de la Cruz was born in Seville in 1900.", e:{stops:["Sevil"], cc:["ES"]} },
  { id:"adv-particle-van-der", t:"Jan van der Berg was born in Utrecht in 1890 and moved to Chicago.", e:{stops:["Utrecht","Chicago"]} },
- { id:"adv-my-name-is", t:"My name is Ivan. I was born in Senj.", e:{stops:["Senj"], name:"Ivan"}, gap:"a first name told as «my name is» is not kept as the teller's name" },
+ { id:"adv-my-name-is", t:"My name is Mirko. I was born in Senj.", e:{stops:["Senj"], name:"Mirko"}, gap:"a first name told as «my name is» is not kept as the teller's name" },
  // ---- dates in awkward dress
  { id:"adv-b-d-abbrev", t:"b. 1880 Senj, d. 1950 Zagreb", e:{stops:["Senj","Zagreb"], years:[1880,1950]}, gap:"«b. 1880 Senj»: the birth year is read but not tied to the place" },
  { id:"adv-paren-roles", t:"1880 Senj (born), 1950 Zagreb (died)", e:{stops:["Senj","Zagreb"], years:[1880,1950]}, gap:"a role in brackets after the place is given to the other place" },

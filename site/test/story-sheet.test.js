@@ -57,7 +57,7 @@ test("«I think it is …» is the writer's own suggestion, and a story in sente
   const p = F.parseStory(LIST.replace("The diocesan archive thinks this is Selve.", "I think this is Selve."), ctx());
   assert.equal(p.sheet.origin.by, "");
   assert.equal(p.sheet.origin.believed, "Selve");
-  assert.ok(!F.parseStory("My grandfather Ivan Ferić was born in Selve in 1900.", ctx()).sheet);
+  assert.ok(!F.parseStory("My grandfather Mirko Ferić was born in Selve in 1900.", ctx()).sheet);
 });
 
 /* the plan, from hand-built facts: no data needed */

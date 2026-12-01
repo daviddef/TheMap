@@ -13,6 +13,7 @@ const FLAG = {
   it: '<svg class="ra-flag" width="16" height="11" viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg>',
 };
 import site from "../data/site.json";
+import { noteHref, noteTitle, noteAsk } from "../lib/contact.js";
 import "../styles/kit.css"; // the friendly style (cards, pills, step lists), for every page
 /* Counted, not typed. This line is on all 6,000 pages and it is a licence
    attribution — the one kind of number that must not quietly go stale. */
@@ -26,7 +27,7 @@ const HUE_OF = { "your-name": "teal", name: "teal", surname: "teal", surnames: "
   flags: "rose", read: "gold", story: "gold", "my-research": "gold", "my-work": "gold", "looking-for": "gold",
   history: "plum", "whats-new": "plum", changelog: "plum", "tree-canvas": "plum", roots: "plum", classic: "plum",
   providers: "green", coverage: "green", data: "green", survey: "green", add: "green", errands: "green", worklist: "green", archive: "green",
-  about: "blue", help: "blue", privacy: "blue", support: "blue", connect: "blue", start: "blue", backup: "blue", shared: "blue" };
+  about: "blue", help: "blue", "how-to-search": "blue", privacy: "blue", support: "blue", connect: "blue", start: "blue", backup: "blue", shared: "blue" };
 const hueKey = hueProp || HUE_OF[(Astro.url.pathname.split("/").filter(Boolean)[0]) || ""] || "teal";
 /* GROUPED, BECAUSE THE STYLESHEET ONLY EVER STYLED GROUPS. styles.css came
    across whole from the family archive and it carries a complete navigation
@@ -496,9 +497,8 @@ import { volumes as invVolumes } from "../lib/inventory.js";
         know and not the thing to do. */}
     {Astro.slots.has("footnote") && <div class="foot-page-note"><slot name="footnote" /></div>}
     <nav class="foot-links" aria-label="More">{footLinks.map(([h, l]) => <a href={u(h)}>{l}</a>)}
-      {site.contact && site.contact.email && (
-        <a class="at-note" href={`mailto:${site.contact.email}?subject=${encodeURIComponent("Record Atlas: a note")}`}
-           title="Opens your own mail app. Nothing is sent from this page."><span data-i18n>Like my work? Have a suggestion? Drop me a note.</span></a>
+      {noteHref && (
+        <a class="at-note" href={noteHref} title={noteTitle}><span data-i18n>{noteAsk}</span></a>
       )}
     </nav>
     <div class="foot-grid">

@@ -2153,8 +2153,9 @@ html:not(.ph):has(#info.on) .xv{right:352px}
         if (A.bp && B.bp) notes.push(fold(A.bp) === fold(B.bp) ? 'same birthplace' : 'birthplaces differ');
         if (A.dy != null && B.dy != null) notes.push(A.dy === B.dy ? 'same death year' : 'death years within 2');
         const doubtful = !!(A.bp && B.bp && fold(A.bp) !== fold(B.bp)) || (A.f >= 0 && B.f >= 0 && A.f !== B.f) || (A.m >= 0 && B.m >= 0 && A.m !== B.m);
-        if (A.f >= 0 && B.f >= 0 && A.f !== B.f) notes.push('different fathers');
-        if (A.m >= 0 && B.m >= 0 && A.m !== B.m) notes.push('different mothers');
+        const differ = (x, y, via) => { const w = [x, y].map(i => parentWord(M.P[i].sex, via)); return 'different ' + (w[0] === w[1] ? w[0] : 'parent') + 's'; };
+        if (A.f >= 0 && B.f >= 0 && A.f !== B.f) notes.push(differ(A.f, B.f, 'f'));
+        if (A.m >= 0 && B.m >= 0 && A.m !== B.m) notes.push(differ(A.m, B.m, 'm'));
         push(A.i, { i: B.i, notes, doubtful }); push(B.i, { i: A.i, notes, doubtful });
       }
     }
@@ -2258,6 +2259,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   }
   const reverseOps = ops => ops.split('').reverse().map(c => c === 'U' ? 'D' : c === 'D' ? 'U' : c).join('');
   function spouseTerm(sex) { return sexed(sex, 'husband', 'wife', 'spouse'); }
+  /* the word for the person in a father ('f') or mother ('m') place: the place's own word only where their sex is recorded, else "parent" */
+  function parentWord(sex, via) { return sex !== 'm' && sex !== 'f' ? 'parent' : via === 'f' ? 'father' : 'mother'; }
 
   /* opsOf: collapse bridges (they are the same person) and read the chain as U / D / S. */
   function opsOf(edges) { return edges.filter(e => e.kind !== 'br').map(e => e.kind === 'up' ? 'U' : e.kind === 'down' ? 'D' : 'S').join(''); }
@@ -2371,8 +2374,8 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   function evidenceSummary(M, p) {
     const g = (x, who) => x === 2 ? `${who} definite` : x === 1 ? `${who} supported` : x === 0 ? `${who} not proven` : `${who} recorded`;   /* a link with no grade just says it is recorded: "not graded" read as a warning */
     const parts = [];
-    if (p.f >= 0) parts.push(g(p.fg, 'father'));
-    if (p.m >= 0) parts.push(g(p.mg, 'mother'));
+    if (p.f >= 0) parts.push(g(p.fg, parentWord(M.P[p.f].sex, 'f')));
+    if (p.m >= 0) parts.push(g(p.mg, parentWord(M.P[p.m].sex, 'm')));
     if (!parts.length) return 'no parents recorded';
     return parts.join(' · ');
   }
@@ -2700,7 +2703,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     return { root: rk, nodes: N, edges: E, desc: D, people: mem.size, ancestors: gen.size, scope: scope === 'all' ? 'all' : blood ? 'blood' : 'anc' };
   }
   const API = { moveWords, nameTree, playSet, playSteps, family, lifeEvents, eraChanges, lines, arrange, bloodSet, bloodChoices, fold, foldSplit, squash, build, search, attachNames, buildNames, variantsOf, nameForms, findPath, weakest, describePath, strengthSentence, bridgeState, bridgeOther, bridgeNotes, bridgeDoubtful, dupsOf,
-    placeAt, dateText, neighbours, edgeCost, parentLinks, ancestorStats, stopReason, otherSideHasParents, evidenceSummary, years, url, corrUrl, wikitreeUrl, searchLinks, levelOfGrade, LEVELS, playSteps, kinshipOps, opsOf, reverseOps, bloodTerm, siblingKind, archivesOnPath, ord };
+    placeAt, dateText, neighbours, edgeCost, parentLinks, ancestorStats, stopReason, otherSideHasParents, evidenceSummary, years, url, corrUrl, wikitreeUrl, searchLinks, levelOfGrade, LEVELS, playSteps, kinshipOps, opsOf, reverseOps, bloodTerm, parentWord, siblingKind, archivesOnPath, ord };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TC = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2746,7 +2749,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const ev = (kind, name, year, est) => ({ kind, year: year == null ? null : year, est: !!est, place: name ? placeAt(M, p, name, year) : null });
     const F = {
       who: p.name, living: !!p.living,
-      born: (p.bp || p.by != null) ? ev('birth', p.bp, p.by, p.fl & 1) : null,
+      born: (p.bp || p.by != null) ? Object.assign(ev('birth', p.bp, p.by, p.fl & 1), p.bp && p.fl & 512 ? { chr: true } : {}) : null,
       /* said: a recorded place of death that is on no map, in the record's words */
       died: (p.dp || p.dpt || p.dy != null) ? Object.assign(ev('death', p.dp || '', p.dy, p.fl & 2), p.dpt ? { said: p.dpt } : {}) : null,
       /* no tree records a marriage year or place. p.my is the year the person MOVED (often an estimate): it is shown as a move and never planned around as a marriage */
@@ -2989,7 +2992,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
        draw as cards here (fl bit 64 says so). Only people the page handed over with their details (not a hidden living person, who carries nothing). */
     const und = ((tree && tree.undrawn) || []).filter(u => u && (u.given !== undefined || u.sur !== undefined)).map(u => ({
       id: u.id, sex: u.sex || 'u', given: u.given || '', sur: u.sur || '', by: u.by == null ? null : u.by, bp: u.place || null, dy: u.dy == null ? null : u.dy, dp: null, dpt: u.dpt || null, dya: !!u.dya,
-      father: u.father, mother: u.mother, spouse: u.spouse || [], kids: u.kids || [], occ: u.occ || null, bye: !!u.bye, dye: !!u.dye, bpe: false, unplaced: 1, hid: 0, living: u.living === true, placeholder: u.placeholder === true })).filter(u => !arch || u.living === true || !((u.dy == null || u.dye) && (u.by || 0) > 1920));   /* an `undrawn` row may carry `living: true` too: name and family only, like a living row in people */
+      father: u.father, mother: u.mother, spouse: u.spouse || [], kids: u.kids || [], occ: u.occ || null, bye: !!u.bye, dye: !!u.dye, bpe: !!u.bpc, bpc: !!u.bpc, unplaced: 1, hid: 0, living: u.living === true, placeholder: u.placeholder === true })).filter(u => !arch || u.living === true || !((u.dy == null || u.dye) && (u.by || 0) > 1920));   /* an `undrawn` row may carry `living: true` too: name and family only, like a living row in people */
     const src = drawn.concat(und);
     /* a drawn person's own father, mother and spouse fields stop at the people the page could draw: put back the ones that point to a person only this canvas draws */
     const extraF = new Map(), extraM = new Map(), extraS = new Map();
@@ -3005,7 +3008,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
          only, with no dates, places, route or records, exactly as the archive prints them. A person the archive does not name is not sent, so is not drawn. */
       const lv = !!(rich && !hid && p.living === true), blank = hid || lv;
       const dp = blank || p.dpu ? null : (p.dp || null);
-      const fl = (p.bye ? 1 : 0) | (p.dye || p.dya ? 2 : 0) | (p.bpe ? 4 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (p.my && p.mye != null && !p.mye ? 256 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
+      const fl = (p.bye ? 1 : 0) | (p.dye || p.dya ? 2 : 0) | (p.bpe ? 4 : 0) | (p.bpe && p.bpc ? 512 : 0) | (blank ? 8 : 0) | (p.mye ? 16 : 0) | (p.my && p.mye != null && !p.mye ? 256 : 0) | (hid ? 1 : 0) | (p.unplaced ? 64 : 0) | (arch && !blank && p.placeholder === true ? 128 : 0);   /* 128: the archive marks this row a placeholder, a stand-in for a person it does not name (never set on a living card) */
       /* a route: the stops of a life in order (the last is the place of death only when it is dp); one that only repeats birth then death adds nothing */
       let stops = 0;
       if (!blank && Array.isArray(p.route)) {
@@ -3035,7 +3038,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
         const nm = String((sp && sp.n) || '').replace(/\s+/g, ' ').trim(), slug = nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
         if (!nm || seen.has(slug)) return; seen.add(slug);
         const k = nm.indexOf(' '), first = k < 0 ? nm : nm.slice(0, k), rest = k < 0 ? '' : nm.slice(k + 1);
-        const sex = /née|nee /i.test(nm) ? 'f' : ({ m: 'f', f: 'm' }[p.sex] || 'u');
+        const sex = /née|nee /i.test(nm) ? 'f' : 'u';     // never worked out from the partner's sex
         const gi = rows.length;
         rows.push([0, 'spn:' + p.id + ':' + slug, sex, first, rest, null, -1, null, -1, -1, -1, -1, -1, [i], [], '', -1, 32, 0, 0, 0, (sp && sp.how) || '']);
         rows[i][13].push(gi);
@@ -3787,13 +3790,15 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   /* "not in your file": the archive's person as plain text to add to the visitor's own tree by hand (nothing can be written into MyHeritage). Deceased people only: a living person,
      a name-only card and a placeholder are never offered. */
   const yrTxt = (y, est) => y == null ? '' : (est ? 'about ' : '') + y;
+  /* a father or mother place held by somebody whose sex is not recorded is "parent" */
+  const relOf = (rel, q) => (rel === 'father' || rel === 'mother') ? TC.parentWord(q.sex, rel === 'father' ? 'f' : 'm') : rel;
   function personText(M, res, s, q) {
     const L = ['Name: ' + q.name];
-    const born = [yrTxt(q.by, q.fl & 1), q.bp].filter(Boolean).join(', '), died = [yrTxt(q.dy, q.fl & 2), q.dp].filter(Boolean).join(', ');
-    if (born) L.push('Born: ' + born); if (died) L.push('Died: ' + died);
+    const born = [yrTxt(q.by, q.fl & 1), q.fl & 512 ? '' : q.bp].filter(Boolean).join(', '), died = [yrTxt(q.dy, q.fl & 2), q.dp].filter(Boolean).join(', ');
+    if (born) L.push('Born: ' + born); if (q.bp && q.fl & 512) L.push('Christened at: ' + q.bp); if (died) L.push('Died: ' + died);
     if (q.sex === 'm' || q.sex === 'f') L.push('Sex: ' + (q.sex === 'm' ? 'male' : 'female'));
     const via = s.via != null && res.bySlot ? res.bySlot.get(s.via) : null, vf = via && via.f >= 0 ? M.P[via.f] : null;
-    const word = { father: 'father', mother: 'mother', child: 'child', spouse: 'spouse' }[s.rel];
+    const word = { father: relOf('father', q), mother: relOf('mother', q), child: 'child', spouse: 'spouse' }[s.rel];
     if (word && vf) L.push('Relationship: ' + word + ' of ' + vf.name + ' (in your file)');
     const u = TC.url(M, q); L.push('Source: ' + M.archives[q.a].name + ' archive' + (u ? ', ' + u : ''));
     return L.join('\n');
@@ -3821,7 +3826,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
         let q = offerable(M, s); if (!q) return;
         const a = opt.shown ? opt.shown(s) : null; if (a != null && s.arch[a]) { const q2 = M.P[s.arch[a].i]; if (q2 && !q2.living && !q2.ghost && !q2.standin && !placeholder(q2)) q = q2; }
         const via = s.via != null && res.bySlot ? res.bySlot.get(s.via) : null, vf = via && via.f >= 0 && !skip(M.P[via.f]) ? M.P[via.f] : null;
-        if (missing.length < cap) missing.push({ ak: q.key, name: q.name, yrs: TC.years(q), place: q.bp || '', archive: M.archives[q.a].name, url: TC.url(M, q) || '', rel: vf && ['father', 'mother', 'child', 'spouse'].includes(s.rel) ? s.rel : '', relName: vf ? vf.name : '', relId: vf ? String(vf.id) : '', relKey: vf ? vf.key : '', text: personText(M, res, s, q) });
+        if (missing.length < cap) missing.push({ ak: q.key, name: q.name, yrs: TC.years(q), place: q.bp || '', archive: M.archives[q.a].name, url: TC.url(M, q) || '', rel: vf && ['father', 'mother', 'child', 'spouse'].includes(s.rel) ? relOf(s.rel, q) : '', relName: vf ? vf.name : '', relId: vf ? String(vf.id) : '', relKey: vf ? vf.key : '', text: personText(M, res, s, q) });
       } else if (s.state === 'check' && s.primary != null && s.arch[s.primary]) {
         const f = M.P[s.f], q = M.P[s.arch[s.primary].i];
         if (skip(f) || skip(q) || placeholder(f) || placeholder(q)) return;
@@ -3911,7 +3916,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   function trailCard(M, i, gen) {
     const p = M.P[i], hid = hidden(p), place = !hid && !p.ghost ? clean(p.bp) : '';
     return { i, key: p.key, gen, given: clean(p.given), sur: clean(p.sur), name: fullName(p), place, year: hid || p.ghost ? null : p.by, est: !hid && !p.ghost && p.by != null && !!(p.fl & 1), pest: !hid && !p.ghost && !!place && !!(p.fl & 4),
-      life: lifeText(p), living: !!p.living, ghost: !!p.ghost, standin: !!p.standin, sex: p.sex };
+      ...(place && p.fl & 512 ? { chr: true } : {}), life: lifeText(p), living: !!p.living, ghost: !!p.ghost, standin: !!p.standin, sex: p.sex };
   }
   /* {side, counts:{f,m}, anc:[card] oldest first (gen -n ... -1), focus:card, stub:{gen, why}|null (where the line stops), more:n generations further back not drawn} */
   function trailModel(M, i, side, opt) {
@@ -3974,18 +3979,20 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     let known = 0; levels.forEach((l, g) => { if (g) l.forEach(s => { if (s.i >= 0) known++; }); });
     return { gens, levels, known, total: (1 << (gens + 1)) - 2 };
   }
-  /* "father's mother's father" for slot n */
-  function routeWords(n) {
+  /* "father's mother's father" for slot n. Given the model and the centre person, a step to somebody whose sex is not recorded says "parent" */
+  function routeWords(n, M, root) {
     const bits = n.toString(2).slice(1), w = [];
-    for (const b of bits) w.push(b === '0' ? 'father' : 'mother');
+    let q = M ? M.P[root] : null;
+    for (const b of bits) { const j = q ? (b === '0' ? q.f : q.m) : -1; q = j >= 0 ? M.P[j] : null; w.push(q && unsexed(q.sex) ? 'parent' : b === '0' ? 'father' : 'mother'); }
     return w.length ? w.map((x, k) => k < w.length - 1 ? x + '’s' : x).join(' ') : 'the centre';
   }
-  /* "great-grandmother" for slot n at generation g */
-  function kinWord(g, n) {
-    const mo = n % 2 === 1;
-    if (g === 1) return mo ? 'mother' : 'father';
+  const unsexed = sex => sex !== 'm' && sex !== 'f';
+  /* "great-grandmother" for slot n at generation g. Pass the sex of the person standing there (leave it out for an empty slot): unrecorded gives "great-grandparent" */
+  function kinWord(g, n, sex) {
+    const mo = n % 2 === 1, u = sex !== undefined && unsexed(sex);
+    if (g === 1) return u ? 'parent' : mo ? 'mother' : 'father';
     const gr = g === 2 ? '' : g === 3 ? 'great-' : g === 4 ? 'great-great-' : (g - 2) + '× great-';
-    return gr + (mo ? 'grandmother' : 'grandfather');
+    return gr + (u ? 'grandparent' : mo ? 'grandmother' : 'grandfather');
   }
   const genName = g => g === 0 ? 'Centre' : g === 1 ? 'Parents' : g === 2 ? 'Grandparents' : g === 3 ? 'Great-grandparents' : g === 4 ? 'Great-great-grandparents' : (g - 2) + '× great-grandparents';
 
@@ -4111,7 +4118,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   function fanList(M, root, gens) {
     const F = fanSlots(M, root, gens);
     return F.levels.map((lv, g) => ({ gen: g, name: genName(g), missing: lv.filter(s => s.i < 0).length, total: lv.length,
-      people: lv.filter(s => s.i >= 0).map(s => { const p = M.P[s.i]; return { n: s.n, i: s.i, kin: g ? kinWord(g, s.n) : '', route: g ? routeWords(s.n) : '', name: fullName(p), life: lifeText(p), place: hidden(p) || p.ghost ? '' : clean(p.bp), side: s.side, living: !!p.living }; }) }));
+      people: lv.filter(s => s.i >= 0).map(s => { const p = M.P[s.i]; return { n: s.n, i: s.i, kin: g ? kinWord(g, s.n, p.sex) : '', route: g ? routeWords(s.n, M, root) : '', name: fullName(p), life: lifeText(p), place: hidden(p) || p.ghost ? '' : clean(p.bp), side: s.side, living: !!p.living }; }) }));
   }
 
   /* ---------------- the kept choice (one small field of the tree's record) ---------------- */
@@ -4663,7 +4670,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     /* partners stand under the focus person, in the focus lane, a row apart */
     const pn = partners.map((x, k) => ({ id: 'pt' + k, i: x.i, lane: 0, row: rootRow + 1 + k, side: null, dup: 1, more: false, role: 'partner', married: x.married, kin: x.married ? 'spouse or partner' : 'partner' }));
     const nodes = [], edges = [];
-    A.nodes.forEach(n => { if (n !== focus) { n.role = 'ancestor'; n.kin = V.kinWord(n.g, n.n); n.route = V.routeWords(n.n); } nodes.push(n); });
+    A.nodes.forEach(n => { if (n !== focus) { n.role = 'ancestor'; n.kin = V.kinWord(n.g, n.n, M.P[n.i].sex); n.route = V.routeWords(n.n, M, rootIdx); } nodes.push(n); });
     D.nodes.forEach(n => {
       if (n === D.nodes[0]) return;
       n.role = 'descendant'; n.kin = kinDown(n.d, M.P[n.i].sex); nodes.push(n);
@@ -4778,7 +4785,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   }
   const kinOfSibling = (sex, half) => (half ? 'half-' : '') + sexWord(sex, 'brother', 'sister', 'brother or sister');
   const kinOfChild = sex => sexWord(sex, 'son', 'daughter', 'child');
-  const kinOfParent = (sex, via) => via === 'f' ? 'father' : via === 'm' ? 'mother' : sexWord(sex, 'father', 'mother', 'parent');
+  const kinOfParent = (sex, via) => sex !== 'm' && sex !== 'f' ? 'parent' : via === 'f' ? 'father' : via === 'm' ? 'mother' : sexWord(sex, 'father', 'mother', 'parent');
 
   /* The members, in the order the timeline lists them. opt: {kin: true to include the brothers and sisters, now: the year to stop an open bar at}
      {root, now, members:[{id, i, group, kin, side, name, living, ghost, start, end, startEst, endEst, openEnd, bar (true when a bar can be drawn), union}], notes:{moreSiblings, moreChildren}} */
@@ -4873,7 +4880,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       const first = m.name.split(' ')[0] || m.name;
       const fn = focus ? focus.name.split(' ')[0] : 'the person';
       let t = m.group === 'focus' ? first + ' is born' : first + ' is born (' + fn + '\u2019s ' + m.kin + ')';
-      if (q.bp && !V.hidden(q)) t += ' in ' + q.bp;
+      if (q.bp && !V.hidden(q)) t += (q.fl & 512 ? '; christened at ' : ' in ') + q.bp;
       out.push({ year: m.start, est: m.startEst, kind: 'born', who: m.id, group: m.group, text: t });
       if (m.end != null) out.push({ year: m.end, est: m.endEst, kind: 'died', who: m.id, group: m.group, text: first + ' dies' + (q.dp && !V.hidden(q) ? ' in ' + q.dp : '') + ', aged ' + (m.startEst || m.endEst ? 'about ' : '') + (m.end - m.start) });
       if (m.union) out.push({ year: m.union.from, est: false, kind: 'together', who: m.id, group: m.group, inferred: true,
@@ -5146,7 +5153,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
     const out = { segs: [], marks: [], joins: [] }, by = p.by, dy = p.dy, byE = !!(p.fl & 1), dyE = !!(p.fl & 2);
     const stops = (Array.isArray(p.route) ? p.route : []).filter(s => s && s.name);
     const away = !p.dp && !!p.dpt;   /* they died somewhere on no map: the last place drawn is theirs only for the year recorded there */
-    if (by != null && p.bp) out.marks.push({ kind: 'born', place: p.bp, year: by, est: byE });
+    if (by != null && p.bp) out.marks.push({ kind: 'born', place: p.bp, year: by, est: byE, ...(p.fl & 512 ? { chr: true } : {}) });
     if (!stops.length) {
       if (dy != null && p.dp) out.marks.push({ kind: 'died', place: p.dp, year: dy, est: dyE });
       if (by != null && dy != null && p.bp && p.dp && p.bp === p.dp && dy >= by) out.segs.push({ place: p.bp, a: by, b: dy, kind: 'bar', est: byE || dyE });
@@ -5194,13 +5201,13 @@ html:not(.ph):has(#info.on) .xv{right:352px}
       const p = M.P[i]; if (hidden(p)) { livingN++; return; }
       const s = stays(M, p); let any = false;
       if (!s) return;
-      const add = (name, a, b, kind, role, est, seen) => {
+      const add = (name, a, b, kind, role, est, seen, chr) => {
         if (!name || a == null) return;
         const key = laneOfPlace(M, p, name, a, group), L = lane(key, name, p, a); L.people.add(p.key); L.first = Math.min(L.first, a); L.last = Math.max(L.last, b);
-        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name, ...(seen ? { seen: true } : {}) }); any = true;
+        items.push({ k: p.key, i, lane: key, a, b, kind, role, est: !!est, place: name, ...(seen ? { seen: true } : {}), ...(chr ? { chr: true } : {}) }); any = true;
       };
       s.segs.forEach(g => add(g.place, g.a, g.b, g.kind, g.kind === 'span' ? 'recorded here, year not given' : 'lived', g.est));
-      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est, m.seen));
+      s.marks.forEach(m => add(m.place, m.year, m.year, 'mark', m.kind, m.est, m.seen, m.chr));
       s.joins.forEach(j => { const ka = laneOfPlace(M, p, j.from, j.a, group), kb = laneOfPlace(M, p, j.to, j.b, group); if (ka !== kb && lanes.has(ka) && lanes.has(kb)) items.push({ k: p.key, i, kind: 'join', lane: ka, lane2: kb, a: j.a, b: j.b, role: 'moved', est: false, place: j.from, place2: j.to }); });
       if (!any) undrawn.push(i);
     });
@@ -5290,7 +5297,7 @@ html:not(.ph):has(#info.on) .xv{right:352px}
   /* the table: one row for each person in each lane, in lane order, oldest first; a living person is the name only and not in a lane */
   function tableRows(M, model) {
     const rows = [], by = new Map();
-    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : it.seen ? 'recorded here, arrived by then' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
+    model.items.forEach(it => { if (it.kind === 'join') return; const k = it.lane + '\u0001' + it.k; const r = by.get(k) || { lane: it.lane, key: it.k, i: it.i, a: Infinity, b: -Infinity, roles: [], est: false, undated: false }; r.a = Math.min(r.a, it.a); r.b = Math.max(r.b, it.b); const w = it.kind === 'span' ? 'recorded here, year not given' : it.role === 'lived' ? 'lived here' : it.seen ? 'recorded here, arrived by then' : it.chr ? 'christened here, birthplace not recorded' : (roleWord[it.role] || it.role); if (!r.roles.includes(w)) r.roles.push(w); r.est = r.est || it.est; by.set(k, r); });
     const order = new Map(model.lanes.map(L => [L.key, L]));
     [...by.values()].sort((x, y) => order.get(x.lane).i - order.get(y.lane).i || x.a - y.a).forEach(r => {
       const L = order.get(r.lane), p = M.P[r.i];
@@ -5629,10 +5636,10 @@ function cardInner(c) {
   const yrOf = (y, est) => y == null ? '?' : (est ? '~' : '') + y;
   const row = (lab, yr, pl, name, what, y) => `<div class="yr"><b>${lab}</b> ${yr}${name ? ` &middot; ${pl ? flagHTML(pl, y, flagTip(pl, y, what)) : ''}${esc(name)}` : ''}</div>`;
   const dates = (p.ghost || p.living) ? `<div class="yr">${TC.years(p)}</div>`
-    : row('b.', yrOf(p.by, p.fl & 1), bpl, p.bp, 'Born at', p.by) + (p.dy != null || p.dp || p.dpt || (p.fl & 2) ? row('d.', yrOf(p.dy, p.fl & 2), dpl, p.dp || p.dpt, 'Died at', p.dy) : '');
+    : row('b.', yrOf(p.by, p.fl & 1), bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at', p.by) + (p.dy != null || p.dp || p.dpt || (p.fl & 2) ? row('d.', yrOf(p.dy, p.fl & 2), dpl, p.dp || p.dpt, 'Died at', p.dy) : '');
   const seals = [];
-  if (p.f >= 0 && TC.levelOfGrade(p.fg) !== 'ungraded') seals.push(`<span title="Father link: ${TC.LEVELS[TC.levelOfGrade(p.fg)].short}">${sealMini(TC.levelOfGrade(p.fg), colour(p.a))}</span>`);
-  if (p.m >= 0 && TC.levelOfGrade(p.mg) !== 'ungraded') seals.push(`<span title="Mother link: ${TC.LEVELS[TC.levelOfGrade(p.mg)].short}">${sealMini(TC.levelOfGrade(p.mg), colour(p.a))}</span>`);
+  if (p.f >= 0 && TC.levelOfGrade(p.fg) !== 'ungraded') seals.push(`<span title="${parentLabel(p.f, 'f', true)} link: ${TC.LEVELS[TC.levelOfGrade(p.fg)].short}">${sealMini(TC.levelOfGrade(p.fg), colour(p.a))}</span>`);
+  if (p.m >= 0 && TC.levelOfGrade(p.mg) !== 'ungraded') seals.push(`<span title="${parentLabel(p.m, 'm', true)} link: ${TC.LEVELS[TC.levelOfGrade(p.mg)].short}">${sealMini(TC.levelOfGrade(p.mg), colour(p.a))}</span>`);
   const brs = (M.bridgesOf.get(c.i) || []).filter(b => TC.bridgeState(M, b) !== 'rejected' && !cardOfPerson(TC.bridgeOther(b, c.i)));
   const chips = brs.slice(0, 1).map(b => {
     const o = M.P[TC.bridgeOther(b, c.i)], st = TC.bridgeState(M, b);
@@ -6293,6 +6300,7 @@ function closeBackMenu(refocus) {
 function askBack(c, anchor) {
   const p = personOf(c), f = p.f >= 0 ? M.P[p.f] : null, m = p.m >= 0 ? M.P[p.m] : null;
   backFor = c; askBack._anchor = anchor;
+  const their = q => q.sex === 'm' ? 'his' : q.sex === 'f' ? 'her' : 'their';
   let el = document.getElementById('backMenu');
   if (!el) { el = document.createElement('div'); el.id = 'backMenu'; el.setAttribute('role', 'menu'); document.body.appendChild(el); }
   el.setAttribute('aria-label', 'Go back from ' + p.name);
@@ -6300,11 +6308,11 @@ function askBack(c, anchor) {
   el.innerHTML = `<h4>Go back from ${esc(p.name)}</h4>`
     + opt('both', 'Everyone', 'Both parents, and theirs, until the records stop', !!(f || m), 'No parents on record')
     + `<div class="bmsep">One side</div>`
-    + opt('fside', "Father's side", f ? esc(f.name) + ' and all his ancestors' : '', !!f, 'No father on record')
-    + opt('mside', "Mother's side", m ? esc(m.name) + ' and all her ancestors' : '', !!m, 'No mother on record')
+    + opt('fside', "Father's side", f ? esc(f.name) + ' and all ' + their(f) + ' ancestors' : '', !!f, 'No father on record')
+    + opt('mside', "Mother's side", m ? esc(m.name) + ' and all ' + their(m) + ' ancestors' : '', !!m, 'No mother on record')
     + `<div class="bmsep">One person a generation</div>`
-    + opt('fline', 'Paternal line', 'Father, his father, his father…', !!f, 'No father on record')
-    + opt('mline', 'Maternal line', 'Mother, her mother, her mother…', !!m, 'No mother on record')
+    + opt('fline', 'Paternal line', f && TC.parentWord(f.sex, 'f') === 'parent' ? 'One parent a generation, up the paternal line' : 'Father, his father, his father…', !!f, 'No father on record')
+    + opt('mline', 'Maternal line', m && TC.parentWord(m.sex, 'm') === 'parent' ? 'One parent a generation, up the maternal line' : 'Mother, her mother, her mother…', !!m, 'No mother on record')
     + (p.ghost ? '' : `<div id="blSec" role="group" aria-labelledby="blTitle">${bloodSectionHTML(c)}</div>`);
   const items = () => [...el.querySelectorAll('.bmo:not([disabled])')];
   el.onclick = async e => {
@@ -6354,11 +6362,12 @@ function sealG(x, y, lv, col, title) {
 }
 /* mother or father: a small round mark beside the evidence seal on each parent line, so which parent a line comes from can be read without hovering */
 function roleG(x, y, via, parent, child) {
+  if (TC.parentWord(M.P[parent].sex, via) === 'parent') return '';   /* their sex is not recorded: no sign, rather than a guessed one */
   const m = via === 'm';
   return `<g class="role ${m ? 'mo' : 'fa'}" transform="translate(${f1(x)} ${f1(y)})" style="pointer-events:all;cursor:help"><circle r="8"/><text y="4.6">${m ? '&#9792;' : '&#9794;'}&#xFE0E;</text><title>${esc(M.P[parent].name)} is the ${m ? 'mother' : 'father'} of ${esc(M.P[child].name)}</title></g>`;
 }
 function linkTitle(child, parent, via, lv) {
-  return `${M.P[child].name} → ${via === 'f' ? 'father' : via === 'm' ? 'mother' : 'parent'} ${M.P[parent].name}: ${TC.LEVELS[lv].label.toUpperCase()} (${TC.LEVELS[lv].note})`;
+  return `${M.P[child].name} → ${via === 'f' || via === 'm' ? TC.parentWord(M.P[parent].sex, via) : 'parent'} ${M.P[parent].name}: ${TC.LEVELS[lv].label.toUpperCase()} (${TC.LEVELS[lv].note})`;
 }
 function drawEdges() {
   if (typeof drawBands === 'function') drawBands();
@@ -6578,7 +6587,7 @@ function surnameHTML(p) {
 }
 function glanceHTML(p, F, plan) {
   const reg = k => { const s = plan && plan.steps.find(x => x.kind === k); return s && s.regime ? ` <small>${esc(s.regime.polity.split(';')[0])}</small>` : ''; };
-  const line = (label, e, k) => e && (e.year != null || e.place || e.said) ? `<li><b>${label}</b> ${yr(e.year, e.est)}${e.said ? ' · ' + esc(e.said) + ' <small>(not on the map)</small>' : ''}${e.place && e.place.name ? ' · ' + nxPlace(e.place, e.year, label + ' at', e.place.id ? TCR.placeHref(e.place.id) : 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name)) : ''}${reg(k)}</li>` : '';
+  const line = (label, e, k) => e && (e.year != null || e.place || e.said) ? `<li><b>${label}</b> ${yr(e.year, e.est)}${e.said ? ' · ' + esc(e.said) + ' <small>(not on the map)</small>' : ''}${e.place && e.place.name ? ' · ' + (e.chr ? 'christened at ' : '') + nxPlace(e.place, e.year, e.chr ? 'Christened at' : label + ' at', e.place.id ? TCR.placeHref(e.place.id) : 'https://recordatlas.org/?q=' + encodeURIComponent(e.place.name)) : ''}${reg(k)}</li>` : '';
   const mv = F.moved ? `<li><b>Moved</b> ${esc(F.moved.words)}${F.moved.to ? ' · to ' + esc(F.moved.to) : ''}</li>` : '';
   return `<ul class="nx-glance">${line('Born', F.born, 'birth')}${mv}${line('Died', F.died, 'death')}</ul>`;
 }
@@ -6721,12 +6730,13 @@ function buildPrompt(p, st, o) {
   /* 2: what the tree holds */
   L.push('## 2. What the tree already says');
   L.push(`- Person: ${p.name}${p.sex === 'f' ? ' (female)' : p.sex === 'm' ? ' (male)' : ''}. Years: ${TC.years(p)}${(p.fl & 1 || p.fl & 2) ? ' (a "~" means the year is estimated or approximate, not an exact date read from a record; "?" means no year is held)' : ''}.`);
-  L.push(`- Born: ${p.bd ? TC.dateText(p.bd) + ' (full date, as the archive gives it)' : aipYr(p.by, p.fl & 1) + ' (a year only in this view)'}; ${aipPlace(F.born && F.born.place)}.`);
+  L.push(`- Born: ${p.bd ? TC.dateText(p.bd) + ' (full date, as the archive gives it)' : aipYr(p.by, p.fl & 1) + ' (a year only in this view)'}; ${p.fl & 512 && F.born && F.born.place ? 'no birthplace is recorded; christened or baptised at ' : ''}${aipPlace(F.born && F.born.place)}.`);
   L.push(`- Died: ${p.dd ? TC.dateText(p.dd) + ' (full date, as the archive gives it)' : aipYr(p.dy, p.fl & 2) + (p.dy != null ? ' (a year only in this view)' : '')}; ${F.died && F.died.said ? 'at “' + F.died.said + '”, as the tree writes it (not located on the map)' : aipPlace(F.died && F.died.place)}.`);
   if (F.moved) L.push(`- Moved${F.moved.to ? ' to ' + F.moved.to : ''}: ${F.moved.words}. This is a move, not a marriage: the tree records no marriage year.`);
   F.stops.filter(s => s.place && s.place.name).forEach(s => L.push(`- Lived at: ${aipPlace(s.place)}${s.year != null ? (s.seen ? ' by ' + s.year + ' (recorded there that year)' : ' from ' + (s.est ? 'about ' : '') + s.year) : ''}.`));
   const fa = p.f >= 0 ? M.P[p.f] : null, mo = p.m >= 0 ? M.P[p.m] : null, sp = (p.sp || []).map(i => M.P[i]).filter(Boolean), ch = (p.ch || []).map(e => M.P[e.c]).filter(Boolean);
-  L.push(`- Father: ${fa ? aipRel(fa) : 'not known'}. Mother: ${mo ? aipRel(mo) : 'not known'}.`);
+  const who = (q, w) => q && q.sex !== 'm' && q.sex !== 'f' ? 'Parent' : w;
+  L.push(`- ${who(fa, 'Father')}: ${fa ? aipRel(fa) : 'not known'}. ${who(mo, 'Mother')}: ${mo ? aipRel(mo) : 'not known'}.`);
   if (sp.length) L.push(`- Spouse${sp.length > 1 ? 's' : ''}: ${sp.map(aipRel).join('; ')}.`);
   if (ch.length) L.push(`- Children (${ch.length}): ${ch.slice(0, 8).map(aipRel).join('; ')}${ch.length > 8 ? '; and ' + (ch.length - 8) + ' more' : ''}.`);
   const pg = TC.url(M, p); if (pg) L.push(`- The archive's own page for this person: ${pg} — READ IT FIRST. It is written by whoever holds the research and may carry the full dates, occupation, sources, notes and what has already been searched, none of which this summary has. Treat what it says as the research so far, and say where your findings differ.`);
@@ -7523,6 +7533,12 @@ function prResult() {
   return h;
 }
 const REL = { self: 'Starting person', father: 'Father', mother: 'Mother', child: 'Child', spouse: 'Spouse' };
+/* the label of a compare place: "Parent" where the person shown in a father or mother place has no recorded sex */
+function prRelWord(s) {
+  const i = s.f >= 0 ? s.f : s.arch[prShown(s)] ? s.arch[prShown(s)].i : -1;
+  if ((s.rel === 'father' || s.rel === 'mother') && i >= 0 && TC.parentWord(M.P[i].sex, 'f') === 'parent') return 'Parent';
+  return REL[s.rel];
+}
 function prList() {
   const P = S.pr, R = P.res, L = P.lay, many = M.archives.length > 2;
   const rows = TCPe().byState(R.slots, P.flt).slice().sort((a, b) => (a.gen - b.gen) || (L.pos.get(a.id).x - L.pos.get(b.id).x));
@@ -7533,9 +7549,9 @@ function prList() {
     const sr = TCPe().statusInfo(s.state, pn), who = [];
     if (fq) who.push(['Your file', PAIRFILE]);
     Object.keys(s.arch).map(Number).sort((x, y) => x - y).forEach(x => who.push([prArch(x).name, prArch(x).color]));
-    const aria = `${REL[s.rel] || 'Person'}, ${TCPe().genLabel(s.gen)}: ${q ? q.name : ''}. ${sr.tip || sr.word}. In: ${who.map(w => w[0]).join(', ')}. ${on ? 'Close' : 'Open'} the details`;
+    const aria = `${prRelWord(s) || 'Person'}, ${TCPe().genLabel(s.gen)}: ${q ? q.name : ''}. ${sr.tip || sr.word}. In: ${who.map(w => w[0]).join(', ')}. ${on ? 'Close' : 'Open'} the details`;
     const bey = s.more ? (s.more.up || 0) + (s.more.down || 0) : 0;
-    let h = `<li class="prli${on ? ' on' : ''}" data-pr-row="${esc(nm)}"><div class="prhead"><button type="button" class="prsel" data-pr-slot="${esc(nm)}" aria-expanded="${on}"${on ? ` aria-controls="prd-${esc(s.id)}"` : ''} aria-label="${esc(aria)}"><span class="prrel" title="${esc(REL[s.rel] || 'Person')}">${esc(s.rel === 'self' ? 'Start' : REL[s.rel] || 'Person')}</span>${TCPe().statusIconHtml(s.state, pn, esc)}<span class="prnm">${q ? esc(q.name) : ''} <small class="pryr">${q ? esc(prYears(q)) : ''}</small></span>${s.ph ? prPH(s) : ''}<span class="prsqs" aria-hidden="true">${who.map(w => `<i class="prsq" style="--ac:${esc(w[1])}" title="${esc(w[0])}"></i>`).join('')}</span></button>${bey && TCPe().walkFrom(M, s).an ? `<button type="button" class="prbey go" data-pr-walk="${esc(nm)}" title="${bey} more recorded beyond this place. Walk from here: start the comparison at this person" aria-label="${bey} more recorded beyond. Walk from ${esc(q ? q.name : 'here')}">+${bey} beyond ›</button>` : bey ? `<span class="prbey" title="more recorded beyond here">+${bey} beyond</span>` : ''}</div>`;
+    let h = `<li class="prli${on ? ' on' : ''}" data-pr-row="${esc(nm)}"><div class="prhead"><button type="button" class="prsel" data-pr-slot="${esc(nm)}" aria-expanded="${on}"${on ? ` aria-controls="prd-${esc(s.id)}"` : ''} aria-label="${esc(aria)}"><span class="prrel" title="${esc(prRelWord(s) || 'Person')}">${esc(s.rel === 'self' ? 'Start' : prRelWord(s) || 'Person')}</span>${TCPe().statusIconHtml(s.state, pn, esc)}<span class="prnm">${q ? esc(q.name) : ''} <small class="pryr">${q ? esc(prYears(q)) : ''}</small></span>${s.ph ? prPH(s) : ''}<span class="prsqs" aria-hidden="true">${who.map(w => `<i class="prsq" style="--ac:${esc(w[1])}" title="${esc(w[0])}"></i>`).join('')}</span></button>${bey && TCPe().walkFrom(M, s).an ? `<button type="button" class="prbey go" data-pr-walk="${esc(nm)}" title="${bey} more recorded beyond this place. Walk from here: start the comparison at this person" aria-label="${bey} more recorded beyond. Walk from ${esc(q ? q.name : 'here')}">+${bey} beyond ›</button>` : bey ? `<span class="prbey" title="more recorded beyond here">+${bey} beyond</span>` : ''}</div>`;
     if (on) h += prSlotPanel(s);
     return h + '</li>';
   };
@@ -7564,7 +7580,7 @@ function prAltSet(a, open) { PR_ALT[a] = !!open; }
 function prSlotPanel(s) {
   const P = S.pr, R = P.res, nmk = prSlotName(s), si = TCPe().statusInfo(s.state, s.pnotes);
   const sq = (label, colour) => `<i class="prsq" style="--ac:${esc(colour)}" aria-hidden="true"></i><span class="prsr">${esc(label)}:</span>`;
-  let h = `<div class="prdet ${esc(si.cls)}" id="prd-${esc(s.id)}" role="region" aria-label="Details: ${esc(REL[s.rel] || 'Person')}, ${esc(TCPe().genLabel(s.gen))}">`;
+  let h = `<div class="prdet ${esc(si.cls)}" id="prd-${esc(s.id)}" role="region" aria-label="Details: ${esc(prRelWord(s) || 'Person')}, ${esc(TCPe().genLabel(s.gen))}">`;
   /* going further: the walk stops at the generation limit and at 300 places, and every place says how many more are recorded beyond it. A new walk from here goes there. */
   if (!s.anchor && TCPe().walkFrom(M, s).an) { const bey = s.more ? (s.more.up || 0) + (s.more.down || 0) : 0;
     h += `<div class="prwalk"><button type="button" class="lk-btn is-small is-primary" data-pr-walk="${esc(nmk)}">Walk from here</button><small>${bey ? bey.toLocaleString() + ' more ' + (bey === 1 ? 'person is' : 'people are') + ' recorded beyond this place. ' : ''}Starts a new comparison at this person, keeping your accepted and rejected pairings.</small></div>`; }
@@ -7886,7 +7902,7 @@ function fanColourOf(slot, p, tk) {
 }
 function fanAria(slot, p) {
   const who = p.living ? p.name + ' (living: name only)' : p.name + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '');
-  return (slot.g ? TCV.kinWord(slot.g, slot.n) + ': ' : 'Centre: ') + who;
+  return (slot.g ? TCV.kinWord(slot.g, slot.n, p.sex) + ': ' : 'Centre: ') + who;
 }
 function fanRender() {
   const root = fanPerson(); const s = fanHost(); if (!root) { s.innerHTML = ''; return; }
@@ -8026,8 +8042,8 @@ function fanTip(n, at) {
   const s = n != null && LV.byN ? LV.byN.get(n) : null; if (!s) { t.classList.remove('on'); return; }
   const p = M.P[s.i], hid = p.living || p.ghost, bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, dpl = !hid && p.dp ? TC.placeAt(M, p, p.dp, p.dy) : null;
   const line = (lab, y, est, pl, nm, what) => (y != null || nm) ? `<div><b>${lab}</b> ${y != null ? (est ? '~' : '') + y : '?'}${nm ? ' &middot; ' + (pl ? flagHTML(pl, y, flagTip(pl, y, what)) : '') + esc(nm) : ''}</div>` : '';
-  t.innerHTML = `<div class="ftn">${esc(p.name)}</div><div class="ftk">${s.g ? esc(TCV.kinWord(s.g, s.n)) + ' &middot; ' + esc(TCV.routeWords(s.n)) : 'The centre of the fan'}</div>`
-    + (hid ? `<div>${p.living ? 'May be living: only the name and the family are shown.' : 'Named only: no dates recorded.'}</div>` : line('b.', p.by, p.fl & 1, bpl, p.bp, 'Born at') + line('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at'))
+  t.innerHTML = `<div class="ftn">${esc(p.name)}</div><div class="ftk">${s.g ? esc(TCV.kinWord(s.g, s.n, p.sex)) + ' &middot; ' + esc(TCV.routeWords(s.n, M, LV.byN.get(1).i)) : 'The centre of the fan'}</div>`
+    + (hid ? `<div>${p.living ? 'May be living: only the name and the family are shown.' : 'Named only: no dates recorded.'}</div>` : line('b.', p.by, p.fl & 1, bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at') + line('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at'))
     + `<div class="ftx">${S.sel.has(p.key) ? (p.key === LV.root ? 'The centre of the fan.' : 'Selected. Click again to make them the centre.') : 'Click to select on the canvas.'}</div>`;
   const wd = TCV.wedge(s.g, s.j), [wx, wy] = TCV.pt(wd.rm, wd.am), v = S.view;
   let x = at ? at.x + 14 : v.x + wx * v.k, y = at ? at.y + 14 : v.y + wy * v.k;
@@ -8080,7 +8096,7 @@ function trailSide(i) { return LV.side || TCV.defaultSide(M, i); }
 function trailTitle(c) {
   const bits = [c.name];
   if (c.living) bits.push('may be living: only the name and the family are shown'); else if (c.ghost) bits.push('named only: no dates recorded');
-  else { bits.push(c.year != null ? 'born ' + (c.est ? 'about ' : '') + c.year + (c.place ? ' in ' + c.place : '') : (c.place ? 'born in ' + c.place : 'birth not recorded')); if (c.life && /–.+/.test(c.life)) bits.push('lived ' + c.life); }
+  else { bits.push(c.year != null ? 'born ' + (c.est ? 'about ' : '') + c.year + (c.place ? (c.chr ? ', christened at ' : ' in ') + c.place : '') : (c.place ? (c.chr ? 'christened at ' : 'born in ') + c.place : 'birth not recorded')); if (c.life && /–.+/.test(c.life)) bits.push('lived ' + c.life); }
   bits.push(c.gen === 0 ? 'the person the line is drawn from' : 'generation ' + c.gen + (c.gen === -1 ? ' (a parent)' : ''));
   return bits.join(' · ');
 }
@@ -8093,8 +8109,8 @@ function trailKindIcon(c, pl) {
 }
 function trailCardHtml(c, cls, side) {
   const q = !!c.living || !!c.ghost, t = trailTitle(c);
-  const pl = !q && c.place ? TC.placeAt(M, M.P[c.i], c.place, c.year) : null, fl = pl ? flagHTML(pl, c.year, flagTip(pl, c.year, 'Born at')) : '';
-  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? '<sup title="the place is an estimate" aria-hidden="true">*</sup>' : ''}</span>` : '<span class="trp mute">place not recorded</span>';
+  const pl = !q && c.place ? TC.placeAt(M, M.P[c.i], c.place, c.year) : null, fl = pl ? flagHTML(pl, c.year, flagTip(pl, c.year, c.chr ? 'Christened at' : 'Born at')) : '';
+  const place = q ? '<span class="trp mute">name and family only</span>' : c.place ? `<span class="trp">${esc(c.place)}${c.pest ? `<sup title="${c.chr ? 'where they were christened; birthplace not recorded' : 'the place is an estimate'}" aria-hidden="true">*</sup>` : ''}</span>` : '<span class="trp mute">place not recorded</span>';
   const yr = q ? '' : c.year != null ? (c.est ? '~' : '') + c.year : '';
   return `<li${c.moved ? ' class="mv"' : ''}><button type="button" class="trc${cls}${c.est || c.pest ? ' est' : ''}${c.gen === 0 ? ' foc' : ''}" data-tk="${esc(c.key)}" title="${esc(t)}" aria-label="${esc(t)}"${c.gen === 0 ? ' aria-current="true"' : ''}>`
     + `<span class="trtop">${q || !c.place ? icon('town', 'trhi') : trailKindIcon(c, pl)}<span class="trg">${TCV.genTag(c.gen)}</span>${fl ? `<span class="trfl">${fl}</span>` : ''}</span>${place}${yr ? `<span class="try">${yr}</span>` : '<span class="try mute">&nbsp;</span>'}`
@@ -8676,7 +8692,7 @@ function lfTip(r) {
   let h = `<div class="ftn">${esc(r.name)}</div><div class="ftk">${esc(TCLF.kindWord(r))}</div>`;
   if (r.living) return h + '<div>May be living: only the name and the family are shown.</div>';
   if (r.ghost) return h + '<div>Named only: no dates recorded.</div>';
-  h += line('b.', r.b, bpl, r.bp, 'Born at') + line('d.', r.d, dpl, r.dp, 'Died at');
+  h += line('b.', r.b, bpl, r.bp && p.fl & 512 ? r.bp + ' (christened)' : r.bp, p.fl & 512 ? 'Christened at' : 'Born at') + line('d.', r.d, dpl, r.dp, 'Died at');
   if (r.age) h += `<div><b>Age</b> ${r.age.about ? 'about ' : ''}${r.age.n}</div>`;
   if (!r.b && !r.d) h += '<div>No years recorded.</div>'; else if (r.bar === 'openEnd') h += '<div>No year of death recorded.</div>'; else if (r.bar === 'openStart') h += '<div>No birth recorded.</div>';
   const ms = LFV.marks ? TCLF.marks(M, r.i) : [];
@@ -8915,7 +8931,7 @@ function genBar(node, tk) {
   return TCG.sideBar(node, tk);
 }
 function genAria(n, lane) {
-  const p = M.P[n.i], who = p.living ? p.name + ' (living: name only)' : p.name + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.ghost && p.bp ? ', born ' + p.bp : '');
+  const p = M.P[n.i], who = p.living ? p.name + ' (living: name only)' : p.name + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.ghost && p.bp ? (p.fl & 512 ? ', christened at ' : ', born ') + p.bp : '');
   return (n.role === 'focus' ? 'Focus: ' : (n.kin ? n.kin.charAt(0).toUpperCase() + n.kin.slice(1) + ': ' : '')) + who + (n.dup > 1 ? '. ' + TCG.dupNote(n, n.lane) : '');
 }
 function genRender() {
@@ -8955,7 +8971,7 @@ function genRender() {
   m.lanes.forEach(l => {
     lanes += `<ol class="gvl" aria-label="${esc(l.label)}">` + l.nodes.map(x => {
       const p = M.P[x.i], r = geo.pos.get(x.id), hid = p.living || p.ghost, bar = cols.get(x.id), fill = TCG.cardFill(bar, tk);
-      const bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, fl = bpl ? flagHTML(bpl, p.by, flagTip(bpl, p.by, 'Born at')) : '';
+      const bpl = !hid && p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, fl = bpl ? flagHTML(bpl, p.by, flagTip(bpl, p.by, p.fl & 512 ? 'Christened at' : 'Born at')) : '';
       const life = TCV.lifeText(p), second = p.living ? 'living: name only' : p.ghost ? 'named only' : life || 'no dates recorded';
       const key = p.key, on = sel(x.id), kbId = GV.kb && m.byId.has(GV.kb) ? GV.kb : 'f0', tab = x.id === kbId ? 0 : -1;
       const fx = fixOf(p), cx = !hid && p.cx ? cxMark(p, M.archives[p.a]) : '';
@@ -9021,7 +9037,7 @@ function hvYearBar() {
 function hvTrack(m, s, ppy) { return m.bar ? { l: (m.start - s.t0) * ppy, w: Math.max(3, (m.drawEnd - m.start) * ppy) } : null; }
 function hvAria(m) {
   const p = M.P[m.i], hid = p.living ? ' (living: name only)' : '';
-  return (m.kin ? m.kin.charAt(0).toUpperCase() + m.kin.slice(1) + ': ' : 'The person: ') + m.name + hid + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.living && !p.ghost && p.bp ? ', born ' + p.bp : '');
+  return (m.kin ? m.kin.charAt(0).toUpperCase() + m.kin.slice(1) + ': ' : 'The person: ') + m.name + hid + (TCV.lifeText(p) ? ', ' + TCV.lifeText(p) : '') + (!p.living && !p.ghost && p.bp ? (p.fl & 512 ? ', christened at ' : ', born ') + p.bp : '');
 }
 function hvRender() {
   const root = gvPerson(), body = $('#gvBody'); $('#gv').hidden = false; GV.model = null;
@@ -9103,7 +9119,7 @@ function hvNote(mod) {
   const fa = h.members.find(m => m.group === 'parents' && m.side === 'f'), mo = h.members.find(m => m.group === 'parents' && m.side === 'm');
   n.className = 'gvnote';
   n.innerHTML = gvNoteOpen() + `<div class="gvkey" role="group" aria-label="What the colours and shapes mean">`
-    + (fa ? sw(TCH.barColour(fa, tk), 'Father') : '') + (mo ? sw(TCH.barColour(mo, tk), 'Mother') : '') + sw(tk.ink, 'The person') + sw(TCG.neutralBar(tk), 'Brothers and sisters, partners, children')
+    + [fa, mo].map(x => x ? sw(TCH.barColour(x, tk), x.kin[0].toUpperCase() + x.kin.slice(1)) : '').join('') + sw(tk.ink, 'The person') + sw(TCG.neutralBar(tk), 'Brothers and sisters, partners, children')
     + `<span class="fli"><i class="hvk1"></i>together, inferred from the first child (taller, dashed)</span><span class="fli"><i class="hvk2"></i>fades: no year of death recorded</span><span class="fli"><i class="hvk3"></i>a child is born</span></div></details>`
     + (h.span && !GV.list ? `<p class="hvsum" id="hvSum"></p>` : '');
 }
@@ -9313,7 +9329,7 @@ function hvListHtml(root, mod) {
     const bpl = p.bp ? TC.placeAt(M, p, p.bp, p.by) : null, dpl = p.dp ? TC.placeAt(M, p, p.dp, p.dy) : null;
     const ln = (lab, y, est, pl, nm, what) => (y != null || nm) ? `<span class="xvl"><b>${lab}</b> ${y != null ? (est ? '~' : '') + y : '?'}${nm ? ' &middot; ' + (pl ? flagHTML(pl, y, flagTip(pl, y, what)) : '') + esc(nm) : ''}</span>` : '';
     const lived = t.by != null && t.dy != null && t.dy >= t.by ? ` &middot; lived ${t.dy - t.by} years` : '';
-    r.innerHTML = `<b>${esc(t.name)}</b> <span class="xvk">${esc(SK.sideWord(t))} &middot; generation ${t.g}</span> ${ln('b.', p.by, p.fl & 1, bpl, p.bp, 'Born at')} ${ln('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at')} <span class="xvk">${esc(SK.factsWord(t))}${lived}${S.sel.has(t.key) ? ' &middot; selected' : ''}</span>`;
+    r.innerHTML = `<b>${esc(t.name)}</b> <span class="xvk">${esc(SK.sideWord(t))} &middot; generation ${t.g}</span> ${ln('b.', p.by, p.fl & 1, bpl, p.bp && p.fl & 512 ? p.bp + ' (christened)' : p.bp, p.fl & 512 ? 'Christened at' : 'Born at')} ${ln('d.', p.dy, p.fl & 2, dpl, p.dp, 'Died at')} <span class="xvk">${esc(SK.factsWord(t))}${lived}${S.sel.has(t.key) ? ' &middot; selected' : ''}</span>`;
   }
   function skyHit(e, tol) {
     const svg = $('#skySvg'); if (!svg) return null; const b = svg.getBoundingClientRect();
@@ -10110,6 +10126,8 @@ function plinkHTML(q, extra) {
   const x = M.P[q], ln = lineOf(q), col = ln ? ln.col : colour(x.a);
   return `<li class="plk" data-focus="${esc(x.key)}" title="${S.cards.has(x.key) ? 'Find them on the canvas' : 'Put them on the canvas'}"><i style="background:${col}"></i><span class="pn">${esc(x.name)}${extra ? ' <small>' + extra + '</small>' : ''}</span><span class="py">${TC.years(x)}</span></li>`;
 }
+/* "father" / "mother" for the person in that place, "parent" where their sex is not recorded; capital for a label */
+function parentLabel(q, via, cap) { const w = TC.parentWord(M.P[q].sex, via); return cap ? w[0].toUpperCase() + w.slice(1) : w; }
 function familyHTML(p, a) {
   const F = TC.family(M, p.i), graded = a.graded !== false;
   const tile = (k, n, l, tip) => `<button class="stt${statOpen === k ? ' on' : ''}" data-do="stat" data-k="${k}"${n ? '' : ' disabled'} aria-expanded="${statOpen === k}" title="${tip}">${n.toLocaleString()}<small>${l}${n ? (statOpen === k ? ' ▴' : ' ▾') : ''}</small></button>`;
@@ -10130,8 +10148,8 @@ function familyHTML(p, a) {
   }
   /* parents (with the evidence for each link when the archive grades them), spouse, children */
   const gradeRow = (q, who, g) => q < 0 ? '' : `<li data-focus="${esc(M.P[q].key)}"><span style="flex:none">${swatch(TC.levelOfGrade(g), colour(p.a)).replace('<svg ', '<svg width="30" height="20" ')}</span><div><b>${who}: ${esc(M.P[q].name)}</b>${TC.levelOfGrade(g) === 'ungraded' ? '' : `<small>${TC.LEVELS[TC.levelOfGrade(g)].label.toUpperCase()} · ${TC.LEVELS[TC.levelOfGrade(g)].note}</small>`}</div></li>`;
-  if (p.f >= 0 || p.m >= 0) h += graded ? `<h4>Parents and the evidence for each link</h4><ul class="steps">${gradeRow(p.f, 'Father', p.fg)}${gradeRow(p.m, 'Mother', p.mg)}</ul>`
-    : `<h4>Parents</h4><ul class="plist">${[p.f >= 0 ? plinkHTML(p.f, 'father') : '', p.m >= 0 ? plinkHTML(p.m, 'mother') : ''].join('')}</ul>`;
+  if (p.f >= 0 || p.m >= 0) h += graded ? `<h4>Parents and the evidence for each link</h4><ul class="steps">${p.f >= 0 ? gradeRow(p.f, parentLabel(p.f, 'f', true), p.fg) : ''}${p.m >= 0 ? gradeRow(p.m, parentLabel(p.m, 'm', true), p.mg) : ''}</ul>`
+    : `<h4>Parents</h4><ul class="plist">${[p.f >= 0 ? plinkHTML(p.f, parentLabel(p.f, 'f')) : '', p.m >= 0 ? plinkHTML(p.m, parentLabel(p.m, 'm')) : ''].join('')}</ul>`;
   else h += `<p class="plines">No parent recorded${graded ? ' in ' + esc(a.name) : ''}.</p>`;
   if (p.sp.length) h += `<h4>Spouse${p.sp.length > 1 ? 's' : ''}</h4><ul class="plist">${p.sp.map(q => plinkHTML(q)).join('')}</ul>`;
   const kids = p.ch.map(e => e.c);
@@ -10193,8 +10211,8 @@ function sourcesPanel() {
   const lv = g => TC.LEVELS[TC.levelOfGrade(g)];
   const chip = g => { const L = lv(g), nm = TC.levelOfGrade(g) === 'ungraded' ? 'Recorded' : L.label; return `<span class="srlv sr-${TC.levelOfGrade(g)}" title="${esc(L.note)}">${esc(nm)}</span>`; };   /* an ungraded link just says it is recorded: "not graded" reads as a warning */
   const link = [];
-  if (p.f >= 0) link.push(['Father', p.f, p.fg]);
-  if (p.m >= 0) link.push(['Mother', p.m, p.mg]);
+  if (p.f >= 0) link.push([parentLabel(p.f, 'f', true), p.f, p.fg]);
+  if (p.m >= 0) link.push([parentLabel(p.m, 'm', true), p.m, p.mg]);
   const kidsByLevel = {}; p.ch.forEach(e => { const L = lv(e.g).label; kidsByLevel[L] = (kidsByLevel[L] || 0) + 1; });
   const nCorr = fx.length + (p.cx > 0 ? p.cx : 0), parts = [];
   /* three tiles, always one line of label: a click scrolls to that part */
@@ -10256,7 +10274,7 @@ function personPanel() {
       <p class="plines lvn">No parents or children are drawn for a name like this: the archive joins people to each other only from a record of their own.</p>` : ''}
     ${p.living ? `<p class="plines lvn">This person is living, so their archive records them by <strong>name and family only</strong> — no dates, no places, no records. Nothing is missing from the research.</p>` : ''}
     ${p.standin ? `<p class="plines lvn">A stand-in (the <b>?</b> on the card): the archive keeps this place in the tree for a person it does not name, so the line is not lost. It is shown, never hidden; nothing about them is recorded here.</p>` : ''}
-    <p class="plines"${p.living || p.ghost ? ' hidden' : ''}>${p.bp ? (() => { const pl = TC.placeAt(M, p, p.bp, p.by); return 'Born' + (p.bd ? ' <b>' + esc(TC.dateText(p.bd)) + '</b>' : '') + ': ' + flagHTML(pl, p.by, flagTip(pl, p.by, 'Born at'), true) + placeLinkHTML(pl) + eraNote(pl) + (p.fl & 4 ? ' <small>(place taken from a relative)</small>' : ''); })() : (p.bd ? 'Born <b>' + esc(TC.dateText(p.bd)) + '</b>. ' : '') + 'Birthplace not recorded.'}${diedLinesHTML(p)}</p>
+    <p class="plines"${p.living || p.ghost ? ' hidden' : ''}>${p.bp ? (() => { const pl = TC.placeAt(M, p, p.bp, p.by); return 'Born' + (p.bd ? ' <b>' + esc(TC.dateText(p.bd)) + '</b>' : '') + (p.fl & 512 ? '. Birthplace not recorded; christened at ' : ': ') + flagHTML(pl, p.by, flagTip(pl, p.by, p.fl & 512 ? 'Christened at' : 'Born at'), true) + placeLinkHTML(pl) + eraNote(pl) + (p.fl & 4 && !(p.fl & 512) ? ' <small>(place taken from a relative)</small>' : ''); })() : (p.bd ? 'Born <b>' + esc(TC.dateText(p.bd)) + '</b>. ' : '') + 'Birthplace not recorded.'}${diedLinesHTML(p)}</p>
     ${(p.fl & 64) ? `<p class="plines"><small>Not on the Roots &amp; Routes maps: ${p.bp ? 'the Atlas could not place “' + esc(p.bp) + '”, and no relative has a place it could use' : 'the file gives no birth place, and no relative has one'}${p.by == null ? ', and there is no year to place them in' : ''}. They are here because the canvas does not need a place.</small></p>` : ''}
     ${(p.fl & 3) ? `<p style="color:var(--lk-mute)"><small>~ marks a year that is estimated or approximate, not an exact recorded date.</small></p>` : ''}
     ${markRelHTML(p)}

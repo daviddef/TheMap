@@ -96,6 +96,8 @@ function contactsFor(cols) {
 /* Where a marked row says it belongs, and the way back to it. Computed once
    rather than inline, because the same two values are wanted by every list on
    this component. */
+/* THE LONG ACCOUNT IS ON /how-to-search/, once. A step here is the place's own facts, one line of what to do, and a link to why. */
+const how = (id) => u(`/how-to-search/#${id}`);
 const whereLabel = d.name + (countryName ? ", " + countryName : "");
 const placeHref = u(`/place/${d.id}/`);
 
@@ -137,8 +139,7 @@ const traps = timeline.filter((e) => e.note && e.note.length > 40
                                   && TRAP_WORDS.test(e.note));
 
 const otherNames = (names || []).map((n) => n.n).filter(Boolean);
-const archives = [...new Set(timeline.flatMap((e) => e.filedUnder || []))]
-  .map(provName);
+const archives = [...new Set(timeline.flatMap((e) => e.filedUnder || []))];
 
 /* Shaped here rather than inside define:vars. An arrow function in that
    attribute contains a «>», and every tool that finds the end of a tag with
@@ -156,9 +157,8 @@ const eraRows = (eras || []).map((e) => ({
 ---
 <section class="wtb">
   <h2 id="where-to-begin">Where to begin</h2>
-  <p class="wtb-lead">You know your family came from {d.name}. Here is the order
-  I would work in, cheapest and easiest first — and what to do when that runs
-  out.</p>
+  <p class="wtb-lead">Cheapest and easiest first.
+  {" "}<a class="ra-how" href={how("plan")}>How to work through this plan</a></p>
 
   {/* PHASE 4D — THE QUESTION PEOPLE ACTUALLY ARRIVE WITH.
       Nobody thinks «show me the holdings of Gračišće». They think «my
@@ -168,7 +168,7 @@ const eraRows = (eras || []).map((e) => ({
       answer it themselves by reading thirty-two rows and doing the arithmetic.
       A year turns the whole plan from a list into an answer. */}
   <div class="wtb-year">
-    <label for="wtb-y">Know roughly when? Put the year in and this plan narrows to it.</label>
+    <label for="wtb-y">Know roughly when? Put the year in.</label>
     <div class="wtb-yrow">
       <input id="wtb-y" type="number" inputmode="numeric" placeholder="e.g. 1861"
              min="1400" max="2026" autocomplete="off" />
@@ -188,21 +188,17 @@ const eraRows = (eras || []).map((e) => ({
         <p>This place has been written down as
         {[d.name, ...otherNames].map((n, i) => (
           <>{i > 0 && ", "}<b>{n}</b></>
-        ))}. A catalogue
-        indexed under the old name will not answer to the new one, and most
-        people never find out they were searching the wrong word.</p>
-        <p class="wtb-do">Do this: search each name separately on every site
-        below. Write the list down; you will need it every time.</p>
+        ))}.</p>
+        <p class="wtb-do">Do this: search each name separately.
+        {" "}<a class="ra-how" href={how("names")}>Why old names matter</a></p>
       </li>
     )}
 
     {timeline.length > 0 && (
       <li>
         <h3>Work out which country your year belongs to</h3>
-        <p>This is the step almost everybody skips, and it is the commonest
-        reason a record that exists cannot be found. The ground did not move;
-        the border did. A baptism here in one decade may sit in a different
-        country's archive from one twenty years later.</p>
+        <p>Borders moved, so the archive can change with the year.
+        {" "}<a class="ra-how" href={how("borders")}>Why the year decides the archive</a></p>
         <table class="wtb-era">
           <thead><tr><th>Years</th><th>Who governed</th><th>Whose archive</th></tr></thead>
           <tbody>
@@ -221,9 +217,8 @@ const eraRows = (eras || []).map((e) => ({
             ))}
           </tbody>
         </table>
-        <p class="wtb-do">Do this: take the year you are looking for, find its
-        row, and note the archive. That is the one to search — not the one the
-        village is in today.</p>
+        <p class="wtb-do">Do this: find your year's row and search that archive,
+        not the one for the country the village is in today.</p>
       </li>
     )}
 
@@ -239,10 +234,8 @@ const eraRows = (eras || []).map((e) => ({
     {costSteps.length > 0 && !["free", "account"].includes(costSteps[0]) && (
       <li>
         <h3>Nothing here is a click away — and that is the honest answer</h3>
-        <p>Every catalogued volume for {d.name} needs a letter, a login or a
-        visit. That is not a failure of your searching; it is what the record
-        looks like here. The steps below are still in order of what they cost
-        you, but the cheapest one is not free.</p>
+        <p>Every catalogued volume for {d.name} needs a letter, a login or a visit.
+        {" "}<a class="ra-how" href={how("costs")}>What each step costs</a></p>
       </li>
     )}
 
@@ -275,14 +268,12 @@ const eraRows = (eras || []).map((e) => ({
           {byCost[k].length > 12 && <li class="wtb-none">and {byCost[k].length - 12} more below</li>}
         </ul>
         {k === "index" && (
-          <p class="wtb-do">An index entry is a finding, not an answer. Note the
-          reference it gives you — that reference is what you quote when you
-          write for the actual page.</p>
+          <p class="wtb-do">An index entry is not the record: note its reference.
+          {" "}<a class="ra-how" href={how("index")}>Using an index</a></p>
         )}
         {(k === "catalogue" || k === "onsite") && (
-          <p class="wtb-do">Write to the archive. Give the place, the years, the
-          record type, and the reference if you have one. Archives answer
-          specific questions far more often than open ones.</p>
+          <p class="wtb-do">Write to the archive.
+          {" "}<a class="ra-how" href={how("writing")}>What to put in the letter</a></p>
         )}
         {(k === "catalogue" || k === "onsite") && contactsFor(byCost[k]).length > 0 && (
           <ul class="wtb-contact">
@@ -313,7 +304,7 @@ const eraRows = (eras || []).map((e) => ({
             marked in this checklist and the same one marked further down the
             page are one mark, not two. */}
         <p>Before civil registration, the parish priest kept the register.
-        A village without its own church was written into a neighbour's book.</p>
+        {" "}<a class="ra-how" href={how("parishes")}>Why the parish matters</a></p>
         {/* .wtb-cols, THE CLASS THE VOLUME LISTS IN THIS SAME COMPONENT USE.
             David: «font style/size is not the same in section 6?» — it was
             not, because I gave this list its own font-family and size instead
@@ -336,20 +327,15 @@ const eraRows = (eras || []).map((e) => ({
 
     <li>
       <h3>When you run out — and you will</h3>
-      <p>Everything above is what this atlas knows. It is not everything there
-      is. <b>Nine places in ten on this map have never been surveyed by
-      anybody</b>, so a gap here is usually our silence rather than the
-      record's absence.</p>
-      <p class="wtb-do">Do this: write to the archive named in the era table for
-      your year, even if we hold nothing for it. Then
-      {" "}<a href={u("/add/")}>tell us what you found</a> — a gap somebody has
-      personally closed is the most useful thing a stranger can give this map.</p>
+      <p>A gap here is usually our silence, not proof the record is missing.</p>
+      <p class="wtb-do">Do this: write to the archive for your year anyway, then
+      {" "}<a href={u("/add/")}>tell us what you found</a>.
+      {" "}<a class="ra-how" href={how("run-out")}>When you run out</a></p>
     </li>
   </ol>
 
   {archives.length > 0 && (
-    <p class="wtb-foot">The archives named above: {archives.join(" · ")}.
-    {" "}<a href={u("/providers/#regions")}>What each one holds and why</a>.</p>
+    <p class="wtb-foot"><a href={u("/providers/#regions")}>What each archive named above holds and why</a>.</p>
   )}
 </section>
 

@@ -148,23 +148,56 @@ test("clustering at world scale: places in one cell are one dot with their count
   assert.ok(M.clusterPlaces(items, many, proj, 60).length < 700, "fifteen thousand places are never fifteen thousand markers");
 });
 
-test("staying: the caption reports the real run of years, says 'recorded' on a few records, and is silent where no one is", () => {
+test("staying: the run is the stretch the map shows, the caption names only the recorded years, and it is silent where no one is", () => {
   const k = id => byId(id).stays[0].k;
   const run = M.stayRun(index, k("1"), 1820, "quillfeather", M.DEFAULT_FILTER, null);
   /* Otočac is held by the family from 1780 (person 1's birth) to 1840-1 (person 3 leaves) and, at the Otočac stay of person 4... person 4 was born in Senj: unbroken run is what the stays say */
   const years = []; for (let y = 1700; y <= 1900; y++) if (index.persons.some(p => M.stayAt(p, y) && M.stayAt(p, y).k === k("1"))) years.push(y);
   assert.equal(run.from, 1780); assert.equal(run.to, Math.max(...years.filter(y => y < 1900))); assert.equal(run.years, run.to - run.from + 1);
-  assert.equal(run.thin, true, "three people: a few records");
-  const cap = M.stayCaption(run, "Otočac", "Quillfeather");
-  assert.match(cap, /^The Quillfeather family is recorded in Otočac for \d+ years \(1780–\d{4}\), on 3 people\.$/);
-  const big = M.stayCaption({ ...run, thin: false, people: 12 }, "Otočac", "Quillfeather");
-  assert.match(big, /^The Quillfeather family stays in Otočac: \d+ years \(1780–\d{4}\)\.$/);
-  assert.equal(M.stayCaption({ from: 1800, to: 1800, years: 1, people: 1, thin: true }, "X", ""), "The people shown are recorded in X for 1 year (1800), on one person.");
+  /* three births there and one death; person 3's move is estimated and gives no year */
+  assert.deepEqual([run.recorded, run.people, run.recordedPeople], [[1780, 1782, 1805, 1854], 3, 3]);
+  assert.equal(M.stayCaption(run, "Otočac", "Quillfeather"),
+    "The Quillfeather family is recorded in Otočac in 4 separate years between 1780 and 1854, on 3 people. The rest of the span shown, 1780–" + run.to + ", is estimated.");
+  assert.equal(M.stayCaption({ from: 1800, to: 1800, years: 1, people: 1, recorded: [1800], recordedPeople: 1 }, "X", ""), "The people shown are recorded in X in 1800, on one person.");
+  assert.equal(M.stayCaption({ from: 1800, to: 1810, years: 11, people: 7, recorded: [1800, 1804, 1810], recordedPeople: 2 }, "X", ""),
+    "The people shown are recorded in X in 1800, 1804 and 1810, on 2 people. The rest of the span shown, 1800–1810, is estimated.");
   assert.equal(M.stayRun(index, k("1"), 1700, "quillfeather", M.DEFAULT_FILTER, null), null, "no one there in 1700");
   const pa = M.peopleAt(index, 1830, M.DEFAULT_FILTER, null, 10);
   assert.equal(M.focusPlaceAt(index, 1830, pa.by, null), [...pa.by.values()].sort((a, b) => b.n - a.n)[0].key);
   assert.match(M.moveCaption(M.movesIn(index, 1810, 1, M.DEFAULT_FILTER, null, "line"), index.places, 1810, 1), /^In 1810, one person moved from Otočac to Cape Town\.$/);
   assert.equal(M.moveCaption([], index.places, 1810, 1), "");
+});
+
+/* one invented person born in Senj in 1855 who died in Brisbane in 1925: the caption said about the stay at one of their places */
+const captionAt = (extra, place, y) => {
+  const ix = M.buildIndex([{ key: "file", name: "Invented", tree: { people: [P("z", { by: 1855, dy: 1925, bp: "Senj", dp: "Brisbane", ...extra })] }, atlas }], { now: NOW });
+  const s = ix.persons[0].stays.find(x => x.k.startsWith(place + "|"));
+  return M.stayCaption(M.stayRun(ix, s.k, y == null ? s.a : y, "quillfeather", M.DEFAULT_FILTER, null), place, "Quillfeather");
+};
+const said = (place, tail) => "The Quillfeather family is recorded in " + place + " in " + tail;
+
+test("staying: an undated route stop is never counted as recorded years", () => {
+  const route = [["Senj", null, 0], ["Cape Town", 1880, 0, 1], ["Brisbane", null, 0, 0]];
+  assert.equal(captionAt({ route }, "Brisbane", 1910), said("Brisbane", "1925, on one person. The rest of the span shown, 1903–1925, is estimated."), "only the death records them there");
+  assert.equal(captionAt({ route }, "Cape Town"), said("Cape Town", "1880, on one person. The rest of the span shown, 1880–1902, is estimated."), "the end comes from the worked-out next stop");
+  assert.equal(captionAt({ route }, "Senj"), said("Senj", "1855, on one person. The rest of the span shown, 1855–1879, is estimated."));
+  /* no year of death either: nothing records an exact year at the undated stop */
+  for (const extra of [{ route, dye: true }, { route, dya: true }]) {
+    assert.match(captionAt(extra, "Brisbane"), /^The Quillfeather family is shown in Brisbane \(\d{4}–\d{4}\), on one person\. That is estimated: the file records no exact year there\.$/);
+  }
+  /* a stop dated but marked estimated is not a record */
+  assert.match(captionAt({ route: [["Cape Town", 1880, 1], ["Brisbane", null, 0]] }, "Cape Town"), /is shown in Cape Town .*records no exact year there\.$/);
+});
+
+test("staying: an estimated move gives no recorded year, and a stated one gives only its own", () => {
+  assert.equal(captionAt({ my: 1897, mye: true }, "Brisbane", 1910), said("Brisbane", "1925, on one person. The rest of the span shown, 1897–1925, is estimated."));
+  assert.equal(captionAt({ my: 1897, mye: true, dye: true }, "Brisbane"),
+    "The Quillfeather family is shown in Brisbane (1897–1925), on one person. That is estimated: the file records no exact year there.");
+  assert.equal(captionAt({ my: 1897, mye: false }, "Brisbane"), said("Brisbane", "1897 and 1925, on one person. The rest of the span shown, 1897–1925, is estimated."));
+  assert.equal(captionAt({ my: 1897 }, "Brisbane"), said("Brisbane", "1925, on one person. The rest of the span shown, 1897–1925, is estimated."), "a file that does not say whether the year is an estimate");
+  assert.match(captionAt({ my: 1897, mye: true }, "Senj"), /recorded in Senj in 1855, /);
+  assert.match(captionAt({ my: 1897, mye: true, bpe: true }, "Senj"), /is shown in Senj .*records no exact year there\.$/, "a borrowed birthplace");
+  assert.match(captionAt({ my: 1897, mye: true, bye: true }, "Senj"), /is shown in Senj .*records no exact year there\.$/, "an estimated birth year");
 });
 
 test("the summary is honest about thin data", () => {
@@ -308,4 +341,17 @@ test("Compass keeps its filters behind one Filters button, with a count, Esc and
   assert.match(view, /e\.key === 'Escape' && !el\.filters\.hidden\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); setFilters\(false, true\)/, "Esc closes the popover, not Compass");
   assert.match(view, /el\.fcount\.textContent = String\(changed\)/, "the button says how many filters are changed");
   assert.match(cpcss, /\.cp-filters \{ position: absolute;/); assert.match(cpcss, /\.cp-filters\[hidden\] \{ display: none; \}/);
+});
+
+test("nobody is shown dying at a place the file does not give as their place of death", () => {
+  const tree = { people: [
+    { id: "stated", sex: "m", given: "Stated", sur: "Invented", by: 1800, dy: 1850, bp: "Alpha", dp: "Alpha" },
+    { id: "unstated", sex: "m", given: "Unstated", sur: "Invented", by: 1800, dy: 1850, bp: "Alpha", dp: null, dpu: true },
+    { id: "noyear", sex: "m", given: "Noyear", sur: "Invented", by: 1800, dy: 1850, dye: true, bp: "Alpha", dp: "Alpha" },
+  ] };
+  const atlas = { places: [{ n: "Alpha", lat: 45, lon: 15, cn: "HR" }] };
+  const ix = M.buildIndex([{ key: "you", name: "Invented", tree, atlas }], { now: 2026 });
+  const at = M.peopleAt(ix, 1848, M.DEFAULT_FILTER, null, 10), [here] = [...at.by.values()];
+  assert.deepEqual([here.n, here.died], [3, 1]);
+  assert.deepEqual(ix.persons.map(p => M.lifeYears(p)), ["1800–1850", "1800–1850", "1800–?"]);
 });

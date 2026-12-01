@@ -1,5 +1,5 @@
 {
- "note": "Corrections to places on the shelf, with the evidence for each. data/places.json carries them; scripts/import-defranceski.py applies them again if the Croatian shelf is ever re-imported, and site/test/place-fixes.test.js fails if places.json loses one.",
+ "note": "Corrections to places on the shelf, with the evidence for each. A fix may `set` fields, `drop` other names and `unset` fields; `merge` moves a second row of one place into the first. data/places.json carries them; scripts/import-defranceski.py applies them again if the Croatian shelf is ever re-imported, and site/test/place-fixes.test.js fails if places.json loses one.",
  "fixes": [
   {
    "id": "dreznik",
@@ -67,6 +67,125 @@
     "collections": []
    },
    "evidence": "FamilySearch lists two parishes, «Gradac (Drniš)» (392326501, three books) and «Gradac (Makarska)» (392177301, one book, 9R24-92Z). This row was named «Gradac, Drniš», stood in the town of Drniš and held the Makarska parish's book. The point is the GeoNames Gradac east of Drniš. The names are FamilySearch's own; no register page was opened. 1 December 2026."
+  },
+  {
+   "id": "gora",
+   "set": {
+    "lat": 45.4192,
+    "lon": 16.1922
+   },
+   "drop": [
+    "Ravna Gora"
+   ],
+   "unset": [
+    "region"
+   ],
+   "evidence": "FamilySearch lists «Gora» (392116501) and «Ravna Gora» (391710901) as two parishes; this row was drawn on Ravna Gora. GeoNames: Gora by Petrinja, 45.4192, 16.1922. Its parish had a priest writing its chronicle in 1864 and lengthened its church in the second half of the 19th century (D. Miletić and M. Valjato Fabris, Portal 5, 2014, https://hrcak.srce.hr/file/196375); no parish was seated there from 1592 to 1702 and it was founded again after that (J. Belaj et al., Prilozi IARH 38/2, 2021, https://hrcak.srce.hr/file/387700). «Ravna Gora» was the other village's name. Read 1 December 2026."
+  },
+  {
+   "id": "bregi",
+   "set": {
+    "lat": 45.6797,
+    "lon": 16.3536,
+    "names": [
+     {
+      "n": "Posavski Bregi",
+      "kind": "alt"
+     }
+    ]
+   },
+   "drop": [
+    "Koprivnicki Bregi"
+   ],
+   "evidence": "FamilySearch lists «Bregi» (391774101) and «Koprivnički Bregi» (392320201) as two parishes; this row was drawn on Koprivnički Bregi. The State Archives in Zagreb inventory HR-HDA-883 (data/hda883-holdings.json) lists «Bregi (Posavski)» births 1818-1854 and marriages 1790-1836, the same years as FamilySearch's book 9RKB-N3T under «Bregi». hr.wikipedia («Posavski Bregi»): recorded as Bregi until 1900. Point: GeoNames. Read 1 December 2026; no register page was opened."
+  },
+  {
+   "id": "novabukovica",
+   "set": {
+    "lat": 45.6647,
+    "lon": 17.7669
+   },
+   "drop": [
+    "Bakva",
+    "Spisic Bukovica",
+    "Spissiczka-Bukovicza",
+    "Srpsko Bukovica"
+   ],
+   "evidence": "FamilySearch lists «Nova Bukovica» (391945701) and «Špišić Bukovica» (392089101) as two parishes; this row was drawn on Špišić Bukovica. GeoNames: Nova Bukovica, 45.6647, 17.7669. hr.wikipedia («Nova Bukovica»): the parish was founded in 1812. HR-HDA-883 (data/hda883-holdings.json) lists «Nova Bukovica» marriages 1853-1857 and deaths 1852-1857 and 1874-1878, the years of FamilySearch's book 9R2M-DPK. The four names removed are GeoNames' for Špišić Bukovica and stay on that row. Read 1 December 2026; no register page was opened."
+  },
+  {
+   "id": "baljke",
+   "set": {},
+   "drop": [
+    "Dernis",
+    "Dernisium",
+    "Drnis"
+   ],
+   "evidence": "All three are names of the town of Drniš (GeoNames: Drniš, also Dernis, Dernisium), which has its own row carrying them. Nothing seen gives any of them to the village of Baljke. 1 December 2026."
+  },
+  {
+   "id": "albanasi",
+   "set": {},
+   "drop": [
+    "Chadra",
+    "Iader",
+    "Iadera",
+    "Zadar",
+    "Zadara",
+    "Zadaras"
+   ],
+   "evidence": "These are names of the city of Zadar, copied when this row was geocoded to GeoNames' Zadar, whose point it still has. hr.wikipedia («Arbanasi») calls Arbanasi, also Borgo Erizzo, a part of Zadar and gives it none of them. 1 December 2026."
+  },
+  {
+   "id": "slatina",
+   "set": {
+    "names": [
+     {
+      "n": "Podravska Slatina",
+      "kind": "older"
+     }
+    ]
+   },
+   "evidence": "One town: hr.wikipedia («Slatina») records it under the name Podravska Slatina from 1921 to 1991 (https://hr.wikipedia.org/wiki/Slatina), and GeoNames holds one town with both names. Read 1 December 2026."
+  },
+  {
+   "id": "zagreb",
+   "set": {
+    "name": "Zagreb",
+    "names": [
+     {
+      "n": "Zagreb, Sv. Ivan",
+      "kind": "alt"
+     }
+    ]
+   },
+   "evidence": "This row carried the name of one FamilySearch parish, «Zagreb, Sv. Ivan», while its shelf held books of the town's others, and the walked volumes of «Zagreb» sat on the county's marker 0.5 km away. data/parish-places.json puts the town's parishes here. 1 December 2026."
+  },
+  {
+   "id": "karlovac",
+   "set": {
+    "name": "Karlovac",
+    "names": [
+     {
+      "n": "Karlovac, Sv. Trojstvo",
+      "kind": "alt"
+     }
+    ]
+   },
+   "evidence": "This row carried the name of one FamilySearch parish, «Karlovac, Sv. Trojstvo», while its shelf held the books FamilySearch files under «Karlovac», whose walked volumes sat on the county's marker 5.9 km away. 1 December 2026."
+  },
+  {
+   "id": "varazdin",
+   "set": {
+    "name": "Varaždin",
+    "names": [
+     {
+      "n": "Varaždin, Sv. Nikola",
+      "kind": "alt"
+     }
+    ]
+   },
+   "evidence": "This row carried the name of one FamilySearch parish, «Varaždin, Sv. Nikola», while its shelf held books of «Varaždin» and «Varaždin, Sv. Vid», whose walked and harvested volumes sat on the county's marker 0.2 km away. 1 December 2026."
   }
  ],
  "add": [
@@ -131,6 +250,13 @@
     "rc"
    ],
    "note": "FamilySearch's parish «Gradac (Makarska)» (392177301). The point is the GeoNames Gradac by Makarska, which the atlas already drew from the gazetteer; the book listed under this name was on the row for Gradac by Drniš until 1 December 2026."
+  }
+ ],
+ "merge": [
+  {
+   "from": "podravskaslatina",
+   "into": "slatina",
+   "evidence": "One town in two rows 1.2 km apart: hr.wikipedia («Slatina») records it as Podravska Slatina from 1921 to 1991, and GeoNames holds one town with both names. The row «slatina» had the Roman Catholic book, this one the Evangelical, Jewish and Orthodox books. 1 December 2026."
   }
  ]
 }

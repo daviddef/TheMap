@@ -261,6 +261,12 @@ export const colourHex = c => (c && c[0] === 'l' ? LINE_COLOURS[+c.slice(1) % LI
 export const lifeYears = p => (p.bye ? 'c. ' : '') + p.by + '–' + (p.dye ? '?' : (p.dya ? 'c. ' : '') + p.dy);
 /* did they die at this place (the file's own place of death, never just the last place drawn)? */
 export const diedHere = (p, key) => !p.dye && p.dk === key;
+/* The years of one stay on a person's route, as text. A range is printed only where the file ends it: the last stay, at the file's own place of death, with a recorded year of
+   death. Every other end is where the map moves them on (the year before the next arrival, or the length of a life), which the file does not record, so it is not printed. */
+export function stayWhen(p, s, last) {
+  if (last && diedHere(p, s.k)) { const end = (p.dya ? 'c. ' : '') + s.b; return s.a === s.b ? end : s.a + '–' + end; }
+  return s.a === s.b ? String(s.a) : 'from ' + s.a;
+}
 
 /* one person's whole route, with its dated stops: [{k, a, b, est}] */
 export const routeOf = p => p.stays.map(s => ({ k: s.k, a: s.a, b: s.b, est: s.est }));

@@ -59,8 +59,12 @@ CONF_FIX = {"9R2S-7M3": "Orthodox"}
 
 # A volume title is a run of «Event (Hrvatski) years» clauses, so one book can
 # be births AND marriages AND deaths, and its true span is the whole run.
-EVENT = re.compile(r"(Births|Marriages|Deaths|Church Census|Confirmations|Index)"
+EVENT = re.compile(r"(Births|Baptisms|Marriages|Deaths|Church Census|Confirmations|Index)"
                    r"\s*\([^)]*\)")
+# «Baptisms (Krsteni)» IS FILED UNDER BIRTHS, as the rest of the atlas files it.
+# While the word was not read, a baptism book showed under «Other», or only
+# under the marriages and deaths bound with it. The title still says Baptisms.
+KIND_OF_WORD = {"Baptisms": "Births"}
 # EVERY YEAR THE TITLE PRINTS COUNTS, WHATEVER WORD COMES BEFORE IT. Years were
 # once read only after the words above, so «Baptisms» years were dropped:
 # Županja 9R23-BZH showed 1717-1880 on a title that runs to 1913. A year cut
@@ -78,7 +82,7 @@ def slug(s):
 
 
 def parse(title):
-    kinds = [m.group(1) for m in EVENT.finditer(title or "")]
+    kinds = [KIND_OF_WORD.get(m.group(1), m.group(1)) for m in EVENT.finditer(title or "")]
     years = [int(y) for y in YEAR.findall(title or "")]
     return sorted(set(kinds)), (min(years), max(years)) if years else (None, None)
 

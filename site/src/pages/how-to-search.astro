@@ -1,0 +1,229 @@
+---
+/* HOW TO SEARCH, WRITTEN ONCE. Every place page used to print this advice in full: the order of work, why old names and old borders matter, what
+   an index is, what a film number is, why a parish list can be short. The same words on 56,000 pages say nothing about any one place, and a
+   search engine's reviewer reads them as that. So the long account lives here, and a place page keeps one line and a link to its section.
+
+   THE SECTION IDS ARE LINKED FROM THE PLACE PAGES (pages/place/[id].astro, components/WhereToBegin.astro, components/Neighbourhood.astro).
+   test/how-to-search.test.js fails if a link there points at a section that is not here.
+
+   A one-line warning that stops a reader being misled («nobody here has opened any of them») stays on the place page; it is not moved here. */
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url.js";
+import { startNumbers } from "../lib/start-data.js";
+import { countries } from "../lib/inventory.js";
+const n = startNumbers({ countriesKnown: countries });
+
+const SECTIONS = [
+  ["plan", "Where to begin"],
+  ["names", "Every name, not one"],
+  ["borders", "Which country your year belongs to"],
+  ["costs", "What it costs to look"],
+  ["index", "Using an index"],
+  ["writing", "Writing to an archive"],
+  ["volumes", "Volume lists and film numbers"],
+  ["collections", "FamilySearch collections"],
+  ["parishes", "The parish"],
+  ["neighbours", "The neighbouring places"],
+  ["burials", "Burial grounds"],
+  ["sources", "National and worldwide sources"],
+  ["on-the-map", "How a place got on the map"],
+  ["run-out", "When you run out"],
+  ["print", "Printing a plan"],
+];
+const title = Object.fromEntries(SECTIONS);
+---
+<Base
+  title="How to search"
+  eyebrow="The guide behind every place page"
+  dek="The order to work in, why old names and old borders matter, what it costs to look, and what to do when the search runs out.">
+
+  <ul class="k-pills hs-toc" aria-label="On this page">
+    {SECTIONS.map(([id, label]) => <li><a class="k-pill is-plain" href={`#${id}`}>{label}</a></li>)}
+  </ul>
+
+  <section id="plan">
+    <div class="k-bar"><h2>{title.plan}</h2></div>
+    <div class="prose">
+      <p>You know your family came from a place. Here is the order I would work in, cheapest and easiest first, and what to do when that runs out.</p>
+      <p>Each <a href={u("/places/")}>place page</a> lays that order out as numbered steps, with the place's own names, years, archives and books in them.</p>
+      <p>If you know roughly when, put the year into the box at the top of the plan and it narrows to that year: whose archive the ground was in,
+      and which of the volumes listed there cover it. A volume covers your year if the year falls inside it, not only if it starts there.</p>
+    </div>
+  </section>
+
+  <section id="names">
+    <div class="k-bar"><h2>{title.names}</h2></div>
+    <div class="prose">
+      <p>A catalogue indexed under the old name will not answer to the new one, and most people never find out they were searching the wrong word.</p>
+      <p><b>Do this:</b> search each name separately on every site you try. Write the list down; you will need it every time.</p>
+      <p>If the document in your hand says one of the names listed on a place page, that is the place it means.</p>
+    </div>
+  </section>
+
+  <section id="borders">
+    <div class="k-bar"><h2>{title.borders}</h2></div>
+    <div class="prose">
+      <p>This is the step almost everybody skips, and it is the commonest reason a record that exists cannot be found. The ground did not move;
+      the border did. A baptism in a place in one decade may sit in a different country's archive from one twenty years later.</p>
+      <p><b>Do this:</b> take the year you are looking for, find its row, and note the archive. That is the one to search, not the one the
+      village is in today.</p>
+      <p>The table headed «Whose archive this ground was» shows which empire held the ground. That decides which archive holds its records, and
+      for some years it is not the archive you would guess. A note under a row says what to watch for in those years.</p>
+      <p>Where a place is outside the record regions drawn so far, its page says the ground is not yet mapped. That is a gap in this map rather
+      than a gap in the record, and <a href={u("/add/")}>the most useful thing anyone could fill in</a>.</p>
+      <p><a href={u("/providers/#regions")}>What each archive holds and why, region by region</a>.</p>
+    </div>
+  </section>
+
+  <section id="costs">
+    <div class="k-bar"><h2>{title.costs}</h2></div>
+    <div class="prose">
+      <p>A place page groups its volumes by what it costs to look, most open first, which is the order worth trying them in.</p>
+      <ol>
+        <li><b>Free images:</b> you can read them now, with no account.</li>
+        <li><b>Free with an account:</b> the images are free, but you must make an account first.</li>
+        <li><b>An index only:</b> it proves the record exists and will not show it to you.</li>
+        <li><b>Partly free, partly paid.</b></li>
+        <li><b>Images behind a paywall.</b></li>
+        <li><b>A catalogue entry:</b> the paper is not photographed, so this is a letter, not a click.</li>
+        <li><b>On paper, in the building:</b> somebody has to go, or ask somebody who can.</li>
+      </ol>
+      <p>Where every catalogued volume for a place needs a letter, a login or a visit, that is not a failure of your searching; it is what the
+      record looks like there. The steps are still in order of what they cost you, but the cheapest one is not free.</p>
+    </div>
+  </section>
+
+  <section id="index">
+    <div class="k-bar"><h2>{title.index}</h2></div>
+    <div class="prose">
+      <p>An index entry is a finding, not an answer. Note the reference it gives you: that reference is what you quote when you write for the
+      actual page.</p>
+    </div>
+  </section>
+
+  <section id="writing">
+    <div class="k-bar"><h2>{title.writing}</h2></div>
+    <div class="prose">
+      <p>Give the place, the years, the record type, and the reference if you have one. Archives answer specific questions far more often than
+      open ones.</p>
+    </div>
+  </section>
+
+  <section id="volumes">
+    <div class="k-bar"><h2>{title.volumes}</h2></div>
+    <div class="prose">
+      <p>Where a row carries a film number or a denomination, it is from FamilySearch's own catalogue.</p>
+      <p><b>A volume listed is not a volume read.</b> A place page says whether anybody here has opened its books. Where a row says why a book
+      is filed under that place, that rests on sample pages, not on reading it through.</p>
+      <p>You can search them yourself: mark the pages you have searched on any row and this browser will remember where you stopped.
+      <a href={u("/my-research/")}>My research</a> gathers what you have marked, and <a href={u("/backup/")}>Connection &amp; Backup</a>
+      keeps a copy.</p>
+      <p>A long shelf is listed in part: the heading says how many volumes there are and how many are shown.</p>
+    </div>
+  </section>
+
+  <section id="collections">
+    <div class="k-bar"><h2>{title.collections}</h2></div>
+    <div class="prose">
+      <p>A collection is a claim over an area, not a book standing in a town, so a place page ranks them by how specifically they reach the
+      place. A free account is needed to open the images, and some are restricted to a Family History Centre.</p>
+      <ol>
+        <li><b>Named for this place:</b> catalogued under the place by name, the closest thing to a direct hit.</li>
+        <li><b>The county or province:</b> the administrative unit the place sits in. For a parish register or a probate file that is usually the
+        same archive.</li>
+        <li><b>The state or region:</b> wider than the county, narrower than the country, and filed under the unit the place belongs to.</li>
+        <li><b>Elsewhere in the same country:</b> narrower than the country but catalogued under some other district. Listed because a
+        collection's title is not always where its records end, and never because it covers this ground.</li>
+        <li><b>The whole country:</b> worth searching, and worth knowing it is a national index rather than a local one.</li>
+      </ol>
+      <p>The last two are much the same for every place in a country, so a place page shows the first few and links the country page for the
+      rest.</p>
+    </div>
+  </section>
+
+  <section id="parishes">
+    <div class="k-bar"><h2>{title.parishes}</h2></div>
+    <div class="prose">
+      <p>Before civil registration, the parish priest kept the register. A village without its own church was written into a neighbour's book.</p>
+      <p>A register belongs to the parish, so the church up the road may hold this family's entries; in a list of nearby parishes the distance is
+      the useful part.</p>
+      <p>The nearest parishes on a place page come from Wikidata, whose coverage is very uneven (34,612 churches in England, 105 in central
+      Istria), so a short list means thin data, not an empty landscape. The list is unchecked, and is made only inside a mapped record region.</p>
+    </div>
+  </section>
+
+  <section id="neighbours">
+    <div class="k-bar"><h2>{title.neighbours}</h2></div>
+    <div class="prose">
+      <p>A register belongs to a <b>parish</b>, not to a village. A hamlet with no church of its own was written into the book of the church it
+      walked to, and that book is catalogued under the <i>other</i> place's name. This is the ground to search before concluding a record does
+      not exist.</p>
+      <p>A neighbour with nothing catalogued is correctly placed and unread. A gap there is this atlas's silence, not the record's: the
+      registers may well exist and nobody has walked them.</p>
+    </div>
+  </section>
+
+  <section id="burials">
+    <div class="k-bar"><h2>{title.burials}</h2></div>
+    <div class="prose">
+      <p>The other end of a parish: a family that left no other trace very often left a stone.</p>
+      <p><b>The burial grounds on a place page are points on a map, not record collections</b>, from Wikidata and OpenStreetMap; nobody here has
+      visited one, and whether the burial register survives is a question for the parish or municipality.</p>
+      <p>Grounds OpenStreetMap has not named are listed too: being unnamed is a fact about the map data, not the ground. The list is made only
+      inside a mapped record region.</p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="k-bar"><h2>{title.sources}</h2></div>
+    <div class="prose">
+      <p>National and regional sources cover a place whether or not anybody has walked it there, which makes them the answer, not the
+      consolation, for a place with no volumes recorded on it.</p>
+      <p>Where a place page lists them itself, a country-wide body is listed whatever the distance. A provincial archive is a claim over its own
+      province, so those listed are the nearest ones, and the country's sources page has the rest.</p>
+      <p>What is the same for every place in a country, such as the services that cover every country, is listed once, on that country's sources
+      page. <a href={u("/countries/")}>Choose a country</a>.</p>
+    </div>
+  </section>
+
+  <section id="on-the-map">
+    <div class="k-bar"><h2>{title["on-the-map"]}</h2></div>
+    <div class="prose">
+      <p>Where a place page says how its dot got there, it is one of these.</p>
+      <ul>
+        <li><b>Entered by hand</b>, with its collections attached by a person, rather than imported from a gazetteer list.</li>
+        <li><b>From FamilySearch's catalogue:</b> FamilySearch catalogues a collection under the place; the point comes from matching its name
+        in a gazetteer.</li>
+        <li><b>From the Irish townlands gazetteer</b>, so that a name can be found. No registers have been walked there.</li>
+        <li><b>From GeoNames, as an administrative area</b>, so that a name can be found. No registers have been walked there.</li>
+        <li><b>From the Scottish parish list</b>, so that a name can be found. No registers have been walked there.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="run-out">
+    <div class="k-bar"><h2>{title["run-out"]}, and you will</h2></div>
+    <div class="prose">
+      <p>A place page holds what this atlas knows. It is not everything there is. <b>{n.unsurveyedPct}% of the places on this map have never been
+      surveyed by anybody</b>, so a gap here is usually our silence rather than the record's absence.</p>
+      <p><b>Do this:</b> write to the archive named in the era table for your year, even if we hold nothing for it. Then
+      <a href={u("/add/")}>tell us what you found</a>: a gap somebody has personally closed is the most useful thing a stranger can give this map.</p>
+    </div>
+  </section>
+
+  <section id="print">
+    <div class="k-bar"><h2>{title.print}</h2></div>
+    <div class="prose">
+      <p>«Print this plan», on a place page, comes out as a sheet for the reading room: what to ask for, who holds it, and the links to other
+      sites written out in full.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hs-toc { margin: 0 0 6px; }
+  section { scroll-margin-top: 80px; }
+  .prose p, .prose li { font-family: var(--sans); font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+  .prose b { color: var(--ink); }
+  .prose li + li { margin-top: 6px; }
+</style>

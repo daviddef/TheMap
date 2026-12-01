@@ -30,6 +30,7 @@ import WhereToBegin from "../../components/WhereToBegin.astro";
 import PlaceGlance from "../../components/PlaceGlance.astro";
 import Neighbourhood from "../../components/Neighbourhood.astro";
 import { placeDescription } from "../../lib/place-description.js";
+import ArchiveBooks from "../../components/ArchiveBooks.astro";
 import { areaForPlace, source as censusSource } from "../../lib/hr-surname-towns.js";
 
 export async function getStaticPaths() {
@@ -459,8 +460,12 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
       )}
     </section>
   ) : (
-    <p class="cap" style="margin-top:30px">No volumes recorded here yet.</p>
+    <p class="cap" style="margin-top:30px">{det.registers
+      ? "No online volumes recorded here yet. An archive's own inventory lists register books, below."
+      : "No volumes recorded here yet."}</p>
   )}
+
+  {det.registers && <ArchiveBooks registers={det.registers} archive={PROV[det.registers.provider]} />}
 
   {/* THE NEIGHBOURS, BEFORE THE PLACE'S OWN DETAIL. A register belongs to a
       parish rather than to a village, so the settlement up the road may be

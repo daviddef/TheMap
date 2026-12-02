@@ -1434,6 +1434,37 @@ def name_meanings_gate():
                     err(f"{w}[{i}]: a source needs a quote of 1-20 words")
 
 
+def place_timezones_gate():
+    """data/place-timezones.json.gz: the IANA zone of every gazetteer place. It is a sidecar to the gazetteer, so the one
+    way it goes wrong is the gazetteer moving under it; build.py would then drop every zone, and this makes that loud.
+    Also every zone it names must exist in this machine's tz database, and every country default must be a real index."""
+    try:
+        import place_tz
+        rows = _gazetteer.places()
+    except Exception as e:
+        err(f"cannot check place-timezones: {e}")
+        return
+    if not rows:
+        return
+    doc = place_tz.load_sidecar()
+    if doc is None:
+        err("data/place-timezones.json.gz is missing: run python3 scripts/place_tz.py")
+        return
+    if place_tz.lookup_for(doc, rows) is None:
+        err("data/place-timezones.json.gz does not match data/gazetteer.json.gz (rows or guard): run python3 scripts/place_tz.py")
+        return
+    try:
+        from zoneinfo import ZoneInfo
+        for z in doc["zones"]:
+            ZoneInfo(z)
+    except Exception as e:
+        err(f"place-timezones names a zone this tz database does not know: {e}")
+    n = len(doc["zones"])
+    if any(not (0 <= i < n) for i in doc["country"].values()) or any(not (-1 <= z < n) for _, z in doc["delta"]):
+        err("place-timezones has a zone index outside its zone list")
+    print(f"place time zones: {len(rows):,} places, {n} zones, {len(doc['delta']):,} off their country's default")
+
+
 def place_names_gate():
     """data/place-names.json: what a place was called, by date. The rules live in scripts/place_names.py, so the tool a
     session writes with and the gate that stops the build cannot disagree: every name has a dated or lead status, an https
@@ -1659,6 +1690,7 @@ def main():
     record_terms_gate()
     name_bearers_gate()
     place_names_gate()
+    place_timezones_gate()
     flag_paths_gate()
     whats_new_gate()
     archive_errands_gate()

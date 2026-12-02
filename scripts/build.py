@@ -1801,7 +1801,19 @@ def main():
     except FileNotFoundError:
         gaz = []
     gpairs = []
-    for r in gaz:
+    # THE TIME ZONE OF EVERY GAZETTEER PLACE, from the sidecar scripts/place_tz.py writes. It is refused whole
+    # (no zone for anything) when it does not belong to this exact gazetteer, rather than put a zone on the wrong
+    # place; check-data.py fails on that so it cannot go unnoticed.
+    import place_tz as _place_tz
+    _tzdoc = _place_tz.load_sidecar()
+    _tzfn = _place_tz.lookup_for(_tzdoc, gaz) if gaz else None
+    _tzlookup = None
+    _tzdelta = 0
+    if _tzfn is not None:
+        _tzlookup = (_tzdoc, {i: z for i, z in _tzdoc["delta"]})
+    elif _tzdoc is not None:
+        print("place-timezones   SIDECAR DOES NOT MATCH THE GAZETTEER: no time zones written (run scripts/place_tz.py)")
+    for gi, r in enumerate(gaz):
         # TWO LISTS, BECAUSE THEY ARE TWO DIFFERENT JOBS, and conflating them
         # caused this bug twice running. `a` is what a reader SEES: a curated
         # dozen, de-duplicated so that six spellings of Breslavia do not crowd
@@ -1817,12 +1829,46 @@ def main():
         # Every reader of this array indexes it positionally, so appending is
         # the one safe change: an older shard is six long and reads exactly as
         # it did. `isl` says the row is an island rather than a town.
-        if r.get("f"):
-            rec.append(r["f"])
+        #
+        # THEN TWO MORE, FOR THE PLACE-SEARCH API (workers/api, `atlas_place`), trimmed from the right so a row
+        # that has nothing to say in them stays as short as it was:
+        #   [7] population size, as the NUMBER OF DIGITS of the GeoNames population (0 = none recorded; 4 = a
+        #       town of 1,000 to 9,999; 7 = a city of millions). It orders namesakes (Salisbury) and nothing
+        #       else; it is not a count, and the shard does not carry one.
+        #   [8] the IANA time-zone index (into /timezones.json `zones`), present ONLY when the place's zone is
+        #       not its country's default. Croatia, Italy, Zimbabwe: never present. Mexico, the US, Russia: often.
+        #       A row with no [8] reads /timezones.json `country[cc]`.
+        # Slot 6 is "" when only 7 or 8 is wanted, which every reader treats as «not an island».
+        if _tzlookup is not None:
+            _zi = _tzlookup[1].get(gi)
+            if _zi is not None:
+                _tzdelta += 1
+        else:
+            _zi = None
+        _digits = len(str(int(r["p"]))) if r.get("p") else 0
+        # Trim from the right, but a zone index of 0 is a real zone (Africa/Abidjan) and -1 means «no zone»: only
+        # None, a zero size and an empty island flag are «nothing to say».
+        _tail = [r.get("f") or "", _digits, _zi]
+        if _tail[2] is None:
+            _tail.pop()
+            if _tail[1] == 0:
+                _tail.pop()
+                if _tail[0] == "":
+                    _tail.pop()
+        rec.extend(_tail)
         for form in set(r["q"].split(" ")):
             gpairs.append((form, rec))
     gbytes, gdeep, gfat = write_shards(gz, gpairs, byword=True)
     SHARDS["g"] = {"deep": gdeep, "fat": gfat, "byword": True}
+    # /timezones.json: what the [8] slot and the country defaults mean. Small (about 5 KB), published once.
+    if _tzlookup is not None:
+        _td = _tzlookup[0]
+        json.dump({"note": _td["note"], "built": _td["built"], "method": _td["method"],
+                   "source": "GeoNames gazetteer coordinates; zone boundaries from timezone-boundary-builder via timezonefinder",
+                   "licence": "Places CC BY 4.0 (GeoNames). Zone boundaries ODbL 1.0 (timezone-boundary-builder, (c) OpenStreetMap contributors): attribution required.",
+                   "zones": _td["zones"], "country": _td["country"]},
+                  open(os.path.join(OUT, "timezones.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"timezones       {len(_td['zones'])} zones, {_tzdelta:,} places off their country's default")
 
     # ---- settlements inside a region: findable, never drawn ---------------
     rs = os.path.join(OUT, "rs")

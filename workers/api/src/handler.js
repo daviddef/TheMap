@@ -19,6 +19,7 @@ const REST = {
   "given-name": (u, p) => ["atlas_given_name", { name: decodeURIComponent(p[2] || "") }],
   term: u => ["atlas_term", { word: u.searchParams.get("q") || "", record: u.searchParams.get("record") || undefined }],
   date: u => ["atlas_date", { text: u.searchParams.get("text") || "" }],
+  place: u => ["atlas_place", { q: u.searchParams.get("q") || "", country: u.searchParams.get("country") || undefined, limit: u.searchParams.get("limit") || undefined }],
   providers: u => ["atlas_providers", { country: u.searchParams.get("country") || undefined, access: u.searchParams.get("access") || undefined, q: u.searchParams.get("q") || undefined, limit: u.searchParams.get("limit") || undefined }],
   context: () => ["atlas_context", {}],
 };
@@ -36,7 +37,7 @@ async function mcp(tools, request, version) {
     if (m.id === undefined) return null;                                   // a notification: no reply
     const ok = result => ({ jsonrpc: "2.0", id: m.id, result });
     switch (m.method) {
-      case "initialize": return ok({ protocolVersion: (m.params && m.params.protocolVersion) || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "record-atlas", version }, instructions: "Read-only questions about the Record Atlas: given-name spellings, what a register word means, date decoding, archives that hold records. An empty answer is not a finding." });
+      case "initialize": return ok({ protocolVersion: (m.params && m.params.protocolVersion) || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "record-atlas", version }, instructions: "Read-only questions about the Record Atlas: given-name spellings, what a register word means, date decoding, places and their time zones, archives that hold records. An empty answer is not a finding." });
       case "ping": return ok({});
       case "tools/list": return ok({ tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, inputSchema: t.input })) });
       case "tools/call": {
@@ -71,7 +72,7 @@ export function makeHandler(tools, { version = "1" } = {}) {
         const [tool, args] = REST[p[1]](u, p);
         return jsonRes(await runTool(tools, tool, args));
       }
-      return jsonRes({ error: "not found", try: ["/v1/health", "/v1/tools", "/v1/given-name/Ivan", "/v1/term?q=uxoris", "/v1/date?text=die 30 7bris 1671", "/v1/providers?country=HR", "/v1/context", "POST /mcp"] }, 404, { "Cache-Control": "no-store" });
+      return jsonRes({ error: "not found", try: ["/v1/health", "/v1/tools", "/v1/given-name/Ivan", "/v1/term?q=uxoris", "/v1/date?text=die 30 7bris 1671", "/v1/place?q=Pazin", "/v1/providers?country=HR", "/v1/context", "POST /mcp"] }, 404, { "Cache-Control": "no-store" });
     } catch (e) {
       return jsonRes({ error: "server error" }, 500, { "Cache-Control": "no-store" });
     }

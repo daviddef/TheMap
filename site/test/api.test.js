@@ -43,6 +43,7 @@ const FILES = {
     ["g-uniondale-us", "Uniondale", "US", "New York", "Nassau", []],
     ["g-bathurst-za", "Bathurst", "ZA", "Eastern Cape", "", []],
     ["w-sandar-no-0724", "Sandar", "NO", "Vestfold", "", []],
+    ["senj", "Senj (Senj)", "HR", "", "", ["Zengg"]],
   ] },
   "p/cape-town.json": { id: "cape-town", name: "Cape Town", country: "ZA", lat: -33.9, lon: 18.4, admin: { adm1: "Western Cape", adm2: "City of Cape Town" }, aka: ["Kaapstad"],
     volumesTotal: 1547, volumesAt: "pv/cape-town.json", volumes: [{ t: "Baptisms 1695-1712", from: 1695, to: 1712, url: "https://fs.example/1" }],
@@ -196,6 +197,7 @@ test("a place is found by name or other name, a namesake is listed and never gue
   assert.equal(amb.ambiguous, true); assert.equal(amb.places.length, 2);
   const za = await (await get("/v1/find-place?q=Uniondale&country=za")).json();
   assert.equal(za.ambiguous, false); assert.equal(za.places[0].id, "g-uniondale-za");
+  const br = await (await get("/v1/find-place?q=Senj")).json(); assert.equal(br.places[0].id, "senj", "a bracketed name is found without its bracket");
   const none = await (await get("/v1/find-place?q=Zzyzx")).json(); assert.equal(none.found, false); assert.match(none.note2, /Not a finding/);
 });
 

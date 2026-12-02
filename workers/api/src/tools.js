@@ -50,7 +50,9 @@ export function makeTools({ load, R, terms }) {
     if (placeIdx.has(f)) return placeIdx.get(f);
     const by = new Map();
     for (const [id, name, cc, a1, a2, others] of f.places || []) {
-      for (const [n, how] of [[name, "name"], ...(others || []).map(o => [o, "other name"])]) {
+      /* «Senj (Senj)» is Senj in the district Senj (981 names carry such a bracket); nobody types it, so the name is indexed with and without it. */
+      const bare = String(name || "").replace(/\s*\([^)]*\)\s*$/, "");
+      for (const [n, how] of [[name, "name"], ...(bare !== name ? [[bare, "name"]] : []), ...(others || []).map(o => [o, "other name"])]) {
         const k = norm(n); if (!k) continue;
         if (!by.has(k)) by.set(k, []);
         by.get(k).push({ id, name, country: cc, area: [a2, a1].filter(Boolean).join(", "), matchedOn: how });

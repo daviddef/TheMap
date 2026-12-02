@@ -53,6 +53,9 @@ const KIND = ["national-archive", "diocesan", "regional-archive", "library",
               "volunteer", "aggregator", "commercial"];
 const RANK = ["free", "account", "index", "mixed", "paid", "catalogue", "onsite"];
 const cache = new Map();
+/* «unsurveyed» (not yet checked) is not in RANK, so indexOf gave it -1 and it sorted BEFORE free sources: 116 notice sites added on 2 Dec 2026
+   went to the top of every country's list. A source nobody has checked goes after the ones somebody has. */
+const rankOf = (a) => { const i = RANK.indexOf(a); return i < 0 ? 99 : i; };
 
 /* Kinds whose reach is the whole country, so distance says nothing about them. */
 const COUNTRYWIDE = new Set(["national-archive", "library", "aggregator",
@@ -74,7 +77,7 @@ export function sourcesFor(cc) {
     hit = provs.providers
       .filter((p) => (p.countries || []).includes(cc))
       .sort((a, b) => (KIND.indexOf(a.kind) + 1 || 99) - (KIND.indexOf(b.kind) + 1 || 99)
-                   || RANK.indexOf(a.access) - RANK.indexOf(b.access));
+                   || rankOf(a.access) - rankOf(b.access));
     /* AFTER the country's own, never instead of them, and marked so a page can
        say «these cover everywhere, including here» rather than implying a
        national archive. */
@@ -121,11 +124,16 @@ export function sourcesNear(cc, lat, lon, limit = 10) {
       return { p, d };
     })
     .sort((a, b) => a.d - b.d);
-  const room = Math.max(0, limit - wide.length);
-  const near = local.slice(0, room).map((r) => ({ ...r.p, km: Math.round(r.d) }));
+  /* THE LIMIT HOLDS FOR THE COUNTRY-WIDE ONES TOO. It used to apply only to the local ones, so a country with forty aggregators and commercial
+     sites printed all forty, with their prose, on every one of its place pages (the 116 sources added on 2 Dec 2026 took the place-page average
+     from 77,027 to 79,024 bytes, past the 79,000 budget) and left no room for the archive nearest the reader. Up to four slots are kept for
+     the nearest local archives; the rest of the list is on the country's sources page, which says how many. */
+  const keep = Math.min(local.length, 4);
+  const wideShown = wide.slice(0, limit - keep);
+  const near = local.slice(0, Math.max(0, limit - wideShown.length)).map((r) => ({ ...r.p, km: Math.round(r.d) }));
   /* Country-wide first, then the nearest local ones: the reader wants the
      body that certainly covers them before the one that probably does. */
-  const shown = [...wide, ...near];
+  const shown = [...wideShown, ...near];
   return { shown, hidden: all.length - shown.length, worldwide };
 }
 

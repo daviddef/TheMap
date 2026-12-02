@@ -551,16 +551,15 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {(det.local || []).length > 0 && (
     <section id="held-here">
       <h2>Held for {place.name} itself</h2>
-      <p class="cap">Records of this place, or of the district it stands in, at sources that cover less than a whole country.
-      {" "}Each line is what the source's own page says; <a class="ra-how" href={how("sources")}>how these are chosen</a>.</p>
+      <p class="cap">At sources that cover less than a whole country. <a class="ra-how" href={how("sources")}>How these are chosen</a>.</p>
       <ul class="vols" style="margin-top:12px">
         {det.local.map((r) => (
           <li>
             <a href={r.url} rel="noopener">{r.name}</a>
             {r.access && <span class="who">{ACCESS[r.access] || r.access}</span>}
-            <span class="who">{(r.kinds || []).join(", ")}{r.from ? ` · ${r.from}${r.to ? "–" + r.to : ""}` : ""}</span>
-            {r.what && <><br /><span class="who">{r.what}</span></>}
-            <br /><span class="who">Read {r.seen} · <a href={r.evidence} rel="noopener">the page that shows it</a>{r.provider && <> · <a href={u(`/archive/${r.provider}/`)}>about this source</a></>}</span>
+            <span class="who">{(r.kinds || []).join(", ")}{r.from ? ` · ${r.from}${r.to ? "–" + r.to : ""}` : ""}{r.area ? " · the district" : ""}</span>
+            {!r.area && r.what && <><br /><span class="who">{r.what}</span></>}
+            {!r.area && <><br /><span class="who">Read {r.seen} · <a href={r.evidence} rel="noopener">the page that shows it</a>{r.provider && <> · <a href={u(`/archive/${r.provider}/`)}>about this source</a></>}</span></>}
           </li>
         ))}
       </ul>

@@ -29,6 +29,18 @@ print(json.dumps({r["id"]: [p["id"] for p in places if sc.covers(r, p)] for r in
   assert.deepEqual(out, { a: ["p3"], b: ["p1", "p2"], c: ["p3"] });
 });
 
+test("a row reached through a district is a one-line entry; a row that names the place keeps its full text", () => {
+  const out = py(`
+rows = [{"id":"a","name":"N","url":"https://e.invalid/","kinds":["baptisms"],"what":"long text","places":["p1"],"evidence":{"url":"https://e.invalid/","seen":"2026-12-02"}},
+        {"id":"b","name":"M","url":"https://e.invalid/","kinds":["gravestones"],"what":"long text","bbox":[-1,-1,1,1],"evidence":{"url":"https://e.invalid/","seen":"2026-12-02"}}]
+got = sc.attach(rows, [{"id":"p1","lat":0,"lon":0},{"id":"p2","lat":0.5,"lon":0.5}])
+print(json.dumps(got))`);
+  assert.equal(out.p1.find((r) => r.name === "N").what, "long text");
+  assert.equal(out.p1.find((r) => r.name === "M").area, true);
+  assert.equal(out.p1.find((r) => r.name === "M").what, undefined);
+  assert.equal(out.p2.length, 1);
+});
+
 test("the data gate refuses a claim with no page behind it, no ground, a made-up kind, a missing provider, or a person in the prose", () => {
   const bad = py(`
 good = ${GOOD}

@@ -70,7 +70,13 @@ def attach(rows, places, providers=None, indexed=None):
     for r in rows:
         for p in places:
             if covers(r, p):
-                got.setdefault(p["id"], []).append(public(r, providers))
+                row = public(r, providers)
+                if p["id"] not in (r.get("places") or []):
+                    # Reached through a district, not named: the page prints a one-line entry, because a province's row sits on thousands of pages
+                    # and the place-page byte budget (check-built.py) counts every byte of it. The full text is in the row's own page.
+                    row = {k: row[k] for k in ("name", "url", "kinds", "from", "to", "access", "provider") if row.get(k) not in (None, "", [])}
+                    row["area"] = True
+                got.setdefault(p["id"], []).append(row)
     for v in got.values():
         v.sort(key=lambda x: (x.get("from") or 9999, x["name"].lower()))
     return got

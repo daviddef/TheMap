@@ -18,6 +18,8 @@ test("every correction is still on the shelf", () => {
       if (k === "names") for (const n of v) assert.ok((p.names || []).some((x) => x.n === n.n), f.id + " keeps the name " + n.n);
       else assert.deepEqual(p[k], v, f.id + "." + k);
     }
+    for (const n of f.drop || []) assert.ok(!(p.names || []).some((x) => x.n === n), f.id + " no longer lists " + n);
+    for (const k of f.unset || []) assert.equal(p[k], undefined, f.id + " has no " + k);
   }
 });
 
@@ -27,6 +29,32 @@ test("every place added by hand is still on the shelf, where it was put", () => 
     assert.ok(p, a.id);
     assert.deepEqual([p.name, p.lat, p.lon], [a.name, a.lat, a.lon]);
   }
+});
+
+test("a row merged into another is gone, and the other holds its name and takes its parish", () => {
+  const parishes = Object.values(data("parish-places.json").parishes);
+  for (const m of fixes.merge) {
+    assert.ok(m.evidence && m.evidence.length > 40, m.from + " states its evidence");
+    assert.equal(places.get(m.from), undefined, m.from);
+    assert.ok(places.get(m.into), m.into);
+    assert.ok(!parishes.some((v) => v.place === m.from), m.from + " is still a parish's home");
+  }
+  const slatina = places.get("slatina");
+  assert.ok(slatina.names.some((n) => n.n === "Podravska Slatina"));
+  assert.equal(slatina.collections.length, 4);
+});
+
+test("a town's walked volumes are on its own row, not on the county marker of the same name", () => {
+  const walked = data("fs-volumes.json").byPlace;
+  for (const town of ["zagreb", "karlovac", "varazdin"]) {
+    assert.equal((walked[town + "-hr"] || []).length, 0, town);
+    assert.ok(walked[town].length > 0, town);
+  }
+});
+
+test("Baljke and Albanasi do not carry the outside ids of Drniš and Zadar", () => {
+  const ids = data("place-ids.json").ids;
+  for (const [id, town] of [["baljke", "drnis"], ["albanasi", "zadar"]]) assert.notEqual(ids[id]?.wikidata, ids[town].wikidata, id);
 });
 
 test("the two Drežniks are two places, and the old address still names the Zagreb one", () => {

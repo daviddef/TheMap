@@ -150,10 +150,19 @@
       return d.active && d.lines[d.active] ? d.active : "";
     }
     /* A write needs a family. With none chosen nothing is written; the page is told, and the family picker opens. */
-    function needLine() {
+    function needLine(id) {
       var s = activeSlug();
-      if (!s) { try { document.dispatchEvent(new CustomEvent("ra-need-family")); } catch (e) { /* not in a page */ } }
+      if (!s) { try { document.dispatchEvent(new CustomEvent("ra-need-family", { detail: { id: id || "" } })); } catch (e) { /* not in a page */ } }
       return s;
+    }
+    /* THE FAMILIES THE READER HAS TICKED TO READ TOGETHER (the header picker's boxes, kept under one key in this browser). Empty means none
+       ticked, which means "the family you are on". Only families that still exist are returned. */
+    function readingSlugs() {
+      var d = load(), all = Object.keys(d.lines), x = null;
+      try { x = JSON.parse(localStorage.getItem("ra-synopsis-scope") || "null"); } catch (e) { x = null; }
+      if (!x || typeof x !== "object") return [];
+      if (x.all) return all;
+      return (x.slugs || []).filter(function (sl) { return d.lines[sl]; });
     }
 
     /* WHAT A LINE CAN SEE: everything walked, plus what was scanned for it.
@@ -427,6 +436,20 @@
         }).sort(function (a, b) { return a.name.localeCompare(b.name); });
       },
       active: activeSlug,
+      /* WHICH FAMILIES ARE BEING READ TOGETHER, and which have already worked on a given book: what lets a question about whose mark it is
+         put the likely answers first. A reading never changes the family marks go under. */
+      reading: readingSlugs,
+      workedBy: function (id) {
+        var m = load().marks[canonical(id)], by = (m && m.by) || {};
+        return Object.keys(by).filter(function (sl) { var b = by[sl]; return b && ((b.done && b.done.length) || b.state || b.note); });
+      },
+      /* NO FAMILY TO MARK UNDER. Used when the families being read no longer include the one marks went under, so that the next mark asks
+         instead of filing it under a family the reader is not looking at. Nothing is deleted. */
+      clearActive: function () {
+        var d = load();
+        if (d.active) { d.active = ""; save(); }
+        return "";
+      },
       setActive: function (slug) {
         var d = load();
         if (d.lines[slug]) { d.active = slug; save(); }
@@ -489,7 +512,7 @@
         id = canonical(id);
         var r = parseRanges(text);
         var walked = !!(opts && opts.walked);
-        var slug = needLine();
+        var slug = needLine(id);
         if (!slug) return null;
         var d = load();
         if (r === null) {
@@ -522,10 +545,10 @@
       },
       setTotal: function (id, n) {
         id = canonical(id);
-        if (!activeSlug()) { needLine(); return null; }
+        if (!activeSlug()) { needLine(id); return null; }
         var m = markFor(id);
         n = parseInt(n, 10);
-        var slug = needLine(); if (!slug) return null;
+        var slug = needLine(id); if (!slug) return null;
         if (n > 0) m.total = n; else delete m.total;
         mineFor(id, slug).since = today();
         save();
@@ -533,7 +556,7 @@
       },
       setNote: function (id, s) {
         id = canonical(id);
-        var slug = needLine(); if (!slug) return null;
+        var slug = needLine(id); if (!slug) return null;
         var b = mineFor(canonical(id), slug);
         if (String(s || "").trim()) b.note = String(s).trim();
         else delete b.note;
@@ -546,7 +569,7 @@
          the mark where every line reads the same one. */
       setWhat: function (id, what) {
         id = canonical(id);
-        if (!activeSlug()) { needLine(); return null; }
+        if (!activeSlug()) { needLine(id); return null; }
         var m = markFor(id);
         if (what && what.t) m.t = what.t;
         if (what && what.where) m.where = what.where;
@@ -556,7 +579,7 @@
       },
       setState: function (id, v) {
         id = canonical(id);
-        var slug = needLine(); if (!slug) return null;
+        var slug = needLine(id); if (!slug) return null;
         var b = mineFor(id, slug);
         if (v) { b.state = v; b.since = today(); }
         else { delete b.state; }

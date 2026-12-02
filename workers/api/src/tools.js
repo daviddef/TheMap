@@ -10,6 +10,27 @@
 const norm = s => String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const clip = (s, n) => String(s || "").slice(0, n);
 
+
+/* THE GAZETTEER'S OWN FOLD AND SHARD KEY, ported character for character from site/public/js/shard-key.js (the client half
+   of build.py's run_key). They have to agree with the build or a place is unfindable by its own spelling; a test pins them
+   to the published shards. */
+const GXL = { "đ": "d", "ł": "l", "ø": "o", "ß": "ss", "æ": "ae", "œ": "oe", "ı": "i" };
+const gfold = s => (s == null ? "" : String(s)).toLowerCase().replace(/[đłøßæœı]/g, c => GXL[c]).normalize("NFKD").replace(/[̀-ͯ]/g, "");
+const ALNUM = /[\p{L}\p{N}]/u;
+function runKey(s, n) { let k = ""; for (const ch of s) { if (ALNUM.test(ch)) { k += ch; if ([...k].length === n) break; } } return [...k].length === n ? k : ""; }
+export function shardKey(folded, info) {
+  info = info || {};
+  const deep = info.deep || [], fat = info.fat || [];
+  const resolve = s => { let key = runKey(s, 3); if (!key) return ""; while (deep.includes(key)) { const next = runKey(s, [...key].length + 1); if (!next) break; key = next; } return key; };
+  const src = String(folded || "");
+  if (!info.byword) return resolve(src);
+  const words = src.split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+  for (const w of words) { const k = resolve(w); if (k && !fat.includes(k)) return k; }
+  for (const w of words) { const k = resolve(w); if (k) return k; }
+  return resolve(src);
+}
+const SCALE = d => d >= 7 ? "metropolis (millions)" : d === 6 ? "large city (100,000+)" : d === 5 ? "city (10,000+)" : d === 4 ? "town (1,000+)" : d >= 1 ? "village or smaller (under 1,000)" : "size not recorded";
+
 export function makeTools({ load, R, terms }) {
   const nameIdx = new WeakMap();
   function givenIndex(g) {
@@ -60,6 +81,57 @@ export function makeTools({ load, R, terms }) {
       description: "Decode a date as written in a register (Latin words, Roman numerals, 7bris for September) into a day, month and year, showing the working and any warning (a day that cannot exist, a Julian-calendar year).",
       input: { type: "object", properties: { text: { type: "string", description: "e.g. 'die 30 7bris 1671'" } }, required: ["text"] },
       async run({ text }) { const d = R.decodeDate(clip(text, 300)); return { source: "public/js/record-reader.js", query: text, ...d }; },
+    },
+
+    atlas_place: {
+      description: "Find a place by any name it has been written under (Fiume, Rijeka and Reka are one place; Salisbury is Harare, Salisbury UK and Salisbury NC) and get its coordinates and IANA time zone. Exact names and exact other-names first, then names that START with what was typed (`prefix`) and words found inside a place's names (`within its names`), each labelled; never a closest guess. A name that belongs to several places returns every one with `ambiguous: true`. The zone is where the place is TODAY, for planning a call; it is not the clock a historical record was kept by.",
+      input: { type: "object", properties: { q: { type: "string", description: "A place name as written, any spelling, three or more letters" }, country: { type: "string", description: "ISO 3166 alpha-2, to narrow namesakes, e.g. ZW" }, limit: { type: "integer", minimum: 1, maximum: 20 } }, required: ["q"] },
+      async run({ q, country, limit }) {
+        const fq = gfold(clip(q, 120)).replace(/\s+/g, " ").trim();
+        if (!fq) return { error: "give a place name" };
+        const n = Math.min(Math.max(Number(limit) || 8, 1), 20), cc = country ? String(country).toUpperCase() : null;
+        const info = ((await load("shards.json")) || {}).g;
+        const key = shardKey(fq, info);
+        if (!key) return { error: "type at least three letters or digits" };
+        let rows = [];
+        try { rows = await load(`g/${encodeURIComponent(key)}.json`); } catch { rows = []; }
+        const tz = await load("timezones.json");
+        const zoneOf = r => { const i = r.length > 8 && r[8] != null ? r[8] : tz.country[r[3]]; return i == null || i < 0 ? null : tz.zones[i]; };   // -1: no zone (open sea): never the country's
+        const hits = [];
+        for (const r of rows) {
+          if (cc && r[3] !== cc) continue;
+          const name = gfold(r[0]);
+          let tier = -1, alias = null;
+          if (name === fq) tier = 0;
+          else if ((alias = (r[4] || []).find(a => gfold(a) === fq) || null)) tier = 1;
+          else if (fq.length >= 3 && name.startsWith(fq)) tier = 2;
+          // The folded forms are one space-joined string, so a form of two words cannot be told from two forms: this
+          // only says the typed words sit together somewhere in the place's names.
+          else if ((" " + (r[5] || "") + " ").includes(" " + fq + " ")) tier = 3;
+          if (tier < 0) continue;
+          hits.push({ tier, r, alias });
+        }
+        hits.sort((a, b) => a.tier - b.tier || ((b.r[7] || 0) - (a.r[7] || 0)) || String(a.r[0]).localeCompare(String(b.r[0])) || String(a.r[3]).localeCompare(String(b.r[3])));
+        const seen = new Set(), places = [];
+        for (const h of hits) {
+          const id = `${gfold(h.r[0])}|${h.r[3]}|${Math.round(h.r[1] * 20)}|${Math.round(h.r[2] * 20)}`;
+          if (seen.has(id)) continue; seen.add(id); places.push(h);
+        }
+        const exact = places.filter(h => h.tier < 2);   // only an exact name or listed other name can make a query ambiguous
+        return {
+          asOf: tz.built, source: "/g/" + key + ".json, /timezones.json", query: q,
+          ambiguous: exact.length > 1,
+          note: "Coordinates and zones are the gazetteer's (GeoNames, CC BY 4.0); the zone is derived from the coordinates and is today's, not the clock of a historical record. Order is match quality, then size; it is not a ranking of which one you meant.",
+          ...(places.length ? {} : { found: false, note2: "Not in the gazetteer under that spelling. That is not a finding about the place: below five thousand people only some countries are covered, and a spelling the gazetteer lacks is not a different place." }),
+          total: places.length, shown: Math.min(places.length, n),
+          places: places.slice(0, n).map(({ tier, r, alias }) => ({
+            name: r[0], country: r[3], lat: r[1], lon: r[2], match: tier === 0 ? "name" : tier === 1 ? "other name" : tier === 2 ? "prefix" : "within its names",
+            ...(alias ? { writtenAs: alias } : {}), otherNames: (r[4] || []).slice(0, 6),
+            size: SCALE(r[7] || 0), ...(r[6] === "isl" ? { island: true } : {}),
+            timeZone: zoneOf(r),
+          })),
+        };
+      },
     },
 
     atlas_providers: {

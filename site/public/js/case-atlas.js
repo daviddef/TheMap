@@ -415,7 +415,7 @@
       return AS.getJSON("p/" + encodeURIComponent(row.i) + ".json").then(function (p) {
         var cc = String(row.cc || p.country || "").toUpperCase(), region = S.regions && S.regions.regions ? S.regions.regions.filter(function (x) { return x.id === p.region; })[0] : null;
         s.place = { id: row.i, name: p.name, country: countries[cc] || p.country || cc, cc: cc, lat: p.lat, lon: p.lon, older: (p.names || []).filter(function (n) { return n.kind !== "alt"; }).map(function (n) { return n.n; }), named: p.named || [], region: region ? region.label : "", eras: region ? region.eras : [] };
-        var flagRows = S.fm && S.fm.f ? S.fm.f[cc] : null, years = s.years.length ? s.years : [null];
+        var flagRows = S.fm && S.fm.f ? AS.nationFlags(S.fm.f[cc], cc, region && region.id, p.name) : null, years = s.years.length ? s.years : [null];
         s.ground = years.slice(0, 4).map(function (y) { return CA.groundAt(region, S.regions && S.regions.regimes, y, flagRows); }).filter(Boolean);
         s.flagRows = flagRows; s.regimes = S.regions ? S.regions.regimes : {};
         s.volumes = CA.volumesFor(p.collections || [], s.first);

@@ -50,8 +50,8 @@ test("what is told reaches the family drawing", opts, async () => {
 for (const [text, want] of [
   ["My grandmother Ana Kovačić was born 17 July 1928 in Delnice to Marko and Marija Kovačić (née Babić).",
     { born: "17 July 1928", father: "Marko Kovačić", mother: "Marija Kovačić", maiden: "Babić" }],
-  ["My great-grandmother Luce Marić was the daughter of Ivan Marić and Kata Marić, born Jurić. She was born in 1899 in Otočac.",
-    { father: "Ivan Marić", mother: "Kata Marić", maiden: "Jurić" }],
+  ["My great-grandmother Luce Marić was the daughter of Mirko Marić and Kata Marić, born Jurić. She was born in 1899 in Otočac.",
+    { father: "Mirko Marić", mother: "Kata Marić", maiden: "Jurić" }],
   ["My grandfather Peter Novak was born in Karlovac, Croatia on 4.5.1920 to Franz Novak and Theresia Novak née Haas.",
     { born: "4.5.1920", father: "Franz Novak", mother: "Theresia Novak", maiden: "Haas" }],
   ["Our grandmother Katica Perković was born in Lokve to Josip Perković and Barbara Perković (born Lončar) on 17 July 1928.",

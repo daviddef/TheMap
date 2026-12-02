@@ -2,7 +2,8 @@
    (site/test/tree-canvas-compass.test.js).
 
    WHAT IT DOES. From the trees the Tree Canvas holds (the loaded file, and the archives the Compare view has chosen) it works out, for any year, WHO IS WHERE:
-     - each DECEASED person is at the place the file says they were: the birthplace until the first recorded move, then each route stop that has a year, then the death place;
+     - each DECEASED person is at the place the file says they were: the birthplace until the first recorded move, then each route stop that has a year, then the death place.
+       A place of death is only ever the file's own; one the file names but the map cannot draw (`dpt`) means the last place drawn is shown only for the year recorded there;
      - a year or a place the file does not state, but that was worked out (a borrowed birthplace, an estimated year, a move put at three-fifths of a life), is flagged `est` and is
        drawn dashed and called estimated, never as a fact;
      - A LIVING PERSON IS NEVER PLACED. A person who may be alive (the canvas's own rule, mirrored here) has no stays at all, appears in no place total, and is counted only as
@@ -45,14 +46,31 @@ export function flagAt(fl, y) {
 }
 
 /* ---- stays: where one person was, year by year ---- */
-/* A person's places in order, each with the years they were there. Returns [{a, b, k, est, me}]: from year a to year b (inclusive), at place name k; est = this stay rests on something
-   worked out (a borrowed place, an estimated year or a move the file does not date); me = the move INTO this stay is estimated (not stated by the file). Only for a deceased person with a birth year; a living person gets []. */
+/* A person's places in order, each with the years they were there. Returns [{a, b, k, est, me, rec}]: from year a to year b (inclusive), at place name k; est = this stay rests on something
+   worked out (a borrowed place, an estimated year or a move the file does not date); me = the move INTO this stay is estimated (not stated by the file); rec = the years within the stay in which the file itself records them there (often none, and rarely all of them). Only for a deceased person with a birth year; a living person gets []. */
+/* the year a person's time on the map ends: the death year, or (when the file records none) an end worked out from the length of a life, which is never shown as a year of death */
+const noDeathYear = p => num(p.dy) == null || !!p.dye;
+function endOf(p, now) {
+  const dy = num(p.dy) != null && p.dy >= p.by ? p.dy : p.by + 75;
+  return noDeathYear(p) ? Math.max(p.by, Math.min(dy, now)) : dy;   // an estimated death never lands in the future
+}
+/* the place of death a tree states: none where it says none is drawn */
+const diedAt = p => (p.dpu ? null : p.dp || null);
+/* [place, year] for each exact year at a place that the file itself records: the birth (the place not borrowed, the year not estimated), the death at the file's own place of death (the year
+   neither estimated nor "about"), a dated route stop not marked estimated, and a move year the file says is not an estimate (a missing `mye` does not say). All else on the map is filled in. */
+function recordsOf(p, route) {
+  const dp = diedAt(p), out = [];
+  if (p.bp && !p.bpe && !p.bye) out.push([p.bp, p.by]);
+  if (dp && !noDeathYear(p) && !p.dya) out.push([dp, p.dy]);
+  for (const s of route) if (num(s[1]) != null && !s[2]) out.push([s[0], s[1]]);
+  if (!route.length && dp && dp !== p.bp && num(p.my) != null && p.mye != null && !p.mye) out.push([dp, p.my]);
+  return out;
+}
+
 export function staysOf(p, places, now) {
   if (isLiving(p, now) || num(p.by) == null) return [];
   now = now || new Date().getFullYear();
-  const by = p.by, dyEst = num(p.dy) == null || !!p.dye;
-  let dy = num(p.dy) != null && p.dy >= by ? p.dy : by + 75;
-  if (dyEst) dy = Math.max(by, Math.min(dy, now));   // an estimated death never lands in the future
+  const by = p.by, dyEst = noDeathYear(p), dy = endOf(p, now), dp = diedAt(p), away = !dp && !!p.dpt;
   const ok = n => (n && places.has(n) ? n : null);
   /* the stops, in order: [place, year or null, est] */
   let stops = [];
@@ -60,13 +78,13 @@ export function staysOf(p, places, now) {
   if (route.length) {
     if (!(ok(route[0][0]) === ok(p.bp) || !p.bp)) stops.push([p.bp, by, !!p.bye]);
     for (const s of route) stops.push([s[0], num(s[1]), !!s[2]]);
-    if (p.dp && route[route.length - 1][0] !== p.dp) stops.push([p.dp, dy, true]);
+    if (dp && route[route.length - 1][0] !== dp) stops.push([dp, dy, true]);
     if (stops.length && stops[0][1] == null) stops[0][1] = by;
   } else {
     stops.push([p.bp, by, !!(p.bpe || p.bye)]);
-    if (p.dp && p.dp !== p.bp) {
+    if (dp && dp !== p.bp) {
       const my = num(p.my), moveEst = my == null || !!p.mye;
-      stops.push([p.dp, my != null ? my : Math.max(by + 1, dy), moveEst]);
+      stops.push([dp, my != null ? my : Math.max(by + 1, dy), moveEst]);
     }
   }
   stops = stops.filter(s => ok(s[0]));
@@ -87,13 +105,16 @@ export function staysOf(p, places, now) {
     if (last && last.k === k) { last.b = b; last.est = last.est || est; continue; }
     out.push({ a, b, k, est, me: !!stops[i][2] });
   }
-  if (out.length) out[out.length - 1].b = dy;
+  /* died somewhere the map cannot place: nothing says they stayed at the last place drawn, so they are shown there only for the year it records */
+  if (out.length) { const l = out[out.length - 1]; l.b = away ? l.a : dy; }
+  const records = recordsOf(p, route);
+  for (const s of out) s.rec = [...new Set(records.filter(([k, t]) => k === s.k && t >= s.a && t <= s.b).map(r => r[1]))].sort((x, y) => x - y);
   return out;
 }
 
 /* ---- the index ---- */
 /* sources: [{key, name, tree, atlas}], the file first, then each archive the Compare view holds. Returns {persons, places, stats}. persons[i]: {i, s (source index), id, name, sur,
-   sk, line, by, dy, bye, dye, stays, key}. stats[s]: the honest count of what the file holds. */
+   sk, line, by, dy, bye, dye, dya, dk, stays, key} (dy: where their time on the map ends; dye: that is not a recorded year of death; dk: the place of death the file states, or null). stats[s]: the honest count of what the file holds. */
 export function buildIndex(sources, o) {
   const now = (o && o.now) || new Date().getFullYear(), persons = [], places = new Map(), stats = [];
   sources.forEach((src, s) => {
@@ -109,8 +130,9 @@ export function buildIndex(sources, o) {
       if (ks.size > 1) { if (stays.slice(1).some(x => !x.me)) st.withMove++; else st.estMove++; }
       if (stays.some(x => x.est)) st.estimated++;
       for (const k of ks) { const pl = table.get(k); const key = placeKey(pl); if (!places.has(key)) places.set(key, { key, name: pl.name, lat: pl.lat, lon: pl.lon, cn: pl.cn, id: pl.id, fl: pl.fl, ev: pl.ev }); }
-      persons.push({ i: persons.length, s, id: String(p.id), name: personName(p), sur: text(p.sur, 80), sk: p.sk || surKey(p.sur), line: Number.isInteger(p.line) ? p.line : 0, by: p.by, dy: stays[stays.length - 1].b,
-        bye: !!p.bye, dye: !!p.dye || num(p.dy) == null, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me })), slug: text(p.slug, 80) || null });
+      const dp = diedAt(p);
+      persons.push({ i: persons.length, s, id: String(p.id), name: personName(p), sur: text(p.sur, 80), sk: p.sk || surKey(p.sur), line: Number.isInteger(p.line) ? p.line : 0, by: p.by, dy: endOf(p, now),
+        bye: !!p.bye, dye: noDeathYear(p), dya: !!p.dya, dk: dp && table.has(dp) ? placeKey(table.get(dp)) : null, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me, rec: x.rec })), slug: text(p.slug, 80) || null });
     }
     stats.push(st);
   });
@@ -191,14 +213,14 @@ export function stayAt(p, y) {
   for (const s of p.stays) if (y >= s.a && y <= s.b) return s;
   return null;
 }
-/* W: the window, in years, that "born" and "died" cover. Every person alive in y has exactly one role: born (within W years of their birth), died (within W years of their death), else
+/* W: the window, in years, that "born" and "died" cover. Every person alive in y has exactly one role: born (within W years of their birth), died (within W years of their death, at the place of death the file states), else
    lived; a chip that is off hides that role, so with all three on this is everyone alive in y. */
 export function peopleAt(index, y, f, ctx, W) {
   f = cleanFilter(f); W = Math.max(1, W | 0 || 1);
   const by = new Map(); let total = 0, est = 0;
   for (const p of index.persons) {
     const s = stayAt(p, y); if (!s) continue;
-    const role = y - p.by < W ? 'born' : p.dy - y < W ? 'died' : 'lived', born = role === 'born', died = role === 'died';
+    const role = y - p.by < W ? 'born' : diedHere(p, s.k) && p.dy - y < W ? 'died' : 'lived', born = role === 'born', died = role === 'died';
     if (!f[role]) continue;
     if (!passesWho(p, f, ctx)) continue;
     let e = by.get(s.k); if (!e) by.set(s.k, e = { key: s.k, n: 0, people: [], born: 0, died: 0, est: 0 });
@@ -235,6 +257,17 @@ export function colourOf(p, mode, ctx) {
 }
 export const colourHex = c => (c && c[0] === 'l' ? LINE_COLOURS[+c.slice(1) % LINE_COLOURS.length] : SIDE_COLOUR[c] || SIDE_COLOUR.n);
 
+/* a person's years as text: "c." before an estimated or approximate year, "?" for a death year the file does not record */
+export const lifeYears = p => (p.bye ? 'c. ' : '') + p.by + '–' + (p.dye ? '?' : (p.dya ? 'c. ' : '') + p.dy);
+/* did they die at this place (the file's own place of death, never just the last place drawn)? */
+export const diedHere = (p, key) => !p.dye && p.dk === key;
+/* The years of one stay on a person's route, as text. A range is printed only where the file ends it: the last stay, at the file's own place of death, with a recorded year of
+   death. Every other end is where the map moves them on (the year before the next arrival, or the length of a life), which the file does not record, so it is not printed. */
+export function stayWhen(p, s, last) {
+  if (last && diedHere(p, s.k)) { const end = (p.dya ? 'c. ' : '') + s.b; return s.a === s.b ? end : s.a + '–' + end; }
+  return s.a === s.b ? String(s.a) : 'from ' + s.a;
+}
+
 /* one person's whole route, with its dated stops: [{k, a, b, est}] */
 export const routeOf = p => p.stays.map(s => ({ k: s.k, a: s.a, b: s.b, est: s.est }));
 
@@ -255,8 +288,9 @@ export function clusterPlaces(items, places, project, cell) {
 export const dotRadius = n => Math.max(5, Math.min(30, 4 + Math.sqrt(n) * 2.4));
 
 /* ---- staying: what to say when no one moves ---- */
-/* The longest unbroken stretch, around year y, in which the people of one family line (or everyone shown, if no line) were at one place. Counted from the stays themselves, so every
-   number is true to the data. Returns null when no one is there in y. {from, to, years, people, thin (fewer than 5 people: say "recorded"), line (the surname or ''), place}. */
+/* The longest unbroken stretch, around year y, in which the map shows the people of one family line (or everyone shown, if no line) at one place. The stretch is read off the stays, so it
+   takes in estimated and filled-in years; `recorded` lists the only years in it that the file records. Returns null when no one is there in y.
+   {from, to, years, people (shown there in the stretch), recorded (years, in order), recordedPeople (those with a recorded year there), line (the surname or ''), place}. */
 export function stayRun(index, placeKeyV, y, line, f, ctx) {
   f = cleanFilter(f);
   const present = new Map();
@@ -267,16 +301,26 @@ export function stayRun(index, placeKeyV, y, line, f, ctx) {
   }
   if (!present.get(y)) return null;
   let a = y, b = y; while (present.get(a - 1)) a--; while (present.get(b + 1)) b++;
-  const seen = new Set();
-  for (const p of index.persons) { if (line && p.sk !== line) continue; if (passesWho(p, f, ctx)) for (const s of p.stays) if (s.k === placeKeyV && s.a <= b && s.b >= a) seen.add(p.i); }
-  return { from: a, to: b, years: b - a + 1, people: seen.size, thin: seen.size < 5, place: placeKeyV, line: line || '' };
+  const seen = new Set(), withRecord = new Set(), recorded = new Set();
+  for (const p of index.persons) {
+    if (line && p.sk !== line) continue;
+    if (!passesWho(p, f, ctx)) continue;
+    for (const s of p.stays) {
+      if (s.k !== placeKeyV || s.a > b || s.b < a) continue;
+      seen.add(p.i);
+      for (const t of s.rec) { recorded.add(t); withRecord.add(p.i); }
+    }
+  }
+  return { from: a, to: b, years: b - a + 1, people: seen.size, recorded: [...recorded].sort((x, z) => x - z), recordedPeople: withRecord.size, place: placeKeyV, line: line || '' };
 }
-/* the caption for a stay run: always the real numbers; "recorded" when it rests on a few records */
+/* the caption for a stay run: "recorded" is said only of the years the file records; the rest of the stretch on the map is called estimated, and no length of stay is counted from it */
 export function stayCaption(run, placeName, famName) {
   if (!run) return '';
-  const where = run.years === 1 ? '1 year' : run.years + ' years', span = run.from === run.to ? String(run.from) : run.from + '–' + run.to;
-  if (run.thin) return (famName ? 'The ' + famName + ' family is recorded' : 'The people shown are recorded') + ' in ' + placeName + ' for ' + where + ' (' + span + '), on ' + (run.people === 1 ? 'one person' : run.people + ' people') + '.';
-  return (famName ? 'The ' + famName + ' family stays' : 'The people shown stay') + ' in ' + placeName + ': ' + where + ' (' + span + ').';
+  const who = famName ? 'The ' + famName + ' family is ' : 'The people shown are ', on = n => ', on ' + (n === 1 ? 'one person' : n + ' people') + '.';
+  const span = run.from === run.to ? String(run.from) : run.from + '–' + run.to, r = run.recorded;
+  if (!r.length) return who + 'shown in ' + placeName + ' (' + span + ')' + on(run.people) + ' That is estimated: the file records no exact year there.';
+  const when = r.length === 1 ? String(r[0]) : r.length <= 3 ? r.slice(0, -1).join(', ') + ' and ' + r[r.length - 1] : r.length + ' separate years between ' + r[0] + ' and ' + r[r.length - 1];
+  return who + 'recorded in ' + placeName + ' in ' + when + on(run.recordedPeople) + (r.length < run.years ? ' The rest of the span shown, ' + span + ', is estimated.' : '');
 }
 /* the place to speak about: the focus person's place in y if they are there, else the place with most people */
 export function focusPlaceAt(index, y, byPlace, focus) {

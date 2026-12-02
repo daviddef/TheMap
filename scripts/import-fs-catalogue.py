@@ -44,10 +44,6 @@ import district_names as dn
 import fs_book_places  # data/fs-book-places.json: books their own pages put elsewhere
 SRC = os.path.join(os.path.dirname(_ROOT), "Defranceski Family",
                    "data", "fs-catalogue.json")
-if not os.path.exists(SRC):
-    sys.exit(f"the Croatian catalogue walk is not here: {SRC}\n"
-             "This is a HAND-RUN snapshot importer and must never be wired "
-             "into npm run build.")
 
 CONF = {"rc": "Roman Catholic", "orth": "Orthodox", "gc": "Greek Catholic",
         "jew": "Jewish", "mil": "Military", "ref": "Reformed",
@@ -63,8 +59,17 @@ CONF_FIX = {"9R2S-7M3": "Orthodox"}
 
 # A volume title is a run of «Event (Hrvatski) years» clauses, so one book can
 # be births AND marriages AND deaths, and its true span is the whole run.
-EVENT = re.compile(r"(Births|Marriages|Deaths|Church Census|Confirmations|Index)"
-                   r"\s*\(([^)]*)\)\s*([0-9,\s\-–]*)")
+EVENT = re.compile(r"(Births|Baptisms|Marriages|Deaths|Church Census|Confirmations|Index)"
+                   r"\s*\([^)]*\)")
+# «Baptisms (Krsteni)» IS FILED UNDER BIRTHS, as the rest of the atlas files it.
+# While the word was not read, a baptism book showed under «Other», or only
+# under the marriages and deaths bound with it. The title still says Baptisms.
+KIND_OF_WORD = {"Baptisms": "Births"}
+# EVERY YEAR THE TITLE PRINTS COUNTS, WHATEVER WORD COMES BEFORE IT. Years were
+# once read only after the words above, so «Baptisms» years were dropped:
+# Županja 9R23-BZH showed 1717-1880 on a title that runs to 1913. A year cut
+# short in print («1858-91») is not completed.
+YEAR = re.compile(r"\b(1[5-9]\d\d|20[0-2]\d)\b")
 
 
 def fold(s):
@@ -77,16 +82,16 @@ def slug(s):
 
 
 def parse(title):
-    kinds, years = [], []
-    for m in EVENT.finditer(title or ""):
-        kinds.append(m.group(1))
-        years += [int(y) for y in re.findall(r"\b(1[5-9]\d\d|20[0-2]\d)\b", m.group(3) or "")]
-    if not years:
-        years = [int(y) for y in re.findall(r"\b(1[5-9]\d\d|20[0-2]\d)\b", title or "")]
+    kinds = [KIND_OF_WORD.get(m.group(1), m.group(1)) for m in EVENT.finditer(title or "")]
+    years = [int(y) for y in YEAR.findall(title or "")]
     return sorted(set(kinds)), (min(years), max(years)) if years else (None, None)
 
 
 def main():
+    if not os.path.exists(SRC):
+        sys.exit(f"the Croatian catalogue walk is not here: {SRC}\n"
+                 "This is a HAND-RUN snapshot importer and must never be wired "
+                 "into npm run build.")
     cat = json.load(open(SRC, encoding="utf-8"))
     parishes, books = cat["p"], cat["b"]
 
@@ -106,6 +111,10 @@ def main():
     districts = dn.Districts(doc["places"])
     refused = []  # a bare name found only far from the district in the bracket
     pins, drawn = fs_book_places.load(), {p["id"] for p in doc["places"]}
+    # PARISHES WHOSE ROW IS SAID OUTRIGHT, by FamilySearch's parish number (data/parish-places.json). A town's
+    # parish filed «Zagreb» matches the county's marker of that name as readily as the town's own row.
+    homes = json.load(open("data/parish-places.json", encoding="utf-8"))["parishes"]
+    byid = {p["id"]: p for p in hr}
     out, matched, unmatched, vols = {}, 0, [], 0
     loose = []  # bracket stripped, bare name taken: a place of that NAME, not necessarily THE place
     for layer, parish, way in parishes:
@@ -115,8 +124,9 @@ def main():
         # «Albanasi (Zadar)» — the bracket disambiguates, and the shelf knows
         # the bare name. Try both, widest first.
         bare = re.sub(r"\s*\([^)]*\)\s*$", "", parish).strip()
-        hit = None
-        for cand in (parish, bare):
+        number = way.partition(":")[2].split(",")[1:2]
+        hit = byid.get(homes.get(number[0], {}).get("place")) if number else None
+        for cand in () if hit else (parish, bare):
             for p in by_fold.get(fold(cand), []):
                 # The bare name is any place so called. Where the district is a
                 # place, one far from it is a namesake, not this parish.

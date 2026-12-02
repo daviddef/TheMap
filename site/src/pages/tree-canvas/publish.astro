@@ -50,15 +50,20 @@ import { u } from "../../lib/url.js";
       <tr><td><code>sex</code></td><td><code>m</code>, <code>f</code> or <code>u</code></td><td>Optional</td></tr>
       <tr><td><code>given</code>, <code>sur</code></td><td>Given names, surname</td><td>Optional</td></tr>
       <tr><td><code>by</code>, <code>dy</code></td><td>Birth year, death year (numbers). </td><td>Optional</td></tr>
-      <tr><td><code>bye</code>, <code>dye</code></td><td><code>true</code> when that year is an estimate. An estimated death year does not release someone born after 1920 from the living rule.</td><td>Optional</td></tr>
+      <tr><td><code>bye</code></td><td><code>true</code> when the birth year is estimated or approximate (<code>ABT 1850</code>, or a year taken from a christening). The canvas marks it <code>~</code>.</td><td>Optional</td></tr>
+      <tr><td><code>dye</code></td><td><code>true</code> when no year of death is recorded and <code>dy</code> is only a placeholder. The year is not shown as a year of death. It does not release someone born after 1920 from the living rule.</td><td>Optional</td></tr>
+      <tr><td><code>dya</code></td><td><code>true</code> when a recorded year of death is approximate, or comes from a burial. The canvas marks it <code>~</code>.</td><td>Optional</td></tr>
       <tr><td><code>bd</code>, <code>dd</code></td><td>Full date, such as <code>1851-03-02</code> or <code>2 Mar 1851</code></td><td>Optional</td></tr>
-      <tr><td><code>bp</code>, <code>dp</code></td><td>Birth place, death place, as text (see Places below)</td><td>Optional</td></tr>
+      <tr><td><code>bp</code>, <code>dp</code></td><td>Birth place, death place, as text (see Places below). Give <code>dp</code> only where a place of death is recorded: never copy the birth place, a residence or a burial place into it.</td><td>Optional</td></tr>
+      <tr><td><code>bpe</code></td><td><code>true</code> when <code>bp</code> is not a recorded birthplace: it is borrowed from a relative, or (with <code>bpc</code>) it is a christening place</td><td>Optional</td></tr>
+      <tr><td><code>bpc</code></td><td><code>true</code>, together with <code>bpe</code>, when <code>bp</code> is where the person was christened or baptised and no birth place is recorded</td><td>Optional</td></tr>
+      <tr><td><code>dpu</code>, <code>dpt</code></td><td><code>dpu</code> is <code>true</code> when no place of death is drawn (any <code>dp</code> and <code>my</code> are then ignored). <code>dpt</code> is the words of a recorded place of death that is not on your map; the person's panel quotes them.</td><td>Optional</td></tr>
       <tr><td><code>father</code>, <code>mother</code></td><td>Ids of the parents</td><td>Optional</td></tr>
       <tr><td><code>spouse</code>, <code>kids</code></td><td>Lists of ids. Where a child names a parent, or a parent lists a child, the other side is filled in.</td><td>Optional</td></tr>
       <tr><td><code>occ</code></td><td>Occupation</td><td>Optional</td></tr>
-      <tr><td><code>my</code></td><td>The year the person moved from the birth place. It is <b>not</b> a marriage year; the format has no field for one.</td><td>Optional</td></tr>
+      <tr><td><code>my</code></td><td>The year the person moved from the birth place to <code>dp</code>, so it is read only when there is a <code>dp</code>. It is <b>not</b> a marriage year; the format has no field for one.</td><td>Optional</td></tr>
       <tr><td><code>mye</code></td><td><code>true</code> when <code>my</code> is an estimate, <code>false</code> when a record puts them there that year. Left out, the canvas says the year may be an estimate.</td><td>Optional</td></tr>
-      <tr><td><code>route</code></td><td>Places lived, in order: <code>[place, year, estimated, recorded]</code>, up to 40. A fourth value of <code>1</code> (it may be left off) means a record puts them there that year, so they had arrived by then.</td><td>Optional</td></tr>
+      <tr><td><code>route</code></td><td>Places lived, in order: <code>[place, year, estimated, recorded]</code>, up to 40. A fourth value of <code>1</code> (it may be left off) means a record puts them there that year, so they had arrived by then. The last stop is the place of death only when it is also <code>dp</code>.</td><td>Optional</td></tr>
       <tr><td><code>page</code></td><td>The person's own page, a path on your site such as <code>/people/ivan/</code>. It is used only when <code>meta.site</code> names your site.</td><td>Optional</td></tr>
       <tr><td><code>cx</code></td><td>How many corrections and notes you have recorded about them (a count). It links to their <code>page</code>.</td><td>Optional</td></tr>
       <tr><td><code>srcs</code></td><td>Sources: <code>{"{ t: title, u: https link }"}</code>, up to 20. Links that are not https are dropped.</td><td>Optional</td></tr>

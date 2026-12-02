@@ -74,6 +74,8 @@
      ring and a button hover fill, never text, and non-text contrast asks
      3:1, not 4.5:1. Darkening it would be applying the wrong threshold. */
   --brass:#7E5A20; --brick:#9C3B28;
+  /* Words that say a state (done, part done, listed, a fault), readable on paper here and on the dark card below. */
+  --ok-ink:#1A6E3F; --busy-ink:#94560A; --list-ink:#2A5F9E; --bad-ink:#B3261E;
   --accent:#1F5C6B; --accent-2:#2E7C8C; --accent-wash:#DDE7E9;
   --ochre:#8E6216; --terra:#A8442B;
   --r-feudal:#7C8A91; --r-venice:#B08322; --r-habsburg:#3E5A66; --r-napo:#9184A8;
@@ -150,6 +152,10 @@
   /* The flag atlas's own dark values for the same two accents, so a reader
      moving between the flag pages and the rest sees one palette. */
   --brass:#D1A154; --brick:#D66E55;
+  --ok-ink:#4FB477; --busy-ink:#D9A441; --list-ink:#7FAEF0; --bad-ink:#F19A8F;
+  /* The access colours were chosen for map dots, which carry a white ring. The bare drawing of the same access on a dark card does not, and the greens
+     sank into it: at night it takes this much of its colour and the rest white. */
+  --acc-mix:55%;
   --rule:#2A3841; --rule-strong:#3F515C;
   --accent:#6FB6C6; --accent-2:#8FCEDC; --accent-wash:#1B2E36;
   --ochre:#D2A24A; --terra:#D97A5F;
@@ -179,6 +185,10 @@
   /* The flag atlas's own dark values for the same two accents, so a reader
      moving between the flag pages and the rest sees one palette. */
   --brass:#D1A154; --brick:#D66E55;
+  --ok-ink:#4FB477; --busy-ink:#D9A441; --list-ink:#7FAEF0; --bad-ink:#F19A8F;
+  /* The access colours were chosen for map dots, which carry a white ring. The bare drawing of the same access on a dark card does not, and the greens
+     sank into it: at night it takes this much of its colour and the rest white. */
+  --acc-mix:55%;
   --rule:#2A3841; --rule-strong:#3F515C;
   --accent:#6FB6C6; --accent-2:#8FCEDC; --accent-wash:#1B2E36;
   --ochre:#D2A24A; --terra:#D97A5F;
@@ -969,6 +979,12 @@ header.site nav.topnav{display:flex;align-items:center;gap:1px;flex-wrap:nowrap}
   border:1px solid transparent;display:inline-block;line-height:1.35}
 .topnav .menulink:hover{color:var(--ink);background:var(--panel-2)}
 .topnav .menulink.on{color:var(--ink);border-color:var(--rule-strong)}
+/* THE GIFT LINK: a green dollar in a circle, then the words, in the bar and in the drawer. Drawn on the href so a changed label keeps it. */
+.topnav .menulink[href$="/support/"], .drawer .dgrp > a[href$="/support/"] { color: var(--ok-ink); font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.topnav .menulink[href$="/support/"]::before, .drawer .dgrp > a[href$="/support/"]::before { content: "$"; display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ok-ink); color: var(--panel); font: 800 .95em/1 var(--sans); }
+.topnav .menulink[href$="/support/"]:hover { color: var(--ok-ink); text-decoration: underline; }
+/* the bar has room for the words from 1440px; between the burger breakpoint and that, only the green dollar (its title says the rest) so the round icons stay on the bar */
+@media (min-width: 1181px) and (max-width: 1439px) { .topnav .menulink[href$="/support/"] { font-size: 0; gap: 0; padding: 4px 6px; } .topnav .menulink[href$="/support/"]::before { font-size: 13px; width: 24px; height: 24px; } }
 .topnav details[open] summary{color:var(--accent);background:var(--accent-wash);border-color:var(--rule)}
 .topnav .panel{position:absolute;top:calc(100% + 8px);left:0;min-width:210px;z-index:70;
   background:var(--panel);border:1px solid var(--rule-strong);border-radius:12px;
@@ -1494,6 +1510,31 @@ header.site nav .ra-sources:focus-visible, .drawer .ra-sources-row:focus-visible
 .sp-in { flex: 1; min-width: 0; font: 17px var(--sans, system-ui); color: var(--ink, #222); background: var(--bg, transparent); border: 1px solid var(--rule-strong, #bbb); border-radius: 10px; padding: 11px 14px; }
 .sp-in:focus { outline: 3px solid var(--accent, #1f5c6b); outline-offset: 1px; }
 .sp-x { width: 42px; border: 1px solid var(--rule-strong, #bbb); border-radius: 10px; background: transparent; color: var(--ink-2, #555); font: 22px/1 var(--sans, system-ui); cursor: pointer; }
+.sp-kinds { flex: none; display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--rule, #ddd); }
+.sp-kinds button { font: 600 12.5px/1 var(--sans, system-ui); padding: 8px 12px; border: 1px solid var(--rule-strong, #bbb); border-radius: 99px; background: transparent; color: var(--ink-2, #555); cursor: pointer; }
+.sp-kinds button:hover, .sp-kinds button:focus-visible { border-color: var(--accent, #1f5c6b); color: var(--accent, #1f5c6b); outline: none; }
+.sp-kinds button[aria-pressed="true"] { background: var(--accent, #1f5c6b); border-color: var(--accent, #1f5c6b); color: var(--on-accent, #fff); }
+@media (max-width: 560px) { .sp-kinds { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .sp-kinds button { flex: none; } .sp-ov { padding-top: 12px; } .sp-card { max-height: 92vh; max-height: 92dvh; } }
+.sp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 12px 4px; font: 700 10.5px/1 var(--sans, system-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3, #777); }
+.sp-h button { font: 600 12px/1 var(--sans, system-ui); letter-spacing: 0; text-transform: none; border: 0; background: none; color: var(--accent, #1f5c6b); cursor: pointer; padding: 4px; }
+.sp-list a.sp-main.sp-hasfl { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; align-content: center; }
+.sp-fl { grid-row: 1 / span 2; align-self: center; width: 34px; height: 23px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule-strong, #bbb); }
+.sp-fl svg { display: block; width: 100%; height: 100%; }
+/* ONE COLOUR PER KIND OF ANSWER. David: «can places and surnames for example not be the same colour?» The colours are the site's own (kit.css: places
+   terracotta, names teal, flags rose, history plum, sources green, blue for the whole), with gold to tell a given name from a surname. A filter carries a
+   dot of the same colour, so the row of filters is the key. A source's chip keeps the colour of what it costs. */
+.sp-ov { --sk-country: var(--h-blue, #2F6FBF); --sk-place: var(--h-terra, #C4572F); --sk-surname: var(--h-teal, #1F7A8C); --sk-given: var(--h-gold, #B9810F);
+  --sk-flags: var(--h-rose, #C23A5A); --sk-era: var(--h-plum, #7A4FA0); --sk-hub: var(--h-green, #3E8A55); }
+.sp-k-country { --k: var(--sk-country); } .sp-k-place { --k: var(--sk-place); } .sp-k-surname { --k: var(--sk-surname); } .sp-k-given { --k: var(--sk-given); }
+.sp-k-flags { --k: var(--sk-flags); } .sp-k-era { --k: var(--sk-era); } .sp-k-hub { --k: var(--sk-hub); }
+.sp-list .sp-k { background: color-mix(in srgb, var(--k, var(--accent)) 16%, var(--panel, #fff)); border-color: color-mix(in srgb, var(--k, var(--accent)) 55%, transparent);
+  color: color-mix(in srgb, var(--k, var(--accent)) 55%, var(--ink, #222)); }
+.sp-kinds button[data-kind="country"] { --k: var(--sk-country); } .sp-kinds button[data-kind="place"] { --k: var(--sk-place); }
+.sp-kinds button[data-kind="name"] { --k: var(--sk-surname); --k2: var(--sk-given); } .sp-kinds button[data-kind="flags"] { --k: var(--sk-flags); }
+.sp-kinds button[data-kind="era"] { --k: var(--sk-era); } .sp-kinds button[data-kind="hub"] { --k: var(--sk-hub); } .sp-kinds button[data-kind="source"] { --k: var(--ink-3, #777); }
+.sp-kinds button[data-kind]:not([data-kind="all"])::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%;
+  background: linear-gradient(90deg, var(--k) 50%, var(--k2, var(--k)) 50%); }
+.sp-kinds button[aria-pressed="true"]::before { box-shadow: 0 0 0 1.5px var(--on-accent, #fff); }
 .sp-list { list-style: none; margin: 0; padding: 6px; overflow: auto; }
 .sp-it { display: flex; align-items: stretch; gap: 4px; }
 .sp-it .sp-main { flex: 1; min-width: 0; }

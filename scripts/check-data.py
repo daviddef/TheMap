@@ -12,6 +12,7 @@ from geo import country_of, km_to, region_for
 
 import os as _os
 import gazetteer as _gazetteer
+import dazd_places
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _os.chdir(_ROOT)
 
@@ -1433,6 +1434,37 @@ def name_meanings_gate():
                     err(f"{w}[{i}]: a source needs a quote of 1-20 words")
 
 
+def place_timezones_gate():
+    """data/place-timezones.json.gz: the IANA zone of every gazetteer place. It is a sidecar to the gazetteer, so the one
+    way it goes wrong is the gazetteer moving under it; build.py would then drop every zone, and this makes that loud.
+    Also every zone it names must exist in this machine's tz database, and every country default must be a real index."""
+    try:
+        import place_tz
+        rows = _gazetteer.places()
+    except Exception as e:
+        err(f"cannot check place-timezones: {e}")
+        return
+    if not rows:
+        return
+    doc = place_tz.load_sidecar()
+    if doc is None:
+        err("data/place-timezones.json.gz is missing: run python3 scripts/place_tz.py")
+        return
+    if place_tz.lookup_for(doc, rows) is None:
+        err("data/place-timezones.json.gz does not match data/gazetteer.json.gz (rows or guard): run python3 scripts/place_tz.py")
+        return
+    try:
+        from zoneinfo import ZoneInfo
+        for z in doc["zones"]:
+            ZoneInfo(z)
+    except Exception as e:
+        err(f"place-timezones names a zone this tz database does not know: {e}")
+    n = len(doc["zones"])
+    if any(not (0 <= i < n) for i in doc["country"].values()) or any(not (-1 <= z < n) for _, z in doc["delta"]):
+        err("place-timezones has a zone index outside its zone list")
+    print(f"place time zones: {len(rows):,} places, {n} zones, {len(doc['delta']):,} off their country's default")
+
+
 def place_names_gate():
     """data/place-names.json: what a place was called, by date. The rules live in scripts/place_names.py, so the tool a
     session writes with and the gate that stops the build cannot disagree: every name has a dated or lead status, an https
@@ -1598,6 +1630,23 @@ def archive_errands_gate():
     print(f"archive errands: {sum(len(a.get('errands') or []) for a in doc.get('archives') or [])} open errands, institutions, kinds, statuses and months only")
 
 
+def dazd_places_gate():
+    """data/dazd-378-places.json says which place pages the Zadar archive's books go on. Every heading of the inventory is in it, matched or
+    unmatched with a reason, and every matched place is a Croatian one the atlas draws: a re-import must not move or drop books silently."""
+    try:
+        registers, join = dazd_places.load()
+        countries = {p["id"]: p.get("country") for p in json.load(open("data/places.json", encoding="utf-8"))["places"]}
+        for f, k in (("data/fs-volumes-promote.json", "places"), ("data/antenati-volumes.json", "promote")):
+            if os.path.exists(f):
+                for p in json.load(open(f, encoding="utf-8"))[k]:
+                    countries.setdefault(p["id"], p.get("country"))
+    except (OSError, ValueError, KeyError) as e:
+        err(f"dazd-378 places: cannot read ({e.__class__.__name__}: {e})")
+        return
+    for m in dazd_places.problems(registers, join, countries):
+        err("dazd-378-places: " + m)
+
+
 def support_link_gate():
     """The Support page's donation link must be a LIVE Stripe Payment Link. The sandbox link (buy.stripe.com/test_...) opens
     a page that cannot take money, so a build that carries it is refused rather than shipped."""
@@ -1641,6 +1690,7 @@ def main():
     record_terms_gate()
     name_bearers_gate()
     place_names_gate()
+    place_timezones_gate()
     flag_paths_gate()
     whats_new_gate()
     archive_errands_gate()
@@ -2228,6 +2278,7 @@ def main():
     walked_alias_gate(places)
     place_ids_valid(places)
     book_pins_valid(places)
+    dazd_places_gate()
 
     for w in WARN[:12]:
         print("warn:", w)

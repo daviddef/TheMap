@@ -76,7 +76,6 @@ Meertens Instituut (KNAW), Amsterdam — via the contact address on
 > With thanks for your time,
 >
 > David Defranceski
-> david.defranceski@gmail.com
 > https://recordatlas.org/
 
 ## When a reply comes

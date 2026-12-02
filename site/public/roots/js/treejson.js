@@ -69,13 +69,16 @@ export function readTreeJson(text) {
     if (byId.has(id)) { notes.duplicates++; return; }
     const by = yr(r.by), dy = yr(r.dy);
     if ((r.by != null && by == null) || (r.dy != null && dy == null)) notes.badYears++;
+    /* dpu: the file says no place of death is drawn, whatever else it carries. A file from before these fields reads as it always did */
+    const dp = r.dpu === true ? null : str(r.dp, 200) || null, dpt = dp ? '' : str(r.dpt, 200);
     const p = {
       id, sex: r.sex === 'm' || r.sex === 'f' ? r.sex : 'u', given: str(r.given, 120), sur: str(r.sur, 120),
-      by, dy, bye: bool(r.bye), dye: bool(r.dye), bd: day(r.bd), dd: day(r.dd), bp: str(r.bp, 200) || null, dp: str(r.dp, 200) || null,
+      by, dy, bye: bool(r.bye), dye: bool(r.dye), bd: day(r.bd), dd: day(r.dd), bp: str(r.bp, 200) || null, dp,
+      ...(r.dpu === true ? { dpu: true } : {}), ...(dpt ? { dpt } : {}), ...(bool(r.dya) && dy != null && !bool(r.dye) ? { dya: true } : {}), ...(bool(r.bpe) ? { bpe: true } : {}), ...(bool(r.bpe) && bool(r.bpc) ? { bpc: true } : {}),
       father: idOf(r.father) || null, mother: idOf(r.mother) || null,
       spouse: Array.isArray(r.spouse) ? [...new Set(r.spouse.map(idOf).filter(Boolean))].slice(0, 40) : [],
       kids: Array.isArray(r.kids) ? [...new Set(r.kids.map(idOf).filter(Boolean))].slice(0, 80) : [],
-      occ: str(r.occ, 120) || null, my: yr(r.my),   /* the year they MOVED, never a marriage year */
+      occ: str(r.occ, 120) || null, my: r.dpu === true ? null : yr(r.my),   /* the year they MOVED, never a marriage year */
       ...(r.mye == null ? {} : { mye: r.mye === true || r.mye === 1 }),   /* left out when the file does not say: not the same as "recorded" */
       route: Array.isArray(r.route) ? r.route.filter(s => Array.isArray(s) && str(s[0], 200)).slice(0, 40).map(s => [str(s[0], 200), yr(s[1]), s[2] ? 1 : 0, ...(s[3] && yr(s[1]) != null ? [1] : [])]) : [],
       page: pagePath(r.page), cx: Number.isInteger(r.cx) && r.cx > 0 && r.cx < 10000 ? r.cx : 0,

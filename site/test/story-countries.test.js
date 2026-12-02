@@ -1,5 +1,5 @@
 /* A story that names a country, a county, a wife and some years: "from County Cork in Ireland in 1928. He moved to South Africa i 1942, and then to
-   Johannesburg and then to Brisbane. He married a woman named Cheryl". It once read "county" as Iredell County, "Ireland" as a village in Canada, Cheryl as
+   Johannesburg and then to Brisbane. He married a woman named Elena". It once read "county" as Iredell County, "Ireland" as a village in Canada, Elena as
    the grandfather, and no year as anyone's. Each of those is a thing a reader saw wrong. */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -24,8 +24,8 @@ const rows = [
   { i: "sydney", n: "Sydney", cc: "AU", c: 9, x: 151.2, y: -33.87 },
 ];
 const countries = { IE: "Ireland", ZA: "South Africa", AU: "Australia", CA: "Canada", US: "United States of America" };
-const ctx = { map: A.buildMap(rows), given: A.buildGiven([{ canon: "Cheryl", id: "cheryl", langs: { english: [{ form: "Cheryl", status: "same" }] } }]), skip: {}, countries };
-const STORY = "MY GRANDFATHER WAS A STONEMASON FROM COUNTY CORK IN IRELAND IN 1928. HE MOVED TO SOUTH AFRICA I 1942, AND THEN TO JOHANNESBURG AND THEN TO BRISBANE. HE MARRIED A WOMAN NAMED CHERYL AND THEY HAD 5 CHILDREN AND 12 GRANDCHILDREN.";
+const ctx = { map: A.buildMap(rows), given: A.buildGiven([{ canon: "Elena", id: "elena", langs: { english: [{ form: "Elena", status: "same" }] } }]), skip: {}, countries };
+const STORY = "MY GRANDFATHER WAS A STONEMASON FROM COUNTY CORK IN IRELAND IN 1928. HE MOVED TO SOUTH AFRICA I 1942, AND THEN TO JOHANNESBURG AND THEN TO BRISBANE. HE MARRIED A WOMAN NAMED ELENA AND THEY HAD 5 CHILDREN AND 12 GRANDCHILDREN.";
 
 test("the word county is not a place, and Ireland written after Cork is the country", () => {
   const p = F.parseStory(STORY, ctx);
@@ -46,7 +46,7 @@ test("a name given to a wife is not the name of the grandfather, and the wife is
   assert.equal(p.name, "");
   assert.equal(p.rel, "grandfather");
   const spouse = p.people.find((x) => x.role === "spouse");
-  assert.equal(spouse.name, "Cheryl");
+  assert.equal(spouse.name, "Elena");
   const self = p.people.find((x) => x.role === "self");
   assert.equal(self.unnamed, true, "an unnamed grandfather is still on the tree");
 });

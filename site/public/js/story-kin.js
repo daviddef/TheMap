@@ -1,13 +1,13 @@
 /* WHO IS WHOSE PARENT, SAID THE WAY PEOPLE SAY IT. David, with a story told as a post tells it:
-     «my father ivan comes from senj, croatia. he married my mother in 1980. he was born in 1951 to ivan and hedviga. hedviga was from senj, but ivan was from crikvenica.
-      my grandfather ivan was born in 1925.»
-   The story reader (story-engine.js) understands «his father ivan was from crikvenica», and does not understand «he was born in 1951 to ivan and hedviga»: it read «to ivan» as a
-   journey to a village called Ivan, lost the grandparents, and gave the father his grandfather's birth year. This turns the loose ways of naming parents into the explicit
+     «my father mirko comes from senj, croatia. he married my mother in 1980. he was born in 1951 to mirko and milica. milica was from senj, but mirko was from crikvenica.
+      my grandfather mirko was born in 1925.»
+   The story reader (story-engine.js) understands «his father mirko was from crikvenica», and does not understand «he was born in 1951 to mirko and milica»: it read «to mirko» as a
+   journey to a village called Mirko, lost the grandparents, and gave the father his grandfather's birth year. This turns the loose ways of naming parents into the explicit
    wording the reader already handles, before it reads, and the page shows the writer exactly how their words were read, so nothing is hidden:
 
-     «he was born in 1951 to ivan and hedviga»                   ->  «he was born in 1951.» and «his father ivan ...», «his mother hedviga ...»
-     «hedviga was from senj, but ivan was from crikvenica»       ->  what is said of each parent is joined to that parent
-     «my grandfather ivan was born in 1925» (his father is Ivan)  ->  the same parent, not a third Ivan
+     «he was born in 1951 to mirko and milica»                   ->  «he was born in 1951.» and «his father mirko ...», «his mother milica ...»
+     «milica was from senj, but mirko was from crikvenica»       ->  what is said of each parent is joined to that parent
+     «my grandfather mirko was born in 1925» (his father is Mirko)  ->  the same parent, not a third Mirko
 
    Rules, not AI: a pattern on the words, nothing looked up, no fact added. A name is never given a fact the writer did not say about it; where this cannot tell who is meant it
    changes nothing. A classic script: window.raStoryKin, and module.exports for the tests. */
@@ -24,7 +24,7 @@
   /* names that end in a and are men's (Croatian and neighbours): the common ones; any other name in -a, -e, -ica, -ina, -ka is taken as a woman's */
   var MASC_A = /^(?:luka|nikola|ilija|toma|sava|jura|andrija|mirza|kosta|bora|vuka|jovica|kuzma|žarko|zarko|joša|josa|ante|tonći|tonci)$/i;
   function fem(n) { n = String(n || "").toLowerCase(); return !MASC_A.test(n) && /(?:a|e|ica|ina|ka)$/.test(n); }
-  /* the same name, allowing one slipped letter in a name of five or more ("hedvga" for Hedviga): typing is not spelling */
+  /* the same name, allowing one slipped letter in a name of five or more ("milca" for Milica): typing is not spelling */
   function same(a, b) {
     a = String(a).toLowerCase(); b = String(b).toLowerCase(); if (a === b) return true;
     if (a.length < 5 || b.length < 5 || Math.abs(a.length - b.length) > 1 || a.charAt(0) !== b.charAt(0)) return false;
@@ -315,9 +315,17 @@
   }
   function nameOk(w, isGiven) { return !!w && w.length > 1 && !NOTNAME.test(w) && (isGiven(w) || /^\p{Lu}/u.test(w)); }
 
-  /* rewrite(text, isGiven) -> { text, changed, notes: [what was understood, in words] } */
-  function rewrite(text, isGiven) {
+  var WEDSLIP = /\b(he|she|they|we)((?:\s+(?:also|then|later|finally))?)\s+(marries|maried|marryed|marryd|marrid)\b/gi;
+
+  /* rewrite(text, isGiven, takesWhole) -> { text, changed, notes: [what was understood, in words] }
+     takesWhole(plain) says the family reader (story-engine.js, both sides of a family) reads the story as typed: then only slipped and everyday words are put right,
+     and no sentence is reworded. Rewording «her father» or «Pietro's mum» into «my ...» chains chose a person before the reader could, and sometimes the wrong one. */
+  function rewrite(text, isGiven, takesWhole) {
     isGiven = isGiven || function () { return false; };
+    if (takesWhole) {
+      var said = [], plain = everyday(mendKin(birthWords(String(text || ""), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
+      if (takesWhole(plain)) return { text: plain, changed: plain !== String(text || ""), notes: said };
+    }
     var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(String(text || ""), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
     function lastSubjectPoss() { return !subj ? "" : subj.self ? "my" : MALE.test(subj.kin) ? "his" : "her"; }
 
@@ -328,7 +336,7 @@
       var wedSlip = /\b(he|she|they|we)((?:\s+(?:also|then|later|finally))?)\s+(marries|maried|marryed|marryd|marrid)\b/i.exec(body);
       if (wedSlip) { body = body.replace(wedSlip[0], wedSlip[1] + wedSlip[2] + " married"); s = body + trail; changed = true; notes.push("«" + wedSlip[3] + "» read as «married»."); }
 
-      /* A NAME TYPED IN LOWER CASE AFTER THE WORD FOR WHAT THEY ARE: «his wife was cheryl», «a sister ada». The reader takes a name from a capital or from the given
+      /* A NAME TYPED IN LOWER CASE AFTER THE WORD FOR WHAT THEY ARE: «his wife was elena», «a sister ada». The reader takes a name from a capital or from the given
          names it knows; a name this page knows (isGiven) and that stands straight after wife, brother, sister ... gets its capital, and the page says so. */
       var capNotes = [];
       body = body.replace(new RegExp("\\b(" + KIN + ")(\\s+(?:(?:was|is|called|named|were)\\s+)?)(\\p{Ll}[\\p{L}'\u2019-]{2,})(?![\\p{L}'\u2019-])", "giu"), function (all, kin, mid, w) {
@@ -337,7 +345,7 @@
       });
       if (capNotes.length) { s = body + trail; changed = true; notes.push("«" + capNotes.join("», «") + "» written with a capital: " + (capNotes.length === 1 ? "a name" : "names") + " after " + (capNotes.length === 1 ? "the word for who they are" : "the words for who they are") + "."); }
 
-      /* WHO THE SENTENCE IS ABOUT: «my father ivan ...», «my mother ...», «I was ...»; he and she keep the last */
+      /* WHO THE SENTENCE IS ABOUT: «my father mirko ...», «my mother ...», «I was ...»; he and she keep the last */
       if ((m = /^\s*(?:(?:and|but|so|also)\s+)?my\s+(?:great[- ])?(father|mother|dad(?=\b[^.!?]*\bborn\b[^.!?]*\bto\b)|(?:mum|mom)(?=\b[^.!?]*\bborn\b[^.!?]*\bto\b))\b(?:\s+(\p{L}[\p{L}'’-]*))?/iu.exec(body))) {
         var nm = m[2] && !/^(?:was|is|comes|came|had|has|were|born|married|died|left|lived|moved|and|who|from|in|at|to)$/i.test(m[2]) && (isGiven(m[2]) || /^\p{Lu}/u.test(m[2])) ? m[2] : "";
         subj = { kin: m[1].toLowerCase().replace(/^dad$/, "father").replace(/^m[uo]m$/, "mother"), name: nm, self: false };
@@ -345,7 +353,7 @@
       else if (/^\s*(?:(?:and|so|but)\s+)?my\s+(?:grandfather|grandmother|uncle|aunt|brother|sister|husband|wife|son|daughter)\b/i.test(body) && !/\bborn\b[^.]*\bto\b/i.test(body)) {
         var gm = /^\s*(?:(?:and|so|but)\s+)?my\s+(grandfather|grandmother|uncle|aunt|brother|sister|husband|wife|son|daughter)\b(?:\s+(\p{L}[\p{L}'’-]*))?/iu.exec(body);
         if (gm) {
-          /* «my grandfather ivan was born in 1925», when the story has already said who the father's father is: the same man */
+          /* «my grandfather mirko was born in 1925», when the story has already said who the father's father is: the same man */
           var rg = regs.filter(function (r) { return r.of && r.of.kin === (gm[1].toLowerCase() === "grandfather" ? "father" : gm[1].toLowerCase() === "grandmother" ? "mother" : "") && r.kinOf === gm[1].toLowerCase() && gm[2] && same(r.name, gm[2]); })[0];
           if (rg) {
             var rest = body.slice(gm[0].length).replace(/^\s+/, "");
@@ -379,7 +387,7 @@
         notes.push("«born to " + f1 + " and " + f2 + "» names " + parent.name + "'s parents."); changed = true; return;
       }
 
-      /* «he was born in 1951 to ivan and hedviga» / «born to ivan and hedviga» / «son of ivan and hedviga» */
+      /* «he was born in 1951 to mirko and milica» / «born to mirko and milica» / «son of mirko and milica» */
       var pm = /\s+to\s+(?:(?:his|her)\s+parents,?\s+)?\p{L}/iu.test(body) ? new RegExp("\\s+(?:to|of)\\s+" + NAME + "\\s+and\\s+(?:(?:his|her)\\s+(?:wife|husband)\\s+)?" + NAME + "\\b", "iu").exec(body) : null;
       var bornBefore = pm && /\b(?:born|son|daughter|child)\b/i.test(body.slice(0, pm.index + 1));
       if (pm && bornBefore && subj && (subj.self || subj.kin) && nameOk(pm[1], isGiven) && (!/^\p{Ll}/u.test(pm[2]) || !NOTNAME.test(pm[2])) && (nameOk(pm[2], isGiven) || isGiven(pm[1]) || /^\p{Lu}/u.test(pm[1]))) {
@@ -399,7 +407,7 @@
         changed = true; return;
       }
 
-      /* WHAT IS SAID OF A NAMED PARENT, joined to that parent: «hedviga was from senj, but ivan was from crikvenica» */
+      /* WHAT IS SAID OF A NAMED PARENT, joined to that parent: «milica was from senj, but mirko was from crikvenica» */
       if (regs.length) {
         var parts = body.split(/,\s*(?:but|and|while|whereas)\s+|;\s*|,\s+(?=\p{L})/iu), keep = [], took = false;
         parts.forEach(function (part) {

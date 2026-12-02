@@ -19,6 +19,7 @@ import { flagFor } from "../../lib/flags.js";
 import ProgressKit from "../../components/ProgressKit.astro";
 import VolumeMarks from "../../components/VolumeMarks.astro";
 import { u } from "../../lib/url.js";
+import { bookTotal } from "../../lib/book-total.js";
 import full from "../../data/places-full.json";
 import regions from "../../../public/regions.json";
 import provs from "../../../public/providers.json";
@@ -30,6 +31,7 @@ import WhereToBegin from "../../components/WhereToBegin.astro";
 import PlaceGlance from "../../components/PlaceGlance.astro";
 import Neighbourhood from "../../components/Neighbourhood.astro";
 import { placeDescription } from "../../lib/place-description.js";
+import ArchiveBooks from "../../components/ArchiveBooks.astro";
 import { areaForPlace, source as censusSource } from "../../lib/hr-surname-towns.js";
 
 export async function getStaticPaths() {
@@ -103,7 +105,7 @@ try {
      place pages to 570 MB across the site, which is more than half of what
      GitHub Pages will publish. */
   volumes = (det.volumes || []).slice(0, 25);
-  volumesTotal = det.volumesTotal || volumes.length;
+  volumesTotal = bookTotal(det);       // counted off the file, never off the 25 listed here
 } catch (e) { volumes = []; det = {}; }
 /* Narrowed to what is near, not merely in the same country — see
    sources-by-country.js. Italy put 126 archives on every Italian page. */
@@ -166,13 +168,15 @@ const span = years.length
   ? [Math.min(...years.map((y) => y[0])), Math.max(...years.map((y) => y[1]))]
   : null;
 const older = (place.names || []).map((n) => n.n);
+/* One line each; the full sentence is at /how-to-search/#on-the-map. The «no registers» warning stays on the page. */
 const HOW = {
-  hand: "entered by hand, with its collections attached by a person, rather than imported from a gazetteer list.",
-  "familysearch-catalogue": "FamilySearch catalogues a collection under this place; the point comes from matching its name in a gazetteer.",
-  "townlands-ie": "listed from the Irish townlands gazetteer so that a name can be found. No registers have been walked here.",
-  "geonames-admin": "listed from GeoNames as an administrative area so that a name can be found. No registers have been walked here.",
-  "nrs-parishes": "listed from the Scottish parish list so that a name can be found. No registers have been walked here.",
+  hand: "entered by hand.",
+  "familysearch-catalogue": "matched by name from FamilySearch's catalogue.",
+  "townlands-ie": "from the Irish townlands gazetteer. No registers have been walked here.",
+  "geonames-admin": "from GeoNames, as an administrative area. No registers have been walked here.",
+  "nrs-parishes": "from the Scottish parish list. No registers have been walked here.",
 };
+const how = (id) => u(`/how-to-search/#${id}`);
 /* CHECKABLE FROM OUTSIDE. data/place-ids.json holds a Wikidata item and a GeoNames
    id for the places where a same-name record lies within 5 km in the same country.
    A claim here that a reader can check against records that are not ours is worth
@@ -223,14 +227,11 @@ const dek = placeDescription({ name: place.name, whereFull, older, volumes: volN
 const fs = det.fs || [];
 const adm = place.admin || {};
 const RANKS = [
-  [0, "Named for this place", "Catalogued under this place by name — the closest thing to a direct hit."],
-  [1, adm.adm2 ? `Catalogued under ${adm.adm2}` : "This county or province",
-      "The administrative unit this place sits in. For a parish register or a probate file that is usually the same archive."],
-  [2, adm.adm1 ? `Catalogued under ${adm.adm1}` : "This state or region",
-      "Wider than the county, narrower than the country, and filed under the unit this place belongs to."],
-  [3, "Elsewhere in the same country",
-      "Narrower than the country but catalogued under some other district. Listed because a collection's title is not always where its records end, and never because it covers this ground."],
-  [4, "The whole country", "Worth searching, and worth knowing it is a national index rather than a local one."],
+  [0, "Named for this place", null],
+  [1, adm.adm2 ? `Catalogued under ${adm.adm2}` : "This county or province", null],
+  [2, adm.adm1 ? `Catalogued under ${adm.adm1}` : "This state or region", null],
+  [3, "Elsewhere in the same country", "Not catalogued as covering this ground."],
+  [4, "The whole country", "A national index, not a local one."],
 ];
 const filedName = place.filedUnder
   ? ((idx.countries || {})[place.filedUnder] || place.filedUnder) : null;
@@ -287,8 +288,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
 
   <p class="ra-print">
     <button type="button" class="ra-printb" onclick="window.print()">Print this plan</button>
-    <span class="cap">Comes out as a sheet for the reading room — what to ask for,
-    who holds it, and every link written out in full.</span>
+    <a class="ra-how cap" href={how("print")}>About the printed sheet</a>
   </p>
 
   {place.question && (
@@ -353,14 +353,17 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     <div class="k-hi is-plain">
       <p><b>Also written</b></p>
       <p class="names">{older.map((n) => <b>{n}</b>)}</p>
-      <p>If the document in your hand says one of these, this is the place it means.</p>
     </div>
   )}
 
   {/* HOW THIS DOT GOT HERE. The audit found the data already tells a hand-placed
       point from a catalogue match from a name listed so it can be found, and the
-      reader could not see which. Stated from `via`, not inferred. */}
-  <p class="cap tier"><b>How this place is on the map:</b> {HOW[place.via || "hand"]}</p>
+      reader could not see which. Stated from `via`, not inferred. A `via` with no
+      sentence in HOW prints nothing, not a label with nothing after it. */}
+  {HOW[place.via || "hand"] && (
+    <p class="cap tier"><b>How this place is on the map:</b> {HOW[place.via || "hand"]}
+      {" "}<a class="ra-how" href={how("on-the-map")}>What that means</a></p>
+  )}
 
   {outside && (
     <p class="cap outside">Check this place against records that are not ours:
@@ -373,8 +376,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     <section id="held">
       <h2>Whose archive this ground was</h2>
       <p class="cap">{place.name} sits in <a href={u(`/region/${region.id}/`)}>{region.label}</a>.
-      Which empire held it decides which archive holds its records — and for some of these
-      years that is not the archive you would guess.</p>
+      {" "}<a class="ra-how" href={how("borders")}>How to read this table</a></p>
       <div style="overflow-x:auto"><table class="k-table">
         <thead><tr><th class="m">Years</th><th>Who held it</th><th>Whose archive that means</th></tr></thead>
         <tbody>
@@ -396,9 +398,9 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   ) : (
     <div class="k-hi is-plain" style="margin-top:30px">
       <p><b>Whose archive this ground was</b></p>
-      <p>Not yet mapped. The record regions cover Istria, the Kvarner, Carnia and
-      Dalmatia so far, and {place.name} is outside them. That is a gap in this map rather than
-      a gap in the record — <a href={u("/add/")}>and the most useful thing anyone could fill in</a>.</p>
+      <p>Not yet mapped: {place.name} is outside the record regions drawn so far. That is a gap in this map, not
+      in the record. <a href={u("/add/")}>Add what you know</a>.
+      {" "}<a class="ra-how" href={how("borders")}>Why it matters</a></p>
     </div>
   )}
 
@@ -407,11 +409,11 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
       <h2>{volTotal > rows.length + extraVols.length
         ? `${volTotal.toLocaleString()} volumes, the first ${(rows.length + extraVols.length).toLocaleString()} listed`
         : volTotal === 1 ? "The volume" : "The volumes"}</h2>
-      <p class="cap">Grouped by what it costs to look, most open first, which is the order worth trying them in.
-      The film number and denomination are from FamilySearch's own catalogue. <b>{volumes.some((v) => v.filed)
+      <p class="cap">Cheapest to open first. <b>{volumes.some((v) => v.filed)
         ? "Nobody here has read any of them through; a row that says why it is filed here rests on sample pages."
         : "Nobody here has opened any of them."}</b>
-      You can, though: mark the pages you have searched on any row and this browser will remember where you stopped.</p>
+      {" "}Mark the pages you search on any row.
+      {" "}<a class="ra-how" href={how("volumes")}>Film numbers and page marks</a></p>
       <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
       {byAccess.map(([a, list]) => (
         <div style="margin-top:22px">
@@ -459,8 +461,12 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
       )}
     </section>
   ) : (
-    <p class="cap" style="margin-top:30px">No volumes recorded here yet.</p>
+    <p class="cap" style="margin-top:30px">{det.registers
+      ? "No online volumes recorded here yet. An archive's own inventory lists register books, below."
+      : "No volumes recorded here yet."}</p>
   )}
+
+  {det.registers && <ArchiveBooks registers={det.registers} archive={PROV[det.registers.provider]} />}
 
   {/* THE NEIGHBOURS, BEFORE THE PLACE'S OWN DETAIL. A register belongs to a
       parish rather than to a village, so the settlement up the road may be
@@ -485,8 +491,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {(place.parishes || []).length > 0 && (
     <section>
       <h2>The nearest parishes</h2>
-      <p class="cap">A register belongs to the parish, so the church up the road may hold this family's entries; the distance is the useful part.
-      <b>Wikidata's coverage is very uneven</b> (34,612 churches in England, 105 in central Istria), so a short list means thin data, not an empty landscape. Unchecked, and only inside a mapped record region.</p>
+      <p class="cap"><b>Unchecked, from Wikidata:</b> a short list means thin data, not an empty landscape.
+      {" "}<a class="ra-how" href={how("parishes")}>About the parish list</a></p>
       {/* A PARISH IS THE ONE THING IN THIS WHOLE ATLAS YOU COULD NOT MARK,
           which is close to absurd: the register belongs to the parish, and
           «write to the parish» or «visit the church» is the commonest next
@@ -510,9 +516,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {(place.graves || []).length > 0 && (
     <section>
       <h2>Where the burials are</h2>
-      <p class="cap">The other end of a parish: a family that left no other trace very often left a stone.
-      <b>These are points on a map, not record collections</b>, from Wikidata and OpenStreetMap; nobody here has visited one, and whether the burial register
-      survives is a question for the parish or municipality. <b>Grounds OpenStreetMap has not named are here too</b>: being unnamed is a fact about the map data, not the ground. Only inside a mapped record region.</p>
+      <p class="cap"><b>Points on a map, not record collections</b>, from Wikidata and OpenStreetMap; nobody here has visited one.
+      {" "}<a class="ra-how" href={how("burials")}>About the burial grounds</a></p>
       <ul class="vols">
         {place.graves.map((c) => (
           <li data-src={"source:grave-" + c.id}
@@ -543,12 +548,10 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {national.length > 0 && !nationalShared && (
     <section>
       <h2>The sources for {countryName}</h2>
-      <p class="cap">National and regional sources that cover this ground <b>whether or not
-      anybody has walked it here</b> — which makes them the answer, not the consolation, for
-      a place with no volumes recorded on it.{nationalHidden > 0 && <> A country-wide body is
-      listed whatever the distance; a provincial archive is a claim over its own province, so
-      those are the <b>nearest</b> ones. <b>{nationalHidden.toLocaleString()} more</b> cover {countryName}
-      and are on the <a href={u(countrySourcesHref(place.country))}>country sources page</a>.</>}</p>
+      <p class="cap">They cover this ground <b>whether or not anybody has walked it here</b>.
+      {nationalHidden > 0 && <> <b>{nationalHidden.toLocaleString()} more</b> cover {countryName}
+      {" "}and are on the <a href={u(countrySourcesHref(place.country))}>country sources page</a>.</>}
+      {" "}<a class="ra-how" href={how("sources")}>How these are chosen</a></p>
       <ul class="vols" style="margin-top:12px">
         {national.map((p) => (
           <li data-src={"source:" + p.id} data-src-t={p.name}
@@ -573,21 +576,16 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {sourcesMoved && (
     <section>
       <h2>Sources for {countryName}</h2>
-      <p class="cap">{nationalShared && national.length > 0 && <>The national and regional archives that cover {countryName}, </>}
-      {worldNat.length > 0 && <>the national archive and library from Wikidata, </>}
-      and the {worldwide.length} services that cover every country — FamilySearch, Ancestry,
-      MyHeritage, Geneanet, Find a Grave and the rest — are the same for every place in
-      {" "}{countryName}, so they are listed once:
-      {" "}<a href={u(countrySourcesHref(place.country))}>all the sources for {countryName}</a>.</p>
+      <p class="cap"><a href={u(countrySourcesHref(place.country))}>All the sources for {countryName}</a>
+      {" "}are listed once for the whole country, with the {worldwide.length} services that cover every country.</p>
     </section>
   )}
 
   {fs.length > 0 && (
     <section>
       <h2>FamilySearch collections that reach here</h2>
-      <p class="cap">A collection is a claim over an area, not a book standing in this town —
-      so these are ranked by how specifically they reach {place.name}. A free account is
-      needed to open the images, and some are restricted to a Family History Centre.</p>
+      <p class="cap">A collection covers an area; it is not a book held here. Images need a free account, and some are restricted
+      to a Family History Centre. <a class="ra-how" href={how("collections")}>How collections are ranked</a></p>
       {RANKS.map(([r, head, sub]) => {
         const rows = fs.filter((c) => c.rank === r);
         /* RANKS 3 AND 4 ARE THE SAME LIST ON EVERY PLACE OF A COUNTRY. «Elsewhere in the same country» and «the whole country» are by the page's
@@ -599,7 +597,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
         return rows.length > 0 && (
           <div style="margin-top:20px">
             <div class="lab">{head} — {rows.length}</div>
-            <p class="cap" style="margin-top:2px">{sub}</p>
+            {sub && <p class="cap" style="margin-top:2px">{sub}</p>}
             <ul class="vols">
               {rows.slice(0, cap).map((c) => (
                 <li data-src={"collection:" + (c.url || c.t)} data-src-t={c.t}
@@ -625,10 +623,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     <p style="margin-top:30px"><a class="bigl"
       href={u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&years=1800,1920&layers=shelf,jurisdiction&view=${place.lat},${place.lon},9`)}>
       See who held {place.name} between 1800 and 1920 →</a><br />
-      <span class="cap">The jurisdiction answer — which empire held this ground, and therefore
-      whose archive — could only be got at from the map until now. This opens it there, on
-      1863; drag the year from any point between {region.eras[0].from} and
-      {region.eras[region.eras.length - 1].to}.</span></p>
+      <span class="cap">Opens the map, where the year can be set anywhere from {region.eras[0].from} to
+      {" "}{region.eras[region.eras.length - 1].to}.</span></p>
   )}
 
   {/* A TOWN IS NOT A THING YOU MARK, IT IS WHAT ITS VOLUMES ADD UP TO.
@@ -659,6 +655,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   .ra-printb:hover { border-color: var(--accent); color: var(--accent); }
   .ra-print .cap { margin: 0; flex: 1 1 24ch; }
   @media print { .ra-print { display: none !important; } }
+  /* The links to the guide are no use on paper, in this page or its components: the printed sheet keeps the lines and drops them. */
+  @media print { :global(a.ra-how) { display: none !important; } }
 
   section > h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -.02em; margin: 34px 0 12px; }
   section > h2::before { content: ""; flex: none; width: 8px; height: 30px; border-radius: 6px; background: var(--hue, var(--accent)); }

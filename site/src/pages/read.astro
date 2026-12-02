@@ -475,7 +475,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-rail a:hover { background: var(--panel-2); color: var(--ink); }
   .sp-rail a.sub { padding: 4px 10px 4px 24px; font-size: 13.5px; }
   /* the name keeps its line; a long role («father's mother's father») drops under it, to the right, and is read whole */
-  .sp-rail a.psub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; } .sp-rail a.psub .psub-n { white-space: nowrap; } .sp-rail a.psub .psub-r { margin-left: auto; max-width: 100%; font-size: 11.5px; color: var(--ink-3); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .sp-rail a.psub { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; } .sp-rail a.psub .psub-n { overflow-wrap: break-word; max-width: 100%; } .sp-rail a.psub .psub-r { margin-left: auto; max-width: 100%; font-size: 11.5px; color: var(--ink-3); text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .sp .lf-cflag { width: 18px; height: 12px; object-fit: cover; border: 1px solid var(--rule); border-radius: 2px; vertical-align: -1px; margin-left: 5px; cursor: help; } .sp .lf-cflag-now { opacity: .5; border-style: dashed; }
   .sp .lf-card-hit { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .3s; }
   .sp .lf-stop { scroll-margin-top: 64px; }
@@ -803,6 +803,11 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .lf-tree :where(.lf-gen) { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }   /* the tree's rows only: the books-by-generation folds share the class */
   .sp .lf-side { display: grid; gap: 6px; justify-items: center; align-content: start; } .sp .lf-side-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .sp .lf-side-h { font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .sp .lf-sides { align-items: flex-end; column-gap: 28px; } .sp .lf-sides > .lf-side { flex: 1 1 18rem; align-content: end; } .sp .lf-side-none { visibility: hidden; }
+  .sp .lf-sides { align-items: stretch; } .sp .lf-sides > .lf-side { grid-template-rows: auto 1fr; } .sp .lf-sides .lf-side-row { align-self: start; width: 100%; flex-wrap: wrap; }
+  .sp .lf-sides .lf-side-row > .lf-card { flex: 1 1 8rem; min-width: 7.5rem; }
+  @media (max-width: 40rem) { .sp .lf-side-none { display: none; } }
+  .sp .lf-tree .lf-god-h { text-align: center; margin: 22px 0 8px; }
   .sp .lf-grand { gap: 18px 28px; } .sp .lf-side .lf-card { min-width: 7.5rem; max-width: 12rem; padding: 8px 10px; }
   .sp .lf-tie { width: 2px; height: 22px; background: var(--rule-strong); }
   .sp .lf-card { min-width: 11rem; max-width: 19rem; padding: 10px 14px; border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--panel); text-align: center; animation: sp-rise .5s ease both; }

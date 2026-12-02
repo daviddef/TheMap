@@ -56,10 +56,25 @@
        so it stays in reach however long the list is and while a search narrows it. */
     var head = mk("div", "ra-cb-head");
     pop.append(q, head, list, add); cb.append(btn, pop); sel.hidden = true; sel.parentNode.insertBefore(cb, sel);
-    var shownLines = [], at = -1, tgCount = null, SKEY = "ra-synopsis-scope";
+    var shownLines = [], at = -1, tgCount = null, SKEY = "ra-synopsis-scope", asking = null;   /* asking: { id } while the list is open to answer «which family is this mark for?» */
     /* NOTHING CHOSEN YET MEANS THE FAMILY YOU ARE ON, which is what the page did before this existed. «All» is a choice, never the default. */
     function readScope() { try { var x = JSON.parse(localStorage.getItem(SKEY) || "null"); if (x && typeof x === "object") return x; } catch (e) { /* none */ } var a = P.active(); return { all: false, slugs: a ? [a] : [] }; }
-    function writeScope(x) { try { localStorage.setItem(SKEY, JSON.stringify(x)); } catch (e) { /* storage blocked: lasts until the page closes */ } document.dispatchEvent(new CustomEvent("ra-scope-changed")); }
+    /* MARKS DO NOT GO UNDER A FAMILY YOU ARE NOT READING. David: «why would i file my research under Sofi for the defranceschi family that has its own
+       last name?»: thirteen families were ticked and the pencil still sat on one that was not among them, from an earlier session, so every mark went there.
+       When the ticked set no longer includes the family marks go under, that family is let go (nothing is deleted) and the next mark asks, with the families
+       being read at the top. Nothing ticked means «the family you are on», as before, and a set that includes it changes nothing. */
+    function reading() { return typeof P.reading === "function" ? P.reading() : []; }
+    function letGoIfNotRead() {
+      var a = P.active(), r = reading();
+      if (a && r.length && r.indexOf(a) < 0 && typeof P.clearActive === "function") { P.clearActive(); return true; }
+      return false;
+    }
+    function writeScope(x) {
+      try { localStorage.setItem(SKEY, JSON.stringify(x)); } catch (e) { /* storage blocked: lasts until the page closes */ }
+      var dropped = letGoIfNotRead();
+      document.dispatchEvent(new CustomEvent("ra-scope-changed"));
+      if (dropped) document.dispatchEvent(new CustomEvent("ra-progress-changed"));
+    }
     var archChips = [];   /* the archive buttons in the open list: { b, slugs } */
     function archName(a) { return String(a.name).replace(/^The /, "").replace(/ Archive$/, ""); }
     /* AN ARCHIVE TICKS ALL ITS FAMILIES. Every family a research session publishes belongs to the archive that did the work (Mazza, Falco,
@@ -97,7 +112,19 @@
       /* the ones made here, then the ones the family research sessions publish; each alphabetical. The headings show only when both exist. */
       var mine = shownLines.filter(function (l) { return !l.session; }), theirs = shownLines.filter(function (l) { return l.session; });
       shownLines = mine.concat(theirs);
-      var heads = mine.length && theirs.length;
+      var heads = mine.length && theirs.length, firstOther = -1;
+      /* ASKED WHICH FAMILY A MARK IS FOR: the families being read come first, and of those the ones that already have work on this book (a book
+         a family archive has read is that family's), then everyone else under a heading of their own. */
+      if (asking && !f) {
+        var rd = reading(), worked = asking.id && typeof P.workedBy === "function" ? P.workedBy(asking.id) : [];
+        var rank = function (l) { return (rd.indexOf(l.slug) > -1 ? 0 : 2) + (worked.indexOf(l.slug) > -1 ? 0 : 1); };
+        if (rd.length || worked.length) {
+          shownLines = shownLines.map(function (l, i) { return { l: l, i: i }; })
+            .sort(function (a, b) { return rank(a.l) - rank(b.l) || a.i - b.i; }).map(function (x) { return x.l; });
+          heads = false;
+          firstOther = shownLines.map(function (l) { return rd.indexOf(l.slug) < 0 && worked.indexOf(l.slug) < 0; }).indexOf(true);
+        }
+      }
       list.textContent = ""; head.textContent = ""; at = -1; tgCount = null; archChips = [];
       /* SEVERAL AT ONCE IS A READING, NOT A FAMILY. Marks are made against ONE family (the one chosen by clicking its name, as always), so ticking
          families here does not change that one: it chooses which families My research reads together. The tick boxes, «Select
@@ -135,6 +162,8 @@
         syncTicks();
       }
       shownLines.forEach(function (l, i) {
+        if (asking && !f && firstOther !== 0 && i === 0) list.append(mk("li", "ra-cb-grp", reading().length ? "The families you are reading" : "Families with work on this book"));
+        if (asking && !f && firstOther > 0 && i === firstOther) list.append(mk("li", "ra-cb-grp", "Other families"));
         if (heads && i === 0) list.append(mk("li", "ra-cb-grp", "Yours"));
         if (heads && i === mine.length) list.append(mk("li", "ra-cb-grp", "From the family research sessions"));
         var li = mk("li", "ra-cb-opt" + (l.active ? " is-on" : "")), main = mk("span", "ra-cb-main"), arc = mk("span", "ra-cb-arc");
@@ -172,8 +201,15 @@
       if (cur) { q.setAttribute("aria-activedescendant", cur.id); cur.scrollIntoView({ block: "nearest" }); } else q.removeAttribute("aria-activedescendant");
     }
     /* CLICKING A NAME CHOOSES THAT ONE FAMILY. The ticks are for reading several together; a click on a name is a different, single choice, so the ticks are cleared (nothing ticked means the family you are on). */
-    function choose(l) { writeScope({ all: false, slugs: [] }); P.setActive(l.slug); closePop(false); draw(); document.dispatchEvent(new CustomEvent("ra-progress-changed")); }
-    function openPop(addMode) {
+    function choose(l) {
+      /* answering «which family is this mark for?» keeps what is being read; clicking a name otherwise chooses that one family alone */
+      var rd = reading();
+      if (asking && rd.length) { if (rd.indexOf(l.slug) < 0) writeScope({ all: false, slugs: rd.concat(l.slug) }); P.setActive(l.slug); }   /* a family outside the set joins it, so the pencil is never on one that is not read */
+      else { writeScope({ all: false, slugs: [] }); P.setActive(l.slug); }
+      closePop(false); draw(); document.dispatchEvent(new CustomEvent("ra-progress-changed"));
+    }
+    function openPop(addMode, ask) {
+      asking = ask || null;
       cb.classList.add("is-open"); pop.hidden = false; btn.setAttribute("aria-expanded", "true"); q.value = ""; form.hidden = true; addBtn.hidden = false; paintList();
       /* KEEP IT ON THE SCREEN: the list is anchored to the button's left edge, and a button near the right of the header would push it off. */
       pop.style.left = "0px";
@@ -183,7 +219,7 @@
       pop.style.maxHeight = Math.max(300, (window.innerHeight || 700) - Math.max(0, r.top) - 8) + "px";
       if (addMode) openAdd(""); else q.focus();
     }
-    function closePop(refocus) { cb.classList.remove("is-open"); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
+    function closePop(refocus) { asking = null; cb.classList.remove("is-open"); pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); }
     function openAdd(name) { form.hidden = false; addBtn.hidden = true; fName.value = name || ""; fWhere.value = ""; fName.focus(); }
     btn.addEventListener("click", function () { if (pop.hidden) openPop(false); else closePop(true); });
     q.addEventListener("input", paintList);
@@ -378,7 +414,7 @@
       fam.who.textContent = many ? joinNames(set.map(labelOf)) : me ? labelOf(me) : "No family chosen";
       fam.sess.textContent = "";
       if (many) {
-        fam.sess.append("Reading " + (set.length > 1 ? set.length + " families together" : "this family only") + (me ? ". Your marks go under " + labelOf(me) + "." : "."));
+        fam.sess.append("Reading " + (set.length > 1 ? set.length + " families together" : "this family only") + (me ? ". Your marks go under " + labelOf(me) + "." : ". A mark asks which of them it is for."));
       } else if (me) {
         var ar = me.archives || [];
         if (ar.length) {
@@ -406,8 +442,18 @@
       btnLab.textContent = me ? labelOf(me) : "Choose a family";
       if (!pop.hidden) paintList();
       drawAdmin(me);
-      if (say) say.textContent = me
-        ? me.marks + (me.marks === 1 ? " mark" : " marks")
+      /* the count is of what is being read: the family you mark under, or the whole set when several are ticked */
+      var rs = readSet(), tot = rs.reduce(function (n, l) { return n + l.marks; }, 0);
+      /* a book two of the families worked on is one mark, not two */
+      if (rs.length > 1 && typeof P.all === "function") {
+        var all = P.all(), keep = {}; rs.forEach(function (l) { keep[l.slug] = 1; }); tot = 0;
+        Object.keys(all).forEach(function (k) {
+          var by = all[k].by || {};
+          if (Object.keys(by).some(function (sl) { var b = by[sl]; return keep[sl] && b && ((b.done && b.done.length) || b.state || b.note); })) tot++;
+        });
+      }
+      if (say) say.textContent = rs.length > 1 ? tot + (tot === 1 ? " mark" : " marks") + " in " + rs.length + " families"
+        : me ? me.marks + (me.marks === 1 ? " mark" : " marks")
         : "";
       bar.hidden = bar.getAttribute("data-quiet") === "1" && lines.length < 2;
       nudge();
@@ -452,11 +498,14 @@
     });
 
     /* A mark was asked for while no family is chosen: nothing was written; ask which family it is for. */
-    document.addEventListener("ra-need-family", function () {
+    document.addEventListener("ra-need-family", function (e) {
       if (!bar.offsetParent || !pop.hidden) return;
-      openPop(false); q.placeholder = "Which family is this for? Pick one"; setTimeout(function () { q.placeholder = "Find a family or a place"; }, 6000);
+      openPop(false, { id: (e && e.detail && e.detail.id) || "" });
+      q.placeholder = "Which family is this mark for? Pick one, then press the mark again"; setTimeout(function () { q.placeholder = "Find a family or a place"; }, 8000);
     });
     document.addEventListener("ra-progress-changed", draw);
+    /* A STATE LEFT BY AN EARLIER VISIT: families ticked, and the pencil still on one that is not among them */
+    letGoIfNotRead();
     draw();
     }
     if (document.readyState === "loading")

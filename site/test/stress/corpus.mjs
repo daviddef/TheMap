@@ -18,8 +18,8 @@ export const C = [
  { id:"occ-4", t:"Giovanni Bianchi, farmer, born Udine 1890, emigrated to Buenos Aires 1912.", e:{stops:["Udine","Buenos Aires"], years:[1890,1912], occ:"farmer", name:"Giovanni Bianchi"} },
  { id:"occ-none-place", t:"My father was a fisherman and his father was a fisherman too.", e:{stops:[], occ:"fisherman"} },
  // ---- names: with / without / several people
- { id:"name-given", t:"My great grandfather Ivan was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Ivan"} },
- { id:"name-full", t:"Ivan Blazevic was born in Senj in 1880 and died in Rijeka in 1950.", e:{stops:["Senj","Rijeka"], years:[1880,1950], name:"Ivan Blazevic"} },
+ { id:"name-given", t:"My great grandfather Mirko was born in Senj in 1880.", e:{stops:["Senj"], years:[1880], name:"Mirko"} },
+ { id:"name-full", t:"Mirko Blazevic was born in Senj in 1880 and died in Rijeka in 1950.", e:{stops:["Senj","Rijeka"], years:[1880,1950], name:"Mirko Blazevic"} },
  { id:"my-name", t:"My name is David Defranceski. My grandfather came from Udine to Brisbane in 1950.", e:{stops:["Udine","Brisbane"], years:[null,1950], rel:"grandfather"} },
  { id:"parents", t:"My father Marco was born in Florence in 1930. My mother Lucia was born in Siena in 1934. They married in 1955.", e:{stops:["Florence","Siena"], years:[1930,1934], people:["spouse"]} },
  { id:"wife-husband", t:"He married Anna Horvat in Karlovac in 1925.", e:{stops:["Karlovac"], years:[1925], people:["spouse"]} },
@@ -111,7 +111,7 @@ export const C = [
  { id:"ship", t:"They sailed from Liverpool to Ellis Island in 1905.", e:{stops:["Liverpool","Ellis Island"], years:[null,1905]} },
  { id:"transit", t:"They went via Hamburg to New York and then on to Chicago.", e:{stops:["Hamburg","New York","Chicago"]} },
  // ---- IMPERFECT STORIES: how people really type (no capitals, no stops, texting, slips, family links buried in a sentence)
- { id:"imp-ivan", t:"once my dad Ivan defranceski travelled to his home town of senj croatia. His father iVan was born in israel and was married to hedviga in south africa. she was from cape town.", e:{stops:["Senj"], people:["father","inlaw"]} },   /* Israel, South Africa and Cape Town sit on the grandfather's and his wife's cards */
+ { id:"imp-mirko", t:"once my dad Mirko defranceski travelled to his home town of senj croatia. His father mIrko was born in israel and was married to milica in south africa. she was from cape town.", e:{stops:["Senj"], people:["father","inlaw"]} },   /* Israel, South Africa and Cape Town sit on the grandfather's and his wife's cards */
  { id:"imp-lower", t:"my nonno was born in udine and went to brisbane in 1950", e:{stops:["Udine","Brisbane"], years:[null,1950]} },
  { id:"imp-nopunct", t:"my mum came from cork then moved to boston after the war and she met my dad there he was from dublin", e:{stops:["Dublin","Cork","Boston"]} },   /* the father's place is listed first: it is his own line */
  { id:"imp-texting", t:"gran was born in leeds, moved 2 manchester in 1946 n died there", e:{stops:["Leeds","Manchester"]} },
@@ -152,7 +152,7 @@ export const C = [
  { id:"given-is-place-zara", t:"My grandfather was born in Zara in 1910.", e:{stops:["Zadar"], years:[1910], name:""} },
  { id:"given-and-place-both", t:"My uncle Jordan moved to Jordan", e:{stops:["Jordan"], name:"Jordan"} },
  { id:"his-father-not-mine", t:"my husband Tom was born in Galway. his father Sean was born in Clifden and his mother Nora came from Limerick", e:{stops:["Galway","Clifden","Limerick"], rel:"", name:""} },
- { id:"her-father-not-mine", t:"my wife Anna was born in Zagreb. her father Ivan was born in Split.", e:{stops:["Zagreb","Split"], rel:"", people:["spouse","father"]} },
+ { id:"her-father-not-mine", t:"my wife Anna was born in Zagreb. her father Mirko was born in Split.", e:{stops:["Zagreb","Split"], rel:"", people:["spouse","father"]} },
  { id:"third-person-his-father", t:"Thomas was born in Galway. his father Sean was born in Clifden", e:{stops:["Galway","Clifden"], name:"Thomas"} },
  { id:"my-father-is-subject", t:"My father Marco was born in Florence. His father Luigi was born in Pisa.", e:{stops:["Florence","Pisa"], rel:"father", name:"Marco"} },
  { id:"namesake-village-not-gazetteer", t:"He was born in Clifden in 1900.", e:{stops:["Clifden"], years:[1900]} },

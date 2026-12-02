@@ -24,7 +24,7 @@ const rows = [
   P("Butte", "US", -121.6, 39.2, { c: 1, v: 404 }), P("Naples", "IT", 14.27, 40.85), P("Przemyśl", "PL", 22.77, 49.78), P("New York", "US", -74, 40.71, { c: 50 }), P("Leeds", "GB", -1.55, 53.8), P("York", "GB", -1.08, 53.96),
   P("Cobh", "IE", -8.3, 51.85), P("Connor", "GB", -6.2, 54.8, { c: 0 }), P("Ennis", "IE", -8.98, 52.84), P("Geelong", "AU", 144.36, -38.15), P("Kraków", "PL", 19.94, 50.06), P("Ohio", "US", -82.9, 40.4, { c: 0 })
 ];
-const given = [["Johan"], ["Anna"], ["Maria"], ["Antonio"], ["Giovanni"], ["Luisa"], ["Paolo"], ["Franz"], ["Marija"], ["Giuseppina"], ["Luigi"], ["Pietro"], ["Mario"], ["Katarina"], ["Josip"], ["Ivan"], ["Michael"], ["Mary"], ["Patrick"], ["Joan"], ["Tony"]]
+const given = [["Johan"], ["Anna"], ["Maria"], ["Antonio"], ["Giovanni"], ["Luisa"], ["Paolo"], ["Franz"], ["Marija"], ["Giuseppina"], ["Luigi"], ["Pietro"], ["Mario"], ["Katarina"], ["Josip"], ["Mirko"], ["Michael"], ["Mary"], ["Patrick"], ["Joan"], ["Tony"]]
   .map(([n]) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
 const countries = { IE: "Ireland", GB: "United Kingdom", US: "United States of America", IT: "Italy", HR: "Croatia", AU: "Australia", DE: "Germany", AT: "Austria", SI: "Slovenia", AR: "Argentina", ES: "Spain", CA: "Canada", UY: "Uruguay", PL: "Poland" };
 const read = (t) => F.parseStory(t, { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries });
@@ -106,7 +106,7 @@ test("children counted and not named stand there unnamed, as sons or daughters w
   assert.deepEqual(kids("My grandmother Anna was born in Ovaro. She married Giovanni de la Cruz and they had three daughters."), ["daughter:", "daughter:", "daughter:"]);
   assert.deepEqual(kids("My grandmother Anna was born in Ovaro and had 2 sons."), ["son:", "son:"]);
   assert.deepEqual(kids("My great grandmother Anna had four daughters: Maria and Luisa."), ["daughter:Maria", "daughter:Luisa", "daughter:", "daughter:"]);
-  assert.deepEqual(kids("My grandfather Ivan was born in Senj. His brother had five children."), []);
+  assert.deepEqual(kids("My grandfather Mirko was born in Senj. His brother had five children."), []);
 });
 test("one of N: the others are brothers and sisters of that person, beside them", () => {
   const p = read("My dad's stepfather Franz Huber came from Bavaria to Chicago in 1952. My mum was Peg Murphy, one of four children: Tom, Peg, Mary and Paddy, born near Cork.");
@@ -129,10 +129,10 @@ test("a box says born, lived or from only where the words do; near only places t
   const said = (t) => read(t).people.filter((x) => x.place).map((x) => x.role + ":" + x.place.said);
   const d = "My great grandfather is Josip Horvat and his wife, my great grandmother is Barbara, born LONCAR. They had 5 children. They lived in Ovaro near Udine.";
   assert.deepEqual(said(d), ["self:lived", "spouse:lived"]);
-  assert.deepEqual(said("My grandfather Ivan was born in 1920 and lived in Senj."), ["self:lived"]);
-  assert.deepEqual(said("My grandfather Ivan came from Senj."), ["self:from"]);
-  assert.deepEqual(said("My grandfather Ivan was born near Udine in a village called Ovaro."), ["self:born"]);
-  assert.deepEqual(said("My grandfather Ivan was a mason in Senj."), ["self:"]);
+  assert.deepEqual(said("My grandfather Mirko was born in 1920 and lived in Senj."), ["self:lived"]);
+  assert.deepEqual(said("My grandfather Mirko came from Senj."), ["self:from"]);
+  assert.deepEqual(said("My grandfather Mirko was born near Udine in a village called Ovaro."), ["self:born"]);
+  assert.deepEqual(said("My grandfather Mirko was a mason in Senj."), ["self:"]);
   assert.equal(read("His father Josip was born in Senj.").stops.concat((read("His father Josip was born in Senj.").kin || []).flatMap((k) => k.stops))[0].said, "born");
 });
 test("the story check flags a box label the words do not hold", () => {

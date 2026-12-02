@@ -25,14 +25,14 @@ test("the prompt keeps names and places as written, keeps numbers, translates ki
 });
 
 test("the answer is checked: a language code, no new numbers, and the names the English dropped are listed", () => {
-  const original = "Moj djed Ivan Kauzlarić je otišao iz Senja u Chicago 1905. Zvali su ga Ivo.";
-  const g = groundEnglish({ lang: "hr", language: "Croatian", text: "My grandfather Ivan Kauzlarić left Senj for Chicago in 1905. They called him Ivo." }, original);
+  const original = "Moj djed Mirko Kauzlarić je otišao iz Senja u Chicago 1905. Zvali su ga Ivo.";
+  const g = groundEnglish({ lang: "hr", language: "Croatian", text: "My grandfather Mirko Kauzlarić left Senj for Chicago in 1905. They called him Ivo." }, original);
   assert.equal(g.lang, "hr"); assert.equal(g.language, "Croatian"); assert.deepEqual(g.added, []); assert.deepEqual(g.lost, []);
-  const bad = groundEnglish({ lang: "Croatian!", language: "Croatian", text: "My grandfather Ivan Kauzlarić left Zengg for Chicago in 1906." }, original);
+  const bad = groundEnglish({ lang: "Croatian!", language: "Croatian", text: "My grandfather Mirko Kauzlarić left Zengg for Chicago in 1906." }, original);
   assert.equal(bad.lang, "", "a language that is not a code is dropped");
   assert.deepEqual(bad.added, ["1906"]);
   assert.ok(bad.lost.includes("Senja"), "a name that did not survive is listed: " + bad.lost);
-  assert.ok(!bad.lost.includes("Ivan"), "a name that did survive is not");
+  assert.ok(!bad.lost.includes("Mirko"), "a name that did survive is not");
   assert.equal(groundEnglish({ text: "  " }, "x"), null);
   assert.equal(groundEnglish(null, "x"), null);
 });

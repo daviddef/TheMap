@@ -35,10 +35,10 @@ test("the plan's candidates are Atlas records near the story's places, each with
 });
 
 test("the facts sent to Claude carry places, relation and years, and no name", () => {
-  const f = P.facts({ ...g, facts: { ...g.facts, name: "Ivan" } }, countries);
+  const f = P.facts({ ...g, facts: { ...g.facts, name: "Mirko" } }, countries);
   assert.equal(f.rel, "father"); assert.equal(f.born, 1931);
   assert.deepEqual(f.route.map((r) => r.place), ["Senj", "Brisbane"]);
-  assert.equal(JSON.stringify(P.payload(g, countries, "/")).includes("Ivan"), false);
+  assert.equal(JSON.stringify(P.payload(g, countries, "/")).includes("Mirko"), false);
   assert.ok(f.kin.length && f.life.length);
 });
 

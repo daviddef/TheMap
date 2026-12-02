@@ -14,6 +14,7 @@ actually clicks. Worldwide, the index grows linearly and the panel never does.
 """
 import collections, datetime, glob, hashlib, json, math, os, re, shutil, sys, unicodedata
 import record_kinds  # one classifier, shared with the other scripts
+import dazd_places  # the Zadar archive's register books, joined to places
 import fs_book_places  # which place a book belongs on, where its pages settled it
 import volume_merge  # one book, one row, across the two FamilySearch walks
 KIND_BIT = record_kinds.BIT
@@ -108,16 +109,68 @@ def marked_waypoints(path="record-atlas-research-import.json"):
 
 
 def cap_volumes(vols, cap, marked):
-    """(the oldest `cap` books for the place file, and the link of each later book a family session has marked).
+    """(the books for the place file, and the link of each book left out that a family session has marked).
 
-    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file. The file carries the oldest
-    books only, so a marked book past the cap would fall back to the town page; its waypoint and address (never the whole row) travel too."""
+    The file carries the oldest `cap` books, and every later one from the browser walk (a row with a film number). Those are few, and cut
+    they were on no page of the atlas at all: Zadar's 1871 church census, 26 of Pag's books. The harvest's millions of rows stay capped.
+
+    My research links a book's title to its own FamilySearch viewer, looked up by waypoint in the place file, so a marked book left out
+    would fall back to the town page; its waypoint and address (never the whole row) travel too."""
     if len(vols) <= cap:
         return vols, []
     ordered = sorted(vols, key=lambda r: (r.get("from") or 9999))
-    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in ordered[cap:]
-            if r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
-    return ordered[:cap], more
+    later = ordered[cap:]
+    more = [{"waypoint": r["waypoint"], "url": r["url"]} for r in later
+            if not r.get("film") and r.get("url") and str(r.get("waypoint") or "").split(":")[0] in marked]
+    return ordered[:cap] + [r for r in later if r.get("film")], more
+
+
+def gazetteer_aka(wanted, gaz_rows, most=12):
+    """{place id: [other names]} for places drawn from the gazetteer, read from the gazetteer's own row for the same name in the same country
+    within 0.05 degrees (about 5 km), so a homonym elsewhere lends nothing. A name that is the place's own name once folded is not another name."""
+    need = {}
+    for p in wanted:
+        if p.get("country") and p.get("lat") is not None:
+            need.setdefault((fold(p["name"]), p["country"]), []).append(p)
+    out = {}
+    for r in gaz_rows:
+        ps = need.get((fold(r.get("n") or ""), r.get("k")))
+        if not ps or not r.get("a"):
+            continue
+        for p in ps:
+            if abs(p["lat"] - r["y"]) < 0.05 and abs(p["lon"] - r["x"]) < 0.05:
+                own = {fold(p["name"])}
+                names = [a for a in r["a"] if fold(a) not in own and not own.add(fold(a))]
+                if names:
+                    out[p["id"]] = names[:most]
+    return out
+
+
+# THE WHOLE LIST OF A PLACE'S BOOKS, FOR THE PLACES WHERE IT IS SMALL ENOUGH TO PUBLISH (Brett Farley, 2 Dec 2026, from running his own tree
+# against the data files: «p/<id>.json lists only 60 volumes even when volumesTotal is higher: Cape Town has 1,547 and Cambridgeshire 166. In
+# Cambridgeshire the volumes are named after parishes, so I couldn't tell whether Soham was among them.»). The place file stays capped, for the
+# reason written beside the cap: a click must not download 3 MB. The rest goes in a second, lean file that is fetched only by someone who asks
+# for it, one short row a book. Above the limit (Brooklyn has 103,000, Palermo 26,000) the total is still stated and the list is not published:
+# there a person needs a search, not a file.
+PAGED_MAX = 2000
+
+
+def paged_rows(vols):
+    """Every book of a place as short rows [title, from, to, waypoint, collection] (or [.., url] for a book that is not a FamilySearch book
+    with a collection), oldest first and then by title. The address of a FamilySearch book is rebuilt from the collection and the waypoint,
+    exactly as the place file builds it, so no row carries a 150-byte prefix."""
+    out = []
+    for r in sorted(vols, key=lambda r: (r.get("from") or 9999, str(r.get("t") or "").lower())):
+        url, wp = r.get("url"), r.get("waypoint")
+        m = re.search(r"/collections/(\d+)/waypoints/", url or "")
+        row = [r.get("t"), r.get("from"), r.get("to"), wp]
+        if m and wp and _fs_image_url(m.group(1), wp) == url:
+            row.append(m.group(1))
+        elif url:
+            row.append(None)
+            row.append(url)
+        out.append(row)
+    return out
 
 
 def fold(s):
@@ -724,6 +777,10 @@ def main():
     pdir = os.path.join(OUT, "p")
     shutil.rmtree(pdir, ignore_errors=True)
     os.makedirs(pdir)
+    pvdir = os.path.join(OUT, "pv")
+    shutil.rmtree(pvdir, ignore_errors=True)
+    os.makedirs(pvdir)
+    pv_files = pv_rows = 0
 
     # Loaded before the index is written so a row can say whether its country
     # has one; the file itself is written further down.
@@ -1080,6 +1137,15 @@ def main():
         pass
 
     history = _load_history()
+    # THE OTHER NAMES THE GAZETTEER HOLDS FOR A PLACE DRAWN FROM IT (Brett Farley, 2 Dec 2026: «the place has no "Makhanda" name variant, so a
+    # search for the modern name finds nothing»). The map's search DOES find Makhanda, because the gazetteer shards carry it; but the place's own
+    # file said `names: []`, so anything reading p/<id>.json alone saw no variant. They ride in `aka`, not in `names`, because `names` feeds the
+    # search text and the fingerprint of «when this place last changed», and a field added to 44,000 places must not move either.
+    try:
+        gaz_early = _gazetteer.places()
+    except FileNotFoundError:
+        gaz_early = []
+    aka_of = gazetteer_aka([p for p in places if p.get("via") == "gazetteer" and not p.get("names")], gaz_early)
     index, nbytes, details = [], 0, []
     # NAMES BY DATE (data/place-names.json, written only through scripts/place_names.py): Salisbury 1890-1982 for Harare.
     # They are search terms (typing Fiume lands on Rijeka's dot) and ride in the detail file as `named`, so the panel can
@@ -1099,6 +1165,8 @@ def main():
     with open(os.path.join(OUT, "place-doubt.json"), "w", encoding="utf-8") as _fh:
         json.dump(dubious, _fh, ensure_ascii=False, separators=(",", ":"))
     research_books = marked_waypoints()
+    # THE ZADAR ARCHIVE'S OWN BOOKS, on the places the join in data/dazd-378-places.json names. A heading it leaves unmatched goes nowhere.
+    zadar_books = dazd_places.by_place(*dazd_places.load())
     for p in places:
         cs = p.get("collections", [])
         acc = min((c["access"] for c in cs if c.get("access") in RANK),
@@ -1236,6 +1304,8 @@ def main():
         index.append(row)
 
         detail = dict(p)
+        if aka_of.get(p["id"]):
+            detail["aka"] = aka_of[p["id"]]
         if pnames.get(p["id"]):
             detail["named"] = [{k: v for k, v in (("n", n["name"]), ("f", n.get("from")), ("t", n.get("to")), ("k", n["kind"]), ("l", n.get("lang")),
                                                   ("s", n["sources"][0]["url"])) if v is not None} for n in pnames[p["id"]]]
@@ -1269,6 +1339,15 @@ def main():
             _v, _more = cap_volumes(_v, _cap, research_books)
             if len(vol_by_place[p["id"]]) > _cap:
                 detail["volumesTotal"] = len(vol_by_place[p["id"]])
+                if detail["volumesTotal"] <= PAGED_MAX:
+                    # the other books, in a file of their own (see paged_rows)
+                    _rows = paged_rows(vol_by_place[p["id"]])
+                    open(os.path.join(pvdir, p["id"] + ".json"), "w").write(json.dumps(
+                        {"id": p["id"], "total": len(_rows), "cols": ["t", "from", "to", "waypoint", "collection", "url"], "volumes": _rows},
+                        ensure_ascii=False, separators=(",", ":")))
+                    detail["volumesAt"] = "pv/" + p["id"] + ".json"
+                    pv_files += 1
+                    pv_rows += len(_rows)
             if _more:
                 detail["moreBooks"] = _more
             detail["volumes"] = _v
@@ -1278,6 +1357,8 @@ def main():
             detail["parishes"] = near_ch
         if near_cm:
             detail["graves"] = near_cm
+        if p["id"] in zadar_books:
+            detail["registers"] = zadar_books[p["id"]]
         if hits:
             # `cc` IS A FAMILYSEARCH COLLECTION NUMBER, and a National
             # Archives of Ireland county does not have one. It was required
@@ -1313,10 +1394,13 @@ def main():
         # volumes, the names, the parishes, the burials — and deliberately
         # NOT on the build date or on counts derived from elsewhere, or every
         # place would "change" on every build and the line would be noise.
+        # The Zadar books join the fingerprint only where there are some: a key that is empty everywhere would «change» every place.
+        noticed = {k: detail.get(k) for k in
+                   ("collections", "volumes", "names", "parishes", "graves", "fs")}
+        if detail.get("registers"):
+            noticed["registers"] = detail["registers"]
         sig = hashlib.sha1(json.dumps(
-            {k: detail.get(k) for k in
-             ("collections", "volumes", "names", "parishes", "graves", "fs")},
-            ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            noticed, ensure_ascii=False, sort_keys=True, separators=(",", ":")
         ).encode()).hexdigest()[:12]
         was = history["places"].get(p["id"])
         if was is None:
@@ -1332,6 +1416,22 @@ def main():
         blob = json.dumps(detail, ensure_ascii=False, separators=(",", ":"))
         nbytes += len(blob.encode())
         open(os.path.join(pdir, p["id"] + ".json"), "w").write(blob)
+
+    # EVERY PLACE'S ID AND NAME, IN ONE SMALL FILE (Brett Farley, 2 Dec 2026: «Counties and regions are hard to find without the tiles ...
+    # A small names file (id, name, variants, country, admin area) would let a script match a place name without downloading tiles», and «place
+    # ids are hard to guess: some are bare (cape-town), some prefixed (g-grahamstown-za)»). A script that holds a tree's place names needs the id
+    # to fetch p/<id>.json; the ids are not derivable from the name, so they are published. Rows, not objects: [id, name, country, adm1, adm2,
+    # [other names]], in id order, so the file is the same bytes on every build that changes nothing.
+    _pid_rows = [[p["id"], p["name"], p.get("country") or "", (p.get("admin") or {}).get("adm1") or "", (p.get("admin") or {}).get("adm2") or "",
+                  [x["n"] for x in (p.get("names") or []) if x.get("n")]]
+                 for p in sorted(places, key=lambda q: q["id"])]
+    open(os.path.join(OUT, "place-ids.json"), "w").write(json.dumps(
+        {"note": "Every place in the atlas, one row each: the id that names its file (p/<id>.json, place/<id>/), its name, its country (ISO 3166-1 alpha-2), "
+                 "the first- and second-level administrative areas it stands in (a county, a province, a state), and the other names it is known by. "
+                 "The ids are not made from the names, so they are listed. Counties and regions are places too and are here.",
+         "cols": ["id", "name", "country", "adm1", "adm2", "other_names"], "places": _pid_rows},
+        ensure_ascii=False, separators=(",", ":")))
+    print(f"place-ids.json  {os.path.getsize(os.path.join(OUT, 'place-ids.json'))/1024:8.1f} KB  {len(_pid_rows):,} places")
 
     # Country names, for the find box. A visitor who types "Ireland" is asking a
     # real question, and answering it with an empty map is a lie by omission:
@@ -1784,12 +1884,21 @@ def main():
     gz = os.path.join(OUT, "g")
     shutil.rmtree(gz, ignore_errors=True)
     os.makedirs(gz)
-    try:
-        gaz = _gazetteer.places()
-    except FileNotFoundError:
-        gaz = []
+    gaz = gaz_early
     gpairs = []
-    for r in gaz:
+    # THE TIME ZONE OF EVERY GAZETTEER PLACE, from the sidecar scripts/place_tz.py writes. It is refused whole
+    # (no zone for anything) when it does not belong to this exact gazetteer, rather than put a zone on the wrong
+    # place; check-data.py fails on that so it cannot go unnoticed.
+    import place_tz as _place_tz
+    _tzdoc = _place_tz.load_sidecar()
+    _tzfn = _place_tz.lookup_for(_tzdoc, gaz) if gaz else None
+    _tzlookup = None
+    _tzdelta = 0
+    if _tzfn is not None:
+        _tzlookup = (_tzdoc, {i: z for i, z in _tzdoc["delta"]})
+    elif _tzdoc is not None:
+        print("place-timezones   SIDECAR DOES NOT MATCH THE GAZETTEER: no time zones written (run scripts/place_tz.py)")
+    for gi, r in enumerate(gaz):
         # TWO LISTS, BECAUSE THEY ARE TWO DIFFERENT JOBS, and conflating them
         # caused this bug twice running. `a` is what a reader SEES: a curated
         # dozen, de-duplicated so that six spellings of Breslavia do not crowd
@@ -1805,12 +1914,46 @@ def main():
         # Every reader of this array indexes it positionally, so appending is
         # the one safe change: an older shard is six long and reads exactly as
         # it did. `isl` says the row is an island rather than a town.
-        if r.get("f"):
-            rec.append(r["f"])
+        #
+        # THEN TWO MORE, FOR THE PLACE-SEARCH API (workers/api, `atlas_place`), trimmed from the right so a row
+        # that has nothing to say in them stays as short as it was:
+        #   [7] population size, as the NUMBER OF DIGITS of the GeoNames population (0 = none recorded; 4 = a
+        #       town of 1,000 to 9,999; 7 = a city of millions). It orders namesakes (Salisbury) and nothing
+        #       else; it is not a count, and the shard does not carry one.
+        #   [8] the IANA time-zone index (into /timezones.json `zones`), present ONLY when the place's zone is
+        #       not its country's default. Croatia, Italy, Zimbabwe: never present. Mexico, the US, Russia: often.
+        #       A row with no [8] reads /timezones.json `country[cc]`.
+        # Slot 6 is "" when only 7 or 8 is wanted, which every reader treats as «not an island».
+        if _tzlookup is not None:
+            _zi = _tzlookup[1].get(gi)
+            if _zi is not None:
+                _tzdelta += 1
+        else:
+            _zi = None
+        _digits = len(str(int(r["p"]))) if r.get("p") else 0
+        # Trim from the right, but a zone index of 0 is a real zone (Africa/Abidjan) and -1 means «no zone»: only
+        # None, a zero size and an empty island flag are «nothing to say».
+        _tail = [r.get("f") or "", _digits, _zi]
+        if _tail[2] is None:
+            _tail.pop()
+            if _tail[1] == 0:
+                _tail.pop()
+                if _tail[0] == "":
+                    _tail.pop()
+        rec.extend(_tail)
         for form in set(r["q"].split(" ")):
             gpairs.append((form, rec))
     gbytes, gdeep, gfat = write_shards(gz, gpairs, byword=True)
     SHARDS["g"] = {"deep": gdeep, "fat": gfat, "byword": True}
+    # /timezones.json: what the [8] slot and the country defaults mean. Small (about 5 KB), published once.
+    if _tzlookup is not None:
+        _td = _tzlookup[0]
+        json.dump({"note": _td["note"], "built": _td["built"], "method": _td["method"],
+                   "source": "GeoNames gazetteer coordinates; zone boundaries from timezone-boundary-builder via timezonefinder",
+                   "licence": "Places CC BY 4.0 (GeoNames). Zone boundaries ODbL 1.0 (timezone-boundary-builder, (c) OpenStreetMap contributors): attribution required.",
+                   "zones": _td["zones"], "country": _td["country"]},
+                  open(os.path.join(OUT, "timezones.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"timezones       {len(_td['zones'])} zones, {_tzdelta:,} places off their country's default")
 
     # ---- settlements inside a region: findable, never drawn ---------------
     rs = os.path.join(OUT, "rs")
@@ -2750,6 +2893,7 @@ def main():
           f"{len(idx['places'])} of {len(index)} places — the first paint")
     print(f"p/*.json        {nbytes/1024:8.1f} KB  {len(index)} files, "
           f"{nbytes/max(len(index),1):.0f} B each on average")
+    print(f"pv/*.json       {pv_rows:>8,} books  in {pv_files:,} files: the whole list of every place with 61 to {PAGED_MAX:,} books")
     print(f"regions.json    {sz('regions.json')/1024:8.1f} KB")
     print(f"providers.json  {sz('providers.json')/1024:8.1f} KB")
     print(f"places-full     {os.path.getsize(os.path.join(src,'places-full.json'))/1024:8.1f} KB"

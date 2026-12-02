@@ -84,7 +84,7 @@
   /* The clue each gap is, in two or three words, and what a reader might type into its small box. Only a hint of the shape of an answer, never a suggestion of a person. */
   var CLUE = {
     from: ["Where from", "a village, parish or town"], village: ["The village", "the village or nearest town"], name: ["A name", "a surname, or any name on the photo"],
-    given: ["First name", "Ivan, Marija, a nickname"], surname: ["Surname", "spelled the way your family does"], to: ["Where to", "the town they settled in"],
+    given: ["First name", "Mirko, Marija, a nickname"], surname: ["Surname", "spelled the way your family does"], to: ["Where to", "the town they settled in"],
     when: ["When", "a decade is enough: 1905, the 1920s"], rel: ["Who to you", "grandfather, great-aunt"], holds: ["The paper", ""], maiden: ["Birth name", "her name before she married"],
     faith: ["The church", "Catholic, Orthodox, Jewish"], family: ["Family", "who they married, and where"], ship: ["The crossing", "a ship, or a port like Trieste"], end: ["The end", "where and when, as far as you know"]
   };
@@ -97,7 +97,7 @@
     return append(text, (stub || "") + value + ".");
   }
 
-  /* THE WORDS IN THE STORY THE PAGE HAS RECOGNISED, as spans to draw as tappable pills: a person's name, a place. David: «"my fathers name was ivan", can we flash/pill "ivan"
+  /* THE WORDS IN THE STORY THE PAGE HAS RECOGNISED, as spans to draw as tappable pills: a person's name, a place. David: «"my fathers name was mirko", can we flash/pill "mirko"
      and on tap show some things to ask? e.g. add his year of birth, death, etc.» Each span is found in the words as typed (case ignored), once, never overlapping another.
      Nothing here reads anything new: the names and places are the ones the reader already found. */
   var ROLE = { father: "your father", mother: "your mother", grandfather: "your grandfather", grandmother: "your grandmother", uncle: "your uncle", aunt: "your aunt", brother: "your brother", sister: "your sister", husband: "your husband", wife: "your wife", son: "your son", daughter: "your daughter" };
@@ -143,13 +143,13 @@
   }
   /* WHAT CAN BE ADDED ABOUT A PERSON OR A PLACE: each is the start of a sentence in the person's own name, and what a reader might type to finish it. */
   var ABOUT_PERSON = [
-    ["born", "Born", "was born in ", "a year, and where: 1951, Senj"], ["died", "Died", "died in ", "a year, and where"], ["married", "Married", "married ", "who, and when: Cheryl, 1980"],
+    ["born", "Born", "was born in ", "a year, and where: 1951, Senj"], ["died", "Died", "died in ", "a year, and where"], ["married", "Married", "married ", "who, and when: Elena, 1980"],
     ["children", "Children", "had children: ", "names, or how many"], ["job", "Job", "worked as ", "a trade or a job"], ["moved", "Moved", "moved to ", "a town, and when"],
     ["faith", "Religion", "was ", "Catholic, Orthodox, Jewish, Lutheran"], ["travelled", "How they travelled", "travelled by ", "a ship, or a port like Trieste"],
     ["father", "His father", "'s father was ", "a name, and where from"], ["mother", "His mother", "'s mother was ", "a name, and where from"], ["siblings", "Brothers, sisters", "had brothers and sisters: ", "names, or how many"]
   ];
-  var ABOUT_PLACE = [["when", "When", "{}: they were there in ", "a year or a decade"], ["what", "What happened", "In {}, ", "what they did, or what happened"], ["who", "Who else", "{}: others from the family there were ", "a name, then how they are related: Hedviga, cousin"]];
-  /* WHAT THE STORY ALREADY SAYS ABOUT A PERSON OR A PLACE. David, looking at «Ivan · your father» with a Born pill after the story had said «my dad was born in 1951»: «if we already
+  var ABOUT_PLACE = [["when", "When", "{}: they were there in ", "a year or a decade"], ["what", "What happened", "In {}, ", "what they did, or what happened"], ["who", "Who else", "{}: others from the family there were ", "a name, then how they are related: Milica, cousin"]];
+  /* WHAT THE STORY ALREADY SAYS ABOUT A PERSON OR A PLACE. David, looking at «Mirko · your father» with a Born pill after the story had said «my dad was born in 1951»: «if we already
      have his date of birth, etc, it should be checked off on the pill list / differently coloured.» Returns {optionId: detail} for each thing the words (and what the reader found in
      them) already tell, so the pill can be shown as told and the reader is not asked again. Rules on the words, never a guess: a pill is ticked only where the story says it.
      The person the story follows is read from the whole telling; anybody else (a sibling, another relative) only from the sentences that name them. */
@@ -187,12 +187,12 @@
   }
 
   function about(kind) { return (kind === "place" ? ABOUT_PLACE : ABOUT_PERSON).map(function (x) { return { id: x[0], label: x[1], stub: x[2], ph: x[3] }; }); }
-  /* the sentence one answer adds: «Ivan was born in 1951, Senj.» */
+  /* the sentence one answer adds: «Mirko was born in 1951, Senj.» */
   function sentence(kind, name, opt, value) {
     value = String(value || "").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, ""); if (!value) return "";
     var o = about(kind).filter(function (x) { return x.id === opt; })[0]; if (!o) return "";
     if (kind === "place" && opt === "who") {
-      /* «Hedviga, cousin» or «cousin Hedviga» or «Hedviga»: said as a sentence the story reader takes as a person, «His cousin Hedviga lived in Senj.» */
+      /* «Milica, cousin» or «cousin Milica» or «Milica»: said as a sentence the story reader takes as a person, «His cousin Milica lived in Senj.» */
       var KINS = "cousin|uncle|aunt|brother|sister|niece|nephew|relative|son|daughter", wm = new RegExp("^(\\p{Lu}[\\p{L}'\u2019-]+)(?:\\s*[,(-]\\s*(?:his |her |a |the )?(" + KINS + ")\\)?)?$", "iu").exec(value), wk = new RegExp("^(" + KINS + ")\\s+(\\p{Lu}[\\p{L}'\u2019-]+)$", "iu").exec(value);
       var nm = wm ? wm[1] : wk ? wk[2] : "", rel = wm ? (wm[2] || "relative") : wk ? wk[1] : "";
       if (nm) { nm = nm.charAt(0).toUpperCase() + nm.slice(1); return "His " + rel.toLowerCase() + " " + nm + " lived in " + name + "."; }

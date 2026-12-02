@@ -17,7 +17,7 @@ async function woman(text, given) {
 
 for (const [text, given, maiden, married] of [
   ["My great grandfather is Josip PERKOVIĆ and his wife, my great grandmother is Barbara, born LONČAR.", "Barbara", "Lončar", ""],
-  ["My father was Ivan Horvat. My mother was Marija, née Kovač.", "Marija", "Kovač", ""],
+  ["My father was Mirko Horvat. My mother was Marija, née Kovač.", "Marija", "Kovač", ""],
   ["My mother was Anna Rossi, born Bianchi. My father was Marco Rossi.", "Anna", "Bianchi", "Rossi"],
   ["My grandfather was Peter Murphy. His wife Bridget (née O'Brien) was born in 1899 in Ennis.", "Bridget", "O'Brien", ""],
   ["My mother was Marija Horvat. Her name before marriage was Kovač.", "Marija", "Kovač", "Horvat"],

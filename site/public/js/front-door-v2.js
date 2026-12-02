@@ -137,7 +137,9 @@
   var more = el("p", "fd2-more",
     '<a href="' + url("/my-research/") + '">My research</a><a href="' + url("/whats-new/") + '">What\'s new</a><a href="' + url("/providers/") + '">Where to write</a><a href="' + url("/help/") + '">Help</a>');
   var mine = el("p", "fd2-mine"); mine.hidden = true;
-  card.append(head, tiles, guide, stats, more, mine);
+  /* THE GIFT LINK, LAST. David, 2 Dec 2026: the donation link at the bottom of the overlay, with a green dollar icon. */
+  var give = el("p", "fd2-give", '<a href="' + url("/support/") + '"><span class="fd2-dollar" aria-hidden="true">$</span>Help me keep this work alive</a>');
+  card.append(head, tiles, guide, stats, more, mine, give);
   empty.textContent = ""; empty.appendChild(card);
 
   function showGuide(id) {
@@ -206,7 +208,7 @@
   var phrases = ["my grandfather left Dalmatia for Chile", "Dubrovnik, or Ragusa", "Modrić", "my great-grandmother sailed from Fiume to New York", "Smiljan, where Tesla was born", "Horvat", "Split, or Spalato", "Kovačević", "Rijeka, or Fiume", "a photo of a baptism record"];
   var short = ["from Dalmatia to Chile", "Dubrovnik, or Ragusa", "Modrić", "Rijeka, or Fiume", "Horvat", "Smiljan, Tesla's village", "a baptism photo"];
   var narrowMq = window.matchMedia ? window.matchMedia("(max-width: 560px)") : { matches: false };
-  var idle = narrowMq.matches ? "A place, surname or story" : "Find a place or a surname, or tell a story";
+  var idle = narrowMq.matches ? "Place, name or story" : "Find a place or a surname, or tell a story";
   if (q) {
     var pi = 0, ci = 0, dir = 1, timer = 0, running = false;
     var canType = function () { return !q.value && document.activeElement !== q && !document.hidden; };

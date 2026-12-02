@@ -4,88 +4,80 @@ import { u } from "../lib/url.js";
 import { atlas as idx } from "../lib/atlas.js";
 import provs from "../../public/providers.json";
 import site from "../data/site.json";
+import AboutMe from "../components/AboutMe.astro";
 import full from "../data/places-full.json";
+import { volumes } from "../lib/inventory.js";
 import "../styles/kit.css";
-/* EVERY NUMBER ON THIS PAGE IS COUNTED, as on /start/. The one typed fact is the start month. The donation link lives in
+/* ONE PAGE, ONE JOB: GIVE A GIFT. David, 2 Dec 2026: «very simple, with a focus on the gift giving». The figures in the row of cards are counted
+   from the data, as on /start/; the two typed facts are the start month and the monthly running cost, both David's own («about US$200 a month,
+   with domains, hosting, AI services, databases and servers»). The short paragraphs are his words, tidied. The donation link lives in
    src/data/site.json (support.url): it is a hosted Stripe Payment Link, so the payment happens on Stripe's page and this page
    never sees a card. check-data.py refuses the sandbox link (/test_), so the page cannot ship with it. */
 const dots = idx.places.length;
 const countries = new Set(full.places.map((p) => p.country).filter(Boolean)).size;
 const sources = provs.providers.length;
 const url = site.support?.url || "";
+const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocaleString();
 ---
 <Base
   title="Support Record Atlas"
   eyebrow="Free to use, and free to keep"
-  dek="What this project is, what it takes to keep it going, and what a gift does. Nothing on the atlas is locked, whether or not you give.">
+  dek="Nothing on the atlas is locked, whether or not you give.">
 
-  <div class="sp-hero">
-    <div>
-      <p class="sp-big">Record Atlas is free. No paywall, no account, no subscription, and that will not change.</p>
-      <p class="sp-small">It is kept going by one person. If it has saved you an evening, a gift of any size helps.</p>
-    </div>
-    <p class="sp-cta"><a class="sp-btn" href={url} rel="noopener">Give a gift</a>
+  <section class="sp-hero" aria-labelledby="sp-h">
+    <h2 id="sp-h" class="sp-big">Help me keep this work alive</h2>
+    <p class="sp-small">Record Atlas is free: no paywall, no account, no subscription, and that will not change. It is kept going by one person. If it has saved you an evening, a gift of any size helps.</p>
+    <p class="sp-cta"><a class="sp-btn" href={url} rel="noopener"><span class="sp-dollar" aria-hidden="true">$</span>Give a gift</a>
       <span>You choose the amount. Paid on Stripe's own page; this site never sees your card.</span></p>
-  </div>
+    <p class="sp-cost"><b>What it costs to run:</b> about US$200 a month, for the domains, hosting, AI services, databases and servers that keep it going.</p>
+    <p class="sp-cost sp-does"><b>What a gift does:</b> it helps me sustain my work and keep it free. It does not buy a feature, early access or a place in the queue.</p>
+  </section>
 
   <ul class="k-grid sp-stats" aria-label="The atlas in numbers">
+    <li class="k-card"><b>{vols}</b><span>volumes</span></li>
     <li class="k-card"><b>{dots.toLocaleString()}</b><span>places</span></li>
     <li class="k-card"><b>{countries}</b><span>countries</span></li>
     <li class="k-card"><b>{sources.toLocaleString()}</b><span>sources</span></li>
     <li class="k-card"><b>Sept 2026</b><span>started</span></li>
   </ul>
-  <p class="k-lede sp-lede">Each source is read, placed on the map, checked against the place's name in the year of the record, and marked with what it costs to look. Every figure is counted from the data, never typed, and a build that finds a gap stops rather than publishing it.</p>
 
-  <div class="k-bar"><h2>About this</h2></div>
-  <ul class="k-grid sp-three">
-    <li class="k-card"><h3>About me</h3><p>I am David Defranceski. I research family history, mostly my own: the Defranceschi name, which runs from Istria and Dalmatia through Friuli to the Americas, and a few families I have been asked to help with. I do it on my own, with no institution behind me.</p></li>
-    <li class="k-card"><h3>Why I built it</h3><p>Every family I worked on hit the same wall: which archive holds the register for a village, whether its images are free, and what the place was called in the year of the record. I built the atlas so that what one search learns is kept for the next.</p></li>
-    <li class="k-card"><h3>Why it is free</h3><p>Research that only people who can pay can find is research that gets repeated. A paywall would have broken the one thing the atlas is for. I would rather it was used than earned from.</p></li>
-  </ul>
+  <section class="sp-words">
+    <h3>About me</h3>
+    <AboutMe />
+    <h3>Why I built it</h3>
+    <p>It is genuinely hard to do this work. There are millions of records and thousands of sources, borders that keep changing, mass-mortality events, gaps in the history, and handwritten registers that are smudged or faded. It is tough for a beginner and tough for the most experienced researcher. Everyday research help costs a fortune, and I want it within reach of everyone.</p>
+    <h3>Why it is free</h3>
+    <p>The story of our ancestors should not cost money. These are written records, many of them centuries old and long out of copyright, and they belong to everyone. What they need is to be findable, not hidden behind paywalls, hard searches, or fees for searches you could have run yourself. I am trying to build a discovery service that is free to use.</p>
+  </section>
 
-  <div class="k-bar"><h2>What it costs to run</h2></div>
-  <ul class="k-grid sp-two">
-    <li class="k-card"><h3>Hosting</h3><p>US$5 a month for Cloudflare's paid plan, which serves every page. It is billed per request once the site passes 10 million a month, so it grows as more people use it.</p></li>
-    <li class="k-card"><h3>Records</h3><p>Some sources sit behind a subscription. When a question cannot be answered from free records I take one out for a month, rather than keep it running.</p></li>
-  </ul>
+  <p class="sp-cta sp-end"><a class="sp-btn" href={url} rel="noopener"><span class="sp-dollar" aria-hidden="true">$</span>Give a gift</a>
+    <span>You choose the amount. Stripe handles the payment.</span></p>
 
-  <div class="k-bar"><h2>What a gift does</h2></div>
-  <div class="k-hi is-plain">
-    <p>A gift goes first to the hosting bill, then to the occasional month of a records subscription when a question needs one.</p>
-    <p>A gift does not buy a feature, early access or a place in the queue. It keeps the atlas running and lets the work go on.</p>
-  </div>
-
-  <p class="sp-cta sp-end"><a class="sp-btn" href={url} rel="noopener">Give a gift</a>
-  <span>You choose the amount. Stripe handles the payment.</span></p>
-
-  <div class="k-foot">
-    <p>Good to know</p>
-    <p>A gift is a personal gift to the person who runs this atlas, not a tax-deductible donation to a charity.
+  <p class="sp-fine">A gift is a personal gift to the person who runs this atlas, not a tax-deductible donation to a charity.
     <a href={u("/privacy/")}>Privacy</a> · <a href={u("/start/")}>About the atlas</a></p>
-  </div>
 </Base>
 
 <style>
-  .sp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; align-items: center; padding: 26px 30px; border-radius: 24px; margin: 0 0 22px;
-    background: linear-gradient(135deg, var(--hue-wash), var(--panel)); border: 1px solid color-mix(in srgb, var(--hue) 28%, var(--rule)); }
-  .sp-big { font: 800 clamp(22px, 3vw, 32px)/1.2 var(--serif); letter-spacing: -.02em; max-width: 26ch; margin: 0; }
-  .sp-small { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); max-width: 46ch; }
-  .sp-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
-  .sp-cta span { font-size: 13px; color: var(--ink-2); max-width: 26ch; line-height: 1.4; }
-  .sp-btn { display: inline-block; background: var(--hue-solid); color: var(--on-hue); font-weight: 800; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-size: 17px; box-shadow: 0 12px 24px -12px var(--hue-solid); }
-  .sp-btn:hover, .sp-btn:focus-visible { filter: brightness(1.1); }
-  .sp-end { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; margin: 22px 0 6px; }
-  .sp-end span { max-width: none; }
-  .sp-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+  .sp-hero { max-width: 44rem; margin: 6px 0 26px; padding: 28px 30px 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--rule); }
+  .sp-big { font: 800 clamp(28px, 4.4vw, 42px)/1.12 var(--serif); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+  .sp-small { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink); max-width: 40rem; }
+  .sp-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 22px 0 0; }
+  .sp-cta span { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+  .sp-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--ok-ink); color: var(--panel); font-weight: 800; text-decoration: none; padding: 14px 32px 14px 16px; border-radius: 999px; font-size: 18px; box-shadow: 0 12px 24px -14px var(--ok-ink); }
+  .sp-btn:hover, .sp-btn:focus-visible { filter: brightness(1.08); }
+  .sp-btn .sp-dollar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--panel); color: var(--ok-ink); font: 800 18px/1 var(--sans); }
+  .sp-cost { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .sp-cost.sp-does { margin-top: 12px; padding-top: 0; border-top: 0; }
+  .sp-cost b { color: var(--ink); }
+  .sp-stats { max-width: 44rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); margin: 0 0 8px; }
   .sp-stats .k-card { padding: 12px 14px; gap: 2px; border-radius: 16px; }
-  .sp-stats b { font: 800 clamp(22px, 2.6vw, 30px)/1.1 var(--serif); letter-spacing: -.02em; color: var(--hue-ink); }
+  .sp-stats b { font: 800 clamp(20px, 2.4vw, 26px)/1.1 var(--serif); letter-spacing: -.02em; color: var(--hue-ink); }
   .sp-stats span { font: 600 11px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-  .sp-lede { margin: 14px 0 0; }
-  .sp-three, .sp-two { margin-bottom: 6px; }
-  .sp-three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-  .sp-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
-  .sp-three h3, .sp-two h3 { font-size: 20px; }
-  main .k-hi { max-width: none; border-radius: 18px; }
-  main .k-foot { max-width: none; border-radius: 18px; }
-  @media (max-width: 640px) { .sp-hero { grid-template-columns: 1fr; padding: 20px; } }
+  .sp-words { max-width: 44rem; margin: 26px 0 0; }
+  .sp-words h3 { font: 800 20px/1.2 var(--serif); margin: 22px 0 6px; }
+  .sp-words h3:first-child { margin-top: 0; }
+  .sp-words p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+  .sp-end { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; margin: 30px 0 6px; }
+  .sp-fine { max-width: 44rem; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  @media (max-width: 640px) { .sp-hero { padding: 20px; } }
 </style>

@@ -27,9 +27,9 @@ test("the reader gives that story as one relative with five undated places", () 
   let n = 0;
   const P = (nm, cc, x, y) => ({ i: nm.toLowerCase() + "-" + cc.toLowerCase() + "-" + (++n), n: nm, cc, c: 5, x, y });
   const rows = [P("Senj", "HR", 14.9, 45), P("Botswana", "BW", 24.6, -22.5), P("Harare", "ZW", 31, -17.8), P("Johannesburg", "ZA", 28, -26.2), P("Brisbane", "AU", 153, -27.5)];
-  const given = ["Ivan", "Cheryl"].map((n) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
+  const given = ["Mirko", "Elena"].map((n) => ({ canon: n, id: n.toLowerCase(), langs: { english: [{ form: n, status: "same" }] } }));
   const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries: { HR: "Croatia", BW: "Botswana", ZW: "Zimbabwe", ZA: "South Africa", AU: "Australia" } };
-  const p = F.parseStory("My father was Ivan. My father was from Senj. My father moved to Botswana. He then moved to Johannesburg. Then he moved to Brisbane. My mother was Cheryl. My mother's father was Nuno.", ctx, null);
+  const p = F.parseStory("My father was Mirko. My father was from Senj. My father moved to Botswana. He then moved to Johannesburg. Then he moved to Brisbane. My mother was Elena. My mother's father was Andrej.", ctx, null);
   assert.equal(p.route.length, 0, "no route of its own");
   const k = p.kin.find((x) => x.key === "F");
   assert.deepEqual(k.stops.map((s) => s.row.n), ["Senj", "Botswana", "Johannesburg", "Brisbane"]);

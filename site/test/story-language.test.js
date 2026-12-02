@@ -37,7 +37,7 @@ zh:"我的祖父1900年出生在广东的一个村庄，后来和家人一起移
 ja:"私の祖父は1900年に広島の村で生まれ、家族と一緒にアメリカに移住しました。",
 ko:"저의 할아버지는 1900년에 서울 근처 마을에서 태어나 가족과 함께 미국으로 이민 가셨습니다.",
 en1:"My nono Giovanni Defranceschi was from Fiume (now Rijeka). The family moved to Argentina after WWII.",
-en2:"Looking for relatives of Ivan Blažević from Senj. He emigrated to Pittsburgh in 1912 on a ship from Trieste.",
+en2:"Looking for relatives of Mirko Blažević from Senj. He emigrated to Pittsburgh in 1912 on a ship from Trieste.",
 en3:"Found this old photo of my grandfather. On the back it says Žumberak 1938. Does anyone know these people?",
 en4:"Kauzlarić Kauzlarić anyone from this name??",
 short:"Senj 1905",
@@ -69,7 +69,7 @@ test("Croatian is named as the group it shares a language with; Ukrainian, Serbi
 
 test("a name that did not come through the translation is listed; one that was only inflected or lost its accent is not", () => {
   assert.deepEqual(L.lostNames("Tražim obitelj Mažuranić iz Novog Vinodolskog, otišli su", "I am looking for the Mažuranić family from Novi Vinodolski, they went"), []);
-  assert.deepEqual(L.lostNames("Moj djed Ivan Kauzlarić je otišao iz Senja u Chicago", "My grandfather Ivan Kauzlaric left Zengg for Chicago"), ["Senja"]);
+  assert.deepEqual(L.lostNames("Moj djed Mirko Kauzlarić je otišao iz Senja u Chicago", "My grandfather Mirko Kauzlaric left Zengg for Chicago"), ["Senja"]);
 });
 
 test("the device translator: unsupported without one, a verdict when it has one, and a silent one does not hold the page up", async () => {

@@ -13,6 +13,7 @@ const FLAG = {
   it: '<svg class="ra-flag" width="16" height="11" viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg>',
 };
 import site from "../data/site.json";
+import { noteHref, noteTitle, noteAsk } from "../lib/contact.js";
 import "../styles/kit.css"; // the friendly style (cards, pills, step lists), for every page
 /* Counted, not typed. This line is on all 6,000 pages and it is a licence
    attribution — the one kind of number that must not quietly go stale. */
@@ -26,7 +27,7 @@ const HUE_OF = { "your-name": "teal", name: "teal", surname: "teal", surnames: "
   flags: "rose", read: "gold", story: "gold", "my-research": "gold", "my-work": "gold", "looking-for": "gold",
   history: "plum", "whats-new": "plum", changelog: "plum", "tree-canvas": "plum", roots: "plum", classic: "plum",
   providers: "green", coverage: "green", data: "green", survey: "green", add: "green", errands: "green", worklist: "green", archive: "green",
-  about: "blue", help: "blue", privacy: "blue", support: "blue", connect: "blue", start: "blue", backup: "blue", shared: "blue" };
+  about: "blue", help: "blue", "how-to-search": "blue", privacy: "blue", support: "blue", connect: "blue", start: "blue", backup: "blue", shared: "blue" };
 const hueKey = hueProp || HUE_OF[(Astro.url.pathname.split("/").filter(Boolean)[0]) || ""] || "teal";
 /* GROUPED, BECAUSE THE STYLESHEET ONLY EVER STYLED GROUPS. styles.css came
    across whole from the family archive and it carries a complete navigation
@@ -267,7 +268,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
     <nav class="topnav" aria-label="Main" data-latest={newestNews}>
       {nav.map(([label, links, opt]) => (
         typeof links === "string"
-          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
+          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} title={opt?.title} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
           : <details class="menu">
               <summary data-spot={"menu-" + label.toLowerCase().replace(/[^a-z]+/g, "-")}>{label}</summary>
               <div class:list={["panel", links.length > 14 ? "long" : ""]}>
@@ -358,7 +359,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
         <a class="dq dq-canvas" href={u("/tree-canvas/")} target="_blank" rel="noopener" aria-current={here === u("/tree-canvas/") ? "page" : undefined}><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="7" height="5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="15" width="7" height="5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="7" height="5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 6.5h4M6.5 9v8.5H14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}></span><span>Tree Canvas</span></a>
         <a class="dq dq-compass" href={u("/tree-canvas/?demo=compass")} target="_blank" rel="noopener"><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>'}></span><span>Compass</span></a>
         <button type="button" class="dq dq-story" data-tour-open aria-haspopup="dialog" hidden><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.2 8.4l5.2 3.6-5.2 3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>'}></span><span>The story</span></button>
-        <button type="button" class="dq dq-sources" hidden><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14.6 14.6 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'}></span><span>Sources</span></button>
+        <button type="button" class="dq dq-sources" hidden><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M14.6 14.6 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'}></span><span>Search</span></button>
         <a class="dq dq-news" href={u("/whats-new/")} aria-current={here === u("/whats-new/") ? "page" : undefined}><span class="dqi" set:html={'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10.5 6C11.2 11 12.2 12.3 17 13c-4.8.7-5.8 2-6.5 7C9.8 15 8.8 13.7 4 13c4.8-.7 5.8-2 6.5-7z" fill="currentColor"/><path d="M18 2.8c.3 2 .7 2.4 2.7 2.7-2 .3-2.4.7-2.7 2.7-.3-2-.7-2.4-2.7-2.7 2-.3 2.4-.7 2.7-2.7z" fill="currentColor"/></svg>'}></span><span>What's new</span></a>
         <button type="button" class="dq dq-theme" hidden></button>
       </div>
@@ -496,9 +497,8 @@ import { volumes as invVolumes } from "../lib/inventory.js";
         know and not the thing to do. */}
     {Astro.slots.has("footnote") && <div class="foot-page-note"><slot name="footnote" /></div>}
     <nav class="foot-links" aria-label="More">{footLinks.map(([h, l]) => <a href={u(h)}>{l}</a>)}
-      {site.contact && site.contact.email && (
-        <a class="at-note" href={`mailto:${site.contact.email}?subject=${encodeURIComponent("Record Atlas: a note")}`}
-           title="Opens your own mail app. Nothing is sent from this page."><span data-i18n>Like my work? Have a suggestion? Drop me a note.</span></a>
+      {noteHref && (
+        <a class="at-note" href={noteHref} title={noteTitle}><span data-i18n>{noteAsk}</span></a>
       )}
     </nav>
     <div class="foot-grid">

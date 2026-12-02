@@ -223,7 +223,7 @@ export function createCompass(deps) {
       c.style.setProperty('--c', a.color); c.classList.add('arch'); arch.append(c);
     }
     const who = h('div', 'cp-chips', null, { role: 'group', 'aria-label': 'Which people' });
-    for (const [v, l, t] of [['all', 'Everyone', ''], ['f', "Father's side", "The selected person's father and his ancestors"], ['m', "Mother's side", "The selected person's mother and her ancestors"], ['line', 'This family line', 'People with the selected person’s surname family']]) {
+    for (const [v, l, t] of [['all', 'Everyone', ''], ['f', "Father's side", "The selected person's ancestors on the father's side"], ['m', "Mother's side", "The selected person's ancestors on the mother's side"], ['line', 'This family line', 'People with the selected person’s surname family']]) {
       const c = chip(l, f.scope === v, () => { st.filter = { ...st.filter, scope: v }; draw(); drawFilters(); }, { title: t || undefined });
       if (v !== 'all' && !hasFocus) c.disabled = true;
       who.append(c);
@@ -477,7 +477,7 @@ export function createCompass(deps) {
     B.append(h('h2', 'cp-h', a.name + ' → ' + b.name));
     B.append(h('p', 'cp-muted', plural(m.n, 'person', 'people') + ' moved, ' + (m.est ? 'in or near ' : 'in ') + m.year + '. ' + (m.est ? 'The file does not date this move: it is worked out from other dates, so it is drawn dashed.' : 'The file states this move.')));
     const ul = h('ul', 'cp-pl');
-    for (const i of m.people.slice(0, st.more.p || 30)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', p.by + '–' + p.dy)); ul.append(li); }
+    for (const i of m.people.slice(0, st.more.p || 30)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', M.lifeYears(p))); ul.append(li); }
     B.append(ul);
     if (m.people.length > (st.more.p || 30)) B.append(btn('stbtn small', 'Show more', () => { st.more.p = (st.more.p || 30) + 30; renderBody(); }));
   }
@@ -485,18 +485,19 @@ export function createCompass(deps) {
   function personPanel(B) {
     const p = personRec(st.sel.i); back(B, 'Back');
     B.append(h('h2', 'cp-h', p.name));
-    B.append(h('p', 'cp-muted', 'Born ' + (p.bye ? 'about ' : '') + p.by + ', died ' + (p.dye ? 'about ' : '') + p.dy + '. Their whole route, with the years the file gives:'));
+    B.append(h('p', 'cp-muted', 'Born ' + (p.bye ? 'about ' : '') + p.by + ', ' + (p.dye ? 'no year of death recorded' : 'died ' + (p.dya ? 'about ' : '') + p.dy) + '. Their whole route, with the years the file gives:'));
     const ol = h('ol', 'cp-route');
     p.stays.forEach((s, i) => {
       const pl = st.idx.places.get(s.k), li = h('li', s.est ? 'est' : ''); const b = btn('cp-plink', pl.name, () => selectPlace(s.k)); li.append(b);
-      li.append(h('span', 'cp-py', yrs(s.a, s.b) + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : i === p.stays.length - 1 ? ' · died' : '')));
+      const last = i === p.stays.length - 1;
+      li.append(h('span', 'cp-py', M.stayWhen(p, s, last) + (s.est ? ' · estimated' : '') + (i === 0 ? ' · born' : last && M.diedHere(p, s.k) ? ' · died' : '')));
       ol.append(li);
     });
     B.append(ol);
     const canvasKey = srcOf(p).ck + ':' + p.id;
     const row = h('p', 'cp-acts'); row.append(btn('stbtn small', 'Show on the canvas', () => deps.showOnCanvas(canvasKey), { title: 'Close Compass and select them on the canvas' }));
     B.append(row);
-    B.append(h('p', 'cp-fine', 'Dashed stretches are estimated: the file gives no year or place for them, so they are worked out from relatives or from the life’s length.'));
+    B.append(h('p', 'cp-fine', 'Dashed stretches are estimated: the file gives no year or birthplace for them, so they are worked out from relatives, a christening place or the life’s length.'));
   }
 
   function placePanel(B) {
@@ -515,13 +516,13 @@ export function createCompass(deps) {
     else {
       B.append(h('p', 'cp-muted', plural(e.n, 'person', 'people') + (e.est ? ' (' + e.est + ' estimated)' : '') + ', of whom ' + e.born + ' born and ' + e.died + ' dying in the last ' + (st.win === 1 ? 'year' : st.win + ' years') + '.'));
       const ul = h('ul', 'cp-pl');
-      for (const i of e.people.slice(0, st.more.p || 25)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', p.by + '–' + p.dy)); ul.append(li); }
+      for (const i of e.people.slice(0, st.more.p || 25)) { const p = personRec(i), li = h('li'); li.append(personLink(p)); li.append(h('span', 'cp-py', M.lifeYears(p))); ul.append(li); }
       B.append(ul);
       if (e.people.length > (st.more.p || 25)) B.append(btn('stbtn small', 'Show more people', () => { st.more.p = (st.more.p || 25) + 25; renderBody(); }));
     }
     /* births and deaths here, over the window */
     const [lo, hi] = M.rangeInView(st.year, st.win); let births = 0, deaths = 0;
-    for (const p of st.idx.persons) { if (!M.passesWho(p, st.filter, st.ctx)) continue; if (p.by >= lo && p.by <= hi && p.stays[0].k === key) births++; if (p.dy >= lo && p.dy <= hi && p.stays[p.stays.length - 1].k === key) deaths++; }
+    for (const p of st.idx.persons) { if (!M.passesWho(p, st.filter, st.ctx)) continue; if (p.by >= lo && p.by <= hi && p.stays[0].k === key) births++; if (p.dy >= lo && p.dy <= hi && M.diedHere(p, key)) deaths++; }
     B.append(h('p', 'cp-muted', 'In ' + yrs(lo, hi) + ': ' + plural(births, 'birth', 'births') + ' and ' + plural(deaths, 'death', 'deaths') + ' here. Marriages are not read onto the map yet.'));
     /* books */
     B.append(h('h3', 'cp-h3', 'Books for ' + yrs(lo, hi)));
@@ -677,7 +678,7 @@ export function createCompass(deps) {
         const e = pa.by.get(fk), line = M.mainLine(st.idx, e, st.ctx.focus), fam = line ? (st.idx.persons.find(p => p.sk === line) || {}).sur : '';
         const run = M.stayRun(st.idx, fk, st.year, line, f, st.ctx);
         cap = run ? M.stayCaption(run, st.idx.places.get(fk).name, fam) : '';
-        if (!st.playing && cap === '') cap = plural(pa.total, 'person', 'people') + ' recorded in ' + st.year + '.';
+        if (!st.playing && cap === '') cap = plural(pa.total, 'person', 'people') + ' on the map in ' + st.year + '.';
       }
     }
     el.caption.textContent = cap; el.caption.hidden = !cap;

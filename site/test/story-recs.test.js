@@ -129,20 +129,20 @@ test("the partner and each named child get their own next record, and the child 
 test("a teller's own family: grandparents from their own place, no book for a place nobody told, and no search for the teller or their children", () => {
   const selce = { name: "Selce", cc: "HR", cols: [book("Births 1900-1935", ["b"], 1900, 1935)], neigh: [] };
   const g = { facts: { born: null, route: [], siblings: [], kin: [{ stops: [{ info: selce }] }] }, people: [
-    person("self", "Peter Horvat", { key: "ME", me: true }), person("father", "Ivan Horvat", { key: "F", place: "Testville", events: [{ type: "born", year: 1951, place: "Testville" }] }),
+    person("self", "Peter Horvat", { key: "ME", me: true }), person("father", "Mirko Horvat", { key: "F", place: "Testville", events: [{ type: "born", year: 1951, place: "Testville" }] }),
     person("mother", "Anna Horvat", { key: "M", events: [{ type: "born", year: 1955 }] }), person("spouse", "Maria", { key: "S" }),
-    person("grandfather", "Marko", { key: "FF", label: "your father's father", place: "Selce" }), person("grandmother", "Catherine Meyer", { key: "MM", label: "your mother's mother" }),
+    person("grandfather", "Marko", { key: "FF", label: "your father's father", place: "Selce" }), person("grandmother", "Clara Meyer", { key: "MM", label: "your mother's mother" }),
     person("child", "Luka", { key: "C1", label: "your child" })] };
   const r = plan(g), titles = r.people.map((c) => c.title).join(" | ");
   assert.doesNotMatch(titles, /Peter|Maria|Luka/);
   const ff = card(r, /^Marko/).steps[0];
   assert.match(ff.title, /about 1906–1934$/);
-  assert.match(ff.why, /worked out from the birth of Ivan Horvat/);
+  assert.match(ff.why, /worked out from the birth of Mirko Horvat/);
   assert.match(ff.detail, /Births 1900-1935/);
-  const mm = card(r, /^Catherine Meyer/).steps[0];
+  const mm = card(r, /^Clara Meyer/).steps[0];
   assert.equal(mm.title, "Where and when they were born");
   assert.equal(mm.detail, "");
-  assert.match(card(r, /^Ivan Horvat/).steps[0].title, /1951$/);
+  assert.match(card(r, /^Mirko Horvat/).steps[0].title, /1951$/);
   assert.match(card(r, /parents’ marriage/).steps[0].title, /1972–1990$/);
   assert.ok(!r.open.some((x) => /When was Peter/.test(x.title)));
 });

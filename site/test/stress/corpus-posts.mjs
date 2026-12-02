@@ -13,7 +13,7 @@ export const C = [
  { id:"post-godfather", t:"My godfather Joseph Camilleri came from Malta to Sydney in 1952.", e:{stops:["Malta","Sydney"], cc:["MT","AU"], name:"Joseph Camilleri", rel:"godfather"} },
  { id:"post-twins-looking", t:"I'm looking for twins Anna and Maria Novak born in Zagreb in 1910.", e:{stops:["Zagreb"], name:"Anna Novak"} },
  { id:"post-twins-had", t:"My great grandmother had twins, Jack and Jill, born in Hobart in 1920.", e:{stops:["Hobart"], rel:"great-grandmother"} },
- { id:"post-mums-side-colon", t:"My mum's side: her father Ivan Petrović was born in Novi Sad in 1932 and moved to Toronto in 1958.", e:{stops:["Novi Sad","Toronto"], years:[1932,1958], rel:"mother"} },
+ { id:"post-mums-side-colon", t:"My mum's side: her father Mirko Petrović was born in Novi Sad in 1932 and moved to Toronto in 1958.", e:{stops:["Novi Sad","Toronto"], years:[1932,1958], rel:"mother"} },
  { id:"post-when-poland", t:"My grandmother Maria Kowalska was born in Lviv in 1920, when it was Poland, and came to Adelaide in 1949.", e:{stops:["Lviv","Adelaide"], years:[1920,1949], name:"Maria Kowalska"} },
  { id:"post-maiden", t:"My grandmother's maiden name was Agnes Muir. She was born in Dundee in 1905 and married Robert Fraser.", e:{stops:["Dundee"], name:"Agnes Muir", rel:"grandmother", people:["spouse"]} },
  { id:"post-six-children", t:"Our grandfather had six children: Pablo, Juan, Lucia, Carmen, Rosa and Miguel, all born in Montevideo.", e:{stops:["Montevideo"], cc:["UY"], rel:"grandfather"} },

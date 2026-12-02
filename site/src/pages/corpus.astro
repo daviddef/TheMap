@@ -1,0 +1,140 @@
+---
+/* THE STATE OF THE CORPUS, ON THE SITE.
+   docs/corpus-state.md and data/corpus-state.json are written by scripts/corpus_state.py
+   and gated by check-data.py. This page is that table for a reader — the scoreboard the
+   competitive review said to race — not a second hand-typed dashboard that can drift. */
+import fs from "node:fs";
+import path from "node:path";
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url.js";
+
+const REPO = (...parts) => {
+  const a = path.join(process.cwd(), ...parts);
+  if (fs.existsSync(a)) return a;
+  return path.join(process.cwd(), "..", ...parts);
+};
+
+const state = JSON.parse(fs.readFileSync(REPO("data", "corpus-state.json"), "utf8"));
+const floors = JSON.parse(fs.readFileSync(REPO("data", "_floors.json"), "utf8"));
+const ceil = floors.ceilings || {};
+const gaps = (() => {
+  try { return JSON.parse(fs.readFileSync(REPO("data", "_starter-gaps.json"), "utf8")); }
+  catch { return { countries: {} }; }
+})();
+const areas = (() => {
+  try { return JSON.parse(fs.readFileSync(REPO("data", "fs-volumes-areas.json"), "utf8")); }
+  catch { return { areas: [], counts: {} }; }
+})();
+const areaVols = (areas.areas || []).reduce((n, a) => n + (a.volumes || 0), 0);
+
+const LABEL = {
+  providers: "Catalogue rows (sources)",
+  providersUnsurveyed: "Rows whose access has never been surveyed",
+  providersUnsurveyedTenthsPct: "Share of rows never surveyed (tenths of a percent)",
+  providersNoWikidata: "Rows with no Wikidata id",
+  providersNoDeepLink: "Rows with no deep link",
+  countries: "Countries",
+  countriesWithNoSource: "Countries with no source at all",
+  countriesWithThreeOrFewer: "Countries with three sources or fewer",
+  unplacedNames: "FamilySearch book names with no place",
+  unplacedVolumes: "FamilySearch volumes with no place",
+  datedPlaces: "Places with dated names",
+  surnameFamilies: "Surname families (hand-built)",
+  givenNameFamilies: "Given-name families",
+  givenNameForms: "Given-name forms",
+  givenNameFormsLeadOnly: "Given-name forms that are only a lead",
+  givenNameFamiliesTwoFormsOrFewer: "Given-name families with two forms or fewer",
+  surnameRegisters: "Countries with a published surname table",
+  areaDecisions: "Unplaced names decided as areas (awaiting rematch)",
+  areaDecisionVolumes: "Volumes covered by those area decisions",
+  starterGaps: "Countries still empty after starter-card attempts",
+};
+
+const GAP_KEYS = new Set([
+  "providersUnsurveyedTenthsPct", "countriesWithNoSource", "countriesWithThreeOrFewer",
+  "unplacedNames", "unplacedVolumes", "surnamesWithoutVariants", "surnamesWithoutCountry",
+  "givenNameFormsLeadOnly", "givenNameFamiliesTwoFormsOrFewer",
+]);
+
+const rows = Object.keys(LABEL).filter((k) => k in state).map((k) => ({
+  key: k,
+  label: LABEL[k],
+  now: state[k],
+  ceiling: ceil[k],
+  isGap: GAP_KEYS.has(k),
+}));
+
+const starterNone = Object.keys(gaps.countries || {}).length;
+const surveyedPct = state.providers
+  ? Math.round(1000 * (1 - state.providersUnsurveyed / state.providers)) / 10
+  : 0;
+---
+<Base
+  title="State of the corpus"
+  eyebrow="Measured every build · ceilings only go down"
+  dek="What this atlas holds, what is still missing, and the numbers that define leadership — not total dots on the map.">
+
+  <p class="cap">Written by <code>scripts/corpus_state.py</code> from the repository's own data.
+  A gap that grows past its ceiling fails the build. See also <a href={u("/coverage/")}>Gaps</a>
+  (honest numbers by country) and <a href={u("/providers/")}>Every source</a>.</p>
+
+  <ul class="k-grid k-stats-row" aria-label="Leadership scoreboard">
+    <li class="k-card"><b>{surveyedPct}%</b><span>catalogue surveyed</span></li>
+    <li class="k-card"><b>{state.countriesWithNoSource}</b><span>countries with no source</span></li>
+    <li class="k-card"><b>{(state.unplacedVolumes || 0).toLocaleString()}</b><span>FS volumes unplaced</span></li>
+    <li class="k-card"><b>{(state.datedPlaces || 0).toLocaleString()}</b><span>places with dated names</span></li>
+    <li class="k-card"><b>{state.surnameRegisters}</b><span>surname-register countries</span></li>
+    <li class="k-card"><b>{(areas.areas || []).length.toLocaleString()}</b><span>names placed as areas</span></li>
+  </ul>
+
+  <div class="k-bar"><h2>The table</h2><span class="k-count">now · ceiling</span></div>
+  <table class="corpus-table">
+    <thead><tr><th>Measure</th><th class="m">Now</th><th class="m">Ceiling</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class={r.isGap && r.ceiling != null && r.now > r.ceiling ? "is-over" : undefined}>
+          <td>{r.label}</td>
+          <td class="m">{Number(r.now).toLocaleString()}</td>
+          <td class="m">{r.ceiling != null ? Number(r.ceiling).toLocaleString() : "—"}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <div class="k-bar" style="margin-top:28px"><h2>What closes the gaps</h2></div>
+  <ol class="st-four">
+    <li class="k-card"><h3>Empty countries</h3>
+      <p><b>{state.countriesWithNoSource}</b> still have no source.
+      {starterNone
+        ? <><b>{starterNone}</b> are recorded in <code>_starter-gaps.json</code> with what was tried.</>
+        : <>Run <code>scripts/starter-cards.py --write</code> after a network check.</>}
+      {" "}A starter card is <code>unsurveyed</code> until a person opens it.</p></li>
+    <li class="k-card"><h3>Unplaced volumes</h3>
+      <p><b>{(state.unplacedVolumes || 0).toLocaleString()}</b> FamilySearch volumes sit under names with no place.
+      <b>{(areas.areas || []).length}</b> area decisions already cover about <b>{areaVols.toLocaleString()}</b> volumes —
+      rematch against the world harvest applies them. Ambiguous bare names stay unplaced on purpose.</p></li>
+    <li class="k-card"><h3>Dated names</h3>
+      <p><b>{(state.datedPlaces || 0).toLocaleString()}</b> places carry a dated name.
+      Each one unlocks search under the clerk's spelling and feeds the matcher.</p></li>
+    <li class="k-card"><h3>Survey before boasting</h3>
+      <p><b>{(state.providersUnsurveyed || 0).toLocaleString()}</b> of <b>{(state.providers || 0).toLocaleString()}</b> catalogue rows
+      have never been opened. Access class is written only on positive evidence.</p></li>
+  </ol>
+
+  <p class="cap" style="margin-top:20px">Race these numbers — not total map dots.
+  Full plan: <code>docs/corpus-growth-plan-2026-11-10.md</code>.</p>
+</Base>
+
+<style>
+  .k-stats-row { list-style: none; padding: 0; margin: 12px 0 22px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .k-stats-row .k-card { margin: 0; }
+  .k-stats-row b { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.1; color: var(--accent); }
+  .k-stats-row span { font-size: 12.5px; color: var(--ink-2); }
+  .corpus-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; }
+  .corpus-table th, .corpus-table td { border-bottom: 1px solid var(--rule); padding: 8px 10px; text-align: left; }
+  .corpus-table .m { text-align: right; font-variant-numeric: tabular-nums; }
+  .corpus-table tr.is-over td { color: var(--danger, #a33); }
+  .st-four { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+</style>

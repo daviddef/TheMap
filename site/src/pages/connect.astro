@@ -81,6 +81,8 @@ const GROUPS = [
   { id: "f-places", q: "What was this place called, and where is it?", rows: [
     { f: "place-names.json", what: "What a place was called in a given year: Salisbury 1890–1982 is Harare. Dated, each with the page that dates it. Search a register under the name of its year.",
       cmd: `curl -s ${H}/place-names.json | jq '.places[] | select(.id == "harare") | .names[] | {name, from, to, kind}'` },
+    { f: "place-aliases.json", what: "Folded other-name → place id(s). Gallignana and gracisce both resolve to the place page id; use this when you have a spelling and need /p/<id>.json.",
+      cmd: `curl -s ${H}/place-aliases.json | jq '.aliases["gallignana"]'` },
     { f: "g/zag.json", what: "The place-name search: every other name a place is known by (Zagreb is also Agram and Zagabria). Small files named by the first three letters of a name.",
       cmd: `curl -s ${H}/g/zag.json | jq '.[0] | {name: .[0], country: .[3], also: .[4]}'` },
     { f: "index.json", what: "The map's list of places (id, name, position, how many books). The busiest places only; the rest are in the pi/ files and index-quiet.json.",
@@ -270,7 +272,7 @@ curl -s https://recordatlas.org/p/senj.json | jq '.collections[0] | {provider, t
     records for it, what years, what it costs to look) and the <b>volumes</b> (individual books, with their FamilySearch waypoint). The
     place page you see in the Atlas is drawn from exactly this file.</p>
   <ol class="k-steps">
-    <li><b>Find the place id.</b> It is the web address of its page: <code>recordatlas.org/place/<mark>senj</mark>/</code> means the id is <code>senj</code>. (There is no search-by-name API yet, see the gaps below.)</li>
+    <li><b>Find the place id.</b> It is the web address of its page: <code>recordatlas.org/place/<mark>senj</mark>/</code> means the id is <code>senj</code>. From an old or other name, fetch <code>/place-aliases.json</code> and look up the folded spelling (Gallignana → <code>gracisce</code>).</li>
     <li><b>Fetch the file.</b> <code>GET https://recordatlas.org/p/senj.json</code> Anyone, no key.</li>
     <li><b>Read <code>collections</code>.</b> Each row is one archive or site: <code>provider</code>, <code>title</code>, <code>from</code>/<code>to</code> years, <code>access</code> (free · account · paid · onsite…), <code>url</code>.</li>
   </ol>
@@ -463,7 +465,7 @@ console.log(era.regime, era.polity, era.filedUnder);`}></pre></details>
     <thead><tr><th>Gap</th><th>What happens</th><th>What would fix it</th></tr></thead>
     <tbody>
       <tr><td><b>Other websites cannot call most of it from a browser</b></td><td>The data files (<code>recordatlas.org/*.json</code>) send no <code>Access-Control-Allow-Origin</code> header, and Sync and Ask&nbsp;Claude answer browser requests only from <code>recordatlas.org</code> itself (tested: a page on another origin is refused). Only the read API allows any origin. Scripts, spreadsheets and servers are unaffected, because they send no origin.</td><td>One header in <code>workers/pages/src/index.js</code> for the files; for Sync a deliberate choice (the allow-list is also an abuse guard), perhaps an opt-in list of registered apps.</td></tr>
-      <tr><td><b>No place lookup by name</b></td><td>Over the API you cannot ask "which id is Senj?". <code>/index.json</code> lists the {N(idx.places.length)} busiest places with their ids; the rest sit in {N(Object.keys((idx.tail && idx.tail.cells) || {}).length)} grid files (<code>/pi/&lt;lat&gt;_&lt;lon&gt;.json</code>, 5-degree squares), so you must know roughly where a place is. The <code>/a/</code> name files give name, coordinates and country but <b>no id</b>.</td><td>The planned <code>atlas_find_place</code>, or an id column in the name files.</td></tr>
+      <tr><td><b>Place lookup by name is a static file, not a query</b></td><td><code>/place-aliases.json</code> maps a folded other-name to place id(s) (Gallignana → <code>gracisce</code>). There is still no <code>?q=</code> endpoint: you fetch the file (or a <code>/g/</code> shard) and look the key up yourself. The <code>/a/</code> name files give name, coordinates and country but <b>no id</b>.</td><td>The planned <code>atlas_find_place</code> MCP tool, or an id column in the name files.</td></tr>
       <tr><td><b>The API only has five tools</b></td><td>Given names, register terms, dates, providers by country, and the data contract. Nothing per place, per volume, per surname or per era.</td><td><code>atlas_place</code>, <code>atlas_volumes</code>, <code>atlas_eras</code>, <code>atlas_surname</code> (designed in <code>docs/atlas-mcp-plan.md</code>, not built).</td></tr>
       <tr><td><b>You can only write your whole research, not one mark</b></td><td>Sync replaces the whole sealed copy; the newest save wins. Two tools saving at once can overwrite each other, and there is no "add this one mark" call.</td><td>A merge-on-write endpoint, or a documented read-merge-write recipe with a version check.</td></tr>
       <tr><td><b>Writing needs the encryption done by you</b></td><td>No official library for Python or Node and no test vectors, so a third party must re-implement PBKDF2, HKDF and AES-GCM exactly. The browser file <code>research-sync.js</code> is the only reference.</td><td>A small published package and a page of known-answer test values.</td></tr>

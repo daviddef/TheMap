@@ -50,15 +50,15 @@ const n = startNumbers({ countriesKnown: countries });
 
   <div class="k-bar"><h2>Three ways in</h2><span class="k-count">pick what you are holding</span></div>
   <ul class="k-grid st-ways">
-    <li><a class="k-card" href={u("/?q=Gallignana")}><span class="k-pill">1 · A place name</span>
+    <li><a class="k-card" href={u("/?q=Gallignana&year=1863")}><span class="k-pill">1 · A place name</span>
       <h3>Type it, even the old name</h3>
-      <p>Gallignana finds Gračišće, Fiume finds Rijeka, Breslau finds Wrocław. {n.places} places, not just those with a shelf.</p></a></li>
+      <p>Gallignana finds Gračišće, Fiume finds Rijeka, Breslau finds Wrocław. {n.places} places, not just those with a shelf. This link also sets 1863, so the panel answers whose archive held the ground that year.</p></a></li>
     <li><a class="k-card" href={u("/?q=Xubrinich")}><span class="k-pill">2 · Only a surname</span>
       <h3>Type that instead</h3>
       <p>You get the other spellings, the countries where the name is attested, then the archives. Xubrinich answers Žubrinić.</p></a></li>
-    <li><a class="k-card" href={u("/?layers=shelf,jurisdiction&years=1800,1920&view=45.1,14.3,8")}><span class="k-pill">3 · A place and years</span>
+    <li><a class="k-card" href={u("/?q=Gallignana&year=1930&layers=shelf,jurisdiction&view=45.1,14.3,8")}><span class="k-pill">3 · A place and years</span>
       <h3>Set the years</h3>
-      <p>An 1863 baptism is in a Croatian archive; a 1930 one from the same village is filed under <em>Italy</em>. A range that crosses a handover is where records get lost.</p></a></li>
+      <p>An 1863 baptism is in a Croatian archive; a 1930 one from the same village is filed under <em>Italy</em>. This link opens Gallignana in 1930 so the handover is visible, not abstract.</p></a></li>
   </ul>
 
   <div class="k-bar"><h2>Four things stand between you and the record</h2></div>

@@ -39,15 +39,21 @@ export const SERVICES = [
         method: "GET", path: "/v1/health",
         does: "Is it up, and which tools does it have?",
         curl: `curl -s ${API}/v1/health`,
-        response: `{"ok":true,"v":1,"tools":["atlas_given_name","atlas_term","atlas_date","atlas_providers","atlas_context"],"app":null}`,
+        response: `{"ok":true,"v":1,"tools":["atlas_given_name","atlas_term","atlas_date","atlas_place","atlas_find_place","atlas_place_record","atlas_gap_check","atlas_place_name_at","atlas_surname","atlas_providers","atlas_context"],"app":null}`,
       },
       {
         method: "GET", path: "/v1/tools",
-        does: "The five tools and exactly what each one takes, as JSON Schema. The same list an MCP client sees.",
+        does: "Every tool and exactly what it takes, as JSON Schema. The same list an MCP client sees.",
         curl: `curl -s ${API}/v1/tools | jq '.tools[] | {name, inputs: (.input.properties | keys)}'`,
         response: `{"name":"atlas_given_name","inputs":["name"]}
 {"name":"atlas_term","inputs":["record","word"]}
 {"name":"atlas_date","inputs":["text"]}
+{"name":"atlas_place","inputs":["country","limit","q"]}
+{"name":"atlas_find_place","inputs":["country","limit","q"]}
+{"name":"atlas_place_record","inputs":["id"]}
+{"name":"atlas_gap_check","inputs":["places"]}
+{"name":"atlas_place_name_at","inputs":["place","year"]}
+{"name":"atlas_surname","inputs":["name"]}
 {"name":"atlas_providers","inputs":["access","country","limit","q"]}
 {"name":"atlas_context","inputs":[]}`,
       },
@@ -136,6 +142,126 @@ export const SERVICES = [
         notes: ["warnings is where it tells you a day cannot exist in that month, or that a year is probably Julian-calendar."],
       },
       {
+        method: "GET", path: "/v1/find-place?q={name}&country=&limit=",
+        does: "Find the Atlas's own page for a place by its name or any other name it carries, and get its id. The id is what the other place calls need.",
+        params: rows(
+          ["q", "query string", "yes", "A place name as written. Case and accents are ignored. Exact match on the name or a listed other name; no prefix, no closest guess."],
+          ["country", "query string", "no", "Two letters (ZA, NO, HR). Narrows a name that several countries share."],
+          ["limit", "query string", "no", "1 to 20, default 8."],
+        ),
+        notes: [
+          "A name shared by several places returns every candidate with \"ambiguous\": true. Pick one by country and area; never assume.",
+          "\"found\": false means the Atlas has no page under that name. That is not a finding about the place: the Atlas draws a place when a register or a listed source points at it.",
+        ],
+        curl: `curl -s "${API}/v1/find-place?q=Uniondale&country=ZA"`,
+        response: `{
+  "source": "/place-ids.json",
+  "query": "Uniondale",
+  "ambiguous": false,
+  "total": 1,
+  "places": [
+    { "id": "g-uniondale-za", "name": "Uniondale", "country": "ZA",
+      "page": "/place/g-uniondale-za/", "matchedOn": "name" }
+  ]
+}`,
+        errors: rows(
+          ["200 with \"error\"", "No name was given."],
+        ),
+      },
+      {
+        method: "GET", path: "/v1/place-record/{id}",
+        does: "Everything the Atlas holds for one place: its books, the FamilySearch collections that reach it by name, county or region, the sources held for the place itself and, separately, for its district, its other names and, if it was drawn from an official list, the official unit.",
+        params: rows(
+          ["id", "in the path", "yes", "A place id from find-place, such as cape-town or g-uniondale-za."],
+        ),
+        notes: [
+          "A source marked \"district\": true covers the district the place sits in. It is never the same claim as a source held for the place itself.",
+          "Only collections that reach the place by name, county or region (rank 0 to 2) are listed. A collection for the whole country is not 'held here'.",
+          "An empty list means nothing is recorded yet. It never means nothing exists. Nothing here is about a person.",
+        ],
+        curl: `curl -s ${API}/v1/place-record/g-uniondale-za`,
+        response: `{
+  "source": "/p/g-uniondale-za.json",
+  "id": "g-uniondale-za", "name": "Uniondale", "country": "ZA",
+  "books": { "total": 1, "oldest": [ { "title": "Marriage records 1901-1923 …", "from": 1901, "to": 1923 } ] },
+  "collections": { "matchedTotal": 33, "reachingByName": [] },
+  "heldForThisPlace": [
+    { "name": "eGGSA transcriptions: Uniondale baptisms", "kinds": ["baptisms"],
+      "from": 1866, "to": 1920, "access": "index", "district": false, "readOn": "2026-12-03" }
+  ]
+}`,
+        errors: rows(
+          ["200 with \"error\"", "No such place id. Use find-place to get one."],
+        ),
+      },
+      {
+        method: "GET", path: "/v1/gap-check?places=[\"name\", …]",
+        does: "For a list of place names (up to 25), say which the Atlas holds something for and which it does not. Made for checking a family tree's places in one call.",
+        params: rows(
+          ["places", "query string", "yes", "A JSON list of place names, or of {\"q\": name, \"country\": \"ZA\"} objects. Place names only: send no names of people."],
+        ),
+        notes: [
+          "held: books, a collection at rank 0 to 2, or a source for the place itself. district-only: only a source for its district. gap: the Atlas holds nothing for that place yet. ambiguous: several places share the name (they are listed). unmatched: the Atlas has no page under that name.",
+          "gap and unmatched are about the Atlas, not the world: they say where the Atlas has work to do.",
+        ],
+        curl: `curl -s -G ${API}/v1/gap-check --data-urlencode 'places=["Cape Town","Bathurst","Zzyzx"]'`,
+        response: `{
+  "summary": { "asked": 3, "held": 1, "districtOnly": 0, "gap": 1, "ambiguous": 0, "unmatched": 1 },
+  "places": [
+    { "query": "Cape Town", "id": "cape-town", "books": 1547, "sourcesForThePlace": 3, "status": "held" },
+    { "query": "Bathurst",  "id": "g-bathurst-za", "books": 0, "sourcesForThePlace": 0, "status": "gap" },
+    { "query": "Zzyzx", "status": "unmatched" }
+  ]
+}`,
+        errors: rows(
+          ["200 with \"error\"", "The list was empty."],
+        ),
+      },
+      {
+        method: "GET", path: "/v1/place-name-at?place={id or name}&year={year}",
+        does: "What a place was called in a given year, from the Atlas's dated catalogue of place names (Salisbury was Harare until 1982). Search registers for the name of the year, not today's.",
+        params: rows(
+          ["place", "query string", "yes", "A place id from the catalogue, or a name the catalogue holds."],
+          ["year", "query string", "yes", "A year from 500 to 2100."],
+        ),
+        notes: [
+          "Names the catalogue dates are returned as calledInThatYear, each with its sources. A name given without dates is returned only as an undated lead: search it, but never date a record by it.",
+          "Not in the catalogue is not a finding: only some places have been researched.",
+        ],
+        curl: `curl -s "${API}/v1/place-name-at?place=Harare&year=1954"`,
+        response: `{
+  "year": 1954,
+  "places": [ { "id": "harare", "name": "Harare", "country": "ZW",
+    "calledInThatYear": [ { "name": "Salisbury", "lang": "en", "kind": "colonial", "to": 1982, "sources": [ … ] } ],
+    "undatedLeads": [] } ]
+}`,
+        errors: rows(
+          ["200 with \"error\"", "No usable year was given."],
+        ),
+      },
+      {
+        method: "GET", path: "/v1/surname/{name}",
+        does: "The spellings of a surname the Atlas's catalogue treats as one name, each with a status, and the look-alikes it holds to be different names, with the reason.",
+        params: rows(
+          ["name", "in the path", "yes", "A surname, or any spelling already in a family. Case and accents are ignored; exact forms only."],
+        ),
+        notes: [
+          "Status: same (one family is written both ways), attested (met on a record of the line), rule (a mechanical substitution), lead (plausible, never seen on a record: search it, never write a finding on it), case-by-case.",
+          "A surname that is not in the catalogue comes back found: false. The catalogue is small; that is not a finding that the name has no variants.",
+          "Nothing about a person is held. Only forms, places, periods and kinds of record.",
+        ],
+        curl: `curl -s ${API}/v1/surname/Lerena`,
+        response: `{
+  "source": "/surname-families.json", "asOf": "2026-12-02", "ambiguous": false,
+  "families": [ { "id": "lerena", "name": "Lerena", "page": "/surname-families/#lerena",
+    "forms": [ ["Lerena","same"], ["Llerena","same"], ["Lereña","attested"], … ],
+    "notTheSameName": [ { "name": "Herencia", "why": "The Spanish word for inheritance. …" }, … ] } ]
+}`,
+        errors: rows(
+          ["200 with \"found\": false", "Not in the published catalogue."],
+        ),
+      },
+      {
         method: "GET", path: "/v1/providers?country=&access=&q=&limit=",
         does: "Archives and websites that hold records: what they hold, what it costs to look, when the link was last checked.",
         params: rows(
@@ -185,7 +311,7 @@ export const SERVICES = [
     name: "MCP server (for AI assistants)",
     base: API + "/mcp",
     badge: "read-only · no key · POST only",
-    lead: "MCP (Model Context Protocol) is the standard way an AI assistant calls tools. This address is a remote MCP server. It has the same five tools as the Read API, and an assistant that is connected to it can use them in the middle of a conversation.",
+    lead: "MCP (Model Context Protocol) is the standard way an AI assistant calls tools. This address is a remote MCP server. It has the same tools as the Read API (eleven: names, register words, dates, places, the Atlas's own record of a place, a gap check, dated place names, surnames, archives and the data contract), and an assistant that is connected to it can use them in the middle of a conversation.",
     setup: [
       "In Claude: Settings → Connectors → Add custom connector → paste " + API + "/mcp. No login.",
       "Any other assistant that speaks MCP over streamable HTTP with JSON replies: point it at the same address.",
@@ -218,7 +344,7 @@ export const SERVICES = [
         does: "Ask what tools there are, with their input schemas.",
         curl: `curl -s -X POST ${API}/mcp -H 'Content-Type: application/json' \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | jq '.result.tools | map(.name)'`,
-        response: `["atlas_given_name","atlas_term","atlas_date","atlas_providers","atlas_context"]`,
+        response: `["atlas_given_name","atlas_term","atlas_date","atlas_place","atlas_find_place","atlas_place_record","atlas_gap_check","atlas_place_name_at","atlas_surname","atlas_providers","atlas_context"]`,
       },
       {
         method: "POST", path: "/mcp  ·  tools/call",
@@ -245,6 +371,12 @@ export const SERVICES = [
       ["atlas_given_name", "name (string, required)", "Every form of a given name across languages. Same as /v1/given-name/{name}."],
       ["atlas_term", "word (string, required) · record (baptism | marriage | burial)", "What an old register word means. Same as /v1/term."],
       ["atlas_date", "text (string, required)", "Decode a register date. Same as /v1/date."],
+      ["atlas_place", "q (required) · country · limit", "A place by any name it has been written under, from the gazetteer, with coordinates and time zone. Same as /v1/place."],
+      ["atlas_find_place", "q (required) · country · limit", "The Atlas's own place pages by name or other name, with the id. Same as /v1/find-place."],
+      ["atlas_place_record", "id (required)", "What the Atlas holds for one place id: books, collections, sources for the place and for its district. Same as /v1/place-record/{id}."],
+      ["atlas_gap_check", "places (required, up to 25 names)", "Held, district-only, gap, ambiguous or unmatched for each place name. Same as /v1/gap-check."],
+      ["atlas_place_name_at", "place · year (both required)", "What a place was called in a year. Same as /v1/place-name-at."],
+      ["atlas_surname", "name (required)", "The catalogued spellings of a surname and its look-alikes. Same as /v1/surname/{name}."],
       ["atlas_providers", "country · access · q · limit (all optional)", "Archives and websites. Same as /v1/providers."],
       ["atlas_context", "none", "How fresh the data is. Same as /v1/context."],
     ),

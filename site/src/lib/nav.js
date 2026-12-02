@@ -98,6 +98,9 @@ export const nav = [
     ["/add/", "Add source"],
     /* Use the data and Connect to the Atlas moved to the Tools menu above; the footer still carries both. */
   ]],
+  /* THE GIFT LINK IS IN THE BAR. David, 2 Dec 2026: «add the donation link to the top menu … with a green dollar icon and a "help me keep this
+     work alive"». A plain link, so it is dressed by styles.css on its href (the green dollar), in the bar and in the phone drawer alike. */
+  ["Help me keep this work alive", "/support/", { title: "Help me keep this work alive" }],
 ];
 
 /* The footer keeps only what no help or sources page already says: the licences and the privacy note. The project's own pages (what is

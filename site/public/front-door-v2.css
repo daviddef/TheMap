@@ -162,6 +162,11 @@ body.fd2 .fd2-classic:hover, body.fd2 .fd2-classic:focus-visible { color: var(--
 .fd2-more { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font: 500 13px/1.4 var(--sans, system-ui, sans-serif); animation: fd2-rise .6s .85s both; }
 .fd2-more a { color: var(--accent, #1f5c6b); text-decoration: none; }
 .fd2-more a:hover { text-decoration: underline; }
+/* the gift link: a green dollar in a circle (green from the state colours, readable on the card in light and dark; the glyph takes the card's own colour) */
+.fd2-give { margin: 12px 0 0; font: 600 13px/1.4 var(--sans, system-ui, sans-serif); }
+.fd2-give a { display: inline-flex; align-items: center; gap: 8px; color: var(--ok-ink, #1A6E3F); text-decoration: none; }
+.fd2-give a:hover, .fd2-give a:focus-visible { text-decoration: underline; }
+.fd2-dollar { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ok-ink, #1A6E3F); color: var(--panel, #fff); font: 800 13px/1 var(--sans, system-ui, sans-serif); }
 
 /* THE AREA BARS MUST NOT SIT UNDER THE SEARCH ROW. The map puts "Area: 7 places · Show · Add area · Save · Clear" and the "Drag a corner / Done" bar 10px
    from the top of the map. On v2 that is where the floating search row is, and the search row is on top, so Clear and Done could not be clicked and an

@@ -268,7 +268,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
     <nav class="topnav" aria-label="Main" data-latest={newestNews}>
       {nav.map(([label, links, opt]) => (
         typeof links === "string"
-          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
+          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} title={opt?.title} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
           : <details class="menu">
               <summary data-spot={"menu-" + label.toLowerCase().replace(/[^a-z]+/g, "-")}>{label}</summary>
               <div class:list={["panel", links.length > 14 ? "long" : ""]}>

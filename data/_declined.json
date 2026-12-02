@@ -1,6 +1,6 @@
 {
  "note": "Sources assessed and declined, with what was found. Declining after looking is a result; declining without looking is a gap.",
- "checked": "2026-10-12",
+ "checked": "2026-11-30",
  "declined": [
   {
    "source": "Antenati — the nine sitemaps other than ant_archivio",
@@ -228,6 +228,30 @@
    "why": "It answers and refuses nothing. It is a React single-page app on Spring Boot: every unknown path returns the 2.4 KB index, but /api and /api/v1 return a real Tomcat 404, and /api/aron returns structured JSON naming the path it tried — «GET: /api/aron/apu». The bundle at /main.c085bdb24439f0b78cec.js sets its base to «/api/aron» and the words around it are /apu, /entity and /fund (apu = archivní popisná jednotka, the archival description unit). The endpoints themselves are minified and search is most likely a POST with a JSON body, which is a longer dig than the next commit was worth.",
    "whereToStart": "Base https://aron.vychodoceskearchivy.cz/api/aron . Try /apu/{id} and /fund/{id} with a real id taken from a browse URL, and watch the app's own network calls for the search POST. It covers East Bohemia, one region of the six Czech portals that answer.",
    "whyItMattered": "Czechia is 4,897 dots still grey after Porta fontium's 90."
+  },
+  {
+   "id": "soa-praha-ebadatelna",
+   "name": "eBadatelna, State Regional Archives in Prague",
+   "url": "https://ebadatelna.soapraha.cz/",
+   "asked": "2026-11-30",
+   "verdict": "declined — the site names this crawler",
+   "why": "robots.txt carries «User-agent: ClaudeBot / Disallow: /». It stays a source with a link a person clicks."
+  },
+  {
+   "id": "ahmp-praga-publica",
+   "name": "Prague City Archives catalogue",
+   "url": "https://katalog.ahmp.cz/pragapublica/",
+   "asked": "2026-11-30",
+   "verdict": "declined — the site refuses all automated readers",
+   "why": "robots.txt carries «User-agent: * / Disallow: /». It stays a source with a link a person clicks."
+  },
+  {
+   "id": "hiski-genealogia-fi",
+   "name": "HisKi, Genealogical Society of Finland",
+   "url": "https://hiski.genealogia.fi/hiski",
+   "asked": "2026-11-30",
+   "verdict": "declined — the site names this crawler",
+   "why": "robots.txt disallows /hiski for ClaudeBot. It stays a source with a link a person clicks."
   }
  ]
 }

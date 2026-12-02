@@ -121,7 +121,7 @@ It does not build anything, touch the Atlas repository, change `deploy.yml` or e
 ## Update, 6 November 2026: the remote read API is built (phase 1)
 
 The remote route in section 6 phase 5 was brought forward. `workers/api/` is a Cloudflare Worker that serves five read tools
-(`atlas_given_name`, `atlas_term`, `atlas_date`, `atlas_providers`, `atlas_context`) over REST and over remote MCP (`/mcp`), from the
+(`atlas_given_name`, `atlas_term`, `atlas_date`, `atlas_place`, `atlas_providers`, `atlas_context`) over REST and over remote MCP (`/mcp`), from the
 published files and the bundled reading-the-record cards. 9 tests pass; the bundle builds with `wrangler deploy --dry-run`; it is not
 deployed. The local Python server in the rest of this document is still a valid plan for the write tools, which need a checkout and a
 reviewer; the remote server stays read-only. Next: places and eras, surnames, what has been searched; then writes as proposals,

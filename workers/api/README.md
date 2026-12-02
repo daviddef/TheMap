@@ -11,6 +11,7 @@ publishes (cached for an hour) and the reading-the-record cards bundled at deplo
 | `GET /v1/given-name/Joannes` | `atlas_given_name` | every spelling of the name across languages, each marked seen, lead or rule; an ambiguous name returns all candidates and `ambiguous: true` |
 | `GET /v1/term?q=uxoris&record=baptism` | `atlas_term` | what a register word, abbreviation or ending means, with its sources |
 | `GET /v1/date?text=die 30 7bris 1671` | `atlas_date` | the date, the working, and warnings |
+| `GET /v1/place?q=Pisino&country=HR` | `atlas_place` | a place by any name it has been written under, with coordinates and its IANA time zone (today's). Exact names and listed other-names first, then prefixes; a name shared by several places returns all of them with `ambiguous: true`; never a closest guess |
 | `GET /v1/providers?country=HR` | `atlas_providers` | archives and sites holding records, with access class and last-checked date |
 | `GET /v1/context` | `atlas_context` | when the data was built and how to read eras |
 | `GET /v1/health`, `GET /v1/tools` | | a liveness check, and the tool list with schemas |

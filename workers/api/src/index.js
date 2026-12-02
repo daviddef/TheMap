@@ -3,31 +3,13 @@ import "../../../site/public/js/record-reader.js";          // a classic script:
 import terms from "../../../data/record-terms.json" with { type: "json" };
 import { makeTools } from "./tools.js";
 import { makeHandler } from "./handler.js";
+import { makeLoader } from "./loader.js";
 
 const R = globalThis.raReadRecord;
 if (!R) throw new Error("record-reader.js did not load");
 
-const memo = new Map();                                    // parsed files, per isolate, for ten minutes
-const TTL = 10 * 60 * 1000;
-
-function loader(env) {
-  const origin = (env.SITE_ORIGIN || "https://recordatlas.org").replace(/\/$/, "");
-  return async function load(name) {
-    const hit = memo.get(name);
-    if (hit && Date.now() - hit.at < TTL) return hit.data;
-    const url = `${origin}/${name}`, cache = caches.default;
-    let res = await cache.match(url);
-    if (!res) {
-      res = await fetch(url, { cf: { cacheTtl: 3600 } });
-      if (!res.ok) throw new Error(`published file ${name}: ${res.status}`);
-      const copy = new Response(res.clone().body, res); copy.headers.set("Cache-Control", "public, max-age=3600");
-      await cache.put(url, copy);
-    }
-    const data = await res.json();
-    memo.set(name, { at: Date.now(), data });
-    return data;
-  };
-}
+const memo = new Map();                                    // parsed files, per isolate, for ten minutes (see loader.js)
+const loader = env => makeLoader({ env, cache: caches.default, memo });
 
 export default {
   async fetch(request, env, ctx) {

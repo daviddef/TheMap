@@ -76,3 +76,10 @@ They use small invented files and never touch the network.
 
 Places and eras (`atlas_eras`: who held a place in a year, which provider holds those years), surnames and their variants,
 what has been searched, and then the write proposals. The design for all of it is in `docs/atlas-mcp-plan.md`.
+
+## Where it reads the published files from
+
+From the R2 bucket `record-atlas-site` directly (binding `SITE`, read only), and from `SITE_ORIGIN` only for a file the bucket does not hold
+(`src/loader.js`). A Worker's request to its own zone does not pass through the Worker that serves the site, so reading the site's own
+address missed any file that exists only in R2 (timezones.json answered 404 here and 200 to the public). An error page is never cached or
+returned as if it were a file. Tests: `node --test test/api-loader.test.js` in `site`.

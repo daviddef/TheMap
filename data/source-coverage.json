@@ -1,0 +1,99 @@
+{
+ "note": "Sources that cover one place or district rather than a whole country. Written by hand or by a family session through scripts/source_coverage.py; every row names the page that shows what is held and the day it was read. providers.json says what a source is; this says where, and for which years, it holds records. See scripts/source_coverage.py.",
+ "rows": [
+  {
+   "id": "eggsa-grahamstown-baptisms",
+   "provider": "eggsa-bdm-project",
+   "name": "eGGSA transcriptions: Grahamstown baptisms",
+   "url": "https://www.eggsa.org/bdms/Baptisms.html",
+   "places": [
+    "g-grahamstown-za"
+   ],
+   "kinds": [
+    "baptisms"
+   ],
+   "from": 1823,
+   "to": 1912,
+   "what": "Searchable transcriptions of three Anglican churches' baptism registers: St George's 1823-1908, Christchurch 1877-1910, St Bartholomew 1859-1912. Free index; the register itself is not shown.",
+   "evidence": {
+    "url": "https://www.eggsa.org/bdms/Baptisms.html",
+    "seen": "2026-12-02"
+   }
+  },
+  {
+   "id": "eggsa-grahamstown-marriages",
+   "provider": "eggsa-bdm-project",
+   "name": "eGGSA transcriptions: Grahamstown marriages",
+   "url": "https://www.eggsa.org/bdms/Marriages.html",
+   "places": [
+    "g-grahamstown-za"
+   ],
+   "kinds": [
+    "marriages"
+   ],
+   "from": 1823,
+   "to": 1923,
+   "what": "Searchable transcriptions of Anglican marriage registers: St George's 1823-1923, Christchurch 1879-1890. Free index; the register itself is not shown.",
+   "evidence": {
+    "url": "https://www.eggsa.org/bdms/Marriages.html",
+    "seen": "2026-12-02"
+   }
+  },
+  {
+   "id": "eggsa-grahamstown-burials",
+   "provider": "eggsa-bdm-project",
+   "name": "eGGSA transcriptions: Grahamstown burials",
+   "url": "https://www.eggsa.org/bdms/Burials.html",
+   "places": [
+    "g-grahamstown-za"
+   ],
+   "kinds": [
+    "burials"
+   ],
+   "from": 1823,
+   "to": 1977,
+   "what": "Searchable transcriptions of Anglican burial registers: St George's 1823-1876, Christchurch 1877-1977. Free index; the register itself is not shown.",
+   "evidence": {
+    "url": "https://www.eggsa.org/bdms/Burials.html",
+    "seen": "2026-12-02"
+   }
+  },
+  {
+   "id": "eggsa-grahamstown-journal",
+   "provider": "eggsa-newspaper-extracts",
+   "name": "eGGSA newspaper extracts: Grahamstown Journal",
+   "url": "https://newspapers.eggsa.org/index.php/grahamstown-journal",
+   "places": [
+    "g-grahamstown-za"
+   ],
+   "kinds": [
+    "newspapers"
+   ],
+   "what": "Extracts from the Grahamstown Journal, one of the papers eGGSA transcribes. The years it covers are not stated on the page, so none are given here.",
+   "evidence": {
+    "url": "https://newspapers.eggsa.org/index.php/grahamstown-journal",
+    "seen": "2026-12-02"
+   }
+  },
+  {
+   "id": "eggsa-natal-gravestones",
+   "provider": "eggsa-gravestones",
+   "name": "eGGSA Graves: KwaZulu-Natal gravestone photographs",
+   "url": "https://natalgraves.eggsa.org/",
+   "bbox": [
+    -31.1,
+    28.9,
+    -26.8,
+    32.9
+   ],
+   "kinds": [
+    "gravestones"
+   ],
+   "what": "Photographs of gravestones in KwaZulu-Natal graveyards, filed by graveyard, with a search. The area is the province's bounding box, so a place just over its edge can be included.",
+   "evidence": {
+    "url": "https://natalgraves.eggsa.org/",
+    "seen": "2026-12-02"
+   }
+  }
+ ]
+}

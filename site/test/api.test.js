@@ -58,7 +58,7 @@ const FILES = {
     { name: "Salisbury", lang: "en", kind: "colonial", from: 1890, to: 1982, status: "attested", sources: ["https://en.wikipedia.org/wiki/Harare"] },
     { name: "Fort Salisbury", lang: "en", kind: "colonial", from: null, to: null, status: "lead" },
     { name: "Harare", lang: "sn", kind: "current", from: 1982, to: null, status: "attested", sources: [] } ] }] },
-  "surname-families.json": { built: "2026-12-02", rows: [{ id: "lerena", name: "Lerena", forms: [["Lerena", "same"], ["Llerena", "attested"]], notSame: ["Lorena"] }] },
+  "surname-families.json": { built: "2026-12-02", rows: [{ id: "lerena", name: "Lerena", forms: [["Lerena", "same"], ["Llerena", "attested"]], notSame: [["Herencia", "The Spanish word for inheritance."]] }] },
   "context.json": { generated: "2026-11-06", contract: { version: 1 }, rule: "from <= year < to", counts: { regions: 60 } },
 };
 const load = async name => { if (!FILES[name]) throw new Error("no such file"); return FILES[name]; };
@@ -228,6 +228,6 @@ test("a name at a year returns the dated names, and undated ones only as leads; 
   assert.deepEqual((await (await get("/v1/place-name-at?place=Salisbury&year=2000")).json()).places[0].calledInThatYear.map(n => n.name), ["Harare"]);
   assert.match((await (await get("/v1/place-name-at?place=Harare&year=x")).json()).error, /year/);
   const s = await (await get("/v1/surname/Llerena")).json();
-  assert.equal(s.families[0].id, "lerena"); assert.deepEqual(s.families[0].notTheSameName, ["Lorena"]);
+  assert.equal(s.families[0].id, "lerena"); assert.deepEqual(s.families[0].notTheSameName, [{ name: "Herencia", why: "The Spanish word for inheritance." }]);
   const n = await (await get("/v1/surname/Zzyzx")).json(); assert.equal(n.found, false); assert.match(n.note2, /not a finding/);
 });

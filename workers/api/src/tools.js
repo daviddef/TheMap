@@ -253,7 +253,7 @@ export function makeTools({ load, R, terms }) {
         const rows = (d.rows || []).filter(r => norm(r.name) === q || (r.forms || []).some(f => norm(f[0]) === q));
         return { source: "/surname-families.json", asOf: d.built, query: name, ambiguous: rows.length > 1,
           ...(rows.length ? {} : { found: false, note2: "Not in the published catalogue. That is not a finding that the name has no variants; the catalogue holds " + (d.rows || []).length + " families so far." }),
-          families: rows.slice(0, 5).map(r => ({ id: r.id, name: r.name, page: `/surname-families/#${r.id}`, forms: r.forms, notTheSameName: r.notSame || [] })) };
+          families: rows.slice(0, 5).map(r => ({ id: r.id, name: r.name, page: `/surname-families/#${r.id}`, forms: r.forms, notTheSameName: (r.notSame || []).map(x => Array.isArray(x) ? { name: x[0], why: x[1] } : { name: x }) })) };
       },
     },
 

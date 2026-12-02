@@ -5,8 +5,8 @@
  "access": "all",
  "counts": {
   "open": 248,
-  "bot gate": 71,
-  "robots forbids AI crawlers": 24,
+  "bot gate": 70,
+  "robots forbids AI crawlers": 25,
   "robots forbids everyone": 35,
   "refused": 158,
   "nothing answered": 25,
@@ -3434,7 +3434,8 @@
    "robotsStatus": 200,
    "sitemaps": [],
    "pageStatus": 200,
-   "policy": "open"
+   "policy": "robots forbids AI crawlers",
+   "detail": "2026-11-30: robots.txt disallows ClaudeBot from the whole site."
   },
   {
    "id": "muzej-genocida",
@@ -4476,8 +4477,8 @@
     "https://www.dapa.hr/wp-sitemap.xml"
    ],
    "pageStatus": 200,
-   "policy": "bot gate",
-   "detail": "robots.txt permits; the page is a bot check: captcha",
+   "policy": "open",
+   "detail": "2026-11-30: robots.txt permits, and the front page was served with its content and no check. The 12 October sweep had recorded a captcha.",
    "doors": [
     {
      "path": "/sitemap.xml",

@@ -2364,8 +2364,8 @@
     "lon": 14.4378,
     "place": "Prague, Czechia"
    },
-   "triage": "seen-in-use",
-   "triageNote": "Opened on 2026-10-05 and confirmed live and serving its own catalogue. `unsurveyed` is the honest level rather than a guess: the identity, the ground it covers and the record types are read off the site, but nobody has opened an image through it, so whether that needs an account is not yet established. Whoever surveys it should set `access` from the legend and date `checked`."
+   "triage": "declined",
+   "triageNote": "2026-11-30: the site's robots.txt disallows ClaudeBot from the whole site, so it was not opened. What this row says about it dates from the earlier check."
   },
   {
    "id": "soa-trebon-digiarchiv",
@@ -4767,23 +4767,28 @@
   {
    "id": "arhinet",
    "name": "ARHiNET — Croatian State Archives",
-   "url": "https://www.arhiv.hr/hr-hr/",
+   "url": "https://earhiv.gov.hr/",
    "kind": "national-archive",
    "access": "catalogue",
    "countries": [
     "HR"
    ],
-   "what": "The Croatian State Archives, and through it the national register of archival fonds — which archive holds which fonds; the paper itself is almost all unphotographed. THE OLD LINK HERE WAS DEAD. This row pointed at arhinet.arhiv.hr, which no longer resolves at all — NXDOMAIN on Google's and Cloudflare's resolvers both, not a timeout or a redirect, so every Croatian researcher who clicked ARHiNET on this map got nothing. hais.arhiv.hr resolves to 161.53.80.20 and serves NOTHING ON EITHER PORT 80 OR 443 — tested 30 September 2026 with curl, which is the difference between a service that is down and one that is refusing us: the host answers DNS and nothing is listening. NOTE ALSO that hais was described here as ARHiNET's \"successor\"; that is not established by anyone who has checked, and a family archive that repeated it had to withdraw the claim. www.arhiv.hr is a DIFFERENT machine, 161.53.80.7, it works, and it is NOT the fonds register — neither the word ARHiNET nor HAIS appears anywhere on it in either language. What it does carry is the live register search, provider hda-mk-search. So this row points at a working site that answers a different question; the national fonds register currently has no working address known to this atlas. NOTE: the same site DOES carry a working register search — see provider hda-mk-search — which indexes the microfilmed register collection HR-HDA-1448 and answers whether a given parish was filmed. That is a separate tool from the fonds register described above, and it is the one to reach for first when the question is about matične knjige.",
+   "what": "The Croatian national archival catalogue: descriptions of the material kept in the state archives and by other holders, more than 20,000 fonds and collections. The site says some material can be seen online, and registered users can order material to a Croatian reading room or order digital copies. The page read does not say whether it replaces ARHiNET, whose old address (arhinet.arhiv.hr) no longer resolves. For parish registers, the Croatian State Archives' register search, listed separately, answers whether a parish was filmed.",
    "deepLink": null,
-   "checked": "2026-09-30",
+   "checked": "2026-11-30",
    "at": {
     "lat": 45.81,
     "lon": 15.97,
     "place": "Zagreb, Croatia"
    },
    "aliases": [
-    "Hrvatski državni arhiv, Zagreb"
-   ]
+    "Hrvatski državni arhiv, Zagreb",
+    "ARHiNET",
+    "eArhiv",
+    "Hrvatski nacionalni arhivski katalog"
+   ],
+   "triage": "read",
+   "triageNote": "Front page of earhiv.gov.hr read on 2026-11-30; no search run. Before this the row linked the Croatian State Archives' home page, no working address for the catalogue being known."
   },
   {
    "id": "arhiv-vojvodine",
@@ -55321,6 +55326,2001 @@
    "wikidata": null,
    "triage": "read",
    "triageNote": "Parish pages and the FAQ read on 2026-11-29 by a harvest pass, within the site's rules for automated visitors. Members' pages not read."
+  },
+  {
+   "id": "ad-altaveu-obituari",
+   "name": "altaveu - Obituari",
+   "url": "https://www.altaveu.com/obituari.html",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AD"
+   ],
+   "what": "Andorran online newspaper's dated obituary notices, filterable by date range, giving parish of residence. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ar-diario-rio-negro-necrologicas",
+   "name": "Diario Río Negro: Necrológicas",
+   "url": "https://www.rionegro.com.ar/necrologicas/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AR"
+   ],
+   "what": "Necrology section of a Patagonian newspaper. It is published as its own section of the site. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ar-el-dia-la-plata-avisos-funebres",
+   "name": "El Día (La Plata): Avisos fúnebres",
+   "url": "https://funebres.eldia.com/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AR"
+   ],
+   "what": "Funeral notice site of the La Plata newspaper. It lists daily notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ar-la-gaceta-tucuman-funebres",
+   "name": "La Gaceta (Tucumán): Fúnebres",
+   "url": "https://funebres.lagaceta.com.ar/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AR"
+   ],
+   "what": "Searchable funeral notice site with the day's notices. It covers burials, participations, masses, thanks and remembrances. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-aspetos",
+   "name": "ASPETOS",
+   "url": "https://aspetos.com/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "AT"
+   ],
+   "what": "Memorial pages, death notices and regional death registers for all Austrian states, with a directory of funeral businesses. The page shows a register count for each state. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-bestatter-at-sterbeanzeigen",
+   "name": "bestatter.at Sterbeanzeigen",
+   "url": "https://www.bestatter.at/sterbeanzeigen",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "AT"
+   ],
+   "what": "Information site of Austrian funeral directors listing current deaths with funeral or viewing place, filterable by federal state. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-todesanzeigen-vorarlberger-nachrichten",
+   "name": "Todesanzeigen Vorarlberger Nachrichten",
+   "url": "https://todesanzeigen.vn.at/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AT"
+   ],
+   "what": "Death, thank-you and anniversary notices with condolence books for the four Vorarlberg districts, plus obituary articles. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "aw-diario-aruba-obituario",
+   "name": "DIARIO (Aruba): Obituario",
+   "url": "https://diario.aw/categories/noticia/obituario",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "AW"
+   ],
+   "what": "Obituary category of an Aruban newspaper with one page per entry. The site also offers sign-in and membership. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ba-kjkp-pokop-sarajevo-smrtovnice",
+   "name": "KJKP Pokop Sarajevo - Smrtovnice",
+   "url": "https://pokop.ba/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BA"
+   ],
+   "what": "Sarajevo funeral utility with death notices filtered by today, tomorrow, last seven days and archive, and an archive search of burials and notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ba-oslobodenje-smrtovnice",
+   "name": "Oslobođenje - Smrtovnice",
+   "url": "https://www.oslobodjenje.ba/smrtovnice/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BA"
+   ],
+   "what": "Daily newspaper section with death notices and memorials browsed by date. Publishing is paid; no paywall for viewing was seen. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "bm-the-royal-gazette-obituaries",
+   "name": "The Royal Gazette: Obituaries",
+   "url": "https://www.royalgazette.com/obituaries/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BM"
+   ],
+   "what": "Bermuda newspaper obituary section, mostly written life stories. The page has a log-in. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "bo-los-tiempos-necrologicos",
+   "name": "Los Tiempos: Necrológicos",
+   "url": "https://www.lostiempos.com/necrologicos",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BO"
+   ],
+   "what": "Daily necrology page of a Bolivian newspaper, chosen by date. No notice was shown for the day it was opened. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "br-gazeta-do-povo-falecimentos-obituario",
+   "name": "Gazeta do Povo: Falecimentos / Obituário",
+   "url": "https://www.gazetadopovo.com.br/curitiba/falecimentos/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BR"
+   ],
+   "what": "Daily death lists from a Paraná newspaper. It also runs an obituary column about people who died in the previous 30 days. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "br-instituto-martius-staden",
+   "name": "Instituto Martius-Staden: acervo de imigração alemã",
+   "url": "https://acervo.martiusstaden.org.br/",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "BR"
+   ],
+   "what": "German-immigration archive that lists death, birth and marriage notices and newspaper cuttings among over 200,000 documents. It also has a database of about 140,000 person records, and the institute states a fee for remote enquiries.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "br-curitiba-servico-funerario",
+   "name": "Serviço Funerário Municipal de Curitiba: Falecimentos do dia",
+   "url": "https://obituarios.curitiba.pr.gov.br/publico/falecimentos.aspx",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "BR"
+   ],
+   "what": "Official municipal list of deaths registered with the Curitiba funeral service. It shows wake and burial information. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "bs-the-tribune-bahamas-obituaries",
+   "name": "The Tribune (Bahamas): Obituaries",
+   "url": "https://www.tribune242.com/obituaries/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "BS"
+   ],
+   "what": "Newspaper obituary section. A banner says new obituaries are now found in the archived PDF editions. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ca-inmemoriam-ca",
+   "name": "InMemoriam.ca",
+   "url": "https://www.inmemoriam.ca/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "CA"
+   ],
+   "what": "Death notices, anniversary notices, thank-you cards and virtual memorials. The page says it works with more than 135 Canadian newspapers. It states no archive years or viewing price. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ch-gedenkzeit-ch",
+   "name": "Gedenkzeit.ch",
+   "url": "https://www.gedenkzeit.ch/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "CH"
+   ],
+   "what": "Portal of death notices and memorial pages for newspapers in north-western, eastern and central Switzerland. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ch-hommages-ch",
+   "name": "Hommages.ch",
+   "url": "https://www.hommages.ch/fr",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "CH"
+   ],
+   "what": "Death notices in French and German from newspapers including 24 Heures, Tribune de Genève, Tages-Anzeiger, Basler Zeitung and Berner Zeitung, searchable by name and date. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ci-abidjan-net-necrologie",
+   "name": "Abidjan.net Nécrologie",
+   "url": "https://necrologie.abidjan.net/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "CI"
+   ],
+   "what": "Death notices listed by print format, with related articles, videos and photographs, mainly Côte d'Ivoire with some other countries. Years: entries seen dated from 1996 to 2026. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ci-fraternite-matin-necrologie-fratmat-info",
+   "name": "Fraternité Matin Nécrologie (fratmat.info)",
+   "url": "https://www.fratmat.info/necrologie",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "CI"
+   ],
+   "what": "Newspaper death notices by page size, with in-memoriam and thank-you notices. Archive depth is not stated. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "co-grupo-recordar-obituarios",
+   "name": "Grupo Recordar: Obituarios",
+   "url": "https://gruporecordar.co/es/obituarios",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "CO"
+   ],
+   "what": "Obituary listing of a Colombian funeral group, filterable by city. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "cu-cuban-genealogy-club-of-miami-obituaries",
+   "name": "Cuban Genealogy Club of Miami: Obituaries",
+   "url": "https://www.cubangenclub.org/collections/obituaries/",
+   "kind": "volunteer",
+   "access": "unsurveyed",
+   "countries": [
+    "CU"
+   ],
+   "what": "Funeral announcements and necrologies gathered by club volunteers from newspaper microfilm, mainly Diario de la Marina. The page limits use to personal family research. Years: 1864-1868, 1875, 1898, 1899, 1916, 1921/1922 and 1947 listed.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "cw-extra-aviso-di-morto",
+   "name": "Èxtra: Aviso di Morto",
+   "url": "https://extra.cw/aviso-di-morto",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "CW"
+   ],
+   "what": "Curaçao newspaper page of death notices in Papiamentu. The page describes itself as the death-notice and obituary page. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-abschied-nehmen-de",
+   "name": "Abschied-Nehmen.de",
+   "url": "https://www.abschied-nehmen.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices and memorial pages from the Mitteldeutsche Zeitung and partner titles. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-freie-presse-gedenken",
+   "name": "Freie Presse Gedenken",
+   "url": "https://gedenken.freiepresse.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices, anniversary notices and memorial pages from the Freie Presse (Chemnitz), in 19 local editions. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-hamburgertrauer",
+   "name": "HamburgerTRAUER",
+   "url": "https://hamburgertrauer.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices from the Hamburger Abendblatt, the Bergedorfer Zeitung, regional editions and local weeklies, filterable by publication date. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-nn-de-trauer-nurnberger-nachrichten",
+   "name": "nn.de Trauer (Nürnberger Nachrichten)",
+   "url": "https://trauer.nn.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices and memorial pages from the Nuremberg newspapers' mourning portal and partner titles. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-saarbrucker-zeitung-trauerportal",
+   "name": "Saarbrücker Zeitung: Trauerportal",
+   "url": "https://saarbruecker-zeitung.trauer.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "The Saarbrücker Zeitung's death-notice portal on trauer.de, with a notice search and memorial pages. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-trauer-in-nrw",
+   "name": "Trauer in NRW",
+   "url": "https://trauer-in-nrw.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices and memorial pages from North Rhine-Westphalia. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-trauer-anzeigen-de-rnd-traueranzeigen-ihrer-region",
+   "name": "trauer-anzeigen.de (RND, Traueranzeigen Ihrer Region)",
+   "url": "https://trauer-anzeigen.de/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Searchable death notices, with thank-you and anniversary notices, for regions including Brandenburg, Dresden, Göttingen, Hannover, Kiel and Segeberg, Leipzig, Lübeck and Mecklenburg-Vorpommern. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-trauer-de",
+   "name": "trauer.de",
+   "url": "https://www.trauer.de/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Calls itself the central portal for death notices in the German-speaking region, with memorial pages. It reports about 2.21 million published death notices and lists publisher partner portals. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-wirtrauern",
+   "name": "WirTrauern",
+   "url": "https://www.wirtrauern.de/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DE"
+   ],
+   "what": "Death notices from the Cologne area, with anniversary notices and a funeral calendar. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "do-funeraria-blandino-obituarios",
+   "name": "Funeraria Blandino: Obituarios",
+   "url": "https://blandino.com.do/obituarios/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "DO"
+   ],
+   "what": "Dominican funeral home page of the day's services. Each obituary has its own page and signature book. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "es-esquelas-el-comercio",
+   "name": "Esquelas - El Comercio",
+   "url": "https://esquelas.elcomercio.es/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "ES"
+   ],
+   "what": "Newspaper's section of death notices for Asturias (Vocento group). Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "es-esquelas-el-diario-montanes",
+   "name": "Esquelas - El Diario Montañés",
+   "url": "https://esquelas.eldiariomontanes.es/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "ES"
+   ],
+   "what": "Newspaper's section of death notices for Cantabria (Vocento group). Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "es-esquelas-el-norte-de-castilla",
+   "name": "Esquelas - El Norte de Castilla",
+   "url": "https://esquelas.elnortedecastilla.es/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "ES"
+   ],
+   "what": "Newspaper's section of death notices for Castile and León (Vocento group). Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fj-the-fiji-times-deaths-classifieds",
+   "name": "The Fiji Times: Deaths (classifieds)",
+   "url": "https://www.fijitimes.com.fj/category/classifieds/personal/deaths/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FJ"
+   ],
+   "what": "A Deaths category in the newspaper's personal classifieds, with sibling Funerals and In Memoriam categories; the page showed 2026 dates and subscription prompts. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fo-in-fo-andlat-and-minningaror",
+   "name": "in.fo Andlát and Minningarorð",
+   "url": "https://in.fo/?c=andlat",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FO"
+   ],
+   "what": "Faroese news site whose menu has a deaths category (Andlát) and a memorial words category (Minningarorð). The dated items seen under the deaths heading were from 2021 and 2022. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fo-kvf-andlat-kringvarp-foroya",
+   "name": "KVF Andlát (Kringvarp Føroya)",
+   "url": "https://kvf.fo/umsiting/andlat",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FO"
+   ],
+   "what": "The public broadcaster's death and funeral announcements, which are also read on radio without charge. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fr-carnet-sud-ouest",
+   "name": "Carnet Sud Ouest",
+   "url": "https://carnet.sudouest.fr/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "Death, thank-you, mass and condolence notices for the newspaper's south-western departments, described by the site as an archive of obituaries and death notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fr-le-figaro-carnet-du-jour",
+   "name": "Le Figaro - Carnet du Jour",
+   "url": "https://carnetdujour.lefigaro.fr/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "Searchable online announcements from the paper's social column, including death notices, listed by date of publication. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fr-simplifia-recherchez-un-avis-de-deces",
+   "name": "Simplifia - Recherchez un avis de décès",
+   "url": "https://www.simplifia.fr/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "Lists death notices and funeral directors across France, drawing on families, partners and public data. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "gb-funeral-notices-funeral-notices-co-uk",
+   "name": "Funeral Notices (funeral-notices.co.uk)",
+   "url": "https://funeral-notices.co.uk/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "GB"
+   ],
+   "what": "The home page offers search over 'over 5 million funeral notices, deaths, obituaries & memoriams', local and national, plus family announcements. Tributes can be added free; the page does not state what viewing costs. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "gg-family-notices-from-the-guernsey-press",
+   "name": "Family Notices from the Guernsey Press",
+   "url": "https://www.familynotices.gg/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "GG"
+   ],
+   "what": "View, search and book family announcements including death, funeral and memorial notices published with the Guernsey Press. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "gp-rci-guadeloupe-avis-d-obseques",
+   "name": "RCI Guadeloupe: avis d'obsèques",
+   "url": "https://rci.fm/guadeloupe/avis-d-obseques",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "Radio station's funeral, thank-you and mass notices for Guadeloupe, updated daily according to the page. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "gt-prensa-libre-nota-de-duelo",
+   "name": "Prensa Libre: Nota de duelo",
+   "url": "https://www.prensalibre.com/tema/nota-de-duelo/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "GT"
+   ],
+   "what": "Newspaper topic page listing published mourning notices. The notices read are condolence announcements. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-glas-istre-osmrtnice",
+   "name": "Glas Istre - osmrtnice",
+   "url": "https://osmrtnice.glasistre.hr/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "The Istrian daily's notice pages: death notices by day with previous and next day navigation, last farewells, memorials and thank-you notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-istra24-osmrtnice",
+   "name": "Istra24 - Osmrtnice",
+   "url": "https://www.istra24.hr/osmrtnice",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "Obituary board of an Istrian news site, mostly Istrian burials, with farewells, thanks and memorials and a name search. The page says death announcements are published free and other messages cost 20 euros. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-novi-list-osmrtnice",
+   "name": "Novi list - osmrtnice",
+   "url": "https://osmrtnice.novilist.hr/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "The Rijeka daily's notice site: death notices, last farewells, memorials and thank-you notices, with day-by-day navigation. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-osmrtnice-hr",
+   "name": "Osmrtnice.hr",
+   "url": "https://www.osmrtnice.hr/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "Online service for death notices, memorials, farewells, condolences and thank-you notes. Its location filter lists Croatian regions and places in neighbouring countries. It has a price list and purchase terms. Years: from 2012, when the site started. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-nekros-info",
+   "name": "Nekros.info",
+   "url": "https://www.nekros.info/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "HR",
+    "BA",
+    "RS"
+   ],
+   "what": "Directory of death notices searchable by name or place, with memorial pages, cemeteries and funeral firms. Visible towns are mainly in Bosnia and Herzegovina and Croatia. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hu-gyaszjelento",
+   "name": "Gyászjelentő",
+   "url": "https://gyaszjelento.hu/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "HU"
+   ],
+   "what": "Hungarian death-notice archive of notices submitted by families and funeral firms, with funeral date, rite and cemetery. Notices seen include towns in Pest county. Years: listings visible from November 2018. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-il-giornale-di-vicenza",
+   "name": "Necrologie Il Giornale di Vicenza",
+   "url": "https://necrologie.ilgiornaledivicenza.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "The Vicenza newspaper's online death notices, browsable day by day by publication date, with a name search and a form for placing notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-il-mattino-di-padova",
+   "name": "Necrologie Il Mattino di Padova",
+   "url": "https://necrologie.mattinopadova.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Death-notice portal of the newspaper (Nord Est Multimedia group) for the provinces of Veneto. It offers a name search of a database of notices and condolence messages, day, week and month listings, and anniversary notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-il-piccolo",
+   "name": "Necrologie Il Piccolo",
+   "url": "https://necrologie.ilpiccolo.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Death-notice portal of the newspaper (Nord Est Multimedia group) for the provinces of Friuli Venezia Giulia. It offers a name search of a database of notices and condolence messages, day, week and month listings, and anniversary notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-l-arena",
+   "name": "Necrologie L'Arena",
+   "url": "https://necrologie.larena.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "The Verona newspaper's online death notices, browsable day by day by publication date, with a name search and a form for placing notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-la-nuova-venezia",
+   "name": "Necrologie La Nuova Venezia",
+   "url": "https://necrologie.nuovavenezia.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Death-notice portal of the newspaper (Nord Est Multimedia group) for the provinces of Veneto. It offers a name search of a database of notices and condolence messages, day, week and month listings, and anniversary notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-la-tribuna-di-treviso",
+   "name": "Necrologie La Tribuna di Treviso",
+   "url": "https://necrologie.tribunatreviso.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Death-notice portal of the newspaper (Nord Est Multimedia group) for the provinces of Veneto. It offers a name search of a database of notices and condolence messages, day, week and month listings, and anniversary notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-necrologie-messaggero-veneto",
+   "name": "Necrologie Messaggero Veneto",
+   "url": "https://necrologie.messaggeroveneto.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Death-notice portal of the newspaper (Nord Est Multimedia group) for the provinces of Friuli Venezia Giulia. It offers a name search of a database of notices and condolence messages, day, week and month listings, and anniversary notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-il-gazzettino-necrologie-piemme",
+   "name": "Il Gazzettino necrologie (Piemme)",
+   "url": "https://necrologie.ilgazzettino.it/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "Piemme's page for placing a death notice in Il Gazzettino, with links to search the notices of Il Messaggero, Il Mattino, Corriere Adriatico, Il Gazzettino, Quotidiano di Puglia and Leggo. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-trauer-bz-trauerportal-sudtirol",
+   "name": "trauer.bz - Trauerportal Südtirol",
+   "url": "https://trauer.bz/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "South Tyrolean portal of current death notices, anniversary and thank-you notices, searchable by deceased person and funeral director. It calls itself South Tyrol's largest mourning portal. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "kw-al-rai-kuwait",
+   "name": "Al Rai (Kuwait): الوفيات",
+   "url": "https://www.alraimedia.com/%D9%88%D9%81%D9%8A%D8%A7%D8%AA",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "KW"
+   ],
+   "what": "Date-ordered archive of the newspaper's daily death pages. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "li-gedenken-li",
+   "name": "gedenken.li",
+   "url": "https://www.gedenken.li/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "LI"
+   ],
+   "what": "Death notices and memorial pages for the region from the Vaduzer Medienhaus, linked to the Liechtensteiner Vaterland. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "lu-tageblatt-memento-traueranzeigen",
+   "name": "Tageblatt Memento (Traueranzeigen)",
+   "url": "https://www.tageblatt.lu/Marktplatz/Memento",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "LU"
+   ],
+   "what": "Death, thank-you and anniversary service notices from the Luxembourg Tageblatt, with date filters. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "me-dan-citulje-umrlice-dan-co-me",
+   "name": "Dan - Čitulje (umrlice.dan.co.me)",
+   "url": "https://umrlice.dan.co.me/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "ME"
+   ],
+   "what": "The daily Dan's death notices, memorial notices and last farewells, grouped as last 24 hours and earlier. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "mq-rci-martinique-avis-d-obseques",
+   "name": "RCI Martinique: avis d'obsèques",
+   "url": "https://rci.fm/martinique/avis-d-obseques",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "Radio station's list of funeral, mass and thank-you notices for Martinique, updated daily, with replays of broadcast notices. Families publish through a form and the station gives the price on request. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "mx-j-garcia-lopez-obituarios",
+   "name": "J. García López: Obituarios",
+   "url": "https://www.jgarcialopez.com.mx/obituarios",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "MX"
+   ],
+   "what": "Funeral company page of current homage services, filterable by funeral house, with Mexico City area branches listed. Visitors can share a notice. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "mx-obituario-gayosso",
+   "name": "Obituario Gayosso",
+   "url": "https://www.gayosso.com/obituarios/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "MX"
+   ],
+   "what": "Funeral company page of today's ceremonies, searchable by the name of the deceased. Entries show life dates, state and branch. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "nc-les-nouvelles-caledoniennes-avis-de-deces",
+   "name": "Les Nouvelles Caledoniennes: Avis de deces",
+   "url": "https://www.lnc.nc/avis-de-deces",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "NC"
+   ],
+   "what": "A death announcements section on the New Caledonia newspaper's site (in French). Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ni-sierras-de-paz-obituarios",
+   "name": "Sierras de Paz: Obituarios",
+   "url": "https://sierrasdepaz.com.ni/obituarios/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "NI"
+   ],
+   "what": "Obituary pages of a Managua funeral home and private cemetery. Entries show years of birth and death. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "no-vare-minnesider-vareminnesider-no",
+   "name": "Våre Minnesider (vareminnesider.no)",
+   "url": "https://www.vareminnesider.no/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "NO"
+   ],
+   "what": "Death notices and memorial pages for all of Norway, drawn from funeral homes' own pages. It can be searched by name, place and date. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "pa-la-prensa-panama-luctuosa",
+   "name": "La Prensa (Panamá): Luctuosa",
+   "url": "https://www.prensa.com/tema/luctuosa/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "PA"
+   ],
+   "what": "Newspaper topic page of mourning notices. It includes condolences and memorials. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "pl-wielcy-pl-nekrologia",
+   "name": "Wielcy.pl - Nekrologia",
+   "url": "https://wielcy.pl/nekrologia/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "PL",
+    "UA",
+    "LT"
+   ],
+   "what": "Biographical database of people reported dead in Polish newspaper obituaries: almost 500,000 obituaries on over 200,000 people, from dailies of Warsaw, Poznań, Kraków, Wilno and Kyiv. Searchable by name, death year and keyword. Years: February 1845 to September 1939.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "pt-dnoticias-pt-necrologia",
+   "name": "DNOTICIAS.PT - Necrologia",
+   "url": "https://www.dnoticias.pt/tag/listagem/necrologia/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "PT"
+   ],
+   "what": "Madeira daily's necrology listing of death, thank-you and mass notices by day. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "py-abc-color-funebres",
+   "name": "ABC Color: Fúnebres",
+   "url": "https://www.abc.com.py/funebres/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "PY"
+   ],
+   "what": "Newspaper page of today's and tomorrow's funerals, masses and novenas. It also covers placing notices. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "rs-vecernje-novosti-citulje",
+   "name": "Večernje novosti - Čitulje",
+   "url": "https://citulje.novosti.rs/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "RS"
+   ],
+   "what": "The daily's death notices, memorials, remembrances and tributes, with online submission. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "se-familjesidan-se",
+   "name": "Familjesidan.se",
+   "url": "https://familjesidan.se/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "SE"
+   ],
+   "what": "Searchable death notices, recent and older, each with funeral place and funeral home details, with a newspaper filter. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "se-genealogiska-foreningen-familjenotiser",
+   "name": "Genealogiska Föreningen: Familjenotiser SvD 1936-1990 och DN 1967-1990",
+   "url": "https://www.xn--slktforskning-cfb.se/om-alla-vara-databaser-och-register/familjenotiser-svd-dn-1936-1999/",
+   "kind": "volunteer",
+   "access": "unsurveyed",
+   "countries": [
+    "SE"
+   ],
+   "what": "Family notices (births, marriages, deaths, engagements and obituaries) with related pictures from two national dailies: about 200,000 pages and an estimated 2 million notices. Members only; person-level indexing is still in progress. Years: SvD 1936-1990; DN 1967-1990.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "se-genealogiska-foreningen-likpredikningar",
+   "name": "Genealogiska Föreningen: Likpredikningar 1600-1800",
+   "url": "https://www.xn--slktforskning-cfb.se/om-alla-vara-databaser-och-register/likpredikningar-1600-1800/",
+   "kind": "volunteer",
+   "access": "unsurveyed",
+   "countries": [
+    "SE"
+   ],
+   "what": "Index to funeral sermons, mainly for funerals, searchable after member login. Years: mainly the 1600s to 1800s, some late 1500s and early 1900s.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-osmrtnice-si",
+   "name": "Osmrtnice.si",
+   "url": "https://www.osmrtnice.si/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "Nationwide death-notice portal searchable by region, with funeral information, condolences and memorial messages. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "sv-la-auxiliadora-libro-de-memorias",
+   "name": "La Auxiliadora: Libro de Memorias",
+   "url": "https://laauxiliadora.com/libro-de-memorias",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "SV"
+   ],
+   "what": "Salvadoran funeral company's memorial book page listing individual obituaries. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "sz-times-of-eswatini-death-notices",
+   "name": "Times of Eswatini: Death Notices",
+   "url": "https://times.co.sz/listing-type/death_notices/",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "SZ"
+   ],
+   "what": "A death notices listing category in the newspaper's classifieds. The page text also included a 'No listings found' filter message and subscription prompts. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "tt-trinidad-guardian-death-notices",
+   "name": "Trinidad Guardian: Death Notices",
+   "url": "https://guardian.co.tt/deathnotices-6.27.0.dabe87c51c",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "TT"
+   ],
+   "what": "Death notices section of the Trinidad and Tobago Guardian. The years covered by the online section are not stated. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "us-heritagehub",
+   "name": "HeritageHub",
+   "url": "https://multcolib.org/resource/heritage-hub",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "US"
+   ],
+   "what": "Library-subscription database that Multnomah County Library describes as holding obituaries, death notices and funeral notices from U.S. newspapers. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "us-legacy-com",
+   "name": "Legacy.com",
+   "url": "https://www.legacy.com/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "US"
+   ],
+   "what": "Obituary and death-notice platform. The home page cites nearly 10,000 newspaper and funeral home partners, described as from around the United States. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "uy-montevideo-portal-servicios-funebres",
+   "name": "Montevideo Portal: Servicios Fúnebres",
+   "url": "https://www.montevideo.com.uy/funebres/",
+   "kind": "aggregator",
+   "access": "unsurveyed",
+   "countries": [
+    "UY"
+   ],
+   "what": "Search of funeral services in the Montevideo area by deceased name, company and date range. It shows wake and burial details. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ve-cementerio-del-este-obituarios",
+   "name": "Cementerio del Este: Obituarios",
+   "url": "https://www.cementeriodeleste.com.ve/obituarios.php",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "VE"
+   ],
+   "what": "Caracas private cemetery page of family death announcements. It lists current services. Recent notices may name living people.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "au-noel-butlin-archives-centre",
+   "name": "Noel Butlin Archives Centre (Australian National University)",
+   "url": "https://archives.anu.edu.au/collections/noel-butlin-archives-centre",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "AU"
+   ],
+   "what": "Records of Australian companies, pastoral stations, trade unions, industry bodies and professional organisations, with some staff and membership records, maps and plans. Searchable online catalogue; some material is closed. Years: 1820s to early 21st century.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "au-the-prosecution-project-australian-criminal-trials",
+   "name": "The Prosecution Project (Australian criminal trials)",
+   "url": "https://prosecutionproject.griffith.edu.au/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "AU"
+   ],
+   "what": "A database transcribed line by line from Supreme Court criminal trial registers, with further data from sources such as police gazettes, NSW Quarter Sessions and twentieth-century courts martial. Public access is through a public search page and a Dataverse repository; the site also has a login for registered users. Years: NSW from 1788, Tasmania 1824, Western Australia 1830, Victoria 1841, South Australia 1845, Queensland 1850, Northern Territory 1872; core period to about 1961.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "de-reichsanzeiger-ub-mannheim",
+   "name": "Deutscher Reichsanzeiger und Preussischer Staatsanzeiger, digital edition (UB Mannheim)",
+   "url": "https://digi.bib.uni-mannheim.de/reichsanzeiger",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "DE",
+    "PL"
+   ],
+   "what": "The German and Prussian official gazette digitised with full-text search over OCR, with an optional fuzzy search.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "es-boe-gazeta-de-madrid-historical-collection",
+   "name": "BOE: Gazeta de Madrid historical collection",
+   "url": "https://www.boe.es/buscar/gazeta.php",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "ES"
+   ],
+   "what": "Search form over the Spanish official gazettes, by period, department, issue and date. Text search works only from 1836 and is approximate. Years: 1661-1959.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "fr-inpi-historical-archives-patents-and-trade-marks",
+   "name": "INPI historical archives: patents and trade marks",
+   "url": "https://www.inpi.fr/ressources/propriete-intellectuelle/archives-historiques-de-linpi-en-ligne",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "FR"
+   ],
+   "what": "About 410,000 original patent files and over 460,000 trade mark forms with images, free to consult through archives.inpi.fr. Patents can be searched by number, year, filer's profession or commune, marks by class and date. Years: patents 1791-1901; trade marks 1857-1920.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-assicurazioni-generali-historical-archive-trieste",
+   "name": "Assicurazioni Generali Historical Archive, Trieste",
+   "url": "https://www.generali.com/who-we-are/history/The-Generali-Group-Historical-Archives",
+   "kind": "catalogue",
+   "access": "unsurveyed",
+   "countries": [
+    "IT",
+    "AT",
+    "HR",
+    "SI"
+   ],
+   "what": "Papers produced by the Generali central head office in Trieste from the company's founding. The page says the archive is open to anyone for research, free of charge, by appointment, with databases and digital reproductions to consult. Whether ordinary policy files can be searched by policyholder was not established. Years: from 1831.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-gazzetta-ufficiale-regno-d-italia",
+   "name": "Gazzetta Ufficiale del Regno d'Italia, historical archive",
+   "url": "https://www.gazzettaufficiale.it/do/ricerca/pdf/preRsi/foglio_ordinario1/1?resetSearch=true",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "IT",
+    "HR",
+    "SI"
+   ],
+   "what": "The official gazette of the Kingdom of Italy as page images in PDF. It is the national gazette for the years when Istria, Fiume, Zara, Gorizia and Trieste were under Italy. Which kinds of notice it carries for those places was not checked. Years: 1 January 1861 to 18 October 1943.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "nz-new-zealand-gazette-index-howison-co-nz",
+   "name": "New Zealand Gazette Index (howison.co.nz)",
+   "url": "https://gazette.howison.co.nz/",
+   "kind": "volunteer",
+   "access": "unsurveyed",
+   "countries": [
+    "NZ"
+   ],
+   "what": "Free name and full-text search of the New Zealand Gazette, provincial gazettes and early predecessors, with linked page scans. Transcriptions and indexes are machine-generated, some issues are missing, and later issues name living people. Years: 1840-1847, 1854-2017; provincial about 1853-1876.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-pokrajinski-arhiv-koper",
+   "name": "Pokrajinski arhiv Koper (Regional Archives Koper), with its Piran unit",
+   "url": "https://arhiv-koper.si/",
+   "kind": "regional-archive",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "Regional archive at Koper with a unit at Piran. The government culture portal says the Piran archives hold documents from 1173, including 8,300 wills, around 1,800 parchments and 170 vicedomini books, studied on request in a small reading room.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "za-tanap-cape-of-good-hope-transcriptions-globalise",
+   "name": "TANAP Cape of Good Hope Transcriptions (GLOBALISE)",
+   "url": "https://docs.globalise.huygens.knaw.nl/tanap/cape-transcriptions/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "ZA"
+   ],
+   "what": "Open full-text transcriptions of Orphan Chamber deceased-estate papers (MOOC8 files, transcribed 2004-2008) and Council of Policy resolutions, with a search page. The page says further transcriptions are sold on a data carrier through the Tracing History Trust. Years: resolutions 1651-1795.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-ikg-wien-friedhoefe",
+   "name": "IKG Wien: Friedhofsdatenbank (Jewish cemeteries of Austria)",
+   "url": "https://www.ikg-wien.at/rabbinat/friedh%C3%B6fe",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "AT"
+   ],
+   "what": "The Vienna Jewish Community's online cemetery database, with areas for all Austrian provinces. The page says it holds only deaths up to 1945; later ones are asked for by e-mail.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-ikg-wien-archiv",
+   "name": "Archive of the Jewish Community of Vienna (IKG): archive and records office",
+   "url": "https://www.ikg-wien.at/en/archive",
+   "kind": "regional-archive",
+   "access": "unsurveyed",
+   "countries": [
+    "AT"
+   ],
+   "what": "The Vienna Jewish Community's archive: registers of the Vienna community and of others including Baden, Eisenstadt, Mattersburg and St. Pölten, with burial records and emigration files of 1938-40. Visits are by appointment, with scheduled fees. Years: Vienna registers 1784/85-1938; Turkish community 1846/59-1938; military 1914-1920.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "at-uibk-tirol-periodicals",
+   "name": "University and Provincial Library of Tyrol, digitised Tyrolean and Trentino periodicals",
+   "url": "https://www.uibk.ac.at/de/ulb/medien-suchen-und-nutzen/tirolensien/tirolensiendigital/zeitschriften/",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "AT",
+    "IT"
+   ],
+   "what": "A title list, with years, of periodicals from North, East and South Tyrol and Trentino that are online without restriction. Includes Italian-language Trentino papers as well as German-language ones. Years: titles listed run from 1849 to 1945.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "au-millingtons-cemetery-records-search-southern-tasmania",
+   "name": "Millingtons cemetery records search (southern Tasmania)",
+   "url": "https://www.millingtons.com.au/cemetery-records-search/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "AU"
+   ],
+   "what": "The operator's search across Cornelian Bay, Kingston, East Risdon, Cambridge and Pontville Catholic cemeteries. Modern register that may carry recent burials.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "br-santa-casa-porto-alegre-arquivo",
+   "name": "Arquivo CHC Santa Casa de Porto Alegre: cemetery burial records",
+   "url": "https://chcsantacasa.org.br/arquivo/",
+   "kind": "regional-archive",
+   "access": "unsurveyed",
+   "countries": [
+    "BR"
+   ],
+   "what": "The Santa Casa archive in Porto Alegre holds burial records of its cemetery and of the free Campo Santo, books of deaths of enslaved and free people, and patient registers. Recent burials are asked for from the cemetery office. Years: cemetery burials 1850-1987; Campo Santo to 1993; deaths of enslaved people 1850-1884.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-kd-kozala-rijeka-trazilica-pokojnika",
+   "name": "KD Kozala (Rijeka): Tražilica pokojnika",
+   "url": "https://kd-kozala.hr/sahrane-i-pokojni/trazilica-pokojnika/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "The Rijeka cemetery company's finder for the grave of a person buried in one of the city's cemeteries, including Kozala, Trsat, Drenova, Zamet, Draga and Sveti Kuzam. A name is required; birth and death year are optional. Modern register that may carry recent burials; the form was described, not used.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-zadarska-nadbiskupija-vodic",
+   "name": "Arhiv Zadarske nadbiskupije (Archdiocese of Zadar Archive), online guide",
+   "url": "https://vodic-nadbiskupija.dazd.hr/",
+   "kind": "diocesan",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "The online guide to the Zadar Archdiocese's archive. It lists the collection of parish registers and duplicates, 372 books and 401 boxes, dated 1569 to 2010.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-nadbiskupijski-arhiv-zagreb",
+   "name": "Nadbiskupijski arhiv Zagreb (Archdiocesan Archive Zagreb)",
+   "url": "https://portal.ehri-project.eu/institutions/hr-005027",
+   "kind": "diocesan",
+   "access": "unsurveyed",
+   "countries": [
+    "HR"
+   ],
+   "what": "Archive of the Zagreb Archdiocese with a reading room at Kaptol 27, holding diocesan files, records of dozens of parish archives, Catholic societies and personal papers. The directory entry is several years old and advises contacting the archive before visiting.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "hr-hrvatski-iseljenicki-tisak",
+   "name": "HIT: Croatian emigrant press project and repository (Faculty of Humanities, Zagreb)",
+   "url": "https://hit.repozitorij.ffzg.unizg.hr/",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "HR",
+    "AU",
+    "NZ",
+    "CL",
+    "AR",
+    "BR"
+   ],
+   "what": "University project on the Croatian press abroad: title bibliographies and digitisation for Australia and New Zealand, with work on Chile, Argentina and Brazil announced from 2025. The repository states 233 objects, all open access, including a Punta Arenas Domovina collection. Digitised or listed titles include Bratska sloga (Auckland 1899), Borba (Broken Hill 1932), Iskra (Sydney 1933) and Vjesnik (Auckland 1946).",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "ie-dublin-cemeteries-trust-genealogy-burial-records",
+   "name": "Dublin Cemeteries Trust: genealogy burial records",
+   "url": "https://www.dctrust.ie/genealogy/how-it-works.html",
+   "kind": "commercial",
+   "access": "unsurveyed",
+   "countries": [
+    "IE"
+   ],
+   "what": "The cemetery operator's own search of Glasnevin, Goldenbridge, Palmerstown, Dardistown and Newlands Cross burials and cremations. A free results preview leads to records bought with credits after opening an account; register images are offered for 1828 to 1916.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-trieste-anagrafe-fondo-storico",
+   "name": "Comune di Trieste, Ufficio anagrafico: historic population-register fond",
+   "url": "https://archiviodistatotrieste.it/servizi/guida-alle-ricerche/ricerche-anagrafiche/",
+   "kind": "regional-archive",
+   "access": "unsurveyed",
+   "countries": [
+    "IT"
+   ],
+   "what": "The Trieste State Archive's guide says the city registry office keeps family sheets recording co-resident families, later family and individual sheets, registers of people with right of residence (pertinenza), and extracts of births, marriages and deaths. These stay with the Comune, not the State Archive. The address given here is the guide page; the Comune's own page was not read. Years: family sheets 1857-1883 and 1884-1914; pertinenza protocols 1862-1903; extracts 1849-1923.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "it-il-piccolo-historical-archive-trieste-daily",
+   "name": "Il Piccolo historical archive (Trieste daily)",
+   "url": "https://archivio.ilpiccolo.it/howitworks.html",
+   "kind": "library",
+   "access": "unsurveyed",
+   "countries": [
+    "IT",
+    "HR",
+    "SI"
+   ],
+   "what": "Online page archive of the Trieste daily Il Piccolo with keyword search; the site states that consultation is free and public. Partners named are the publisher NEM, ERPAC Friuli Venezia Giulia and the Biblioteca Civica Hortis. A gap for 1915-1919 is stated. Years: 1881 to end of 2010; gap 1915-1919.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "nl-online-begraafplaatsen-stichting-online-verleden",
+   "name": "Online Begraafplaatsen (Stichting Online-Verleden)",
+   "url": "https://www.online-begraafplaatsen.nl/",
+   "kind": "volunteer",
+   "access": "unsurveyed",
+   "countries": [
+    "NL",
+    "BE",
+    "DE"
+   ],
+   "what": "Name search of photographed graves. The home page states about 2.2 million graves in 3,700 cemeteries, mainly Dutch. It is run by a foundation.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "rs-arhiv-vojvodine-maticne-knjige",
+   "name": "Archive of Vojvodina: portal of church registers (Confessions in the region)",
+   "url": "https://maticneknjige.org.rs/",
+   "kind": "regional-archive",
+   "access": "unsurveyed",
+   "countries": [
+    "RS",
+    "HU",
+    "RO",
+    "HR"
+   ],
+   "what": "Archive of Vojvodina portal presenting church registers by settlement, with filters for Serbia, Hungary, Romania and Croatia, guides to church and state registers and a sign-in page.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-maribor-iskanje-pokojnikov",
+   "name": "Pogrebno podjetje Maribor: search of the deceased (Pobrežje and Dobrava)",
+   "url": "https://pp-mb.si/pokopalisca-v-mariboru/iskanje-pokojnikov.aspx",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "Search for people buried in Maribor's Pobrežje and Dobrava cemeteries, online, at terminals or in the Mesto spomina app. The company says basic details show unless relatives have restricted them, and that Pobrežje has been in use for over 140 years.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-zale-ljubljana-cemeteries-find-a-grave-search",
+   "name": "Žale (Ljubljana cemeteries): find-a-grave search",
+   "url": "https://www.zale.si/en/graves/",
+   "kind": "index",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "The Ljubljana cemetery company offers an online search for the location of a grave in its cemeteries, and an app. The search itself was not opened. Modern register.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-nadskofijski-arhiv-ljubljana",
+   "name": "Nadškofijski arhiv Ljubljana (Archdiocesan Archive Ljubljana)",
+   "url": "https://nadskofija-ljubljana.si/nadskofija/nadskofijski-arhiv-ljubljana/",
+   "kind": "diocesan",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "Holds registers of Ljubljana Archdiocese and Novo Mesto Diocese parishes, which are online on Matricula except books and indexes younger than 100 years. Original and digitised status animarum (family books) are seen on reading-room computers, and register transcripts from 1835 on are closed except on prior request. Reading room by appointment; extract EUR 10, family-book extract EUR 20, one hour of search EUR 35, scan EUR 4 a page.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+  },
+  {
+   "id": "si-nadskofijski-arhiv-maribor",
+   "name": "Nadškofijski arhiv Maribor (Archdiocesan Archive Maribor)",
+   "url": "https://nadskofija-maribor.si/web/nadskofijski-arhiv/",
+   "kind": "diocesan",
+   "access": "unsurveyed",
+   "countries": [
+    "SI"
+   ],
+   "what": "Archive of the Maribor Archdiocese, with a 2026 guide to registers and status animarum and scanned status animarum in its reading room (including 191 gathered from 40 parishes in 2022). The reading room is free but needs a confirmed booking, Monday to Wednesday 8-15 and Thursday to Friday 8-14.",
+   "deepLink": null,
+   "checked": "2026-11-30",
+   "at": null,
+   "wikidata": null,
+   "triage": "read",
+   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors, with one supporting page. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
   }
  ]
 }

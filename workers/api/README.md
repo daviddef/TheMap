@@ -13,6 +13,11 @@ publishes (cached for an hour) and the reading-the-record cards bundled at deplo
 | `GET /v1/date?text=die 30 7bris 1671` | `atlas_date` | the date, the working, and warnings |
 | `GET /v1/place?q=Pisino&country=HR` | `atlas_place` | a place by any name it has been written under, with coordinates and its IANA time zone (today's). Exact names and listed other-names first, then prefixes; a name shared by several places returns all of them with `ambiguous: true`; never a closest guess |
 | `GET /v1/providers?country=HR` | `atlas_providers` | archives and sites holding records, with access class and last-checked date |
+| `GET /v1/find-place?q=Sandar&country=NO` | `atlas_find_place` | the Atlas's own place pages by name or other name, with the id; a namesake returns every candidate with `ambiguous: true` |
+| `GET /v1/place-record/<id>` | `atlas_place_record` | what the Atlas holds for one place: books, FamilySearch collections reaching it by name, county or region (rank 0-2), sources held for the place itself (and, marked `district: true`, for its district), other names, official unit |
+| `GET /v1/gap-check?places=["Cape Town","Bathurst"]` | `atlas_gap_check` | up to 25 place names, each `held`, `district-only`, `gap`, `ambiguous` or `unmatched`; place names only, never people |
+| `GET /v1/place-name-at?place=Harare&year=1954` | `atlas_place_name_at` | what the place was called that year from the dated catalogue; undated names only as leads |
+| `GET /v1/surname/Lerena` | `atlas_surname` | the catalogue's spellings with status, and look-alikes held to be different; not catalogued is not "no variants" |
 | `GET /v1/context` | `atlas_context` | when the data was built and how to read eras |
 | `GET /v1/health`, `GET /v1/tools` | | a liveness check, and the tool list with schemas |
 

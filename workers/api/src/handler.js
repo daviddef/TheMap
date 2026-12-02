@@ -21,6 +21,11 @@ const REST = {
   date: u => ["atlas_date", { text: u.searchParams.get("text") || "" }],
   place: u => ["atlas_place", { q: u.searchParams.get("q") || "", country: u.searchParams.get("country") || undefined, limit: u.searchParams.get("limit") || undefined }],
   providers: u => ["atlas_providers", { country: u.searchParams.get("country") || undefined, access: u.searchParams.get("access") || undefined, q: u.searchParams.get("q") || undefined, limit: u.searchParams.get("limit") || undefined }],
+  "find-place": u => ["atlas_find_place", { q: u.searchParams.get("q") || "", country: u.searchParams.get("country") || undefined, limit: u.searchParams.get("limit") || undefined }],
+  "place-record": (u, p) => ["atlas_place_record", { id: decodeURIComponent(p[2] || "") }],
+  "gap-check": u => { let places = []; try { places = JSON.parse(u.searchParams.get("places") || "[]"); } catch { places = String(u.searchParams.get("places") || "").split("|"); } return ["atlas_gap_check", { places }]; },
+  "place-name-at": u => ["atlas_place_name_at", { place: u.searchParams.get("place") || "", year: u.searchParams.get("year") || "" }],
+  surname: (u, p) => ["atlas_surname", { name: decodeURIComponent(p[2] || "") }],
   context: () => ["atlas_context", {}],
 };
 

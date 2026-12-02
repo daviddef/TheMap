@@ -10,6 +10,10 @@ A row here says: this page, at this source, holds these kinds of record, for thi
   places  a list of atlas place ids      (exact: the page for that place)
   near    {lat, lon, km}                 (every place whose point lies within km of it)
   bbox    [south, west, north, east]     (every place whose point lies inside; for a province or county with no id of its own)
+`promote` (optional) is a list of {name, cc[, near: {lat, lon}]}: towns the source names that the atlas has no place page for yet. The build draws
+each from the gazetteer (it must find exactly one exact-name match in that country, or one within 5 km of `near`; otherwise the build and the data
+gate refuse) under the same id scheme as every other gazetteer place, g-<name>-<cc>, so `places` can then name it. A source that names a town is a
+reason to draw the town, as a register that names one is.
 `provider` (optional) is the id of the source's row in providers.json, so access class, address and survey come from there once.
 `evidence` is the page that shows the source holds this, with the day it was read. No person is named; only places, kinds and years.
 
@@ -47,6 +51,42 @@ def covers(row, place):
         return True
     b = row.get("bbox")
     return bool(b and b[0] <= lat <= b[2] and b[1] <= lon <= b[3])
+
+
+def _fold(x):
+    import unicodedata
+    x = unicodedata.normalize("NFKD", x or "")
+    return re.sub(r"[^a-z0-9]+", " ", "".join(c for c in x if not unicodedata.combining(c)).lower()).strip()
+
+
+def place_id(name, cc):
+    """g-<ascii name>-<cc>: the id every gazetteer-drawn place has (g-barkly-west-za)."""
+    slug = re.sub(r"[^a-z0-9]+", "-", _fold(name).replace(" ", "-")).strip("-")
+    return f"g-{slug}-{cc.lower()}"
+
+
+def promotions(rows, gaz):
+    """The places the rows ask to have drawn: [{id, name, country, lat, lon, from: 'gazetteer'}]. Raises ValueError, naming the row, when a town
+    is not found in the gazetteer or is found more than once (two Adelaides in one country are two places; say which with `near`)."""
+    out, seen = [], set()
+    for r in rows:
+        for pr in r.get("promote") or []:
+            name, cc = pr.get("name"), (pr.get("cc") or "").upper()
+            if not name or len(cc) != 2:
+                raise ValueError(f"{r.get('id')}: promote needs name and a two-letter cc")
+            want = _fold(name)
+            hits = [g for g in gaz if g.get("k") == cc and (_fold(g["n"]) == want or want in [_fold(a) for a in (g.get("a") or [])[:12]])]
+            n = pr.get("near")
+            if n:
+                hits = [g for g in hits if km(n["lat"], n["lon"], g["y"], g["x"]) <= 5]
+            if len(hits) != 1:
+                raise ValueError(f"{r.get('id')}: {name} ({cc}) matches {len(hits)} gazetteer rows; need exactly one (add near: {{lat, lon}} to say which)")
+            g = hits[0]
+            pid = place_id(g["n"], cc)
+            if pid not in seen:
+                seen.add(pid)
+                out.append({"id": pid, "name": g["n"], "country": cc, "lat": round(g["y"], 4), "lon": round(g["x"], 4), "from": "gazetteer"})
+    return out
 
 
 def public(row, providers=None):
@@ -106,6 +146,9 @@ def problems(rows, provider_ids=None, place_ids=None):
         b = r.get("bbox")
         if b and not (len(b) == 4 and b[0] < b[2] and b[1] < b[3] and -90 <= b[0] and b[2] <= 90 and -180 <= b[1] and b[3] <= 180):
             bad.append(f"{w}: bbox is [south, west, north, east]")
+        for pr in r.get("promote") or []:
+            if not (isinstance(pr, dict) and pr.get("name") and re.fullmatch(r"[A-Za-z]{2}", pr.get("cc") or "")):
+                bad.append(f"{w}: promote entries are {{name, cc}}")
         if not r.get("kinds") or any(k not in KINDS for k in r["kinds"]):
             bad.append(f"{w}: kinds must be from {sorted(KINDS)}")
         for k in ("from", "to"):

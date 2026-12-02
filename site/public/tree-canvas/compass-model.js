@@ -114,7 +114,8 @@ export function staysOf(p, places, now) {
 
 /* ---- the index ---- */
 /* sources: [{key, name, tree, atlas}], the file first, then each archive the Compare view holds. Returns {persons, places, stats}. persons[i]: {i, s (source index), id, name, sur,
-   sk, line, by, dy, bye, dye, dya, dk, stays, key} (dy: where their time on the map ends; dye: that is not a recorded year of death; dk: the place of death the file states, or null). stats[s]: the honest count of what the file holds. */
+   sk, line, by, dy, bye, dye, dya, dk, stays, key} (dy: where their time on the map ends; dye: that is not a recorded year of death; dk: the place of death the file states, or null;
+   bk: the file's own place of birth or christening (never one taken from a relative), or null; bpc: that place is a christening place). stats[s]: the honest count of what the file holds. */
 export function buildIndex(sources, o) {
   const now = (o && o.now) || new Date().getFullYear(), persons = [], places = new Map(), stats = [];
   sources.forEach((src, s) => {
@@ -132,7 +133,8 @@ export function buildIndex(sources, o) {
       for (const k of ks) { const pl = table.get(k); const key = placeKey(pl); if (!places.has(key)) places.set(key, { key, name: pl.name, lat: pl.lat, lon: pl.lon, cn: pl.cn, id: pl.id, fl: pl.fl, ev: pl.ev }); }
       const dp = diedAt(p);
       persons.push({ i: persons.length, s, id: String(p.id), name: personName(p), sur: text(p.sur, 80), sk: p.sk || surKey(p.sur), line: Number.isInteger(p.line) ? p.line : 0, by: p.by, dy: endOf(p, now),
-        bye: !!p.bye, dye: noDeathYear(p), dya: !!p.dya, dk: dp && table.has(dp) ? placeKey(table.get(dp)) : null, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me, rec: x.rec })), slug: text(p.slug, 80) || null });
+        bye: !!p.bye, dye: noDeathYear(p), dya: !!p.dya, dk: dp && table.has(dp) ? placeKey(table.get(dp)) : null,
+        bk: (!p.bpe || p.bpc) && p.bp && table.has(p.bp) ? placeKey(table.get(p.bp)) : null, bpc: !!p.bpc, stays: stays.map(x => ({ a: x.a, b: x.b, k: placeKey(table.get(x.k)), est: x.est, me: x.me, rec: x.rec })), slug: text(p.slug, 80) || null });
     }
     stats.push(st);
   });
@@ -261,6 +263,12 @@ export const colourHex = c => (c && c[0] === 'l' ? LINE_COLOURS[+c.slice(1) % LI
 export const lifeYears = p => (p.bye ? 'c. ' : '') + p.by + '–' + (p.dye ? '?' : (p.dya ? 'c. ' : '') + p.dy);
 /* did they die at this place (the file's own place of death, never just the last place drawn)? */
 export const diedHere = (p, key) => !p.dye && p.dk === key;
+/* What a stop of a route is to the person. "born" only at the file's own birthplace: a christening place says christened, and a place taken from a relative says neither. */
+export function stayNote(p, s, i, last) {
+  if (i === 0 && p.bk != null && p.bk === s.k) return p.bpc ? 'christened' : 'born';
+  return last && diedHere(p, s.k) ? 'died' : '';
+}
+export const bornHere = (p, k) => p.bk === k && !p.bpc;   // for a count of births at a place
 /* The years of one stay on a person's route, as text. A range is printed only where the file ends it: the last stay, at the file's own place of death, with a recorded year of
    death. Every other end is where the map moves them on (the year before the next arrival, or the length of a life), which the file does not record, so it is not printed. */
 export function stayWhen(p, s, last) {

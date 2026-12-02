@@ -9,7 +9,7 @@ import full from "../data/places-full.json";
 import { volumes } from "../lib/inventory.js";
 import "../styles/kit.css";
 /* ONE PAGE, ONE JOB: GIVE A GIFT. David, 2 Dec 2026: «very simple, with a focus on the gift giving». The figures in the row of cards are counted
-   from the data, as on /start/; the two typed facts are the start month and the monthly running cost, both David's own («about $300 a month,
+   from the data, as on /start/; the two typed facts are the start month and the monthly running cost, both David's own («about US$200 a month,
    with domains, hosting, AI services, databases and servers»). The short paragraphs are his words, tidied. The donation link lives in
    src/data/site.json (support.url): it is a hosted Stripe Payment Link, so the payment happens on Stripe's page and this page
    never sees a card. check-data.py refuses the sandbox link (/test_), so the page cannot ship with it. */
@@ -29,7 +29,7 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
     <p class="sp-small">Record Atlas is free: no paywall, no account, no subscription, and that will not change. It is kept going by one person. If it has saved you an evening, a gift of any size helps.</p>
     <p class="sp-cta"><a class="sp-btn" href={url} rel="noopener"><span class="sp-dollar" aria-hidden="true">$</span>Give a gift</a>
       <span>You choose the amount. Paid on Stripe's own page; this site never sees your card.</span></p>
-    <p class="sp-cost"><b>What it costs to run:</b> about $300 a month, for the domains, hosting, AI services, databases and servers that keep it going.</p>
+    <p class="sp-cost"><b>What it costs to run:</b> about US$200 a month, for the domains, hosting, AI services, databases and servers that keep it going.</p>
     <p class="sp-cost sp-does"><b>What a gift does:</b> it helps me sustain my work and keep it free. It does not buy a feature, early access or a place in the queue.</p>
   </section>
 

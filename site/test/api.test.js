@@ -36,6 +36,28 @@ const FILES = {
   "g/nor.json": [["Northwestern Hawaiian Islands", 26.39, -169.32, "US", [], "northwestern hawaiian islands", "isl", 0, -1], ["Norwich", 52.63, 1.3, "GB", [], "norwich", "", 6]],
   "g/abi.json": [["Abidjan", 5.34, -4.03, "CI", [], "abidjan", "", 7, 0]],
   "g/chi.json": [["Chicago", 41.85, -87.65, "US", [], "chicago", "", 7, 1]],
+  // The Atlas's own places: /place-ids.json rows are [id, name, country, adm1, adm2, other names]; /p/<id>.json is one place's record.
+  "place-ids.json": { places: [
+    ["cape-town", "Cape Town", "ZA", "Western Cape", "City of Cape Town", ["Kaapstad"]],
+    ["g-uniondale-za", "Uniondale", "ZA", "Western Cape", "", []],
+    ["g-uniondale-us", "Uniondale", "US", "New York", "Nassau", []],
+    ["g-bathurst-za", "Bathurst", "ZA", "Eastern Cape", "", []],
+    ["w-sandar-no-0724", "Sandar", "NO", "Vestfold", "", []],
+  ] },
+  "p/cape-town.json": { id: "cape-town", name: "Cape Town", country: "ZA", lat: -33.9, lon: 18.4, admin: { adm1: "Western Cape", adm2: "City of Cape Town" }, aka: ["Kaapstad"],
+    volumesTotal: 1547, volumesAt: "pv/cape-town.json", volumes: [{ t: "Baptisms 1695-1712", from: 1695, to: 1712, url: "https://fs.example/1" }],
+    nfs: 2, fs: [{ t: "Western Cape Church Registers", from: 1660, to: 1994, rank: 1, where: "Western Cape", url: "https://fs.example/c1" }, { t: "South Africa Births", from: 1800, to: 1900, rank: 4, where: null, url: "https://fs.example/c2" }],
+    local: [{ name: "eGGSA: Cape Town burials", url: "https://eggsa.example/b", kinds: ["burials"], from: 1800, to: 1900, access: "index", provider: "eggsa", seen: "2026-12-03", evidence: "https://eggsa.example/b", what: "Burial transcriptions." }] },
+  "p/g-uniondale-za.json": { id: "g-uniondale-za", name: "Uniondale", country: "ZA", lat: -33.6, lon: 23.1, volumes: [], nfs: 1, fs: [{ t: "Country-wide", from: 1660, to: 1994, rank: 4, url: "https://fs.example/c1" }],
+    local: [{ name: "eGGSA: Uniondale baptisms", url: "https://eggsa.example/u", kinds: ["baptisms"], from: 1866, to: 1920, access: "index", seen: "2026-12-03" }] },
+  "p/g-uniondale-us.json": { id: "g-uniondale-us", name: "Uniondale", country: "US", volumes: [], fs: [], local: [] },
+  "p/g-bathurst-za.json": { id: "g-bathurst-za", name: "Bathurst", country: "ZA", volumes: [], fs: [], local: [{ name: "Albany district sources", url: "https://x.example/a", kinds: ["wills"], area: true, access: "index" }] },
+  "p/w-sandar-no-0724.json": { id: "w-sandar-no-0724", name: "Sandar", country: "NO", volumes: [], fs: [], local: [], official: { kind: "municipality", number: "0724", wikidata: "Q1" } },
+  "place-names.json": { places: [{ id: "harare", name: "Harare", country: "ZW", names: [
+    { name: "Salisbury", lang: "en", kind: "colonial", from: 1890, to: 1982, status: "attested", sources: ["https://en.wikipedia.org/wiki/Harare"] },
+    { name: "Fort Salisbury", lang: "en", kind: "colonial", from: null, to: null, status: "lead" },
+    { name: "Harare", lang: "sn", kind: "current", from: 1982, to: null, status: "attested", sources: [] } ] }] },
+  "surname-families.json": { built: "2026-12-02", rows: [{ id: "lerena", name: "Lerena", forms: [["Lerena", "same"], ["Llerena", "attested"]], notSame: ["Lorena"] }] },
   "context.json": { generated: "2026-11-06", contract: { version: 1 }, rule: "from <= year < to", counts: { regions: 60 } },
 };
 const load = async name => { if (!FILES[name]) throw new Error("no such file"); return FILES[name]; };
@@ -76,8 +98,8 @@ test("providers filter by country and keep the access legend", async () => {
 });
 
 test("health, tool list, a missing route and a wrong method", async () => {
-  const h = await (await get("/v1/health")).json(); assert.equal(h.ok, true); assert.equal(h.tools.length, 6);
-  assert.equal((await (await get("/v1/tools")).json()).tools.length, 6);
+  const h = await (await get("/v1/health")).json(); assert.equal(h.ok, true); assert.equal(h.tools.length, 11);
+  assert.equal((await (await get("/v1/tools")).json()).tools.length, 11);
   const nf = await get("/v1/nope"); assert.equal(nf.status, 404);
   const post = await handle(new Request("https://api.test/v1/health", { method: "POST" }), {}); assert.equal(post.status, 405);
   assert.equal((await handle(new Request("https://api.test/v1/health", { method: "OPTIONS" }), {})).status, 204);
@@ -96,7 +118,7 @@ test("MCP: initialize, list the tools, call one, and say what it does not know",
   const init = await (await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } })).json();
   assert.equal(init.result.serverInfo.name, "record-atlas"); assert.ok(init.result.capabilities.tools);
   const list = await (await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
-  assert.deepEqual(list.result.tools.map(t => t.name).sort(), ["atlas_context", "atlas_date", "atlas_given_name", "atlas_place", "atlas_providers", "atlas_term"]);
+  assert.deepEqual(list.result.tools.map(t => t.name).sort(), ["atlas_context", "atlas_date", "atlas_find_place", "atlas_gap_check", "atlas_given_name", "atlas_place", "atlas_place_name_at", "atlas_place_record", "atlas_providers", "atlas_surname", "atlas_term"]);
   assert.ok(list.result.tools.every(t => t.inputSchema && t.description));
   const call = await (await rpc({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "atlas_term", arguments: { word: "uxoris" } } })).json();
   assert.equal(call.result.isError, false); assert.match(call.result.content[0].text, /uxor/);
@@ -110,7 +132,7 @@ test("MCP: initialize, list the tools, call one, and say what it does not know",
 
 test("there is no write tool, and a failing data file never leaks its cause", async () => {
   const tools = makeTools({ load, R, terms });
-  assert.ok(Object.keys(tools).every(n => /^atlas_(given_name|term|date|place|providers|context)$/.test(n)));
+  assert.ok(Object.keys(tools).every(n => /^atlas_(given_name|term|date|place|providers|context|find_place|place_record|gap_check|place_name_at|surname)$/.test(n)));
   const broken = makeHandler(makeTools({ load: async () => { throw new Error("secret path /x/y"); }, R, terms }));
   const r = await broken(new Request("https://api.test/v1/context"), {});
   assert.equal(r.status, 500); assert.doesNotMatch(await r.text(), /secret/);
@@ -165,4 +187,45 @@ test("the Worker's shard key is the build's, on the shards the build wrote", () 
     const k = shardKey(q, sh);
     assert.ok(k && fs.existsSync(path.join(gdir, k + ".json")), `no shard file for «${q}» (key «${k}»)`);
   }
+});
+
+test("a place is found by name or other name, a namesake is listed and never guessed, and a miss is not a finding", async () => {
+  const j = await (await get("/v1/find-place?q=kaapstad")).json();
+  assert.equal(j.places[0].id, "cape-town"); assert.equal(j.ambiguous, false); assert.equal(j.places[0].matchedOn, "other name");
+  const amb = await (await get("/v1/find-place?q=Uniondale")).json();
+  assert.equal(amb.ambiguous, true); assert.equal(amb.places.length, 2);
+  const za = await (await get("/v1/find-place?q=Uniondale&country=za")).json();
+  assert.equal(za.ambiguous, false); assert.equal(za.places[0].id, "g-uniondale-za");
+  const none = await (await get("/v1/find-place?q=Zzyzx")).json(); assert.equal(none.found, false); assert.match(none.note2, /Not a finding/);
+});
+
+test("a place record keeps district sources apart from the place's own, and lists only collections that reach it by name", async () => {
+  const j = await (await get("/v1/place-record/cape-town")).json();
+  assert.equal(j.books.total, 1547); assert.equal(j.books.allAt, "/pv/cape-town.json");
+  assert.deepEqual(j.collections.reachingByName.map(c => c.rank), [1]);
+  assert.equal(j.heldForThisPlace[0].district, false); assert.equal(j.heldForThisPlace[0].readOn, "2026-12-03");
+  const b = await (await get("/v1/place-record/g-bathurst-za")).json(); assert.equal(b.heldForThisPlace[0].district, true);
+  const o = await (await get("/v1/place-record/w-sandar-no-0724")).json(); assert.equal(o.officialUnit.number, "0724");
+  assert.ok((await get("/v1/place-record/..%2Fsecret")).status === 200 && (await (await get("/v1/place-record/..%2Fsecret")).json()).error);
+  assert.match((await (await get("/v1/place-record/nowhere")).json()).error, /no such place id/);
+});
+
+test("a gap check says held, district-only, gap, ambiguous or unmatched, and never calls a district source the place's own", async () => {
+  const j = await (await get("/v1/gap-check?places=" + encodeURIComponent(JSON.stringify(["Cape Town", "Bathurst", "Sandar", "Uniondale", "Zzyzx"])))).json();
+  const st = Object.fromEntries(j.places.map(r => [r.query, r.status]));
+  assert.deepEqual(st, { "Cape Town": "held", Bathurst: "district-only", Sandar: "gap", Uniondale: "ambiguous", Zzyzx: "unmatched" });
+  assert.equal(j.summary.asked, 5); assert.equal(j.summary.unmatched, 1);
+  const r = await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "atlas_gap_check", arguments: { places: [{ q: "Uniondale", country: "ZA" }] } } });
+  assert.match(JSON.stringify(await r.json()), /held/);
+});
+
+test("a name at a year returns the dated names, and undated ones only as leads; a surname returns forms and look-alikes", async () => {
+  const j = await (await get("/v1/place-name-at?place=Harare&year=1954")).json();
+  assert.deepEqual(j.places[0].calledInThatYear.map(n => n.name), ["Salisbury"]);
+  assert.deepEqual(j.places[0].undatedLeads.map(n => n.name), ["Fort Salisbury"]);
+  assert.deepEqual((await (await get("/v1/place-name-at?place=Salisbury&year=2000")).json()).places[0].calledInThatYear.map(n => n.name), ["Harare"]);
+  assert.match((await (await get("/v1/place-name-at?place=Harare&year=x")).json()).error, /year/);
+  const s = await (await get("/v1/surname/Llerena")).json();
+  assert.equal(s.families[0].id, "lerena"); assert.deepEqual(s.families[0].notTheSameName, ["Lorena"]);
+  const n = await (await get("/v1/surname/Zzyzx")).json(); assert.equal(n.found, false); assert.match(n.note2, /not a finding/);
 });

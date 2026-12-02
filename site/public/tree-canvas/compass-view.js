@@ -454,7 +454,7 @@ export function createCompass(deps) {
     B.append(h('h2', 'cp-h', 'The same, as a table: ' + st.year));
     B.append(h('p', 'cp-muted', plural(pa.total, 'person', 'people') + ' at ' + plural(pa.by.size, 'place', 'places') + (pa.est ? '; ' + pa.est + ' estimated' : '') + '. People who may be living are never placed.'));
     const tb = h('table', 'cp-tbl'); tb.append(h('caption', 'cp-vh', 'Places with people in ' + st.year));
-    const hd = h('tr'); for (const x of ['Place', 'People', 'Born', 'Died', 'Estimated']) hd.append(h('th', '', x, { scope: 'col' })); tb.append(h('thead')).firstChild.append(hd);
+    const hd = h('tr'); for (const x of ['Place', 'People', 'Born', 'Died', 'Estimated']) hd.append(h('th', '', x, { scope: 'col' })); const thead = h('thead'); thead.append(hd); tb.append(thead);
     const body = h('tbody');
     for (const e of [...pa.by.values()].sort((a, b) => b.n - a.n).slice(0, st.more.rows || 40)) {
       const pl = st.idx.places.get(e.key), tr = h('tr'), td = h('td'); td.append(btn('cp-plink', pl.name, () => selectPlace(e.key))); tr.append(td);

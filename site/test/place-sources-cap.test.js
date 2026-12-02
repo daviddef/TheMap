@@ -39,3 +39,21 @@ test("unchecked sources sort after checked ones within a kind", () => {
     }
   }
 });
+
+test("a place page lists up to 25 sources, ten with their description and the rest by name, and the nearest local archives are always among the ten", () => {
+  for (const cc of BIG) {
+    const { shown, detailed, hidden } = sourcesNear(cc, 50.0, 8.0, 25, 10);
+    const total = sourcesFor(cc).filter((p) => !p.worldwide).length;
+    assert.ok(shown.length <= 25, `${cc}: ${shown.length} shown`);
+    assert.ok(detailed <= 10 && detailed > 0, `${cc}: ${detailed} in full`);
+    assert.equal(shown.length + hidden, total, `${cc}: nothing lost`);
+    const locals = shown.slice(0, detailed).filter((p) => p.km != null);
+    assert.ok(locals.length >= 1, `${cc}: no nearby local archive among the ten in full`);
+  }
+});
+
+test("the place page prints the short lines only after the ten in full", () => {
+  const page = fs.readFileSync(path.join(here, "../src/pages/place/[id].astro"), "utf8");
+  assert.match(page, /sourcesNear\(place\.country, place\.lat, place\.lon, 25, 10\)/);
+  assert.match(page, /i >= nationalDetailed \?/);
+});

@@ -137,7 +137,9 @@
   var more = el("p", "fd2-more",
     '<a href="' + url("/my-research/") + '">My research</a><a href="' + url("/whats-new/") + '">What\'s new</a><a href="' + url("/providers/") + '">Where to write</a><a href="' + url("/help/") + '">Help</a>');
   var mine = el("p", "fd2-mine"); mine.hidden = true;
-  card.append(head, tiles, guide, stats, more, mine);
+  /* THE GIFT LINK, LAST. David, 2 Dec 2026: the donation link at the bottom of the overlay, with a green dollar icon. */
+  var give = el("p", "fd2-give", '<a href="' + url("/support/") + '"><span class="fd2-dollar" aria-hidden="true">$</span>Help me keep this work alive</a>');
+  card.append(head, tiles, guide, stats, more, mine, give);
   empty.textContent = ""; empty.appendChild(card);
 
   function showGuide(id) {

@@ -29,7 +29,7 @@ const here = Astro.url.pathname;
     <nav class="topnav" aria-label="Main">
       {nav.map(([label, links, opt]) => (
         typeof links === "string"
-          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
+          ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} title={opt?.title} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
           : <details class="menu"><summary>{label}</summary><div class:list={["panel", links.length > 14 ? "long" : ""]}>{links.map(([h, l, o]) => h === null ? <span class="ph">{l}</span> : <a href={u(h)} class={here === u(h) ? "on" : ""} target={o?.newTab ? "_blank" : undefined} rel={o?.newTab ? "noopener" : undefined}>{l}</a>)}</div></details>
       ))}
       <a class="findbtn" href={u("/add/")}>Add source</a>

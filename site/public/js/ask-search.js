@@ -1,0 +1,239 @@
+/* A QUESTION TYPED IN THE MAP'S ONE SEARCH BOX IS NOT A PLACE NAME. David typed «what sources can i use to find details for senj in the 1950s?» and the box
+   answered «No places of that name here yet», because the place search took the whole sentence for a name. Now the box notices a question, takes it out of the
+   place search, and offers an Ask button (in the box and in the card under it). Ask answers from the Atlas's own published files, with no AI: it finds the place
+   in the question (place-ids.json), reads that place's file (p/<id>.json), compares its books and sources with the years in the question, and says what the
+   Atlas holds and what it does not. It never says a place has no records, only that the Atlas holds none yet. Nothing typed leaves the browser: the two files
+   are fetched, the question is read here.
+   The pure helpers (looksLikeQuestion, parseYears, placeCandidates, answerFor) are exported for the tests (site/test/ask-search.test.js). Classic script. */
+(function (root) {
+  "use strict";
+
+  var STOP = {};
+  ("what which where when who whom whose why how is are was were do does did can could should will would i me my we you your the a an of in on at to for from by with " +
+   "and or any all some there here this that these those it its be been tell show find get see use using sources source records record details detail information " +
+   "info about around during between after before into than then if so as not no yes please might may also still just only really very much many more most other " +
+   "have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
+
+  /* a question: four words or more, not a story, and either it ends in a question mark or it opens with a question word or a request */
+  function looksLikeQuestion(v, looksLikeStory) {
+    v = String(v || "").trim();
+    if (!v || (looksLikeStory && looksLikeStory(v))) return false;
+    if (v.split(/\s+/).length < 4) return false;
+    if (/\?\s*$/.test(v)) return true;
+    return /^(what|which|where|when|who|whom|whose|why|how|is|are|was|were|do|does|did|can|could|should|will|would|tell me|show me|find me|help me)\b/i.test(v);
+  }
+
+  /* the years a question asks about: «1950s» is 1950 to 1959; «1850 to 1900» is that range; one year is that year */
+  function parseYears(v) {
+    v = String(v || "");
+    var dec = /\b(1[0-9]|20)(\d)0s\b/.exec(v);
+    if (dec) { var d = Number(dec[1] + dec[2] + "0"); return [d, d + 9]; }
+    var ys = (v.match(/\b(1\d{3}|20[0-2]\d)\b/g) || []).map(Number);
+    if (!ys.length) return null;
+    return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+  }
+
+  function fold(s) {
+    return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đ]/g, "d").replace(/[ł]/g, "l").replace(/[ø]/g, "o")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  /* the words of the question that could be a place: stop words, years and one-letter words are not. Runs of them are tried longest first, up to four words. */
+  function placeCandidates(v) {
+    var toks = fold(String(v || "").replace(/\b\d{3,4}s?\b/g, " ")).split(" ").filter(Boolean);
+    var out = [], seen = {};
+    for (var i = 0; i < toks.length; i++) {
+      if (STOP[toks[i]] || toks[i].length < 2) continue;
+      var run = [];
+      for (var j = i; j < toks.length && !STOP[toks[j]] && run.length < 4; j++) run.push(toks[j]);
+      for (var n = run.length; n >= 1; n--) {
+        var k = run.slice(0, n).join(" ");
+        if (!seen[k]) { seen[k] = 1; out.push(k); }
+      }
+    }
+    return out;
+  }
+
+  /* an index of place-ids.json rows [id, name, country, adm1, adm2, other names]: folded name -> rows */
+  function indexPlaces(file) {
+    var by = Object.create(null);
+    ((file && file.places) || []).forEach(function (r) {
+      /* «Senj (Senj)» is the place Senj in the district Senj: 981 names carry that bracket, and nobody types it. Index the name with and without it. */
+      var names = [r[1], String(r[1] || "").replace(/\s*\([^)]*\)\s*$/, "")].concat(r[5] || []);
+      names.forEach(function (nm) {
+        var k = fold(nm); if (!k) return;
+        (by[k] = by[k] || []);
+        if (by[k].indexOf(r) < 0) by[k].push(r);
+      });
+    });
+    return by;
+  }
+
+  /* the place the question is about: the longest candidate the index knows. Several places of one name come back together, never one chosen for you. */
+  function findPlace(by, question) {
+    var cands = placeCandidates(question);
+    cands.sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < cands.length; i++) if (by[cands[i]]) return { name: cands[i], rows: by[cands[i]] };
+    return null;
+  }
+
+  /* «Senj (Senj)» reads «Senj» when the bracket only repeats the name */
+  function shortName(n) { var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(String(n || "")); return m && fold(m[1]) === fold(m[2]) ? m[1] : String(n || ""); }
+  function span(a) { return a && a.from ? (a.to && a.to !== a.from ? a.from + "–" + a.to : String(a.from)) : ""; }
+  function overlaps(a, yrs) { if (!yrs) return true; var f = a.from == null ? -1e9 : a.from, t = a.to == null ? (a.from == null ? 1e9 : a.from) : a.to; return f <= yrs[1] && t >= yrs[0]; }
+  function plural(n, w) { return n.toLocaleString("en-GB") + " " + w + (n === 1 ? "" : "s"); }
+  function yearsText(yrs) { return !yrs ? "" : yrs[0] === yrs[1] ? String(yrs[0]) : (yrs[1] - yrs[0] === 9 && yrs[0] % 10 === 0 ? "the " + yrs[0] + "s" : yrs[0] + " to " + yrs[1]); }
+
+  /* WHAT THE ATLAS HOLDS FOR ONE PLACE, AS A FEW PLAIN FACTS. det is the place's file (p/<id>.json). Returns {lead, gap, items[], total, more}. */
+  function answerFor(det, yrs) {
+    var name = shortName(det.name) || "this place";
+    var books = det.volumes || [];
+    var total = det.volumesTotal != null ? det.volumesTotal : books.length;
+    var capped = !!det.volumesAt || total > books.length;
+    var inYears = books.filter(function (b) { return overlaps(b, yrs); });
+    var fsNear = (det.fs || []).filter(function (c) { return c.rank != null && c.rank <= 2 && overlaps(c, yrs); });
+    var local = (det.local || []).filter(function (r) { return overlaps(r, yrs); });
+    var latest = books.reduce(function (m, b) { return Math.max(m, b.to || b.from || 0); }, 0);
+    var earliest = books.reduce(function (m, b) { return b.from ? Math.min(m, b.from) : m; }, 1e9);
+    var lead, gap = false;
+    if (yrs) {
+      var ytxt = yearsText(yrs);
+      if (inYears.length) lead = "The Atlas holds " + (capped ? "at least " : "") + plural(inYears.length, "book") + " for " + name + " that cover " + ytxt + ".";
+      else if (total === 0) { lead = "The Atlas holds no books for " + name + " yet."; gap = true; }
+      else if (capped) lead = "The Atlas holds " + plural(total, "book") + " for " + name + ". Its place file lists only the oldest, so open the full list to see whether any cover " + ytxt + ".";
+      else { lead = "The Atlas holds no books for " + name + " that cover " + ytxt + ". Its " + plural(total, "book") + " run from " + earliest + " to " + latest + "."; gap = true; }
+    } else if (total) lead = "The Atlas holds " + plural(total, "book") + " for " + name + (earliest < 1e9 ? ", from " + earliest + " to " + latest : "") + ".";
+    else { lead = "The Atlas holds no books for " + name + " yet."; gap = true; }
+    var items = [];
+    local.slice(0, 3).forEach(function (r) { items.push({ text: r.name + (span(r) ? " (" + span(r) + ")" : ""), url: r.url, tag: r.area ? "for its district" : (r.access || "") }); });
+    fsNear.slice(0, 3).forEach(function (c) { items.push({ text: c.t + (span(c) ? " (" + span(c) + ")" : ""), url: c.url, tag: "FamilySearch" }); });
+    return { lead: lead, gap: gap && !items.length, items: items, total: total, capped: capped, name: name, country: det.country || "" };
+  }
+
+  var api = { shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.raAsk = api;
+  if (typeof document === "undefined") return;
+
+  /* ---------------------------------------------------------------- the box */
+  var q = document.getElementById("ra-q"), find = q && q.parentNode;
+  if (!q || !find) return;
+  var BASE = (document.documentElement.getAttribute("data-base") || "/").replace(/\/?$/, "/");
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".ra-q-ask{position:absolute;right:64px;top:calc(var(--ra-ctl,38px) / 2);transform:translateY(-50%);height:26px;padding:0 11px;border:1px solid var(--accent,#1f5c6b);border-radius:999px;background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);font:600 12.5px/1 var(--sans,system-ui,sans-serif);cursor:pointer}" +
+    ".ra-q-ask:hover,.ra-q-ask:focus-visible{background:var(--accent,#1f5c6b);color:#fff;outline:none}" +
+    ".ra-find.ra-ask-on #ra-q{padding-right:118px!important}" +
+    "#ra-ask{margin:8px 0 0;max-width:34rem;background:var(--panel,#fff);border:1px solid var(--rule,#ddd);border-radius:14px;padding:14px 18px 12px;box-shadow:0 8px 24px -14px rgba(0,0,0,.35)}" +
+    "#ra-ask h3{font:600 17px/1.3 var(--serif,Georgia,serif);margin:0 0 8px;color:var(--ink,#111)}" +
+    "#ra-ask p{margin:0 0 8px;font:400 14px/1.55 var(--sans,system-ui,sans-serif);color:var(--ink,#111)}" +
+    "#ra-ask .ra-ask-mono{font:400 12.5px/1.55 var(--mono,ui-monospace,monospace);color:var(--ink-3,#666)}" +
+    "#ra-ask ul{list-style:none;margin:6px 0 4px;padding:0;font:400 13px/1.4 var(--sans,system-ui,sans-serif)}" +
+    "#ra-ask li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--rule,#ddd)}" +
+    "#ra-ask li a,#ra-ask .ra-ask-link{color:var(--accent,#1f5c6b)}" +
+    "#ra-ask li span{color:var(--ink-3,#666);font-size:12px;white-space:nowrap}" +
+    "#ra-ask .ra-ask-b{font:600 13px/1 var(--sans,system-ui,sans-serif);border:1px solid var(--accent,#1f5c6b);background:var(--accent,#1f5c6b);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}" +
+    "#ra-ask .ra-ask-b.g{background:none;color:var(--accent,#1f5c6b)}" +
+    "#ra-ask .ra-ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}";
+  document.head.appendChild(css);
+
+  var ask = document.createElement("button"); ask.type = "button"; ask.className = "ra-q-ask"; ask.textContent = "Ask"; ask.hidden = true;
+  ask.setAttribute("aria-label", "Ask the Atlas this question"); ask.title = "Ask the Atlas this question";
+  find.append(ask);
+  var card = document.createElement("div"); card.id = "ra-ask"; card.hidden = true; card.setAttribute("role", "region"); card.setAttribute("aria-label", "Your question");
+  var barRow = find.closest(".ra-bar-row") || find.parentNode;
+  barRow.parentNode.insertBefore(card, barRow.nextSibling);
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function link(text, href, cls) { var a = mk("a", cls || null, text); a.href = href; return a; }
+  function fetchJson(path) { return fetch(BASE + path).then(function (r) { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); }); }
+  var placeIndexP = null;
+  function placeIndex() { return placeIndexP || (placeIndexP = fetchJson("place-ids.json").then(indexPlaces).catch(function (e) { placeIndexP = null; throw e; })); }
+
+  var qMode = false, resetting = false, token = 0, shownFor = "";
+  function head(text) { return mk("h3", null, text); }
+  function render(nodes) { card.textContent = ""; nodes.forEach(function (n) { card.append(n); }); card.hidden = false; }
+  function askButton() { var b = mk("button", "ra-ask-b", "Ask the Atlas"); b.type = "button"; b.addEventListener("click", doAsk); return b; }
+
+  function showIntro() {
+    var t = q.value.trim(); shownFor = t;
+    render([head(t), mk("p", null, "That reads like a question, not a place name. Press Ask and the Atlas answers from its own files, or keep typing a place or a name to search the map."),
+            (function () { var r = mk("div", "ra-ask-row"); r.append(askButton()); return r; })()]);
+  }
+  function note(t) { return mk("p", "ra-ask-mono", t); }
+  function placeAnswer(row, question) {
+    var mine = ++token;
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return fetchJson("p/" + encodeURIComponent(row[0]) + ".json").then(function (det) {
+      if (mine !== token) return;
+      var a = answerFor(det, parseYears(question)), nodes = [head(question)], p = mk("p"); p.append(mk("b", null, a.lead)); nodes.push(p);
+      if (a.gap) nodes.push(note("That is a gap in this map, not a gap in the record."));
+      if (a.items.length) {
+        var ul = mk("ul");
+        a.items.forEach(function (it) { var li = mk("li"), l = link(it.text, it.url); l.target = "_blank"; l.rel = "noopener"; li.append(l, mk("span", null, it.tag || "")); ul.append(li); });
+        nodes.push(ul);
+      }
+      var row2 = mk("div", "ra-ask-row");
+      row2.append(link("Open the page for " + a.name, BASE + "place/" + row[0] + "/", "ra-ask-b"));
+      if (a.capped && det.volumesAt) row2.append(link("All " + a.total.toLocaleString("en-GB") + " books (data file)", BASE + det.volumesAt, "ra-ask-b g"));
+      if (a.country) row2.append(link("Sources for the country", BASE + "country/" + String(a.country).toLowerCase() + "/", "ra-ask-b g"));
+      nodes.push(row2);
+      render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  function doAsk() {
+    var question = q.value.trim(); if (!question) return;
+    var mine = ++token;
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    placeIndex().then(function (by) {
+      if (mine !== token) return;
+      var hit = findPlace(by, question);
+      if (!hit) {
+        render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
+                note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
+                (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
+        return;
+      }
+      if (hit.rows.length === 1) { placeAnswer(hit.rows[0], question); return; }
+      var ul = mk("ul"), nodes = [head(question), (function () { var p = mk("p"); p.append(mk("b", null, "More than one place is called " + shortName(hit.rows[0][1]) + ". Which do you mean?")); return p; })()];
+      hit.rows.slice(0, 8).forEach(function (r) {
+        var li = mk("li"), b = mk("button", "ra-ask-link", shortName(r[1]) + (r[4] || r[3] ? ", " + (r[4] || r[3]) : "") + ", " + r[2]); b.type = "button";
+        b.style.cssText = "background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left;text-decoration:underline";
+        b.addEventListener("click", function () { placeAnswer(r, question); }); li.append(b); ul.append(li);
+      });
+      nodes.push(ul); render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+
+  function leave() { qMode = false; token++; ask.hidden = true; card.hidden = true; card.textContent = ""; find.classList.remove("ra-ask-on"); shownFor = ""; }
+  ask.addEventListener("click", doAsk);
+
+  /* A question is taken out of the place search, the way a story is: the map's own answer card would say "No places of that name here yet". */
+  q.addEventListener("input", function (e) {
+    if (resetting) return;   /* our own empty value for the map's search, not typing */
+    var v = q.value;
+    if (looksLikeQuestion(v, window.raLooksLikeStory)) {
+      e.stopImmediatePropagation();
+      if (!qMode) {
+        qMode = true; ask.hidden = false; find.classList.add("ra-ask-on");
+        var a = q.selectionStart, b = q.selectionEnd; var held = v;
+        resetting = true;
+        try {
+          q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true }));
+          q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        } finally { resetting = false; q.value = held; }
+        try { q.setSelectionRange(a, b); } catch (err) { /* no selection on this type */ }
+        var sug = document.getElementById("ra-sug"); if (sug) { sug.hidden = true; sug.innerHTML = ""; }
+        var rc = document.getElementById("ra-recent"); if (rc) rc.hidden = true;
+      }
+      clearTimeout(q._t); clearTimeout(q._tf); clearTimeout(q._r);
+      if (v.trim() !== shownFor) showIntro();
+    } else if (qMode) leave();
+  }, true);
+  q.addEventListener("keydown", function (e) {
+    if (resetting) return;
+    if (qMode && e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopImmediatePropagation(); doAsk(); }
+    else if (qMode && e.key === "Escape") { leave(); }
+  }, true);
+})(typeof window !== "undefined" ? window : globalThis);

@@ -545,6 +545,28 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     </Fragment>
   )}
 
+  {/* SOURCES THAT COVER THIS PLACE ITSELF, above the country's list (data/source-coverage.json, written to `local` in the place's file). Brett Farley,
+      2 Dec 2026: the page named the country's national archives and nothing of the registers transcribed for this very town. Each row names the
+      page that shows what is held, so «held here» is never said without a page behind it. */}
+  {(det.local || []).length > 0 && (
+    <section id="held-here">
+      <h2>Held for {place.name} itself</h2>
+      <p class="cap">Records of this place, or of the district it stands in, at sources that cover less than a whole country.
+      {" "}Each line is what the source's own page says; <a class="ra-how" href={how("sources")}>how these are chosen</a>.</p>
+      <ul class="vols" style="margin-top:12px">
+        {det.local.map((r) => (
+          <li>
+            <a href={r.url} rel="noopener">{r.name}</a>
+            {r.access && <span class="who">{ACCESS[r.access] || r.access}</span>}
+            <span class="who">{(r.kinds || []).join(", ")}{r.from ? ` · ${r.from}${r.to ? "–" + r.to : ""}` : ""}</span>
+            {r.what && <><br /><span class="who">{r.what}</span></>}
+            <br /><span class="who">Read {r.seen} · <a href={r.evidence} rel="noopener">the page that shows it</a>{r.provider && <> · <a href={u(`/archive/${r.provider}/`)}>about this source</a></>}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   {national.length > 0 && !nationalShared && (
     <section>
       <h2>The sources for {countryName}</h2>

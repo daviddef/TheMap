@@ -1465,6 +1465,23 @@ def place_timezones_gate():
     print(f"place time zones: {len(rows):,} places, {n} zones, {len(doc['delta']):,} off their country's default")
 
 
+def source_coverage_gate():
+    """data/source-coverage.json: sources that cover one place or district. The rules live in scripts/source_coverage.py so the tool a
+    session writes with and this gate cannot disagree: every row names an https page that shows what is held and the day it was read,
+    says where (places, near or bbox), names real kinds of record, and points at a provider that exists."""
+    try:
+        import source_coverage as sc
+        rows = sc.load()
+        pids = {p["id"] for p in json.load(open("data/providers.json"))["providers"]}
+    except FileNotFoundError:
+        return
+    except Exception as e:
+        err(f"cannot check source-coverage.json: {e}")
+        return
+    for m in sc.problems(rows, provider_ids=pids):
+        err(m)
+
+
 def place_names_gate():
     """data/place-names.json: what a place was called, by date. The rules live in scripts/place_names.py, so the tool a
     session writes with and the gate that stops the build cannot disagree: every name has a dated or lead status, an https
@@ -1690,6 +1707,7 @@ def main():
     record_terms_gate()
     name_bearers_gate()
     place_names_gate()
+    source_coverage_gate()
     place_timezones_gate()
     flag_paths_gate()
     whats_new_gate()

@@ -87,3 +87,18 @@ print(json.dumps({"other": g.match(by, "makhanda, ZA")[0], "both": len(g.match(b
   assert.match(out.none, /not in the atlas/);
   assert.equal(out.accent, 1);
 });
+
+test("a row can ask for a town the atlas has no page for: drawn from the gazetteer under the usual id, refused when the name is ambiguous or unknown", () => {
+  const out = py(`
+gaz = [{"n":"Fort Beaufort","k":"ZA","y":-32.77,"x":26.63},{"n":"Springfield","k":"US","y":39.8,"x":-89.6},{"n":"Springfield","k":"US","y":42.1,"x":-72.5},{"n":"Zürich","k":"CH","y":47.37,"x":8.54}]
+ok = sc.promotions([{"id":"a","promote":[{"name":"Fort Beaufort","cc":"za"},{"name":"Zurich","cc":"CH"}]}], gaz)
+def refused(name, cc, **kw):
+    try: sc.promotions([{"id":"b","promote":[dict(name=name, cc=cc, **kw)]}], gaz); return None
+    except ValueError as e: return str(e)
+print(json.dumps({"ok": [p["id"] for p in ok], "ambiguous": refused("Springfield","US"), "unknown": refused("Nowhere","ZA"),
+  "near": [p["id"] for p in sc.promotions([{"id":"c","promote":[{"name":"Springfield","cc":"US","near":{"lat":42.1,"lon":-72.5}}]}], gaz)]}))`);
+  assert.deepEqual(out.ok, ["g-fort-beaufort-za", "g-zurich-ch"]);
+  assert.match(out.ambiguous, /matches 2 gazetteer rows/);
+  assert.match(out.unknown, /matches 0 gazetteer rows/);
+  assert.deepEqual(out.near, ["g-springfield-us"]);
+});

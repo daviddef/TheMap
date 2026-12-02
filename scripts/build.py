@@ -388,6 +388,12 @@ def main():
             _promoted += json.load(open(_cf, encoding="utf-8")).get("promote", [])
         except (FileNotFoundError, ValueError):
             pass
+    # A coverage row (data/source-coverage.json) may ask for a town it names to be drawn: the same promotion, from the same gazetteer.
+    _gz_cache = None
+    _cov_early = source_coverage.load()
+    if any(_r.get("promote") for _r in _cov_early):
+        _gz_cache = _gazetteer.places()
+        _promoted = _promoted + source_coverage.promotions(_cov_early, _gz_cache)
     _added = 0
     for _pl in _promoted:
         if _pl["id"] in _known or _pl.get("lat") is None:
@@ -1143,7 +1149,7 @@ def main():
     # file said `names: []`, so anything reading p/<id>.json alone saw no variant. They ride in `aka`, not in `names`, because `names` feeds the
     # search text and the fingerprint of «when this place last changed», and a field added to 44,000 places must not move either.
     try:
-        gaz_early = _gazetteer.places()
+        gaz_early = _gz_cache if _gz_cache is not None else _gazetteer.places()
     except FileNotFoundError:
         gaz_early = []
     aka_of = gazetteer_aka([p for p in places if p.get("via") == "gazetteer" and not p.get("names")], gaz_early)

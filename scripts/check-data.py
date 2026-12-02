@@ -1480,6 +1480,12 @@ def source_coverage_gate():
         return
     for m in sc.problems(rows, provider_ids=pids):
         err(m)
+    if any(r.get("promote") for r in rows):
+        try:
+            import gazetteer as gz
+            sc.promotions(rows, gz.places())
+        except ValueError as e:
+            err(f"source-coverage.json: {e}")
 
 
 def place_names_gate():

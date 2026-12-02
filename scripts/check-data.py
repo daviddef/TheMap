@@ -1465,6 +1465,22 @@ def place_timezones_gate():
     print(f"place time zones: {len(rows):,} places, {n} zones, {len(doc['delta']):,} off their country's default")
 
 
+def place_layers_gate():
+    """data/place-layers/*.json: places drawn from an official list. Rules in scripts/place_layers.py."""
+    try:
+        import place_layers as pl
+        docs = pl.layers()
+    except FileNotFoundError:
+        return
+    except Exception as e:
+        err(f"cannot read data/place-layers: {e}")
+        return
+    boxes = {"NO": [57.0, 4.0, 81.5, 35.0]}
+    for name, doc in docs:
+        for m in pl.problems(name, doc, boxes):
+            err(m)
+
+
 def source_coverage_gate():
     """data/source-coverage.json: sources that cover one place or district. The rules live in scripts/source_coverage.py so the tool a
     session writes with and this gate cannot disagree: every row names an https page that shows what is held and the day it was read,
@@ -1714,6 +1730,7 @@ def main():
     name_bearers_gate()
     place_names_gate()
     source_coverage_gate()
+    place_layers_gate()
     place_timezones_gate()
     flag_paths_gate()
     whats_new_gate()

@@ -136,12 +136,12 @@ const ACC = {
   onsite: "On paper, in the building",
 };
 const RANK = ["free", "account", "index", "mixed", "paid", "catalogue", "onsite"];
-/* CAPPED, LIKE EVERY OTHER LIST ON THIS PAGE. Sutrio rendered 126 of these
-   in a single 71 KB list inside a 148 KB page, and across 13,494 place
-   pages that section alone was most of 483 MB — against a 1,024 MB limit
-   for the whole site. The page orients; the provider holds the catalogue. */
+/* EVERY ROW, NOT THE FIRST TWENTY. The list was cut at 20 when the site had to fit in GitHub Pages' 1 GB and Sutrio's 126 rows were most of
+   483 MB across the pages. Since the 10 Nov 2026 move to R2 that limit is gone, and only 46 places have more than 20 (1,666 extra rows in
+   all, about 175 bytes on the average place page, against a 79,000-byte budget that check-built.py enforces). David, 3 Dec 2026, on Pazin's
+   page: «how do i see all 148? this really isnt intuitive». A list that says "the first 20" with no way to see the rest is a dead end. */
 const csAll = place.collections || [];
-const cs = csAll.slice(0, 20);
+const cs = csAll;
 /* ONE LIST OF VOLUMES, NOT TWO. «The volumes» (collections, by what it costs) and «N volumes catalogued here» (FamilySearch's own
    books, by kind) were the same books for the 1,174 places walked in detail, listed twice, with marks kept under two different
    keys so a page range marked in one did not show in the other. David: «2 very similar sections? correct or duplicates? or merger
@@ -415,12 +415,15 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     <section id="ra-vols">
       <h2>{volTotal > rows.length + extraVols.length
         ? `${volTotal.toLocaleString()} volumes, the first ${(rows.length + extraVols.length).toLocaleString()} listed`
-        : volTotal === 1 ? "The volume" : "The volumes"}</h2>
+        : volTotal === 1 ? "The volume" : `${volTotal.toLocaleString()} volumes`}</h2>
       <p class="cap">Cheapest to open first. <b>{volumes.some((v) => v.filed)
         ? "Nobody here has read any of them through; a row that says why it is filed here rests on sample pages."
         : "Nobody here has opened any of them."}</b>
       {" "}Mark the pages you search on any row.
       {" "}<a class="ra-how" href={how("volumes")}>Film numbers and page marks</a></p>
+      {det.volumesAt && volTotal > rows.length + extraVols.length && (
+        <p class="cap">The other {(volTotal - rows.length - extraVols.length).toLocaleString()} books are in <a href={u("/" + det.volumesAt)}>the full list of this place's books</a> (a data file: title, years, waypoint and link for each).</p>
+      )}
       <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
       {byAccess.map(([a, list]) => (
         <div style="margin-top:22px">

@@ -109,8 +109,8 @@ try {
 } catch (e) { volumes = []; det = {}; }
 /* Narrowed to what is near, not merely in the same country — see
    sources-by-country.js. Italy put 126 archives on every Italian page. */
-const { shown: national, hidden: nationalHidden, worldwide } =
-  sourcesNear(place.country, place.lat, place.lon, 10);
+const { shown: national, detailed: nationalDetailed, hidden: nationalHidden, worldwide } =
+  sourcesNear(place.country, place.lat, place.lon, 25, 10);
 /* Wikidata's national archive and library, where this atlas has nothing
    curated for the country. Kept apart from `national` above because those
    have been looked at and these have not. */
@@ -574,7 +574,9 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
       {" "}and are on the <a href={u(countrySourcesHref(place.country))}>country sources page</a>.</>}
       {" "}<a class="ra-how" href={how("sources")}>How these are chosen</a></p>
       <ul class="vols" style="margin-top:12px">
-        {national.map((p) => (
+        {national.map((p, i) => i >= nationalDetailed ? (
+          <li><a href={u(`/archive/${p.id}/`)}>{p.name}</a> <span class="who">{ACCESS[p.access] || p.access}{p.km != null && ` — ${p.km.toLocaleString()} km`}</span></li>
+        ) : (
           <li data-src={"source:" + p.id} data-src-t={p.name}
               data-src-where={countryName} data-src-href={u(`/archive/${p.id}/`)}>
             <a href={u(`/archive/${p.id}/`)}>{p.name}</a>

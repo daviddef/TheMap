@@ -99,7 +99,7 @@ function km(aLat, aLon, bLat, bLon) {
 /* The sources for a country, with the local ones narrowed to those near this
  * place. Returns { shown, hidden } — hidden is a count, so the page can say
  * how many it is not listing rather than pretending they do not exist. */
-export function sourcesNear(cc, lat, lon, limit = 10) {
+export function sourcesNear(cc, lat, lon, limit = 10, detail = limit) {
   const every = sourcesFor(cc);
   if (!every.length) return { shown: [], hidden: 0, worldwide: [] };
   /* THE WORLDWIDE TWELVE ARE TAKEN OUT OF THE COMPETITION, NOT OUT OF THE
@@ -113,7 +113,7 @@ export function sourcesNear(cc, lat, lon, limit = 10) {
   const all = every.filter((p) => !p.worldwide);
   if (!all.length) return { shown: [], hidden: 0, worldwide };
   if (lat == null || lon == null || all.length <= limit) {
-    return { shown: all.slice(0, limit),
+    return { shown: all.slice(0, limit), detailed: Math.min(detail, limit, all.length),
              hidden: Math.max(0, all.length - limit), worldwide };
   }
   const wide = all.filter((p) => COUNTRYWIDE.has(p.kind));
@@ -128,13 +128,19 @@ export function sourcesNear(cc, lat, lon, limit = 10) {
      sites printed all forty, with their prose, on every one of its place pages (the 116 sources added on 2 Dec 2026 took the place-page average
      from 77,027 to 79,024 bytes, past the 79,000 budget) and left no room for the archive nearest the reader. Up to four slots are kept for
      the nearest local archives; the rest of the list is on the country's sources page, which says how many. */
-  const keep = Math.min(local.length, 4);
+  const keep = Math.min(local.length, Math.max(4, Math.round(limit / 3)));
   const wideShown = wide.slice(0, limit - keep);
   const near = local.slice(0, Math.max(0, limit - wideShown.length)).map((r) => ({ ...r.p, km: Math.round(r.d) }));
-  /* Country-wide first, then the nearest local ones: the reader wants the
-     body that certainly covers them before the one that probably does. */
-  const shown = [...wideShown, ...near];
-  return { shown, hidden: all.length - shown.length, worldwide };
+  /* TEN IN FULL, THE REST BY NAME. A place page prints a source's description, its access class and a mark button for the first `detail`, and a
+     name and access class only for the others, so the list can be long without the page growing by a paragraph per source (David, 3 Dec 2026:
+     «raise the limit and drop the descriptions after the tenth»). The full group is the country-wide sources first, because the reader wants the
+     body that certainly covers them before the one that probably does, but it always holds the nearest few local archives: they are the ones
+     most likely to hold this place, and must not be pushed into the short lines by a country with forty aggregators. */
+  const nearFull = Math.min(near.length, 3);
+  const full = [...wideShown.slice(0, Math.max(0, detail - nearFull)), ...near.slice(0, nearFull)];
+  const rest = [...wideShown.slice(Math.max(0, detail - nearFull)), ...near.slice(nearFull)];
+  const shown = [...full, ...rest];
+  return { shown, detailed: full.length, hidden: all.length - shown.length, worldwide };
 }
 
 /* WHAT A PLACE PAGE POINTS AT INSTEAD OF REPEATING.

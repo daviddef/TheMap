@@ -275,6 +275,13 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   <PlaceGlance place={place} region={region} eras={region ? region.eras : []} countryName={countryName}
     adm={adm} volumeCount={volN} span={span} older={older} mapLink={mapLink} u={u} />
 
+  {det.official && (
+    <p class="cap">An official unit of {countryName}{det.official.in ? `, in ${det.official.in}` : ""}
+      {det.official.numbers ? `, municipality number ${det.official.numbers.join(" / ")}` : ""}
+      {det.official.from ? `, ${det.official.to ? `existed ${det.official.from}–${det.official.to}` : `since ${det.official.from}`}` : ""}.
+      Drawn from <a href={`https://www.wikidata.org/wiki/${det.official.wikidata}`} rel="noopener">Wikidata</a> so that church books and sources filed under it have a place to attach to.</p>
+  )}
+
   {place.last && (
     <p class="cap ra-when">
       {place.first === place.last

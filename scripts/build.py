@@ -18,6 +18,7 @@ import dazd_places  # the Zadar archive's register books, joined to places
 import fs_book_places  # which place a book belongs on, where its pages settled it
 import volume_merge  # one book, one row, across the two FamilySearch walks
 import source_coverage  # sources that cover ONE place or district, not a country
+import place_layers  # places drawn from an official list (Norway's municipalities, from Wikidata)
 KIND_BIT = record_kinds.BIT
 
 import os as _os
@@ -394,6 +395,15 @@ def main():
     if any(_r.get("promote") for _r in _cov_early):
         _gz_cache = _gazetteer.places()
         _promoted = _promoted + source_coverage.promotions(_cov_early, _gz_cache)
+    # PLACES FROM AN OFFICIAL LIST (data/place-layers/*.json): Norway's current and former municipalities, from Wikidata, so that a tree's Sandar
+    # or Vestre Moland has a place to attach sources to. A row the atlas already draws under the same name within 8 km is skipped.
+    _layer_dup = 0
+    for _lname, _ldoc in place_layers.layers():
+        _lnew, _ld = place_layers.merge(places, _ldoc["places"])
+        places.extend(_lnew)
+        _known.update(p["id"] for p in _lnew)
+        _layer_dup += _ld
+        print(f"place layer {_lname}: {len(_lnew):,} places drawn, {_ld:,} already drawn")
     _added = 0
     for _pl in _promoted:
         if _pl["id"] in _known or _pl.get("lat") is None:

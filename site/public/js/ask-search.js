@@ -225,6 +225,9 @@
     "#ra-ask .ra-ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}" +
     "#ra-ask .ra-ask-flag{display:flex;align-items:center;gap:12px;margin:8px 0}#ra-ask .ra-ask-flag img{border:1px solid var(--line,#d8d4c8);border-radius:3px;background:#fff;flex:0 0 auto}" +
     "#ra-ask .ra-ask-flag small{display:block;color:var(--ink-3,#666);font-size:12.5px}#ra-ask .ra-ask-flag.big b{font-size:16px}" +
+    "#ra-ask .ra-ask-fb{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#e2ded2);font:400 13px/1.4 var(--sans,system-ui,sans-serif);color:var(--ink-3,#666)}" +
+    "#ra-ask .ra-ask-fbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#ra-ask .ra-ask-fbb{font:600 12.5px/1 var(--sans,system-ui,sans-serif);border:1px solid var(--line,#c9c4b6);background:none;color:var(--ink,#222);border-radius:999px;padding:6px 12px;cursor:pointer}" +
+    "#ra-ask .ra-ask-fbf textarea{width:100%;box-sizing:border-box;font:400 14px/1.4 var(--sans,system-ui,sans-serif);padding:8px 10px;border:1px solid var(--line,#c9c4b6);border-radius:8px;background:var(--paper,#fff);color:inherit;resize:vertical}" +
     "#ra-ask .ra-ask-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}";
   document.head.appendChild(css);
 
@@ -243,7 +246,45 @@
 
   var qMode = false, resetting = false, token = 0, shownFor = "";
   function head(text) { return mk("h3", null, text); }
-  function render(nodes) { card.textContent = ""; nodes.forEach(function (n) { card.append(n); }); card.hidden = false; }
+  var curIntent = "other";
+  var FB_URL = (q && q.getAttribute("data-feedback")) || "https://feedback.recordatlas.org/v1/feedback";
+  function sendFeedback(body) {
+    return fetch(FB_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, error: j.error }; }); });
+  }
+  /* «WAS THIS WHAT YOU WANTED?» Yes sends the kind of question and nothing else. No asks for an optional note and sends the question only when the
+     visitor presses Send, under a line that says exactly what goes (the Worker keeps no address, browser or account: workers/feedback). */
+  function feedbackRow(question, intent) {
+    var box = mk("div", "ra-ask-fb"), line = mk("div", "ra-ask-fbl"), done = false;
+    var yes = mk("button", "ra-ask-fbb", "Yes"), no = mk("button", "ra-ask-fbb", "No");
+    yes.type = no.type = "button";
+    line.append(mk("span", null, "Was this what you wanted?"), yes, no); box.append(line);
+    function thanks(t) { done = true; box.textContent = ""; box.append(mk("p", "ra-ask-mono", t)); }
+    yes.addEventListener("click", function () { if (done) return; thanks("Thank you."); sendFeedback({ ok: true, intent: intent }).catch(function () {}); });
+    no.addEventListener("click", function () {
+      if (done) return;
+      line.hidden = true;
+      var ta = mk("textarea"); ta.maxLength = 300; ta.rows = 2; ta.placeholder = "What were you hoping to see? (optional)"; ta.setAttribute("aria-label", "What were you hoping to see");
+      var send = mk("button", "ra-ask-b", "Send"), cancel = mk("button", "ra-ask-b g", "Cancel"), fine = mk("p", "ra-ask-mono", "Pressing Send shares this question and your note with the Atlas’s maker, nothing else: no name, address or account. Please leave out the names of living people.");
+      send.type = cancel.type = "button";
+      cancel.addEventListener("click", function () { line.hidden = false; form.remove(); });
+      send.addEventListener("click", function () {
+        if (done) return; send.disabled = true;
+        sendFeedback({ ok: false, intent: intent, q: question, note: ta.value }).then(function (r) {
+          if (r.ok) thanks("Sent. Thank you: this is how the next answer gets written.");
+          else { send.disabled = false; fine.textContent = r.error ? "Not sent: " + r.error + "." : "Could not send just now. Try again in a moment."; }
+        }).catch(function () { send.disabled = false; fine.textContent = "Could not send just now. Try again in a moment."; });
+      });
+      var rowb = mk("div", "ra-ask-row"); rowb.append(send, cancel);
+      var form = mk("div", "ra-ask-fbf"); form.append(ta, rowb, fine); box.append(form); ta.focus();
+    });
+    return box;
+  }
+  function render(nodes) {
+    card.textContent = ""; nodes.forEach(function (n) { card.append(n); });
+    var first = nodes[0], loading = nodes.length === 2 && /Looking in the Atlas/.test(nodes[1].textContent || ""), failed = nodes.length === 2 && /could not be reached/.test(nodes[1].textContent || "");
+    if (nodes.length > 2 && !loading && !failed && curIntent !== "pick" && first && first.tagName === "H3") card.append(feedbackRow(first.textContent, curIntent));
+    card.hidden = false;
+  }
   function askButton() { var b = mk("button", "ra-ask-b", "Ask the Atlas"); b.type = "button"; b.addEventListener("click", doAsk); return b; }
 
   function showIntro() {
@@ -270,6 +311,7 @@
     cap.append(mk("b", null, r.polity), mk("small", null, r.dates)); f.append(im, cap); return f;
   }
   function flagAnswer(row, question) {
+    curIntent = "flag";
     var mine = ++token, yrs = parseYears(question), nm = shortName(row[1]);
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return flagRows(row[0]).then(function (fl) {
@@ -292,6 +334,7 @@
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
   function placeAnswer(row, question) {
+    curIntent = "sources";
     if (isFlagQuestion(question)) return flagAnswer(row, question);
     if (isRulerQuestion(question)) return rulerAnswer(row, question);
     if (isOldNameQuestion(question) || isSameQuestion(question)) return oldNamesAnswer(row, question);
@@ -318,6 +361,7 @@
   function givenIndex() { return givenP || (givenP = fetchJson("given-names.json").then(indexGiven).catch(function (e) { givenP = null; throw e; })); }
   function datedNames() { return dated || (dated = fetchJson("place-names.json").catch(function () { return { places: [] }; })); }
   function rulerAnswer(row, question) {
+    curIntent = "ruler";
     var mine = ++token, yrs = parseYears(question), nm = shortName(row[1]);
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return flagRows(row[0]).then(function (fl) {
@@ -338,6 +382,7 @@
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
   function oldNamesAnswer(row, question) {
+    curIntent = "oldname";
     var mine = ++token, yrs = parseYears(question);
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return Promise.all([fetchJson("p/" + encodeURIComponent(row[0]) + ".json"), datedNames()]).then(function (res) {
@@ -357,6 +402,7 @@
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
   function sameCard(question, r) {
+    curIntent = r.kind === "surname" ? "surname" : "same";
     var nodes = [head(question)], p = mk("p");
     if (r.kind === "surname") return surnameCard(question, { family: r.family });
     if (r.asked.length >= 2 && r.same) {
@@ -376,6 +422,7 @@
     return nodes;
   }
   function surnameCard(question, hit) {
+    curIntent = "surname";
     var a = surnameAnswer(hit.family), nodes = [head(question)], p = mk("p");
     p.append(mk("b", null, "The Atlas does not say where the name " + a.name + " comes from: it holds no name origins."));
     nodes.push(p, note("What it does hold is how the name has been written, each spelling with the record or the family's word behind it."));
@@ -412,12 +459,14 @@
         return (nameFirst ? Promise.resolve(null) : surnames()).then(function (sHit) {
           if (mine !== token) return;
           if (sHit) { render(surnameCard(question, sHit)); return; }
+          curIntent = "none";
           render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
                   note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
                   (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
         });
       }
       if (hit.rows.length === 1) { placeAnswer(hit.rows[0], question); return; }
+      curIntent = "pick";
       var ul = mk("ul"), nodes = [head(question), (function () { var p = mk("p"); p.append(mk("b", null, "More than one place is called " + shortName(hit.rows[0][1]) + ". Which do you mean?")); return p; })()];
       hit.rows.slice(0, 8).forEach(function (r) {
         var li = mk("li"), b = mk("button", "ra-ask-link", shortName(r[1]) + (r[4] || r[3] ? ", " + (r[4] || r[3]) : "") + ", " + r[2]); b.type = "button";

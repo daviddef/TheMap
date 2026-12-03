@@ -1,0 +1,15 @@
+{
+  // Feedback on the Ask box: a yes or a no with the kind of question, and, only when a visitor presses "No" and sends, that one question.
+  // No IP address, no cookie, no account is stored. Written only by this Worker; read only by David through GET /v1/summary.
+  // Deployed by David from his own terminal (see README.md).
+  "name": "record-atlas-feedback",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "routes": [{ "pattern": "feedback.recordatlas.org", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "FB", "bucket_name": "record-atlas-feedback" }],
+  // At most 6 sends a minute from one address. The address is used for that count only and is never written down.
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1002", "simple": { "limit": 6, "period": 60 } }],
+  "vars": { "ALLOW_ORIGINS": "https://recordatlas.org" },
+  // Optional secret, set by David: STATS_KEY (wrangler secret put STATS_KEY). Never in this file.
+  "observability": { "enabled": false }
+}

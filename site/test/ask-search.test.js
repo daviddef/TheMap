@@ -126,3 +126,25 @@ test("old-name, ruler and same-name questions are told apart, and answered from 
   assert.deepEqual(r.statuses, ["attested", "lead"]);
   assert.equal(A.sameNames(idx, [], "is blorp the same as florp?"), null);
 });
+
+test("a flag question about a country finds the country by its name or its adjective", () => {
+  const keys = ["croatia-flags", "united-states-flags", "uk-flags", "germany-flags", "india-flags", "indonesia-flags", "romania-flags", "roman-empire-flags", "guinea-flags", "guinea-bissau-flags", "new-zealand-flags", "south-africa-flags", "slovenia-flags", "slovakia-flags", "netherlands-flags"];
+  const f = (q) => A.countryFor(q, keys);
+  assert.equal(f("what is the croatian flag?"), "croatia");
+  assert.equal(f("what is the flag of Croatia"), "croatia");
+  assert.equal(f("american flag in 1850"), "united-states");
+  assert.equal(f("what is the british flag"), "uk");
+  assert.equal(f("german flag 1936"), "germany");
+  assert.equal(f("indian flag"), "india");
+  assert.equal(f("romanian flag"), "romania");
+  assert.equal(f("guinean flag"), "guinea");
+  assert.equal(f("the new zealand flag"), "new-zealand");
+  assert.equal(f("south african flag"), "south-africa");
+  assert.equal(f("dutch flag"), "netherlands");
+  assert.equal(f("slovene flag"), "slovenia");
+  assert.equal(f("what is the flag of Atlantis"), null);
+  assert.equal(f("what colour is a flag"), null);
+  assert.equal(A.countryName("croatia"), "Croatia");
+  assert.equal(A.countryName("new-zealand"), "New Zealand");
+  assert.equal(A.countryName("uk"), "the United Kingdom");
+});

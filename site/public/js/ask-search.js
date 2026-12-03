@@ -129,6 +129,31 @@
     return { chosen: chosen, all: list };
   }
 
+  /* A FLAG QUESTION ABOUT A COUNTRY («what is the croatian flag?») has no place to open, so the country is found by its name or its adjective from the
+     slugs country-flags.json holds. A name in the question wins; then a few adjectives that are not the name with a suffix; then the adjective
+     as a stem («croatian» → «croat» → Croatia) when exactly one country starts with it. Empires are named only in full. */
+  var DEMONYM = { american: "united-states", america: "united-states", usa: "united-states", british: "uk", britain: "uk", dutch: "netherlands", holland: "netherlands", swiss: "switzerland", danish: "denmark", french: "france", spanish: "spain", irish: "ireland", greek: "greece", turkish: "turkey", swedish: "sweden", finnish: "finland", polish: "poland", scottish: "scotland", welsh: "wales", czech: "czechia", slovene: "slovenia", slovak: "slovakia", burma: "myanmar", emirati: "united-arab-emirates", filipino: "philippines", bosnian: "bosnia", kiwi: "new-zealand" };
+  function countryFor(question, keys) {
+    var slugs = (keys || []).map(function (k) { return String(k).replace(/-flags$/, ""); }), set = {};
+    slugs.forEach(function (sl) { set[sl] = 1; });
+    var text = " " + fold(question).replace(/[^a-z0-9]+/g, " ").trim() + " ", words = text.trim().split(" "), best = null;
+    slugs.forEach(function (sl) { var nm = " " + sl.replace(/-/g, " ") + " "; if (text.indexOf(nm) >= 0 && (!best || nm.length > best.len)) best = { slug: sl, len: nm.length }; });
+    if (best) return best.slug;
+    for (var i = 0; i < words.length; i++) if (DEMONYM[words[i]] && set[DEMONYM[words[i]]]) return DEMONYM[words[i]];
+    for (var j = 0; j < words.length; j++) {
+      var w = words[j]; if (w.length < 5) continue;
+      var stems = [w]; ["ian", "ean", "ese", "ish", "an", "ic", "i"].forEach(function (suf) { if (w.length - suf.length >= 4 && w.slice(-suf.length) === suf) stems.push(w.slice(0, -suf.length)); });
+      for (var k = 0; k < stems.length; k++) {
+        var hits = slugs.filter(function (sl) { return !/-empire$/.test(sl) && sl.replace(/-/g, " ").indexOf(stems[k]) === 0; });
+        if (hits.length > 1) { hits.sort(function (a, b) { return a.length - b.length; }); if (hits[0].length < hits[1].length && hits[1].indexOf(hits[0] + "-") === 0) hits = [hits[0]]; }
+        if (hits.length === 1) return hits[0];
+      }
+    }
+    return null;
+  }
+  var COUNTRY_NAME = { uk: "the United Kingdom", "united-states": "the United States", "united-arab-emirates": "the United Arab Emirates", netherlands: "the Netherlands", "dr-congo": "the Democratic Republic of the Congo", "congo-brazzaville": "the Republic of the Congo", "cote-divoire": "Côte d’Ivoire", bahamas: "the Bahamas", gambia: "the Gambia", philippines: "the Philippines", "sao-tome-principe": "São Tomé and Príncipe" };
+  function countryName(slug) { return COUNTRY_NAME[slug] || slug.split("-").map(function (w) { return /^(and|of|the)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(" "); }
+
   /* A SURNAME QUESTION («where does the defranceski name come from?») GETS THE CATALOGUE'S FAMILY, never an invented origin. The Atlas holds
      spellings, each with its evidence; it holds no etymologies, and says so. */
   var NAME_WORDS = /\b(surnames?|names?|spell(?:ed|ing|ings)|variants?|origin|come from|comes from)\b/i;
@@ -197,7 +222,7 @@
     return null;
   }
 
-  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, countryFor: countryFor, countryName: countryName, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -312,26 +337,39 @@
   }
   function flagAnswer(row, question) {
     curIntent = "flag";
-    var mine = ++token, yrs = parseYears(question), nm = shortName(row[1]);
+    var mine = ++token, nm = shortName(row[1]);
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
-    return flagRows(row[0]).then(function (fl) {
+    return flagRows(row[0]).then(function (fl) { if (mine === token) showFlags(question, nm, fl, false, link("Open the page for " + nm, BASE + "place/" + row[0] + "/", "ra-ask-b")); })
+      .catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  /* «what is the croatian flag?»: no place, so the country's own flags, from the same file the place pages read */
+  function countryFlagAnswer(slug, question) {
+    curIntent = "flag";
+    var mine = ++token, nm = countryName(slug);
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return fetchJson("country-flags.json").then(function (d) {
       if (mine !== token) return;
-      var pick = pickFlags(fl.rows, yrs, new Date().getFullYear()), nodes = [head(question)];
-      if (!pick.chosen.length) {
-        var p0 = mk("p"); p0.append(mk("b", null, "The Atlas has no flag for " + nm + (yrs ? " in " + yearsText(yrs) : "") + "."));
-        nodes.push(p0, note("That is a gap in this map, not a statement about the flags."));
-      } else {
-        var p = mk("p"); p.append(mk("b", null, (yrs ? "The flag over " + nm + " in " + yearsText(yrs) : "The flag over " + nm + " today") + (pick.chosen.length > 1 ? ", in turn:" : ":")));
-        nodes.push(p);
-        pick.chosen.slice(0, 4).forEach(function (r) { nodes.push(flagFig(r, true)); });
-        if (!fl.own) nodes.push(note("The Atlas has not yet mapped who ruled this exact place by date, so " + (pick.chosen.length > 1 ? "these are the country’s flags" : "this is the country’s flag") + ", not a claim about " + nm + "."));
-        var rest = pick.all.filter(function (r) { return pick.chosen.indexOf(r) < 0; });
-        if (rest.length) { nodes.push(head("Other flags " + (fl.own ? "that flew over this ground" : "of " + (fl.name || "the country")))); var st = mk("div", "ra-ask-strip"); rest.slice(0, 8).forEach(function (r) { st.append(flagFig(r, false)); }); nodes.push(st); }
-      }
-      var row2 = mk("div", "ra-ask-row"); row2.append(link("Open the page for " + nm, BASE + "place/" + row[0] + "/", "ra-ask-b"));
-      if (fl.href) row2.append(link("All the flags of " + (fl.name || "the country"), fl.href, "ra-ask-b g"));
-      nodes.push(row2); render(nodes);
+      var key = slug + "-flags", rows = (d[key] || []).map(function (r) { return [key + "--" + r[0], r[1], r[2]]; });
+      showFlags(question, nm, { rows: rows, own: true, country: true, name: nm, href: BASE + "flags/" + key + "/" }, true, null);
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  function showFlags(question, nm, fl, isCountry, openLink) {
+    var yrs = parseYears(question), pick = pickFlags(fl.rows, yrs, new Date().getFullYear()), nodes = [head(question)];
+    if (!pick.chosen.length) {
+      var p0 = mk("p"); p0.append(mk("b", null, "The Atlas has no flag for " + nm + (yrs ? " in " + yearsText(yrs) : "") + "."));
+      nodes.push(p0, note("That is a gap in this map, not a statement about the flags."));
+    } else {
+      var p = mk("p"); p.append(mk("b", null, (isCountry ? "The flag of " + nm : "The flag over " + nm) + (yrs ? " in " + yearsText(yrs) : " today") + (pick.chosen.length > 1 ? ", in turn:" : ":")));
+      nodes.push(p);
+      pick.chosen.slice(0, 4).forEach(function (r) { nodes.push(flagFig(r, true)); });
+      if (!fl.own) nodes.push(note("The Atlas has not yet mapped who ruled this exact place by date, so " + (pick.chosen.length > 1 ? "these are the country’s flags" : "this is the country’s flag") + ", not a claim about " + nm + "."));
+      var rest = pick.all.filter(function (r) { return pick.chosen.indexOf(r) < 0; });
+      if (rest.length) { nodes.push(head("Other flags " + (fl.own && !isCountry ? "that flew over this ground" : "of " + (fl.name || "the country")))); var st = mk("div", "ra-ask-strip"); rest.slice(0, 8).forEach(function (r) { st.append(flagFig(r, false)); }); nodes.push(st); }
+    }
+    var row2 = mk("div", "ra-ask-row"); if (openLink) row2.append(openLink);
+    if (fl.href) row2.append(link("All the flags of " + (fl.name || "the country"), fl.href, "ra-ask-b" + (openLink ? " g" : "")));
+    if (row2.childNodes.length) nodes.push(row2);
+    render(nodes);
   }
   function placeAnswer(row, question) {
     curIntent = "sources";
@@ -434,6 +472,12 @@
              link("All the name families", BASE + "surname-families/#" + a.id, "ra-ask-b g"));
     nodes.push(r); return nodes;
   }
+  function noPlace(question) {
+    curIntent = "none";
+    render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
+            note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
+            (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
+  }
   function doAsk() {
     var question = q.value.trim(); if (!question) return;
     var mine = ++token;
@@ -459,10 +503,14 @@
         return (nameFirst ? Promise.resolve(null) : surnames()).then(function (sHit) {
           if (mine !== token) return;
           if (sHit) { render(surnameCard(question, sHit)); return; }
-          curIntent = "none";
-          render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
-                  note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
-                  (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
+          if (isFlagQuestion(question)) {
+            return fetchJson("country-flags.json").then(function (d) { return countryFor(question, Object.keys(d)); }).catch(function () { return null; }).then(function (slug) {
+              if (mine !== token) return;
+              if (slug) { countryFlagAnswer(slug, question); return; }
+              noPlace(question);
+            });
+          }
+          noPlace(question);
         });
       }
       if (hit.rows.length === 1) { placeAnswer(hit.rows[0], question); return; }

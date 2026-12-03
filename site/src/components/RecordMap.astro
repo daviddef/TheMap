@@ -6009,6 +6009,10 @@ window.addEventListener("load", async function () {
      are read by the shelf, which narrows to them. Only a trailing year after something else counts; a lone year is left alone. */
   function yearsIn(str) {
     var s = String(str || "").trim(), m = s.match(/(?:^|\s)((?:1[5-9]|20)\d\d)(?:\s*[-\u2013\u2014]\s*((?:1[5-9]|20)\d\d))?\s*$/);
+    /* A YEAR HALF TYPED IS NOT A NAME (David, 4 Dec 2026: «Otočac 183» said «No places of that name here yet» on the way to «Otočac 1835»). A trailing run
+       that can still become a year (1, 18, 183, 2, 20, 202) is left off the words searched, so the place stays on screen while the year is typed. */
+    var part = !m && s.match(/^(.*\S)\s+(1|1[5-9]|1[5-9]\d|2|20|20\d)$/);
+    if (part && !/^(1[5-9]|20)\d\d$/.test(part[2])) return { text: part[1].trim(), yrs: null };
     if (!m || !s.slice(0, m.index).trim()) return { text: s, yrs: null };
     var a = +m[1], b = m[2] ? +m[2] : a; if (b < a) { var x = a; a = b; b = x; }
     if (b > 2026) return { text: s, yrs: null };

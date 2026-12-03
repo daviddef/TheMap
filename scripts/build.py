@@ -1452,7 +1452,10 @@ def main():
     # to fetch p/<id>.json; the ids are not derivable from the name, so they are published. Rows, not objects: [id, name, country, adm1, adm2,
     # [other names]], in id order, so the file is the same bytes on every build that changes nothing.
     _pid_rows = [[p["id"], p["name"], p.get("country") or "", (p.get("admin") or {}).get("adm1") or "", (p.get("admin") or {}).get("adm2") or "",
-                  [x["n"] for x in (p.get("names") or []) if x.get("n")]]
+                  # THE GAZETTEER'S OTHER NAMES TOO (the follow-up to Brett's Makhanda): `aka` sits in the place's own file, but a script or the Ask box
+                  # matching names reads THIS file, so Makhanda found nothing. Deduplicated, never the place's own name.
+                  list(dict.fromkeys([x["n"] for x in (p.get("names") or []) if x.get("n")] +
+                                     [n for n in (aka_of.get(p["id"]) or []) if n and n != p["name"]]))]
                  for p in sorted(places, key=lambda q: q["id"])]
     open(os.path.join(OUT, "place-ids.json"), "w").write(json.dumps(
         {"note": "Every place in the atlas, one row each: the id that names its file (p/<id>.json, place/<id>/), its name, its country (ISO 3166-1 alpha-2), "

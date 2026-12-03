@@ -59,7 +59,7 @@ async function mcp(tools, request, version) {
   return jsonRes(out, 200, { "Cache-Control": "no-store" });
 }
 
-export function makeHandler(tools, { version = "1" } = {}) {
+export function makeHandler(tools, { version = "1", news = null } = {}) {
   return async function handle(request, env = {}) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const u = new URL(request.url), p = u.pathname.split("/").filter(Boolean);
@@ -73,11 +73,15 @@ export function makeHandler(tools, { version = "1" } = {}) {
       if (request.method !== "GET") return jsonRes({ error: "GET only" }, 405, { Allow: "GET, OPTIONS" });
       if (p[0] === "v1" && p[1] === "health") return jsonRes({ ok: true, v: 1, tools: Object.keys(tools), app: who.app }, 200, { "Cache-Control": "no-store" });
       if (p[0] === "v1" && p[1] === "tools") return jsonRes({ tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, input: t.input })) });
+      if (p[0] === "v1" && p[1] === "news" && news) {        // headlines for a place: a REST route only, never an MCP tool (it reaches a third party)
+        const r = await news({ q: u.searchParams.get("q"), country: u.searchParams.get("country"), limit: u.searchParams.get("limit") });
+        return jsonRes(r.body, r.status, { "Cache-Control": r.status === 200 ? "public, max-age=1800" : "no-store" });
+      }
       if (p[0] === "v1" && REST[p[1]]) {
         const [tool, args] = REST[p[1]](u, p);
         return jsonRes(await runTool(tools, tool, args));
       }
-      return jsonRes({ error: "not found", try: ["/v1/health", "/v1/tools", "/v1/given-name/Ivan", "/v1/term?q=uxoris", "/v1/date?text=die 30 7bris 1671", "/v1/place?q=Pazin", "/v1/providers?country=HR", "/v1/context", "POST /mcp"] }, 404, { "Cache-Control": "no-store" });
+      return jsonRes({ error: "not found", try: ["/v1/health", "/v1/tools", "/v1/given-name/Ivan", "/v1/term?q=uxoris", "/v1/date?text=die 30 7bris 1671", "/v1/place?q=Pazin", "/v1/news?q=Pazin%20Croatia&country=HR", "/v1/providers?country=HR", "/v1/context", "POST /mcp"] }, 404, { "Cache-Control": "no-store" });
     } catch (e) {
       return jsonRes({ error: "server error" }, 500, { "Cache-Control": "no-store" });
     }

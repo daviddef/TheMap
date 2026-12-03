@@ -979,12 +979,10 @@ header.site nav.topnav{display:flex;align-items:center;gap:1px;flex-wrap:nowrap}
   border:1px solid transparent;display:inline-block;line-height:1.35}
 .topnav .menulink:hover{color:var(--ink);background:var(--panel-2)}
 .topnav .menulink.on{color:var(--ink);border-color:var(--rule-strong)}
-/* THE GIFT LINK: a green dollar in a circle, then the words, in the bar and in the drawer. Drawn on the href so a changed label keeps it. */
-.topnav .menulink[href$="/support/"], .drawer .dgrp > a[href$="/support/"] { color: var(--ok-ink); font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
-.topnav .menulink[href$="/support/"]::before, .drawer .dgrp > a[href$="/support/"]::before { content: "$"; display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ok-ink); color: var(--panel); font: 800 .95em/1 var(--sans); }
-.topnav .menulink[href$="/support/"]:hover { color: var(--ok-ink); text-decoration: underline; }
-/* the bar has room for the words from 1440px; between the burger breakpoint and that, only the green dollar (its title says the rest) so the round icons stay on the bar */
-@media (min-width: 1181px) and (max-width: 1439px) { .topnav .menulink[href$="/support/"] { font-size: 0; gap: 0; padding: 4px 6px; } .topnav .menulink[href$="/support/"]::before { font-size: 13px; width: 24px; height: 24px; } }
+/* THE GIFT LINK, in the footer: a green dollar in a circle, then the words. Drawn on the href so a changed label keeps it. */
+.foot-links a[href$="/support/"] { color: var(--ok-ink); font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.foot-links a[href$="/support/"]::before { content: "$"; display: inline-grid; place-items: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ok-ink); color: var(--panel); font: 800 .95em/1 var(--sans); }
+.foot-links a[href$="/support/"]:hover { color: var(--ok-ink); text-decoration: underline; }
 .topnav details[open] summary{color:var(--accent);background:var(--accent-wash);border-color:var(--rule)}
 .topnav .panel{position:absolute;top:calc(100% + 8px);left:0;min-width:210px;z-index:70;
   background:var(--panel);border:1px solid var(--rule-strong);border-radius:12px;

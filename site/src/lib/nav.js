@@ -100,19 +100,18 @@ export const nav = [
     ["/add/", "Add source"],
     /* Use the data and Connect to the Atlas moved to the Tools menu above; the footer still carries both. */
   ]],
-  /* THE GIFT LINK IS IN THE BAR. David, 2 Dec 2026: «add the donation link to the top menu … with a green dollar icon and a "help me keep this
-     work alive"». A plain link, so it is dressed by styles.css on its href (the green dollar), in the bar and in the phone drawer alike. */
-  ["Help me keep this work alive", "/support/", { title: "Help me keep this work alive" }],
+  /* THE GIFT LINK IS IN THE FOOTER, NOT THE BAR. David, 2 Dec 2026, asked for it in the top menu; on 3 Dec: «way too much real estate. move this
+     to the footer». It is the first link of footLinks below, dressed by styles.css on its href (the green dollar). The front card keeps its own. */
 ];
 
 /* The footer keeps only what no help or sources page already says: the licences and the privacy note. The project's own pages (what is
    being done, letters to send, what changed, my work) are linked from the end of About. */
 export const footLinks = [
+  ["/support/", "Help me keep this work alive"],
   ["/how-to-search/", "How to search"],
   ["/start/#who", "About and contact"],
   ["/corpus/", "State of the corpus"],
   ["/data/", "Use the data"],
   ["/connect/", "Connect to the Atlas"],
-  ["/support/", "Support the atlas"],
   ["/privacy/", "Privacy"],
 ];

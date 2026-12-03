@@ -96,3 +96,33 @@ test("a surname question finds the catalogue family and answers with spellings, 
   assert.deepEqual(a.met, ["Deffranceschi"]);
   assert.deepEqual(a.notSame, ["Franceschini"]);
 });
+
+test("old-name, ruler and same-name questions are told apart, and answered from data", () => {
+  const A = globalThis.raAsk;
+  assert.equal(A.isOldNameQuestion("what was senj called in 1900?"), true);
+  assert.equal(A.isOldNameQuestion("what is the old name of pazin?"), true);
+  assert.equal(A.isOldNameQuestion("what flag does senj have?"), false);
+  assert.equal(A.isRulerQuestion("who ruled senj in 1850?"), true);
+  assert.equal(A.isRulerQuestion("what sources can i use for senj?"), false);
+  assert.equal(A.isSameQuestion("is ivan the same as giovanni?"), true);
+  assert.equal(A.placeCandidates("who ruled senj in 1850?").includes("senj"), true);
+  assert.equal(A.placeCandidates("what was senj called in 1900?").includes("called"), false);
+  const det = { name: "Senj (Senj)", names: [{ n: "Zengg", kind: "older" }, { n: "Segna", kind: "older" }] };
+  const dated = { names: [{ name: "Zengg", lang: "de", to: 1918, status: "attested", sources: [{ url: "https://example.org/z" }] }, { name: "Segna", lang: "it", status: "lead" }] };
+  const a = A.nameAnswer(det, dated, null);
+  assert.equal(a.name, "Senj");
+  assert.deepEqual(a.plain, ["Zengg", "Segna"]);
+  assert.equal(a.dated[0].years, "–1918");
+  assert.equal(A.nameAnswer(det, dated, [1950, 1950]).dated.length, 1);   // only the undated lead still fits a year after Zengg ended
+  const file = { rows: [
+    { canon: "Giovanni", id: "giovanni", langs: { latin: [{ form: "Joannes", status: "rule" }], croatian: [{ form: "Ivan", status: "attested" }], venetian: [{ form: "Zuane", status: "lead" }] } },
+    { canon: "Pietro", id: "pietro", langs: { croatian: [{ form: "Petar", status: "attested" }] } }] };
+  const idx = A.indexGiven(file);
+  let r = A.sameNames(idx, [], "is ivan the same as joannes?");
+  assert.equal(r.kind, "given"); assert.equal(r.same, true); assert.equal(r.canon, "Giovanni");
+  r = A.sameNames(idx, [], "is ivan the same as petar?");
+  assert.equal(r.same, false);
+  r = A.sameNames(idx, [], "is ivan the same as zuane?");
+  assert.deepEqual(r.statuses, ["attested", "lead"]);
+  assert.equal(A.sameNames(idx, [], "is blorp the same as florp?"), null);
+});

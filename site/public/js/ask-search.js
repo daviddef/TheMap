@@ -12,7 +12,7 @@
   ("what which where when who whom whose why how is are was were do does did can could should will would i me my we you your the a an of in on at to for from by with " +
    "and or any all some there here this that these those it its be been tell show find get see use using sources source records record details detail information " +
    "info about around during between after before into than then if so as not no yes please might may also still just only really very much many more most other " +
-   "flag flags banner banners name names surname surnames spelled spelling spellings variant variants origin come comes came have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
+   "flag flags banner banners same equivalent equal version short form forms called named former formerly old rule ruled governed controlled owned ruler name names surname surnames spelled spelling spellings variant variants origin come comes came have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
 
   /* a question: four words or more, not a story, and either it ends in a question mark or it opens with a question word or a request */
   function looksLikeQuestion(v, looksLikeStory) {
@@ -146,7 +146,58 @@
     return { id: fam.id, name: fam.name, same: pick(["same", "rule"]), met: pick(["attested", "case-by-case"]), notSame: (fam.notSame || []).map(function (x) { return Array.isArray(x) ? x[0] : x.name; }) };
   }
 
-  var api = { isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+  /* MORE EXACT ANSWERS, EACH READ FROM A FILE THE ATLAS ALREADY PUBLISHES (3 Dec 2026). Every rule below answers from data or says it has none. */
+  function isOldNameQuestion(v) { return /\b(called|named|old names?|former(?:ly)?|previous(?:ly)? (?:name|called)|used to be|renamed|other names?|also known|aka|alias|spelled|spelt|in (?:italian|german|latin|hungarian|croatian))\b/i.test(String(v || "")); }
+  function isRulerQuestion(v) { return /\b(who (?:ruled|governed|controlled|owned|held|was in charge)|which (?:country|empire|state|kingdom|government)|under whose|belonged to|part of (?:which|what))\b/i.test(String(v || "")); }
+  function isSameQuestion(v) { return /\b(same (?:name )?as|same name|equivalent|variant of|short for|form of|version of|another (?:form|spelling)|=)\b/i.test(String(v || "")); }
+  function nameAnswer(det, dated, yrs) {
+    var plain = [], seen = {};
+    (det.names || []).forEach(function (n) { var k = fold(n.n); if (n.n && !seen[k]) { seen[k] = 1; plain.push(n.n); } });
+    var dd = [];
+    ((dated && dated.names) || []).forEach(function (n) {
+      var k = fold(n.name); if (seen[k] && !n.from && !n.to) return; seen[k] = 1;
+      var y = n.from || n.to ? (n.from ? n.from : "") + "–" + (n.to ? n.to : "") : "";
+      dd.push({ name: n.name, years: y, lang: n.lang || "", status: n.status || "", kind: n.kind || "", from: n.from == null ? null : n.from, to: n.to == null ? null : n.to, url: ((n.sources || [])[0] || {}).url || "" });
+    });
+    if (yrs) { var inY = dd.filter(function (n) { return (n.from == null || n.from <= yrs[1]) && (n.to == null || n.to >= yrs[0]); }); if (inY.length) dd = inY; }
+    return { name: shortName(det.name), plain: plain, dated: dd };
+  }
+  /* an index of forms: folded form -> [{row, form, lang, status}] */
+  function indexGiven(file) {
+    var by = {};
+    ((file && file.rows) || []).forEach(function (row) {
+      Object.keys(row.langs || {}).forEach(function (lang) {
+        (row.langs[lang] || []).forEach(function (f) {
+          if (f.status === "slip") return;
+          var k = fold(f.form); (by[k] = by[k] || []).push({ row: row, form: f.form, lang: lang, status: f.status });
+        });
+      });
+      var k2 = fold(row.canon); (by[k2] = by[k2] || []).push({ row: row, form: row.canon, lang: "", status: "same" });
+    });
+    return by;
+  }
+  function sameNames(byGiven, surRows, question) {
+    var c = placeCandidates(question).filter(function (x) { return x.indexOf(" ") < 0 && x.length > 1; });
+    var out = [];
+    c.forEach(function (x) { if (byGiven[x] && out.indexOf(x) < 0) out.push(x); });
+    if (out.length >= 1) {
+      var fams = out.map(function (x) { return byGiven[x]; });
+      var first = fams[0][0].row, both = out.length >= 2 && fams[1].some(function (h) { return h.row === first; });
+      var RANKS = { same: 0, attested: 1, rule: 2, "case-by-case": 3, lead: 4 };
+      var all = [], seen = {};
+      Object.keys(first.langs || {}).forEach(function (l) { first.langs[l].forEach(function (f) { if (f.status === "lead" || f.status === "slip" || seen[fold(f.form)]) return; seen[fold(f.form)] = 1; all.push({ t: f.form + (l ? " (" + l + ")" : ""), r: RANKS[f.status] == null ? 5 : RANKS[f.status], seen: f.seen || 0 }); }); });
+      all.sort(function (a, b) { return a.r - b.r || b.seen - a.seen; });
+      var forms = all.map(function (f) { return f.t; });
+      var status = function (x) { var best = null; byGiven[x].forEach(function (z) { if (z.row === first && (best === null || (RANKS[z.status] == null ? 5 : RANKS[z.status]) < (RANKS[best] == null ? 5 : RANKS[best]))) best = z.status; }); return best || ""; };
+      var shown = out.slice(0, 2).map(function (x) { var h = byGiven[x].filter(function (z) { return z.row === first; })[0] || byGiven[x][0]; return h.form; });
+      return { kind: "given", canon: first.canon, id: first.id, asked: shown, same: both, statuses: out.slice(0, 2).map(status), forms: forms.slice(0, 16), moreForms: Math.max(0, forms.length - 16) };
+    }
+    var sh = findSurname(surRows, question);
+    if (sh) return { kind: "surname", family: sh.family };
+    return null;
+  }
+
+  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -242,6 +293,8 @@
   }
   function placeAnswer(row, question) {
     if (isFlagQuestion(question)) return flagAnswer(row, question);
+    if (isRulerQuestion(question)) return rulerAnswer(row, question);
+    if (isOldNameQuestion(question) || isSameQuestion(question)) return oldNamesAnswer(row, question);
     var mine = ++token;
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return fetchJson("p/" + encodeURIComponent(row[0]) + ".json").then(function (det) {
@@ -261,6 +314,67 @@
       render(nodes);
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
+  var givenP = null, dated = null;
+  function givenIndex() { return givenP || (givenP = fetchJson("given-names.json").then(indexGiven).catch(function (e) { givenP = null; throw e; })); }
+  function datedNames() { return dated || (dated = fetchJson("place-names.json").catch(function () { return { places: [] }; })); }
+  function rulerAnswer(row, question) {
+    var mine = ++token, yrs = parseYears(question), nm = shortName(row[1]);
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return flagRows(row[0]).then(function (fl) {
+      if (mine !== token) return;
+      var pick = pickFlags(fl.rows, yrs, new Date().getFullYear()), nodes = [head(question)];
+      if (!pick.chosen.length) {
+        var p0 = mk("p"); p0.append(mk("b", null, "The Atlas does not say who ruled " + nm + (yrs ? " in " + yearsText(yrs) : "") + "."));
+        nodes.push(p0, note("That is a gap in this map, not a statement about the past."));
+      } else {
+        var p = mk("p"); p.append(mk("b", null, (yrs ? nm + " in " + yearsText(yrs) + (pick.chosen.length > 1 ? " was under, in turn:" : " was under:") : nm + " is under:")));
+        nodes.push(p);
+        var ul = mk("ul"); pick.chosen.slice(0, 5).forEach(function (r) { var li = mk("li"); li.append(r.polity, mk("span", null, r.dates)); ul.append(li); }); nodes.push(ul);
+        if (!fl.own) nodes.push(note("The Atlas has not yet mapped who ruled this exact place by date, so this is the country’s history, not a claim about " + nm + "."));
+      }
+      var row2 = mk("div", "ra-ask-row"); row2.append(link("Open the page for " + nm, BASE + "place/" + row[0] + "/", "ra-ask-b"));
+      if (fl.href) row2.append(link("The flags of " + (fl.name || "the country"), fl.href, "ra-ask-b g"));
+      nodes.push(row2); render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  function oldNamesAnswer(row, question) {
+    var mine = ++token, yrs = parseYears(question);
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return Promise.all([fetchJson("p/" + encodeURIComponent(row[0]) + ".json"), datedNames()]).then(function (res) {
+      if (mine !== token) return;
+      var d = (res[1].places || []).filter(function (x) { return x.id === row[0]; })[0], a = nameAnswer(res[0], d, yrs), nodes = [head(question)];
+      if (!a.plain.length && !a.dated.length) {
+        var p0 = mk("p"); p0.append(mk("b", null, "The Atlas holds no other names for " + a.name + " yet."));
+        nodes.push(p0, note("That is a gap in this map. A place can have been written other ways in its registers."));
+      } else {
+        if (a.dated.length) {
+          var p1 = mk("p"); p1.append(mk("b", null, a.name + (yrs ? " in " + yearsText(yrs) + " was called:" : " has also been called:"))); nodes.push(p1);
+          var ul = mk("ul"); a.dated.slice(0, 10).forEach(function (n) { var li = mk("li"); if (n.url) { var l = link(n.name, n.url); l.target = "_blank"; l.rel = "noopener"; li.append(l); } else li.append(n.name); li.append(mk("span", null, [n.years, n.lang, n.status === "lead" ? "named by a source, undated" : ""].filter(Boolean).join(" · "))); ul.append(li); }); nodes.push(ul);
+        }
+        if (a.plain.length) { var p2 = mk("p"); p2.append(mk("b", null, "Also written: "), a.plain.slice(0, 12).join(", ") + "."); nodes.push(p2); }
+      }
+      var row2 = mk("div", "ra-ask-row"); row2.append(link("Open the page for " + a.name, BASE + "place/" + row[0] + "/", "ra-ask-b")); nodes.push(row2); render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  function sameCard(question, r) {
+    var nodes = [head(question)], p = mk("p");
+    if (r.kind === "surname") return surnameCard(question, { family: r.family });
+    if (r.asked.length >= 2 && r.same) {
+      var weak = r.statuses.indexOf("lead") >= 0;
+      p.append(mk("b", null, weak ? "The Atlas lists " + r.asked[0] + " and " + r.asked[1] + " as forms of one name, " + r.canon + ", but as a lead, not seen on a record." : "Yes: the Atlas lists " + r.asked[0] + " and " + r.asked[1] + " as forms of one name, " + r.canon + "."));
+    } else if (r.asked.length >= 2) {
+      p.append(mk("b", null, "The Atlas does not list " + r.asked[0] + " and " + r.asked[1] + " as one name."));
+      nodes.push(p, note("That is not the same as saying they are different: it holds no evidence either way. Ask about each on its own to see its forms."));
+      p = null;
+    } else p.append(mk("b", null, r.asked[0] + " is listed under the name " + r.canon + "."));
+    if (p) nodes.push(p);
+    if (r.same || r.asked.length < 2) {
+      nodes.push(mk("p", null, "Its forms: " + r.forms.join(", ") + (r.moreForms ? " and " + r.moreForms + " more" : "") + "."));
+      nodes.push(note("Each form is marked on the name page as seen on a record, a rule or a lead."));
+    }
+    var row2 = mk("div", "ra-ask-row"); row2.append(link("Every way to spell it", BASE + "your-name/?name=" + encodeURIComponent(r.asked[0]), "ra-ask-b")); nodes.push(row2);
+    return nodes;
+  }
   function surnameCard(question, hit) {
     var a = surnameAnswer(hit.family), nodes = [head(question)], p = mk("p");
     p.append(mk("b", null, "The Atlas does not say where the name " + a.name + " comes from: it holds no name origins."));
@@ -278,10 +392,18 @@
     var mine = ++token;
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     var surnames = function () { return fetchJson("surname-families.json").then(function (d) { return findSurname(d.rows || [], question); }).catch(function () { return null; }); };
-    var nameFirst = isNameQuestion(question);
-    (nameFirst ? surnames() : Promise.resolve(null)).then(function (sHit) {
+    var placeFirst = isFlagQuestion(question) || isRulerQuestion(question) || isOldNameQuestion(question);
+    var nameFirst = !placeFirst && (isNameQuestion(question) || isSameQuestion(question));
+    var early = function () {
+      if (!nameFirst) return Promise.resolve(null);
+      if (isSameQuestion(question)) {
+        return Promise.all([givenIndex().catch(function () { return {}; }), fetchJson("surname-families.json").then(function (d) { return d.rows || []; }).catch(function () { return []; })]).then(function (r) { return sameNames(r[0], r[1], question); });
+      }
+      return surnames().then(function (h) { return h ? { kind: "surname", family: h.family } : null; });
+    };
+    early().then(function (sHit) {
       if (mine !== token) return;
-      if (sHit) { render(surnameCard(question, sHit)); return null; }
+      if (sHit) { render(sHit.kind === "surname" && !isSameQuestion(question) ? surnameCard(question, { family: sHit.family }) : sameCard(question, sHit)); return null; }
       return placeIndex().then(function (by) { return { by: by }; });
     }).then(function (st) {
       if (!st || mine !== token) return;

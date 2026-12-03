@@ -10107,7 +10107,12 @@ window.addEventListener("load", async function () {
           if (yon && yon.checked && year) { yon.checked = false; TYPED_Y = false; readRange(); yearUI(); }
           queue();
         } else if (a === "area" && !areaOn()) { return; }
-        else { SH.user = a; SH.areaNew = false; render(); }
+        else {
+          SH.user = a; SH.areaNew = false; render();
+          /* «MY AREA» TAKES YOU THERE (David, 4 Dec 2026: «if i tap my area can it take me there though?»). It switched the list and left the map wherever it was,
+             which after a search could be another continent. The map frames the rings of the area the list is about. */
+          if (a === "area") { try { var rg = AREA.rows && AREA.rows.rings; if (rg && rg.length) map.fitBounds(L.polygon(rg).getBounds(), { padding: [30, 30], maxZoom: 14 }); } catch (err) {} }
+        }
         return;
       }
       var c = e.target.closest("[data-sh-p]"); if (!c) return;

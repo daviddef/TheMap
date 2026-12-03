@@ -237,23 +237,24 @@
     ".ra-q-ask{position:absolute;right:64px;top:50%;transform:translateY(-50%);height:26px;padding:0 11px;border:1px solid var(--accent,#1f5c6b);border-radius:999px;background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);font:600 12.5px/1 var(--sans,system-ui,sans-serif);cursor:pointer}" +
     ".ra-q-ask:hover,.ra-q-ask:focus-visible{background:var(--accent,#1f5c6b);color:#fff;outline:none}" +
     ".ra-find.ra-ask-on #ra-q{padding-right:118px!important}" +
-    "#ra-ask{margin:8px 0 0;max-width:34rem;background:var(--panel,#fff);border:1px solid var(--rule,#ddd);border-radius:14px;padding:14px 18px 12px;box-shadow:0 8px 24px -14px rgba(0,0,0,.35)}" +
-    "#ra-ask h3{font:600 17px/1.3 var(--serif,Georgia,serif);margin:0 0 8px;color:var(--ink,#111)}" +
-    "#ra-ask p{margin:0 0 8px;font:400 14px/1.55 var(--sans,system-ui,sans-serif);color:var(--ink,#111)}" +
-    "#ra-ask .ra-ask-mono{font:400 12.5px/1.55 var(--mono,ui-monospace,monospace);color:var(--ink-3,#666)}" +
+    "body:has(#ra-ask:not([hidden])) .at-panel{display:none!important}" +
+    "#ra-ask{margin:8px 0 0;max-width:30rem;font-size:13px;background:var(--panel,#fff);border:1px solid var(--rule,#ddd);border-radius:14px;padding:12px 16px 10px;box-shadow:0 8px 24px -14px rgba(0,0,0,.35)}" +
+    "#ra-ask h3{font:600 15px/1.3 var(--serif,Georgia,serif);margin:0 0 8px;color:var(--ink,#111)}" +
+    "#ra-ask p{margin:0 0 6px;font:400 13px/1.5 var(--sans,system-ui,sans-serif);color:var(--ink,#111)}" +
+    "#ra-ask .ra-ask-mono{font:400 11.5px/1.5 var(--mono,ui-monospace,monospace);color:var(--ink-3,#666)}" +
     "#ra-ask ul{list-style:none;margin:6px 0 4px;padding:0;font:400 13px/1.4 var(--sans,system-ui,sans-serif)}" +
-    "#ra-ask li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--rule,#ddd)}" +
+    "#ra-ask li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--rule,#ddd)}" +
     "#ra-ask li a,#ra-ask .ra-ask-link{color:var(--accent,#1f5c6b)}" +
     "#ra-ask li span{color:var(--ink-3,#666);font-size:12px;white-space:nowrap}" +
     "#ra-ask .ra-ask-b{font:600 13px/1 var(--sans,system-ui,sans-serif);border:1px solid var(--accent,#1f5c6b);background:var(--accent,#1f5c6b);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}" +
     "#ra-ask .ra-ask-b.g{background:none;color:var(--accent,#1f5c6b)}" +
     "#ra-ask .ra-ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}" +
     "#ra-ask .ra-ask-flag{display:flex;align-items:center;gap:12px;margin:8px 0}#ra-ask .ra-ask-flag img{border:1px solid var(--line,#d8d4c8);border-radius:3px;background:#fff;flex:0 0 auto}" +
-    "#ra-ask .ra-ask-flag small{display:block;color:var(--ink-3,#666);font-size:12.5px}#ra-ask .ra-ask-flag.big b{font-size:16px}" +
+    "#ra-ask .ra-ask-flag b{font:600 13px/1.3 var(--sans,system-ui,sans-serif)}#ra-ask .ra-ask-flag small{display:block;color:var(--ink-3,#666);font-size:11.5px}#ra-ask .ra-ask-flag.big b{font-size:14px}" +
     "#ra-ask .ra-ask-fb{margin-top:14px;padding-top:10px;border-top:1px solid var(--line,#e2ded2);font:400 13px/1.4 var(--sans,system-ui,sans-serif);color:var(--ink-3,#666)}" +
     "#ra-ask .ra-ask-fbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#ra-ask .ra-ask-fbb{font:600 12.5px/1 var(--sans,system-ui,sans-serif);border:1px solid var(--line,#c9c4b6);background:none;color:var(--ink,#222);border-radius:999px;padding:6px 12px;cursor:pointer}" +
     "#ra-ask .ra-ask-fbf textarea{width:100%;box-sizing:border-box;font:400 14px/1.4 var(--sans,system-ui,sans-serif);padding:8px 10px;border:1px solid var(--line,#c9c4b6);border-radius:8px;background:var(--paper,#fff);color:inherit;resize:vertical}" +
-    "#ra-ask .ra-ask-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}";
+    "#ra-ask .ra-ask-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 12px}";
   document.head.appendChild(css);
 
   var ask = document.createElement("button"); ask.type = "button"; ask.className = "ra-q-ask"; ask.textContent = "Ask"; ask.hidden = true;

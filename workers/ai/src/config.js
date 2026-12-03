@@ -4,7 +4,7 @@
 
    LIMITS: a value of 0, empty, missing (or anything that is not a positive number) means UNLIMITED. */
 
-export const LIMIT_KEYS = ["ANON_DAILY", "ID_NEW_DAILY", "ID_DAILY", "ID_MONTHLY", "IP_DAILY", "SITE_DAILY_REQUESTS", "SITE_MONTHLY_REQUESTS", "SITE_DAILY_TOKENS"];
+export const LIMIT_KEYS = ["ANON_DAILY", "ID_NEW_DAILY", "ID_DAILY", "ID_MONTHLY", "IP_DAILY", "SITE_DAILY_REQUESTS", "SITE_MONTHLY_REQUESTS", "SITE_DAILY_TOKENS", "ASK_DAILY"];
 export const TOKEN_KEYS = ["MAX_OUT_TOKENS", "PLAN_MAX_TOKENS"];       // per-answer output caps: they bound one answer, not use; 0 or empty = the built-in default
 export const MODEL_KEYS = ["MODEL", "PLAN_MODEL"];
 export const PRICE_KEYS = ["PRICE_IN_PER_MTOK", "PRICE_OUT_PER_MTOK"];  // US dollars per million tokens; only used to ESTIMATE cost on the admin page

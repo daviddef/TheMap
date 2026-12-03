@@ -306,7 +306,7 @@
   }
   function render(nodes) {
     card.textContent = ""; nodes.forEach(function (n) { card.append(n); });
-    var first = nodes[0], loading = nodes.length === 2 && /Looking in the Atlas/.test(nodes[1].textContent || ""), failed = nodes.length === 2 && /could not be reached/.test(nodes[1].textContent || "");
+    var first = nodes[0], loading = nodes.length <= 3 && /^(Looking in the Atlas|Asking Claude)/.test((nodes[1] && nodes[1].textContent) || ""), failed = nodes.length === 2 && /could not be reached/.test(nodes[1].textContent || "");
     if (nodes.length > 2 && !loading && !failed && curIntent !== "pick" && first && first.tagName === "H3") card.append(feedbackRow(first.textContent, curIntent));
     card.hidden = false;
   }
@@ -472,11 +472,54 @@
              link("All the name families", BASE + "surname-families/#" + a.id, "ra-ask-b g"));
     nodes.push(r); return nodes;
   }
+  /* THE LAST RESORT (3 Dec 2026): when no exact rule fits, the reader may press «Ask Claude». That sends THIS ONE QUESTION, and nothing else, through
+     ai.recordatlas.org (which keeps counts, never text) to Claude. It is a button and a sentence of consent, never automatic, and it works only on
+     recordatlas.org (the Worker answers no other origin). The answer says it is an AI's and may be wrong; its pointers are pages the Worker checked. */
+  var AI_BASE = "https://ai.recordatlas.org", AI_SITEKEY = "0x4AAAAAAF2I0BQDrTvBa0pm";
+  function aiReachable() { return !!window.__raAiAnyHost || /(^|\.)recordatlas\.org$/.test(location.hostname); }
+  function botToken(host) {
+    return new Promise(function (ok, fail) {
+      var tok = null, err = null, n = 0;
+      function draw() {
+        try { window.turnstile.render(host, { sitekey: AI_SITEKEY, theme: "auto", callback: function (t) { tok = t; }, "error-callback": function (c) { err = String(c || "x"); } }); }
+        catch (e) { err = "x"; }
+      }
+      window.__raAskTs = draw;
+      if (window.turnstile) draw();
+      else { var sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__raAskTs"; sc.async = true; sc.onerror = function () { err = "x"; }; document.head.appendChild(sc); }
+      var t = setInterval(function () {
+        if (tok) { clearInterval(t); ok(tok); }
+        else if (err) { clearInterval(t); fail(new Error("The bot check could not connect. Reload the page and try again.")); }
+        else if (++n > 120) { clearInterval(t); fail(new Error("The bot check is taking too long. Reload the page and try again.")); }
+      }, 250);
+    });
+  }
+  function claudeAnswer(question) {
+    curIntent = "claude";
+    var mine = ++token, host = mk("div", "ra-ask-ts");
+    render([head(question), mk("p", null, "Asking Claude…"), host]);
+    botToken(host).then(function (tok) {
+      return fetch(AI_BASE + "/v1/ask", { method: "POST", headers: { "Content-Type": "application/json", "X-Turnstile": tok }, body: JSON.stringify({ question: question }) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (mine !== token) return;
+        if (!r.ok || !j.result || !j.result.answer) { curIntent = "none"; render([head(question), mk("p", null, (j && j.error) || "Claude could not answer just now. Try again in a minute."), (function () { var rw = mk("div", "ra-ask-row"); rw.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return rw; })()]); return; }
+        var a = j.result, nodes = [head(question)], p = mk("p"); p.append(mk("b", null, a.answer)); nodes.push(p);
+        nodes.push(note((a.sure ? "" : "Claude was not sure. ") + "This was written by an AI, Claude, from your question alone. It has not looked anything up in the Atlas and it can be wrong."));
+        if (a.pages && a.pages.length) { var rw = mk("div", "ra-ask-row"); a.pages.forEach(function (pg) { rw.append(link(pg.title, BASE + String(pg.path).replace(/^\//, ""), "ra-ask-b g")); }); nodes.push(rw); }
+        render(nodes);
+      });
+    }).catch(function (e) { if (mine === token) { curIntent = "none"; render([head(question), mk("p", null, (e && e.message) || "Claude could not be reached just now. Try again in a minute."), mk("p", "ra-ask-mono", "Nothing was sent.")]); } });
+  }
   function noPlace(question) {
     curIntent = "none";
-    render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
-            note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
-            (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
+    var rw = mk("div", "ra-ask-row");
+    if (aiReachable()) { var b = mk("button", "ra-ask-b", "Ask Claude"); b.type = "button"; b.addEventListener("click", function () { claudeAnswer(question); }); rw.append(b); }
+    rw.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g"));
+    var nodes = [head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
+                 note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."), rw];
+    if (aiReachable()) nodes.push(note("Or ask Claude, an AI. Pressing the button sends this question, and nothing else, to Claude through ai.recordatlas.org, which keeps no text. Please leave out the names of living people."));
+    render(nodes);
   }
   function doAsk() {
     var question = q.value.trim(); if (!question) return;

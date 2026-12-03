@@ -26,7 +26,8 @@
     "IP_DAILY": "0",                   // was 20: per address, however many identities it makes
     "SITE_DAILY_REQUESTS": "0",        // was 150: everyone together, per UTC day
     "SITE_MONTHLY_REQUESTS": "0",      // was 2500: everyone together, per calendar month
-    "SITE_DAILY_TOKENS": "0"           // was 600000
+    "SITE_DAILY_TOKENS": "0",          // was 600000
+    "ASK_DAILY": "200"                 // the map search box's «Ask Claude»: questions a day for everyone together (Haiku, at most 600 tokens out: about US$0.002 each, so US$12 a month at most). 0 = none
 
     // Optional, only to ESTIMATE cost on the /admin page (US dollars per million tokens; leave out to show tokens only):
     // "PRICE_IN_PER_MTOK": "", "PRICE_OUT_PER_MTOK": ""

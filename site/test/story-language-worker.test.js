@@ -38,8 +38,8 @@ test("the answer is checked: a language code, no new numbers, and the names the 
 });
 
 test("the Worker answers /v1/english and counts it", () => {
-  assert.match(read("../../workers/ai/src/index.js"), /"post", "english"\]/);
+  assert.match(read("../../workers/ai/src/index.js"), /"post", "english"(?:, "ask")?\]/);
   assert.match(read("../../workers/ai/src/index.js"), /kind === "english"[\s\S]*groundEnglish\(parsed, tidyOriginal\)/);
-  assert.match(read("../../workers/ai/src/ledger.js"), /"post", "english"\]/);
+  assert.match(read("../../workers/ai/src/ledger.js"), /"post", "english"(?:, "ask")?\]/);
   assert.match(read("../../workers/ai/README.md"), /POST \/v1\/english/);
 });

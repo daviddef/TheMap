@@ -461,8 +461,8 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
   .fd2-stage .at-tools { top: 0; right: 0; }
 }
 
-/* the same on a wider screen: the box is 58px and the "+" was placed for 50, four pixels high */
-@media (min-width: 561px) { .fd2-stage .ra-find .ra-q-add, .fd2-stage .ra-find .ra-q-badge { top: 29px; } }
+/* the three little controls sit in the middle of the box whatever its height: a long question wraps the box taller, and a fixed 29px left the Ask pill above the middle (3 Dec 2026) */
+.fd2-stage .ra-find .ra-q-add, .fd2-stage .ra-find .ra-q-badge, .fd2-stage .ra-find .ra-q-ask { top: 50%; }
 
 /* an open menu of the search line sits over the phone's answer sheet (z 1200), not under it */
 @media (max-width: 700px) { .fd2-stage .ra-bar.ra-bar-raised { position: relative; z-index: 1300; } }

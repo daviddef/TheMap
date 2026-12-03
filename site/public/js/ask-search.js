@@ -234,7 +234,7 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".ra-q-ask{position:absolute;right:64px;top:calc(var(--ra-ctl,38px) / 2);transform:translateY(-50%);height:26px;padding:0 11px;border:1px solid var(--accent,#1f5c6b);border-radius:999px;background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);font:600 12.5px/1 var(--sans,system-ui,sans-serif);cursor:pointer}" +
+    ".ra-q-ask{position:absolute;right:64px;top:50%;transform:translateY(-50%);height:26px;padding:0 11px;border:1px solid var(--accent,#1f5c6b);border-radius:999px;background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);font:600 12.5px/1 var(--sans,system-ui,sans-serif);cursor:pointer}" +
     ".ra-q-ask:hover,.ra-q-ask:focus-visible{background:var(--accent,#1f5c6b);color:#fff;outline:none}" +
     ".ra-find.ra-ask-on #ra-q{padding-right:118px!important}" +
     "#ra-ask{margin:8px 0 0;max-width:34rem;background:var(--panel,#fff);border:1px solid var(--rule,#ddd);border-radius:14px;padding:14px 18px 12px;box-shadow:0 8px 24px -14px rgba(0,0,0,.35)}" +

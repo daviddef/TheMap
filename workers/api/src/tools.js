@@ -50,7 +50,9 @@ export function makeTools({ load, R, terms }) {
     if (placeIdx.has(f)) return placeIdx.get(f);
     const by = new Map();
     for (const [id, name, cc, a1, a2, others] of f.places || []) {
-      for (const [n, how] of [[name, "name"], ...(others || []).map(o => [o, "other name"])]) {
+      /* «Senj (Senj)» is Senj in the district Senj (981 names carry such a bracket); nobody types it, so the name is indexed with and without it. */
+      const bare = String(name || "").replace(/\s*\([^)]*\)\s*$/, "");
+      for (const [n, how] of [[name, "name"], ...(bare !== name ? [[bare, "name"]] : []), ...(others || []).map(o => [o, "other name"])]) {
         const k = norm(n); if (!k) continue;
         if (!by.has(k)) by.set(k, []);
         by.get(k).push({ id, name, country: cc, area: [a2, a1].filter(Boolean).join(", "), matchedOn: how });
@@ -251,7 +253,7 @@ export function makeTools({ load, R, terms }) {
         const rows = (d.rows || []).filter(r => norm(r.name) === q || (r.forms || []).some(f => norm(f[0]) === q));
         return { source: "/surname-families.json", asOf: d.built, query: name, ambiguous: rows.length > 1,
           ...(rows.length ? {} : { found: false, note2: "Not in the published catalogue. That is not a finding that the name has no variants; the catalogue holds " + (d.rows || []).length + " families so far." }),
-          families: rows.slice(0, 5).map(r => ({ id: r.id, name: r.name, page: `/surname-families/#${r.id}`, forms: r.forms, notTheSameName: r.notSame || [] })) };
+          families: rows.slice(0, 5).map(r => ({ id: r.id, name: r.name, page: `/surname-families/#${r.id}`, forms: r.forms, notTheSameName: (r.notSame || []).map(x => Array.isArray(x) ? { name: x[0], why: x[1] } : { name: x }) })) };
       },
     },
 

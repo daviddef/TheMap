@@ -43,6 +43,7 @@ const FILES = {
     ["g-uniondale-us", "Uniondale", "US", "New York", "Nassau", []],
     ["g-bathurst-za", "Bathurst", "ZA", "Eastern Cape", "", []],
     ["w-sandar-no-0724", "Sandar", "NO", "Vestfold", "", []],
+    ["senj", "Senj (Senj)", "HR", "", "", ["Zengg"]],
   ] },
   "p/cape-town.json": { id: "cape-town", name: "Cape Town", country: "ZA", lat: -33.9, lon: 18.4, admin: { adm1: "Western Cape", adm2: "City of Cape Town" }, aka: ["Kaapstad"],
     volumesTotal: 1547, volumesAt: "pv/cape-town.json", volumes: [{ t: "Baptisms 1695-1712", from: 1695, to: 1712, url: "https://fs.example/1" }],
@@ -57,7 +58,7 @@ const FILES = {
     { name: "Salisbury", lang: "en", kind: "colonial", from: 1890, to: 1982, status: "attested", sources: ["https://en.wikipedia.org/wiki/Harare"] },
     { name: "Fort Salisbury", lang: "en", kind: "colonial", from: null, to: null, status: "lead" },
     { name: "Harare", lang: "sn", kind: "current", from: 1982, to: null, status: "attested", sources: [] } ] }] },
-  "surname-families.json": { built: "2026-12-02", rows: [{ id: "lerena", name: "Lerena", forms: [["Lerena", "same"], ["Llerena", "attested"]], notSame: ["Lorena"] }] },
+  "surname-families.json": { built: "2026-12-02", rows: [{ id: "lerena", name: "Lerena", forms: [["Lerena", "same"], ["Llerena", "attested"]], notSame: [["Herencia", "The Spanish word for inheritance."]] }] },
   "context.json": { generated: "2026-11-06", contract: { version: 1 }, rule: "from <= year < to", counts: { regions: 60 } },
 };
 const load = async name => { if (!FILES[name]) throw new Error("no such file"); return FILES[name]; };
@@ -196,6 +197,7 @@ test("a place is found by name or other name, a namesake is listed and never gue
   assert.equal(amb.ambiguous, true); assert.equal(amb.places.length, 2);
   const za = await (await get("/v1/find-place?q=Uniondale&country=za")).json();
   assert.equal(za.ambiguous, false); assert.equal(za.places[0].id, "g-uniondale-za");
+  const br = await (await get("/v1/find-place?q=Senj")).json(); assert.equal(br.places[0].id, "senj", "a bracketed name is found without its bracket");
   const none = await (await get("/v1/find-place?q=Zzyzx")).json(); assert.equal(none.found, false); assert.match(none.note2, /Not a finding/);
 });
 
@@ -226,6 +228,6 @@ test("a name at a year returns the dated names, and undated ones only as leads; 
   assert.deepEqual((await (await get("/v1/place-name-at?place=Salisbury&year=2000")).json()).places[0].calledInThatYear.map(n => n.name), ["Harare"]);
   assert.match((await (await get("/v1/place-name-at?place=Harare&year=x")).json()).error, /year/);
   const s = await (await get("/v1/surname/Llerena")).json();
-  assert.equal(s.families[0].id, "lerena"); assert.deepEqual(s.families[0].notTheSameName, ["Lorena"]);
+  assert.equal(s.families[0].id, "lerena"); assert.deepEqual(s.families[0].notTheSameName, [{ name: "Herencia", why: "The Spanish word for inheritance." }]);
   const n = await (await get("/v1/surname/Zzyzx")).json(); assert.equal(n.found, false); assert.match(n.note2, /not a finding/);
 });

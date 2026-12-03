@@ -21,6 +21,8 @@
     return v.length >= 70;
   }
 
+  window.raLooksLikeStory = looksLikeStory;   /* ask-search.js asks it, so a story is never taken for a question */
+
   var css = document.createElement("style");
   css.textContent =
     ".ra-q-add{position:absolute;right:34px;top:calc(var(--ra-ctl,38px) / 2);transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--ink-3,#777);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}" +

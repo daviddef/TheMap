@@ -32,6 +32,29 @@ const cnt = ctx.counts || {};
 const api = "https://api.recordatlas.org";
 const syncHost = "https://sync.recordatlas.org";
 const aiHost = "https://ai.recordatlas.org";
+/* THE CONNECTOR'S TOOLS, in the order the Worker lists them (workers/api/src/tools.js). site/test/connect-page.test.js refuses a tool that is
+   in the Worker and not here, so this table cannot fall behind the connector. */
+const TOOLS = [
+  ["atlas_find_place", "Which Atlas page is this place?", "/v1/find-place?q=Uniondale&country=ZA"],
+  ["atlas_place_record", "What does the Atlas hold for it: books, collections, sources for the place and for its district?", "/v1/place-record/g-uniondale-za"],
+  ["atlas_gap_check", "A whole list of places at once (up to 25): which does the Atlas hold something for, and which not?", "/v1/gap-check?places=[…]"],
+  ["atlas_place_name_at", "What was this place called in that year?", "/v1/place-name-at?place=Harare&year=1954"],
+  ["atlas_place", "A place by any name, from the gazetteer, with coordinates and time zone.", "/v1/place?q=Pisino"],
+  ["atlas_surname", "The spellings of a surname that are one name, and the look-alikes that are not.", "/v1/surname/Lerena"],
+  ["atlas_given_name", "Every form of a given name in every language (Ivan, Johann, Giovanni, Joannes).", "/v1/given-name/Ivan"],
+  ["atlas_term", "What an old register word, abbreviation or ending means.", "/v1/term?q=uxoris"],
+  ["atlas_date", "Decode a register date, with the working.", "/v1/date?text=die 30 7bris 1671"],
+  ["atlas_providers", "Archives and websites for a country, with what they cost.", "/v1/providers?country=HR"],
+  ["atlas_context", "How fresh the data is, and how to read the eras.", "/v1/context"],
+];
+const ASKS = [
+  ["Check a tree's places", "Here are the places in my tree: Cape Town, Bathurst, Sandar in Norway and Uniondale. Which does Record Atlas hold anything for, and which are gaps?"],
+  ["Search the right name", "I am looking at a 1954 record from Harare. What would the place have been called in the register?"],
+  ["One place in full", "What does Record Atlas hold for Uniondale in South Africa? Say which sources are for the town itself and which are for its district."],
+  ["Read a register line", "What does uxoris mean in a baptism, and what date is 'die 30 7bris 1671'?"],
+  ["Every spelling", "Which spellings of Lerena does Record Atlas treat as the same name, and which look-alikes are different?"],
+  ["Where to write", "Which archives hold records for Croatia, and which of them are free to search?"],
+];
 const ver = (ctx.contract && ctx.contract.version) || "";
 
 /* THE FILE LIST ON THIS PAGE. One row per file somebody could want, grouped by the QUESTION they have, each with a command that
@@ -126,6 +149,7 @@ const GROUPS = [
 
   <h2 class="k-h" id="doors">Pick your door <span class="k-count">what you want to do</span></h2>
   <ul class="k-tiles cx-doors">
+    <li><a href="#claude"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.500 9.500h7M8.500 12.500h4"/></svg><b>Ask Claude</b><span>Add the Atlas to Claude and ask in plain words. No code, no login.</span></a></li>
     <li><a href="#places"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><b><i>1</i> Sources for a place</b><span>Archives, registers and year-ranges for one village. Read-only.</span></a></li>
     <li><a href="#research"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/><path d="m9.2 9.6 2 2 3.6-3.8"/></svg><b><i>2</i> Save my research</b><span>Write “I searched this book” from your own tool. Needs the six words.</span></a></li>
     <li><a href="#names"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14m-3-3 3 3-3 3"/><path d="M20 16H6m3-3-3 3 3 3"/></svg><b><i>3</i> Spellings of a name</b><span>Ivan is Johann is Giovanni. Ask once, search them all.</span></a></li>
@@ -134,6 +158,47 @@ const GROUPS = [
     <li><a href="#files"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4C6.800 4 6.500 5 6.500 6.500v2.200c0 1.200-.7 2-2 2.300 1.300.3 2 1.100 2 2.300v2.200c0 1.500.3 2.500 2 2.500"/><path d="M15.500 4c1.700 0 2 1 2 2.500v2.200c0 1.200.7 2 2 2.300-1.300.3-2 1.100-2 2.300v2.200c0 1.500-.3 2.500-2 2.500"/></svg><b><i>6</i> Every file</b><span>Names, places, wars, archives, cemeteries. One curl line each.</span></a></li>
     <li><a href="#api"><svg class="cx-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="m7.500 10 3 2.500-3 2.500"/><path d="M13 15h3.500"/></svg><b><i>7</i> How the APIs work</b><span>Addresses, formats, POST, the MCP server, and what goes wrong.</span></a></li>
   </ul>
+
+  <!-- claude ───────────────────────────────────────────────────── -->
+  <h2 class="k-h" id="claude">Ask Claude about your places <span class="k-count">the connector · read-only · no login</span></h2>
+  <p class="k-lede">Add Record Atlas to Claude once, then ask about your places, names and dates in plain words. Claude calls the Atlas's published data, says which file each answer came from, and says <i>not recorded</i> where the Atlas holds nothing, never <i>does not exist</i>. It cannot change anything, and it never needs your six words.</p>
+  <ol class="k-steps" id="ai">
+    <li><b>Open Claude's connector settings.</b> In Claude (the app or claude.ai): Settings → Connectors → <i>Add custom connector</i>. Some plans keep this under an organisation's settings; if you cannot see it, ask whoever runs your account.</li>
+    <li><b>Paste the address.</b> Name it <i>Record Atlas</i> and use <code>{api}/mcp</code>. There is no sign-in and no key. <span class="cx-copyline"><code>{api}/mcp</code></span></li>
+    <li><b>Check it is there.</b> Ask: <i>"List the tools you have from Record Atlas."</i> You should see the {TOOLS.length} below. If a tool in the table is missing, the connector has not been updated yet: the others still work.</li>
+    <li><b>Ask.</b> Start a chat and ask. Claude decides when to use the Atlas; you can also say "use Record Atlas" to make it.</li>
+  </ol>
+
+  <h3 class="cx-h3">Things to ask</h3>
+  <div class="cx-asks">
+    {ASKS.map(([h, q]) => <div class="cx-card"><h3>{h}</h3><p>{q}</p></div>)}
+  </div>
+
+  <h3 class="cx-h3">What it can look up</h3>
+  <div class="scroll"><table class="k-table">
+    <thead><tr><th>Tool</th><th>It answers</th><th>The same thing without Claude</th></tr></thead>
+    <tbody>
+      {TOOLS.map(([n, what, rest]) => <tr><td><code>{n}</code></td><td>{what}</td><td><code>{rest}</code></td></tr>)}
+    </tbody></table></div>
+  <p class="cx-note">Every tool is also an ordinary web address under <code>{api}</code>, so a spreadsheet, a script or another assistant can use it the same way. Each is described, with a real example, in <a href="#api">How each service works</a>.</p>
+
+  <div class="cx-twocol">
+    <div class="cx-card"><h3>How it answers</h3>
+      <ul>
+        <li>An answer names its file and when it was built.</li>
+        <li>A name shared by several places comes back as every candidate, marked <i>ambiguous</i>. It is never guessed.</li>
+        <li>A source that covers a district is marked as a district source. It is never counted as held for one town.</li>
+        <li><i>Gap</i> and <i>unmatched</i> say where the Atlas has work to do, not that nothing exists.</li>
+      </ul></div>
+    <div class="cx-card"><h3>What it will not do</h3>
+      <ul>
+        <li>It holds nothing about any person, and only needs place names, words, dates and surnames. Do not put a living person's details in your question.</li>
+        <li>It cannot save your research. That needs the six words (<a href="#research">door 2</a>), which an assistant should never be given.</li>
+        <li>It cannot read or search the registers themselves. It tells you which books and archives hold them.</li>
+        <li>It is not the Atlas's own reader: a photo of a register page goes to <a href={u("/read/")}>Read a record</a>.</li>
+      </ul></div>
+  </div>
+  <p class="cx-note"><b>Any other assistant that speaks MCP</b> can use the same address (streamable HTTP, JSON replies). Found a wrong or missing answer? <a href={u("/add/")}>Tell us</a>, with the question you asked.</p>
 
   <h2 class="k-h" id="files">Every file, and the one line that fetches it <span class="k-count">no key, no login</span></h2>
   <p class="k-lede">Paste a line into a terminal (<code>curl</code> fetches, <code>jq</code> picks out the part you want), or paste just the address into a browser. Each line was run against the live site, and each file's size is shown.</p>
@@ -272,7 +337,7 @@ curl -s https://recordatlas.org/p/senj.json | jq '.collections[0] | {provider, t
     records for it, what years, what it costs to look) and the <b>volumes</b> (individual books, with their FamilySearch waypoint). The
     place page you see in the Atlas is drawn from exactly this file.</p>
   <ol class="k-steps">
-    <li><b>Find the place id.</b> It is the web address of its page: <code>recordatlas.org/place/<mark>senj</mark>/</code> means the id is <code>senj</code>. From an old or other name, fetch <code>/place-aliases.json</code> and look up the folded spelling (Gallignana → <code>gracisce</code>).</li>
+    <li><b>Find the place id.</b> It is the web address of its page: <code>recordatlas.org/place/<mark>senj</mark>/</code> means the id is <code>senj</code>. From a name, call <code>/v1/find-place</code>, or fetch <code>/place-aliases.json</code> and look up the folded spelling (Gallignana → <code>gracisce</code>).</li>
     <li><b>Fetch the file.</b> <code>GET https://recordatlas.org/p/senj.json</code> Anyone, no key.</li>
     <li><b>Read <code>collections</code>.</b> Each row is one archive or site: <code>provider</code>, <code>title</code>, <code>from</code>/<code>to</code> years, <code>access</code> (free · account · paid · onsite…), <code>url</code>.</li>
   </ol>
@@ -465,8 +530,8 @@ console.log(era.regime, era.polity, era.filedUnder);`}></pre></details>
     <thead><tr><th>Gap</th><th>What happens</th><th>What would fix it</th></tr></thead>
     <tbody>
       <tr><td><b>Other websites cannot call most of it from a browser</b></td><td>The data files (<code>recordatlas.org/*.json</code>) send no <code>Access-Control-Allow-Origin</code> header, and Sync and Ask&nbsp;Claude answer browser requests only from <code>recordatlas.org</code> itself (tested: a page on another origin is refused). Only the read API allows any origin. Scripts, spreadsheets and servers are unaffected, because they send no origin.</td><td>One header in <code>workers/pages/src/index.js</code> for the files; for Sync a deliberate choice (the allow-list is also an abuse guard), perhaps an opt-in list of registered apps.</td></tr>
-      <tr><td><b>Place lookup by name is a static file, not a query</b></td><td><code>/place-aliases.json</code> maps a folded other-name to place id(s) (Gallignana → <code>gracisce</code>). There is still no <code>?q=</code> endpoint: you fetch the file (or a <code>/g/</code> shard) and look the key up yourself. The <code>/a/</code> name files give name, coordinates and country but <b>no id</b>.</td><td>The planned <code>atlas_find_place</code> MCP tool, or an id column in the name files.</td></tr>
-      <tr><td><b>The API only has five tools</b></td><td>Given names, register terms, dates, providers by country, and the data contract. Nothing per place, per volume, per surname or per era.</td><td><code>atlas_place</code>, <code>atlas_volumes</code>, <code>atlas_eras</code>, <code>atlas_surname</code> (designed in <code>docs/atlas-mcp-plan.md</code>, not built).</td></tr>
+      <tr><td><b>The name files carry no id</b></td><td>You can ask which id is Senj with <code>/v1/find-place</code> (or Claude, above), or look up a folded other-name in <code>/place-aliases.json</code> (Gallignana → <code>gracisce</code>). The <code>/a/</code> name files still give name, coordinates and country but <b>no id</b>, and <code>/index.json</code> lists only the {N(idx.places.length)} busiest places.</td><td>An id column in the name files. <code>/place-ids.json</code> is the complete list of ids and names today.</td></tr>
+      <tr><td><b>No tool for volumes or eras</b></td><td>There are tools for places, names, dates and archives. Nothing yet answers "who governed this place in 1880" or "which volumes cover these years" as a call; those are in the files (<a href="#eras">door 4</a>).</td><td><code>atlas_eras</code> and <code>atlas_volumes</code> (designed in <code>docs/atlas-mcp-plan.md</code>, not built).</td></tr>
       <tr><td><b>You can only write your whole research, not one mark</b></td><td>Sync replaces the whole sealed copy; the newest save wins. Two tools saving at once can overwrite each other, and there is no "add this one mark" call.</td><td>A merge-on-write endpoint, or a documented read-merge-write recipe with a version check.</td></tr>
       <tr><td><b>Writing needs the encryption done by you</b></td><td>No official library for Python or Node and no test vectors, so a third party must re-implement PBKDF2, HKDF and AES-GCM exactly. The browser file <code>research-sync.js</code> is the only reference.</td><td>A small published package and a page of known-answer test values.</td></tr>
       <tr><td><b>The six words open both read and write</b></td><td>There is no read-only phrase to hand a relative or a society. Whoever has the words can also overwrite or erase.</td><td>A separate "share read-only" code derived from the same words.</td></tr>
@@ -522,7 +587,7 @@ console.log(era.regime, era.polity, era.filedUnder);`}></pre></details>
 
       {sv.tools && (
         <>
-          <h4 class="cx-h4">The five tools</h4>
+          <h4 class="cx-h4">The tools</h4>
           <div class="scroll"><table class="cx-tbl cx-params">
             <thead><tr><th>Tool</th><th>Arguments</th><th>What it does</th></tr></thead>
             <tbody>{sv.tools.map((q) => <tr><td><code>{q[0]}</code></td><td>{q[1]}</td><td>{q[2]}</td></tr>)}</tbody>
@@ -569,13 +634,6 @@ console.log(era.regime, era.polity, era.filedUnder);`}></pre></details>
       <tr><td><code>{aiHost}/v1/translate · transcribe · document · casefile</code></td><td>POST</td><td>Turnstile check, optional six-word id</td><td>Claude reads a pasted line or photo; a few free tries a day</td></tr>
       <tr><td><code>{aiHost}/v1/allowance</code></td><td>GET</td><td>optional id</td><td>tries left today</td></tr>
     </tbody></table></div>
-
-  <h2 class="k-h" id="ai">Using it from an AI assistant</h2>
-  <ol class="k-steps">
-    <li><b>Claude:</b> Settings → Connectors → Add custom connector → paste <code>{api}/mcp</code>. No login. You can then ask "what does <i>uxoris</i> mean in a baptism?" or "what is the Latin for Ivan?" and it calls the Atlas.</li>
-    <li><b>Any other assistant that speaks MCP:</b> point it at the same address (streamable HTTP, JSON replies).</li>
-    <li><b>What it can and cannot do:</b> it reads the five tools above and says which file each answer came from. An empty answer means "not in the catalogue", never "does not exist". It cannot save your research (that needs the six words, which an assistant should never be given).</li>
-  </ol>
 
   <div class="k-foot"><p>Built something with this, or hit a wall not listed above?</p>
     <p><a href={u("/add/")}>Tell us</a> · <a href={u("/data/")}>Use the data (files &amp; licences)</a> · <a href={u("/backup/")}>Connection &amp; Backup</a> · <a href={u("/help/")}>Help</a></p></div>
@@ -776,14 +834,16 @@ console.log(era.regime, era.polity, era.filedUnder);`}></pre></details>
   .cx-walk .cx-pre { margin: 8px 0 6px; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
   .cx-note { margin: 8px 0 0; }
   .cx-files .cx-pre.cx-cmd { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 11.5px; min-width: 16em; }
-  .cx-doors { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .cx-asks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 8px 0 14px; }
+  .cx-asks .cx-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+  .cx-copyline code { user-select: all; }
+  .cx-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .cx-doors > li { padding: 0; }
   .cx-doors a { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: 100%; box-sizing: border-box; padding: 12px 12px 13px; }
   .cx-doors .cx-ic { color: var(--hue-ink, var(--accent)); flex: none; }
   .cx-doors b { font-family: var(--serif); font-weight: 500; font-size: 15px; line-height: 1.25; }
   .cx-doors b i { font: 600 11px var(--mono, monospace); font-style: normal; color: var(--ink-3); margin-right: 4px; }
   .cx-doors a > span { display: block; font-size: 12px; line-height: 1.4; color: var(--ink-2); font-weight: 400; }
-  @media (max-width: 1180px) { .cx-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 720px) { .cx-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .cx-copyable { position: relative; }
   .cx-copy { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--rule); border-radius: 7px; background: var(--panel); color: var(--ink-2); cursor: pointer; opacity: .75; }

@@ -177,3 +177,16 @@ test("a named kind of book narrows the sources answer", () => {
   const c = A.answerFor({ name: "Croatia", volumes: [], fs: [{ t: "Croatia, Church Books", from: 1515, to: 1994, rank: 0, url: "c" }] }, null, A.kindOf("marriage books for croatia"));
   assert.match(c.lead, /no single marriage book for Croatia/);
 });
+
+test("a burial-ground phrase is a question the Ask box takes", () => {
+  assert.equal(A.looksLikeQuestion("burial grounds near senj", story), true);
+  assert.equal(A.looksLikeQuestion("cemeteries in zadar", story), true);
+  assert.equal(A.looksLikeQuestion("grave", story), false);
+  assert.equal(A.isGraveQuestion("where are the cemeteries around Senj?"), true);
+  assert.equal(A.isGraveQuestion("what marriage books for senj?"), false);
+});
+
+test("a surname Graves is not taken for a burial-ground question", () => {
+  assert.equal(A.looksLikeQuestion("graves family in texas", story), false);
+  assert.equal(A.looksLikeQuestion("where are the graves near senj", story), true);
+});

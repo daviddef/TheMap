@@ -18,10 +18,13 @@
   function looksLikeQuestion(v, looksLikeStory) {
     v = String(v || "").trim();
     if (!v || (looksLikeStory && looksLikeStory(v))) return false;
+    if (/\b(burial grounds?|cemeter(?:y|ies)|graveyards?|churchyards?)\b/i.test(v) && v.split(/\s+/).length >= 3 && /\b(near|in|at|around|by|for)\b/i.test(v)) return true;
     if (v.split(/\s+/).length < 4) return false;
     if (/\?\s*$/.test(v)) return true;
     return /^(what|which|where|when|who|whom|whose|why|how|is|are|was|were|do|does|did|can|could|should|will|would|tell me|show me|find me|help me)\b/i.test(v);
   }
+  /* «burial grounds near senj» (David, 3 Dec 2026): read as a name and a place, it answered nothing. The Atlas holds the burial grounds around each place. */
+  function isGraveQuestion(v) { return /\b(burial grounds?|cemeter(?:y|ies)|graveyards?|churchyards?|graves?)\b/i.test(String(v || "")); }
 
   /* the years a question asks about: «1950s» is 1950 to 1959; «1850 to 1900» is that range; one year is that year */
   function parseYears(v) {
@@ -234,7 +237,7 @@
     return null;
   }
 
-  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, countryFor: countryFor, countryName: countryName, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, kindOf: kindOf, fold: fold };
+  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, isGraveQuestion: isGraveQuestion, countryFor: countryFor, countryName: countryName, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, kindOf: kindOf, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -387,6 +390,7 @@
   function placeAnswer(row, question) {
     curIntent = "sources";
     if (isFlagQuestion(question)) return flagAnswer(row, question);
+    if (isGraveQuestion(question)) return graveAnswer(row, question);
     if (isRulerQuestion(question)) return rulerAnswer(row, question);
     if (isOldNameQuestion(question) || isSameQuestion(question)) return oldNamesAnswer(row, question);
     var mine = ++token;
@@ -405,6 +409,32 @@
       if (a.capped && det.volumesAt && !kindOf(question)) row2.append(link("All " + a.total.toLocaleString("en-GB") + " books (data file)", BASE + det.volumesAt, "ra-ask-b g"));
       if (a.country) row2.append(link("Sources for the country", BASE + "country/" + String(a.country).toLowerCase() + "/", "ra-ask-b g"));
       nodes.push(row2);
+      render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
+  /* THE BURIAL GROUNDS AROUND A PLACE, from its place file (graves: name, km, OpenStreetMap or Wikidata id). Where they are, never whose graves. */
+  function graveAnswer(row, question) {
+    curIntent = "graves";
+    var mine = ++token, nm = shortName(row[1]);
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return fetchJson("p/" + encodeURIComponent(row[0]) + ".json").then(function (det) {
+      if (mine !== token) return;
+      var gs = (det.graves || []).slice().sort(function (a, b) { return a.km - b.km; }), nodes = [head(question)], p = mk("p");
+      if (!gs.length) {
+        p.append(mk("b", null, "The Atlas holds no burial grounds near " + nm + " yet.")); nodes.push(p, note("That is a gap in this map, not a statement that there are none."));
+      } else {
+        var far = gs[gs.length - 1].km, r1 = function (n) { return Math.round(n * 10) / 10; };
+        p.append(mk("b", null, "The Atlas holds " + plural(gs.length, "burial ground") + " within " + Math.ceil(far) + " km of " + nm + ", the nearest " + r1(gs[0].km) + " km away.")); nodes.push(p);
+        var ul = mk("ul");
+        gs.slice(0, 8).forEach(function (g) {
+          var li = mk("li"), href = g.src === "wikidata" ? "https://www.wikidata.org/wiki/" + g.id : g.id ? "https://www.openstreetmap.org/" + ({ w: "way", n: "node", r: "relation" }[g.id[0]] || "way") + "/" + g.id.slice(1) : "";
+          var label = g.n || "A burial ground, unnamed on the map", l = href ? link(label, href) : mk("span", null, label);
+          if (href) { l.target = "_blank"; l.rel = "noopener"; }
+          li.append(l, mk("span", null, r1(g.km) + " km")); ul.append(li);
+        });
+        nodes.push(ul, note("This says where the ground is, not whose graves are in it."));
+      }
+      var row2 = mk("div", "ra-ask-row"); row2.append(link("Open the page for " + nm, BASE + "place/" + row[0] + "/", "ra-ask-b")); nodes.push(row2);
       render(nodes);
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
@@ -539,7 +569,7 @@
     var mine = ++token;
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     var surnames = function () { return fetchJson("surname-families.json").then(function (d) { return findSurname(d.rows || [], question); }).catch(function () { return null; }); };
-    var placeFirst = isFlagQuestion(question) || isRulerQuestion(question) || isOldNameQuestion(question);
+    var placeFirst = isFlagQuestion(question) || isGraveQuestion(question) || isRulerQuestion(question) || isOldNameQuestion(question);
     var nameFirst = !placeFirst && (isNameQuestion(question) || isSameQuestion(question));
     var early = function () {
       if (!nameFirst) return Promise.resolve(null);

@@ -209,7 +209,8 @@ a { color:var(--accent); }
   var LIMITS = [["ANON_DAILY", "Visitor with no six words: tries a day, per address"], ["ID_NEW_DAILY", "New six-word identity: tries on its first day"],
     ["ID_DAILY", "Six-word identity: most tries a day (it grows by 2 a day of age)"], ["ID_MONTHLY", "Six-word identity: tries a month"],
     ["IP_DAILY", "One address: tries a day, however many identities it makes"], ["SITE_DAILY_REQUESTS", "Whole site: requests a day"],
-    ["SITE_MONTHLY_REQUESTS", "Whole site: requests a month"], ["SITE_DAILY_TOKENS", "Whole site: tokens a day"]];
+    ["SITE_MONTHLY_REQUESTS", "Whole site: requests a month"], ["SITE_DAILY_TOKENS", "Whole site: tokens a day"],
+    ["ASK_DAILY", "Map search box, Ask Claude: questions a day, everyone together"]];
   var OTHERS = [["MODEL", "Model for register lines and photos", "text"], ["PLAN_MODEL", "Model for research plans", "text"],
     ["MAX_OUT_TOKENS", "Most tokens in one short answer", "number"], ["PLAN_MAX_TOKENS", "Most tokens in one research plan", "number"],
     ["PRICE_IN_PER_MTOK", "Price: dollars per million input tokens (blank = not set)", "price"], ["PRICE_OUT_PER_MTOK", "Price: dollars per million output tokens (blank = not set)", "price"]];

@@ -12,11 +12,11 @@
    monthly spend limit David sets with Anthropic on the key itself, and the bot check. Settings saved from the admin page are merged over
    the deployed vars once per request (one Durable Object call).
 
-   Beside the answers there are: POST /v1/plan (a research plan, Haiku, grounded against the Atlas records the browser sent), POST /v1/tidy
+   Beside the answers there are: POST /v1/ask (the map search box's last resort: one short question, a few plain sentences back, pointers only to known pages; Haiku; its own site-wide daily cap ASK_DAILY), POST /v1/plan (a research plan, Haiku, grounded against the Atlas records the browser sent), POST /v1/tidy
    ("AI ready": the reader's whole story rewritten as plain sentences, no fact added) and POST /v1/english (a story in any language read into English, names and places left as written; the whole text is sent, so the page asks first) and POST /v1/post (a forum post read as a request: what is
    known, what is asked, the story to draw, a draft reply; the whole text is sent, so the page asks first) and the
    admin routes (admin.js: a page, a report of counts by day, the config), which exist only once the secret ADMIN_TOKEN is set. */
-import { TRANSLATE_SYSTEM, TRANSCRIBE_SYSTEM, DOCUMENT_SYSTEM, CASEFILE_SYSTEM, PLAN_SYSTEM, TIDY_SYSTEM, POST_SYSTEM, ENGLISH_SYSTEM, cleanEnglishRequest, englishMessage, groundEnglish, cleanTidyRequest, tidyMessage, groundTidy, cleanPostRequest, postMessage, groundPost, translateMessage, documentMessage, casefileMessage, planMessage, cleanPlanRequest, groundPlan, IMAGE_TYPES, parseJson } from "./prompt.js";
+import { TRANSLATE_SYSTEM, TRANSCRIBE_SYSTEM, DOCUMENT_SYSTEM, CASEFILE_SYSTEM, PLAN_SYSTEM, TIDY_SYSTEM, POST_SYSTEM, ENGLISH_SYSTEM, ASK_SYSTEM, cleanAskRequest, askMessage, groundAsk, cleanEnglishRequest, englishMessage, groundEnglish, cleanTidyRequest, tidyMessage, groundTidy, cleanPostRequest, postMessage, groundPost, translateMessage, documentMessage, casefileMessage, planMessage, cleanPlanRequest, groundPlan, IMAGE_TYPES, parseJson } from "./prompt.js";
 import { json, sha256Hex, stub } from "./util.js";
 import { limit, pos, effectiveEnv, DEFAULTS } from "./config.js";
 import { handleAdmin } from "./admin.js";
@@ -26,7 +26,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const MAX_JSON = 80 * 1024;      // a tidy or a post is at most 8,000 characters, a plan's candidates a few thousand: all well inside this
 const MAX_IMAGE_B64 = 2_200_000;                     // about 1.6 MB of picture; the browser shrinks it first
 const IMAGE_COST = 3;
-const KINDS = ["translate", "transcribe", "document", "casefile", "plan", "tidy", "post", "english"];
+const KINDS = ["translate", "transcribe", "document", "casefile", "plan", "tidy", "post", "english", "ask"];
 const num = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : d; };      // for the per-kind costs, which are not limits
 
 const allowed = env => String(env.ALLOW_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -157,6 +157,11 @@ export async function handle(request, env0, o = {}) {
     if (p.error) return json({ error: p.error }, 400, h);
     tidyOriginal = p.text; system = ENGLISH_SYSTEM; content = englishMessage(p);
     model = env.PLAN_MODEL || DEFAULTS.PLAN_MODEL; maxTokens = Math.min(pos(env.PLAN_MAX_TOKENS, DEFAULTS.PLAN_MAX_TOKENS), 6000);
+  } else if (kind === "ask") {
+    const p = cleanAskRequest(body);
+    if (p.error) return json({ error: p.error }, 400, h);
+    system = ASK_SYSTEM; content = askMessage(p);
+    model = env.PLAN_MODEL || DEFAULTS.PLAN_MODEL; maxTokens = Math.min(pos(env.MAX_OUT_TOKENS, DEFAULTS.MAX_OUT_TOKENS), 600);      // a few sentences: 600 tokens is the most one question can ever cost in output
   } else if (kind === "post") {
     const p = cleanPostRequest(body);
     if (p.error) return json({ error: p.error }, 400, h);
@@ -198,12 +203,21 @@ export async function handle(request, env0, o = {}) {
     return refuse("limit", busy(site.which === "tokens" ? "tokens" : site.which === "month" ? "sitemonth" : "site", h));
   }
 
+  /* «Ask Claude» in the map search box has a daily cap of its own, for everyone together (ASK_DAILY; 0 = none), so a busy day on the box cannot use up the reads the story pages need */
+  if (kind === "ask") {
+    const a = await stub(env, "ask").take(now, { cost: 1, day: limit(env.ASK_DAILY) });
+    if (!a.ok) {
+      await Promise.allSettled([identity ? stub(env, `id:${aiId}`).give(now, cost) : null, stub(env, `ip:${ipKey}`).give(now, cost), stub(env, "site").give(now, 1)].filter(Boolean));
+      return refuse("limit", json({ error: "Ask Claude has answered all the questions it can for today. The box still answers places, flags and names, and the questions come back tomorrow (midnight UTC).", limit: "ask" }, 429, h));
+    }
+  }
+
   let out;
   try { out = await callClaude(env, fetchFn, { system, content, maxTokens, model }); } catch { out = { ok: false, status: 0 }; }
   /* every attempted call is counted once it has resolved, answered or not: kind, model, status class and the tokens in and out, never any text */
   try { await stub(env0, "stats").recordCall(now, { kind, model, ok: out.ok, errClass: out.ok ? null : errClass(out.status), in: out.in || 0, out: out.out || 0 }); } catch { /* the count is lost, the answer is not */ }
   if (!out.ok) {   // a call that gave no answer costs the reader nothing: hand back every try it took
-    await Promise.allSettled([identity ? stub(env, `id:${aiId}`).give(now, cost) : null, stub(env, `ip:${ipKey}`).give(now, cost), stub(env, "site").give(now, 1)].filter(Boolean));
+    await Promise.allSettled([identity ? stub(env, `id:${aiId}`).give(now, cost) : null, stub(env, `ip:${ipKey}`).give(now, cost), stub(env, "site").give(now, 1), kind === "ask" ? stub(env, "ask").give(now, 1) : null].filter(Boolean));
   }
   if (!out.ok) return json({ error: out.status === 429 || out.status === 529 ? "Claude is busy. Try again in a minute." : "Claude could not answer just now.", reason: out.status ? "anthropic-" + out.status + (out.type ? "-" + out.type : "") : "anthropic-unreachable" }, 503, h);
   await stub(env, "site").addTokens(now, out.in + out.out);
@@ -215,6 +229,7 @@ export async function handle(request, env0, o = {}) {
   if (kind === "plan") return json({ kind, result: (parsed && groundPlan(parsed, planCands)) || unparsed, model, left, of }, 200, h);
   if (kind === "tidy") return json({ kind, result: (parsed && groundTidy(parsed, tidyOriginal)) || unparsed, model, left, of }, 200, h);
   if (kind === "english") return json({ kind, result: (parsed && groundEnglish(parsed, tidyOriginal)) || unparsed, model, left, of }, 200, h);
+  if (kind === "ask") return json({ kind, result: (parsed && groundAsk(parsed)) || unparsed, model, left, of }, 200, h);
   if (kind === "post") return json({ kind, result: (parsed && groundPost(parsed, planCands)) || unparsed, model, left, of }, 200, h);
   return json({ kind, result: parsed || unparsed, left, of }, 200, h);
 }

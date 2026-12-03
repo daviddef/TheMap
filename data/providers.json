@@ -736,21 +736,23 @@
    "name": "Archives municipales de Grasse",
    "url": "https://www.ville-grasse.fr/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "FR"
    ],
    "what": "The municipal archive of Grasse — a French commune's own papers: its copy of the état civil, council deliberations, the cadastre. NOT the département's register series, which is held by its archives départementales. Harvested from Wikidata and not yet opened. The deep link Wikidata had for this archive has since 404ed, so this points at the town's own site: the archive page is somewhere on it and this is a working start rather than a dead end.",
    "deepLink": null,
-   "checked": "2026-10-09",
+   "checked": "2026-12-03",
    "at": {
     "lat": 43.6672,
     "lon": 6.9389,
     "place": "Grasse, France"
    },
    "wikidata": "Q55635113",
-   "triage": "read",
-   "triageNote": "Checked 2026-10-09. The url this atlas holds is the commune's own site, and no archive-service page is reachable from it: a rendered pass over the homepage found no link whose text or address mentions archives, and the page itself says nothing about the service. No archive page was found, so nothing is claimed about the holdings and access stays unsurveyed. The commune certainly HAS communal archives — every French commune does, by law — but it does not appear to publish anything about them here. An «archives.» subdomain exists in DNS for this commune but serves nothing: archives.ville-grasse.fr answers on neither 443 nor 80."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.ville-grasse.fr/archives-communales/",
+   "surveyQuote": "Le service des archives s’étend sur environ 700 m² dédiés (magasins de stockage, salle de tri, salle de destruction, bureaux administratifs, salle polyvalente et salle de lecture de 60m²).",
+   "surveyNote": "Reading room at Domaine de l’Olivette; fonds anciens from 12th c."
   },
   {
    "id": "ac-archives-municipales-de-guyancourt",
@@ -1656,21 +1658,23 @@
    "name": "Archives municipales de Saint-Maur-des-Fossés",
    "url": "https://www.saint-maur.com/Archives-municipales",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "FR"
    ],
    "what": "The municipal archive of Saint-Maur-des-Fossés — a French commune's own papers: its copy of the état civil, council deliberations, the cadastre. NOT the département's register series, which is held by its archives départementales. Harvested from Wikidata and not yet opened.",
    "deepLink": null,
-   "checked": "2026-10-09",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.7906,
     "lon": 2.4773,
     "place": "Saint-Maur-des-Fossés, France"
    },
    "wikidata": "Q64160226",
-   "triage": "unreachable",
-   "triageNote": "Surveyed 2026-11-09: No content returned."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.saint-maur.com/ma-ville/culture/archives-municipales",
+   "surveyQuote": "Sous réserve du respect des délais de communicabilité, les archives sont accessibles à tous. Le prêt à domicile n’est toutefois pas autorisé.",
+   "surveyNote": "Onsite consultation; digitized civil acts >75 years onsite."
   },
   {
    "id": "ac-archives-municipales-de-saint-maurice",
@@ -10011,19 +10015,23 @@
    "name": "National Archives of India",
    "url": "https://nationalarchives.nic.in/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "IN"
    ],
    "what": "National Archives of India — national archive of India. Promoted so the country has somewhere to write to at all; its address was opened and nothing else about it has been checked, including whether it holds anything genealogical.",
    "deepLink": null,
-   "checked": "2026-09-22",
+   "checked": "2026-12-03",
    "at": {
     "lat": 28.6278,
     "lon": 77.219,
     "place": "India"
    },
-   "wikidata": "Q6970437"
+   "wikidata": "Q6970437",
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.nationalarchives.nic.in/en/research-and-references",
+   "surveyQuote": "Researchers may seek permission to consult the records in the prescribed application format (Form – 8) to be filled up at the time of enrolment.",
+   "surveyNote": "Research Room enrolment; open records >30 years; Abhilekh Patal online partial."
   },
   {
    "id": "na-iq-iraq-national-library-and-archive",
@@ -11602,24 +11610,26 @@
    "name": "Llyfrgell Genedlaethol Cymru / National Library of Wales",
    "url": "https://www.library.wales",
    "kind": "national-library",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "GB"
    ],
    "what": "Aberystwyth. The legal deposit library for Wales. Its own navigation names four digital collections — TITHE MAPS, NEWSPAPERS, JOURNALS and the CATALOGUE. The newspaper service is WELSH NEWSPAPERS ONLINE at newspapers.library.wales, advertised as free and covering 1804–1919, which is the run that matters for Welsh families whose notices are otherwise only on subscription sites. NOT YET SURVEYED: what an ordinary visitor can actually retrieve was not established on this visit, because the newspaper service did not open (see the triage note). The main site at library.wales is open and needs no account to browse.",
    "deepLink": null,
-   "checked": "2026-10-09",
+   "checked": "2026-12-03",
    "at": {
     "lat": 52.4153,
     "lon": -4.0668,
     "place": "Aberystwyth, Wales"
    },
    "wikidata": "Q666063",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: WebFetch got 403 Forbidden on library.wales and on newspapers.library.wales (the latter also showed a security interstitial on an earlier visit). Stopped on both without working around it.",
    "aliases": [
     "National Library of Wales"
-   ]
+   ],
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.library.wales/catalogues-searching/catalogues/specialist-catalogues",
+   "surveyQuote": "This is a list of digital resources provided by The National Library of Wales. They are all available free of charge (no registration required).",
+   "surveyNote": "Specialist catalogues / digitised corpora free online; subscriptions separate."
   },
   {
    "id": "the-gazette-uk",
@@ -13638,31 +13648,38 @@
    "name": "Service historique de la Defense (France)",
    "url": "https://www.servicehistorique.sga.defense.gouv.fr/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR"
    ],
    "what": "The French Ministry of the Armed Forces' historical service, with sites at Vincennes, Cherbourg, Brest, Lorient, Rochefort, Toulon, Caen, Pau and Chatellerault. The home page names officers' individual files among its most consulted holdings and offers a search of its archive inventories and access to digitised archives; the page read does not say what it holds before 1789.",
    "deepLink": null,
    "at": null,
-   "wikidata": null
+   "wikidata": null,
+   "checked": "2026-12-03",
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.servicehistorique.sga.defense.gouv.fr/acceder-aux-archives",
+   "surveyQuote": "Le SHD est accessible à tous, gratuitement : nul besoin de motiver sa demande ou de présenter une accréditation quelconque",
+   "surveyNote": "Also shd-vincennes same org; free reader registration; advance reservation at Vincennes."
   },
   {
    "id": "shd-vincennes",
    "name": "Service historique de la Defense (Vincennes)",
    "url": "https://www.servicehistorique.sga.defense.gouv.fr/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR"
    ],
    "what": "The French defence ministry's historical service. Its homepage lists individual files of officers among its most-consulted inventories, a browser for conflicts and operations, simple and advanced search, search by thematic plan and a link to digitised archives, and announces a large digitisation of the GR 16 P sub-series at Vincennes. The homepage does not say which periods the officers' files cover, whether any soldiers of the Revolution and Empire or of the conquest of Algeria are searchable by name, or link to a database of them.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unreachable",
-   "triageNote": "Surveyed 2026-11-24: HTTP 503 on the listed URL; not followed elsewhere."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.servicehistorique.sga.defense.gouv.fr/le-shd-en-france/centre-des-archives-de-vincennes",
+   "surveyQuote": "La salle de lecture est ouverte à tous sur inscription, gratuite et obligatoire.",
+   "surveyNote": "Louis XIV reading room; advance reservation of documents."
   },
   {
    "id": "agn-ve",
@@ -35744,21 +35761,23 @@
    "name": "The National Library of Israel",
    "url": "https://www.nli.org.il/en",
    "kind": "national-library",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "IL"
    ],
    "what": "Home page counts of items: 4.5 million books, 2.5 million photographs, 106,141 newspapers, 609,809 manuscripts, 12,167 maps, 1,418,350 archives, 120,000 recordings, plus posters, videos and piyutim. The Archives Department holds over a thousand personal archives (writers, rabbis, Zionist leaders, scientists and others), some institutional and community archives, and photograph, postcard, ketubbot and poster collections; most have finding aids, and archives catalogued in Aleph are searchable online. A 'Genealogy - Tracing Family Roots' page is a set of first steps pointing to outside sites (JewishGen, Yad Vashem database, MyHeritage, Geni); it does not describe NLI-held registers. Reading rooms require a personal reader card.",
    "deepLink": "https://www.nli.org.il/en/at-your-service/genealogy",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": {
     "lat": 31.7775,
     "lon": 35.2032,
     "place": "Jerusalem, Israel"
    },
    "wikidata": "Q188915",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: HTTP 403 on the genealogy page; stopped without trying to work around it."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.nli.org.il/en/discover/manuscripts/warraq",
+   "surveyQuote": "On the Warraq site you can search, read, download, and share every manuscript in the collection, from anywhere in the world and free of charge.",
+   "surveyNote": "Warraq Islamic manuscripts; broader digitized books also free online."
   },
   {
    "id": "lithuanian-chief-archivists-office",
@@ -35897,17 +35916,19 @@
    "name": "Nasjonalarkivet",
    "url": "https://www.nasjonalarkivet.no/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "NO"
    ],
    "what": "The Norwegian National Archives (Riksarkivet and the regional state archives, with Norsk helsearkiv and Samisk arkiv). Site is in Norwegian. Says reading rooms at Oslo, Bergen, Stavanger, Tromso, Trondheim, Kristiansand, Kautokeino (Samisk arkiv), Hamar and Kongsberg are open to all (Norsk helsearkiv has none); restricted material needs prior approval. Catalogues are published on Arkivportalen; the introduction page names Digitalarkivet as hosting digitised material such as the Riksarkivet handbook, and says Slekt og Data volunteers give genealogy help in some reading rooms. The pages read do not themselves describe parish or census registers.",
    "deepLink": "https://www.nasjonalarkivet.no/besok-informasjon/lesesaler-og-bibliotek/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": "Q6516420",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: Home page and two subpages returned HTTP 403 Forbidden to automated fetches; stopped without working around it."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.nasjonalarkivet.no/besok-informasjon/lesesaler-og-bibliotek/",
+   "surveyQuote": "Bortsett fra Norsk helsearkiv har alle våre lokasjoner en lesesal som er åpen for alle.",
+   "surveyNote": "Reading rooms free/open to all; restricted material needs prior approval."
   },
   {
    "id": "biblioteca-nazionale-centrale-di-firenze",
@@ -36394,21 +36415,23 @@
    "name": "Archives New Zealand (Te Rua Mahara o te Kāwanatanga)",
    "url": "https://www.archives.govt.nz/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "NZ"
    ],
    "what": "New Zealand's national archive. Its About page says it holds more than 7 million records dating from the early 19th century to today, with notable holdings such as Te Tiriti o Waitangi, the National Collection of War Art and the Women's Suffrage Petition, searchable online through 'Collections search'. It runs four reading rooms (Wellington, Auckland, Christchurch, Dunedin) and advises researchers and whanau, hapu and iwi seeking access to taonga. Only that one page could be read; specific family-history record types (e.g. immigration, military, land) were not seen on any page opened.",
    "deepLink": "https://www.archives.govt.nz/about",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": {
     "lat": -41.277167,
     "lon": 174.78,
     "place": "Wellington, New Zealand"
    },
    "wikidata": "Q4787285",
-   "triage": "read",
-   "triageNote": "Read 2026-11-08. /about: 'Aotearoa New Zealand's national archive'; more than 7 million records, early 19th century to today; four reading rooms; Collections search online. Other pages tried (family history, collections, research, locations) returned no content or 404, so record types and fees are not stated here. Coordinates from Wikidata P625."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.archives.govt.nz/manage-information/government-loans/government-loans-key-points",
+   "surveyQuote": "You can visit one of our reading rooms and view archives in person, free of charge.",
+   "surveyNote": "Also 2m+ digitised open items online via Collections Search."
   },
   {
    "id": "centro-portugues-de-fotografia",
@@ -40050,21 +40073,23 @@
    "name": "Stadtarchiv Bad Wörishofen",
    "url": "https://www.bad-woerishofen.de",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Bad Wörishofen.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.0058,
     "lon": 10.5984,
     "place": "DE"
    },
    "wikidata": "Q28719856",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.bad-woerishofen.info/stadtarchiv/benutzung-satzung-und-gebuehren/",
+   "surveyQuote": "Das Stadtarchiv Bad Wörishofen kann als öffentliches Archiv von allen interessierten Personen benutzt werden.",
+   "surveyNote": "Most uses fee-free; contact before visit recommended."
   },
   {
    "id": "de-stadtarchiv-bamberg",
@@ -40419,21 +40444,23 @@
    "name": "Stadtarchiv Eichstätt",
    "url": "https://www.eichstaett.de/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "mixed",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Eichstätt.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.8935,
     "lon": 11.1836,
     "place": "DE"
    },
    "wikidata": "Q28720036",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 1 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.eichstaett.de/pdf/ortsrecht-satzungen/archivsatzung-mit-gebuehrenverzeichnis.pdf",
+   "surveyQuote": "Eine Gebührenbefreiung erfolgt für die Gebühren nach dem Gebührenverzeichnis, sofern es sich um wissenschaftliche Forschung handelt",
+   "surveyNote": "Scientific use fee-exempt; general use charged per Gebührenverzeichnis."
   },
   {
    "id": "de-stadtarchiv-eisfeld",
@@ -40791,21 +40818,23 @@
    "name": "Stadtarchiv Gersthofen",
    "url": "https://gersthofen.de/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Gersthofen.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.4244,
     "lon": 10.8784,
     "place": "DE"
    },
    "wikidata": "Q28719965",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://gersthofen.de/wp-content/uploads/2026/08/2009-01-01-Stadtarchiv-Benutzungssatzung-www.pdf",
+   "surveyQuote": "Die Benutzung ist beim Stadtarchiv schriftlich zu beantragen. Der Benutzer hat sich auszuweisen.",
+   "surveyNote": "Written application; Mo–Fr morning hours per Archive in Bayern listing."
   },
   {
    "id": "de-stadtarchiv-gifhorn",
@@ -41080,21 +41109,23 @@
    "name": "Stadtarchiv Hennef",
    "url": "https://www.hennef.de/?id=307",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Hennef.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 50.7743,
     "lon": 7.2795,
     "place": "DE"
    },
    "wikidata": "Q28720300",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 1 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.hennef.de/rathaus/stadtarchiv/",
+   "surveyQuote": "Um Terminüberschneidungen zu vermeiden, bitten wir in jedem Fall um telefonische Anmeldung.",
+   "surveyNote": "Reading room Mon–Thu mornings/afternoons; Fri morning; phone booking required."
   },
   {
    "id": "de-stadtarchiv-herten",
@@ -41298,21 +41329,23 @@
    "name": "Stadtarchiv Illertissen",
    "url": "https://www.illertissen.de",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Illertissen.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.2204,
     "lon": 10.1045,
     "place": "DE"
    },
    "wikidata": "Q28719929",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.bayernportal.de/dokumente/leistung/28219458596?behoerde=84553447454&gemeinde=707968444680&plz=89257",
+   "surveyQuote": "Die Benutzung eines Archivs erfolgt in der Regel durch persönliche Einsichtnahme in Findmittel, Archivgut und Reproduktionen in den Räumen der Archive.",
+   "surveyNote": "Appointment hours per Archive in Bayern; BayernPortal communal-archive text."
   },
   {
    "id": "de-stadtarchiv-immenstadt",
@@ -41628,21 +41661,23 @@
    "name": "Stadtarchiv Königsbrunn",
    "url": "https://www.koenigsbrunn.de",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "mixed",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Königsbrunn.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.2688,
     "lon": 10.891,
     "place": "DE"
    },
    "wikidata": "Q81164887",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 2 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.koenigsbrunn.de/rathaus-buergerservice/staedtische-einrichtungen-von-n-z/stadtarchiv",
+   "surveyQuote": "Die Benutzung des Archivs ist teilweise gebührenpflichtig. Ausgenommen von der Gebührenpflicht sind Forschungen für nachweisbar wissenschaftliche, schulische, heimatkundliche und familiengeschichtliche Zwecke.",
+   "surveyNote": "Appointment-only; scientific/family research fee-exempt."
   },
   {
    "id": "de-stadtarchiv-landau-a-d-isar",
@@ -42721,21 +42756,23 @@
    "name": "Stadtarchiv Rees",
    "url": "https://www.stadt-rees.de",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Rees.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 51.7638,
     "lon": 6.3969,
     "place": "DE"
    },
    "wikidata": "Q28720384",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 1 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.stadt-rees.de/bildung-soziales/bildung/stadtarchiv/satzung/",
+   "surveyQuote": "Die Einsichtnahme in Archivalien ist nur nach Terminabsprache telefonisch oder per E-Mail möglich.",
+   "surveyNote": "Appointment-only inspection; no walk-in hours."
   },
   {
    "id": "de-stadtarchiv-rehau",
@@ -43306,21 +43343,23 @@
    "name": "Stadtarchiv Villingen-Schwenningen",
    "url": "https://www.villingen-schwenningen.de/home/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Villingen-Schwenningen.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.0518,
     "lon": 8.4649,
     "place": "DE"
    },
    "wikidata": "Q28719803",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.villingen-schwenningen.de/kultur-vielfalt/stadtarchiv/benutzung-und-service/",
+   "surveyQuote": "Archivalien und Bücher können nach Voranmeldung nur im Benutzerraum genutzt werden.",
+   "surveyNote": "Pre-registration; onsite reading room only."
   },
   {
    "id": "de-stadtarchiv-vilsbiburg",
@@ -44916,21 +44955,23 @@
    "name": "Arxiu Comarcal de la Segarra",
    "url": "https://xac.gencat.cat/ca/llista_arxius_comarcals/segarra/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "ES"
    ],
    "what": "A Spanish provincial, municipal or church archive. Arxiu Comarcal de la Segarra.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-03",
    "at": {
     "lat": 41.6706,
     "lon": 1.2748,
     "place": "ES"
    },
    "wikidata": "Q21081686",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: disallows this path for our user-agent; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://patrimoni.gencat.cat/ca/coleccio/arxiu-comarcal-de-la-segarra-acsg",
+   "surveyQuote": "Matí: De dilluns a divendres de 9:00 h a 14:00 h Tarda: De dilluns a dijous de 15:30 h a 18:00 h",
+   "surveyNote": "Winter reading-room hours; Friday afternoon by appointment."
   },
   {
    "id": "es-arxiu-comarcal-de-les-garrigues",
@@ -45142,21 +45183,23 @@
    "name": "Biblioteca Auxiliar de l'Arxiu Comarcal del Baix Ebre",
    "url": "https://xac.gencat.cat/ca/llista_arxius_comarcals/baix_ebre/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "ES"
    ],
    "what": "A Spanish provincial, municipal or church archive. Biblioteca Auxiliar de l'Arxiu Comarcal del Baix Ebre.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-03",
    "at": {
     "lat": 40.8146,
     "lon": 0.5249,
     "place": "ES"
    },
    "wikidata": "Q85695814",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: disallows this path for our user-agent; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://patrimoni.gencat.cat/ca/coleccio/arxiu-comarcal-del-baix-ebre-acbeb",
+   "surveyQuote": "Matí: De dilluns a divendres de 9:00 h a 14:00 h Tarda: De dilluns a dijous de 15:30 h a 18:00 h",
+   "surveyNote": "Provider is auxiliary library of Baix Ebre XAC; surveyed reading-room hours."
   },
   {
    "id": "es-biblioteca-auxiliar-de-l-arxiu-comarcal-del-garraf",
@@ -48658,21 +48701,23 @@
    "name": "Archives municipales d'Aix-les-Bains",
    "url": "https://www.aixlesbains.fr/culture/archives_municipales",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "FR"
    ],
    "what": "A French municipal or church archive. Archives municipales d'Aix-les-Bains.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 45.6908,
     "lon": 5.9151,
     "place": "FR"
    },
    "wikidata": "Q64026891",
-   "triage": "needs-browser",
-   "triageNote": "Surveyed 2026-11-24: the front page serves almost no text (it renders client-side); see scripts/render-pages.mjs."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.aixlesbains.fr/fileadmin/mediatheque_aix-les-bains/Kiosque/BROCHURE_RDV_CULTURELS_NOVEMBRE-F%C3%89VRIER_2026_VF_-_WEB.pdf",
+   "surveyQuote": "Du lundi au vendredi de 8h30 à 12h et de 13h30 à 17h30 (sauf le vendredi fermeture à 16h30).",
+   "surveyNote": "Official cultural brochure hours for Archives municipales, 2 rue Lamartine."
   },
   {
    "id": "fr-archives-diocesaines-de-quimper",
@@ -49084,17 +49129,19 @@
    "name": "Gallica",
    "url": "https://gallica.bnf.fr/",
    "kind": "national-library",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR"
    ],
    "what": "The digital library of the Bibliothèque nationale de France: digitised books, periodicals, manuscripts and maps, with full text for many printed works. Added from the Defranceski archive as the source for 17th-century printed memoirs and local-history periodicals. A plain request for the home page returned 403 to a script on 18 Nov 2026; this was not worked around.",
    "deepLink": null,
-   "checked": "2026-11-18",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": "Q1492436",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: refused our user-agent with 403; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://gallica.bnf.fr/accueil/fr/html/notre-collection",
+   "surveyQuote": "sont consultables librement et gratuitement, sur le web. Gallica offre des fonctionnalités permettant de découvrir",
+   "surveyNote": "BnF digital library; intra muros rights-restricted layer separate."
   },
   {
    "id": "nati-in-trentino",
@@ -51364,7 +51411,7 @@
    "name": "Archives nationales d'outre-mer (ANOM), Aix-en-Provence",
    "url": "https://www.archivesnationales.culture.gouv.fr/anom/fr/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR",
     "SN",
@@ -51375,19 +51422,17 @@
    ],
    "what": "The French national archive for the former colonies, at Aix-en-Provence. The Ministry of Culture's directory entry, which I read, says it holds the archives of the ministries in charge of the French colonies from the 17th to the 20th century and records transferred from former colonies at independence between 1954 and 1962, and lists an online civil status (état civil) database among its databases. It names no country, so the country tags rest on that general statement and on two other pages that place colonial-period Madagascar records and the Equatorial Africa (Congo) sovereignty archives at Aix. I could not open the ANOM site itself: the web address would not load for me, and the search site is behind a challenge page, which I did not try to pass. The entry is in French.",
    "deepLink": "https://www.culture.gouv.fr/moteur-de-recherche-documentation/repertoire-des-informations-publiques/Archives/archives-nationales-d-outre-mer-anom",
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 43.5297,
     "lon": 5.4474,
     "place": "Aix-en-Provence, France"
    },
    "wikidata": null,
-   "triage": "unreachable",
-   "triageNote": "Surveyed 2026-11-24: did not answer (URLError).",
-   "surveyedBy": "claude",
-   "surveySource": "https://www.culture.gouv.fr/moteur-de-recherche-documentation/repertoire-des-informations-publiques/Archives/archives-nationales-d-outre-mer-anom",
-   "surveyQuote": "archives des secrétariats d'État et ministères chargés",
-   "surveyNote": "Read 2026-11-24: Read the Ministry of Culture directory entry only; the ANOM site was unreachable and its search pages are behind a bot challenge, so nothing there was read. The state-civil database is named but not described."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://archives-nationales-outre-mer.culture.gouv.fr/faire-une-recherche/comment-s-inscrire-et-consulter-en-salle-de-lecture",
+   "surveyQuote": "L’inscription est gratuite et peut être effectuée soit sur place lors de votre venue soit à distance",
+   "surveyNote": "Onsite reading rooms Aix; many digitised items free online via IREL."
   },
   {
    "id": "fr-cadn-nantes-archives-diplomatiques",
@@ -53997,21 +54042,23 @@
    "name": "Tjóðskjalasavnið: history.fo (church books, censuses and other sources)",
    "url": "https://www.history.fo/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FO"
    ],
    "what": "The Faroese National Archives' own source-presentation site, in Faroese with some Danish section names. Its sections include church books (Kirkjubøkur), population censuses (Fólkateljingar), probate records, land registration and records on the Faroes held in the Danish National Archives. I opened the home page and two sub-pages (a 1870 census page listing 18 numbered images; a 1855-1892 parish deaths-of-women page listing 23 image links), and each names 'Tjóðskjalasavnið, Faroese National Archives' as the institution. I did not open an image, so I do not know whether viewing is free or what the coverage is. I read it on 24 Nov 2026.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 62.0097,
     "lon": -6.7716,
     "place": "Tórshavn, Faroe Islands"
    },
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Opened https://www.history.fo/ and two sub-pages on 2026-11-24; images not opened; access class still needs a person."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.history.fo/kirkjuboekur-1",
+   "surveyQuote": "Allar høvuðsministerialbøkurnar, ið eru avhendaðar til Tjóðskjalasavnið, eru skannaðar og tøkar á hesari heimasíðuni.",
+   "surveyNote": "Faroese church books scanned free on history.fo; reading-room originals withheld when scanned."
   },
   {
    "id": "fo-landsbokasavnid",

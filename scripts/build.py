@@ -863,7 +863,7 @@ def main():
     # BOOKS PINNED BY THEIR PAGES (data/fs-book-places.json). Both walks place a book by the parish name in the
     # catalogue; the world file is a release asset made by whenever the matcher last ran, so it is corrected here
     # too, and before the merge, or the old dot would get the book back beside its new one.
-    _pins = fs_book_places.load()
+    _pins = {**fs_book_places.load_derived(), **fs_book_places.load()}   # a pin its pages settled wins over a title match inside a county
     _drawn = {p["id"] for p in places}
     _re_homed = fs_book_places.rehome(vol_by_place, "waypoint", _pins, _drawn)
     if world:

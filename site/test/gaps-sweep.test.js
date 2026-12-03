@@ -78,3 +78,52 @@ test("the place-ids file carries the gazetteer's other names, and never the plac
   assert.match(b, /aka_of\.get\(p\["id"\]\)/);
   assert.match(b, /n != p\["name"\]/);
 });
+
+test("a county book goes to the parish its title names only when exactly one parish bears that name", () => {
+  const out = py(`
+import parish_books as p
+by = {}
+for n, q in [("Soham","Q1"),("Saint Mary","Q2"),("Saint Mary","Q3"),("Ely","Q4")]:
+    by.setdefault(p.fold(n), []).append({"q": q, "name": n, "lat": 52.0, "lon": 0.1, "gss": None})
+books = [["Soham"],["St. Mary"],["ELY"],["Nowhere"]]
+got, amb, none = p.match(books, by)
+print(json.dumps({"got": [[b[0], c["q"]] for b, c in got], "amb": amb, "none": none}))`);
+  assert.deepEqual(out.got, [["Soham", "Q1"], ["ELY", "Q4"]]);
+  assert.deepEqual(out.amb, ["St. Mary"]);
+  assert.deepEqual(out.none, ["Nowhere"]);
+});
+
+test("a parish layer row carries its Wikidata item in its id and draws each parish once", () => {
+  const out = py(`
+import parish_books as p
+a = {"q": "Q2148571", "name": "Soham", "lat": 52.33, "lon": 0.34, "gss": None}
+print(json.dumps(p.layer_rows([(["Soham"], a), (["Soham again"], a)], "Cambridgeshire")))`);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].id, "w-soham-gb-q2148571");
+  assert.equal(out[0].wikidata, "Q2148571");
+});
+
+test("the shipped parish layer passes the layer rules, and every derived pin points at a parish that layer draws", () => {
+  const out = py(`
+import place_layers as pl
+doc = json.load(open("../data/place-layers/GB-parishes-cambridgeshire.json"))
+pins = json.load(open("../data/fs-book-parishes.json"))["books"]
+have = {r["id"] for r in doc["places"]}
+print(json.dumps({"bad": pl.problems("GB-parishes-cambridgeshire", doc), "n": len(pins), "missing": [b["place"] for b in pins.values() if b["place"] not in have]}))`);
+  assert.deepEqual(out.bad, []);
+  assert.ok(out.n > 100);
+  assert.deepEqual(out.missing, []);
+});
+
+test("a pin its pages settled wins over a title match, and a derived pin says it was not read from the pages", () => {
+  const out = py(`
+import fs_book_places as f
+d = f.load_derived()
+wp = next(iter(d))
+print(json.dumps({"n": len(d), "derived": d[wp]["derived"], "filed": d[wp]["filed"]}))`);
+  assert.ok(out.n > 100);
+  assert.equal(out.derived, true);
+  assert.match(out.filed, /not read from the book's pages/);
+  const b = fs.readFileSync(path.join(root, "..", "scripts", "build.py"), "utf8");
+  assert.match(b, /\{\*\*fs_book_places\.load_derived\(\), \*\*fs_book_places\.load\(\)\}/);
+});

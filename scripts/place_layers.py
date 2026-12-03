@@ -76,7 +76,7 @@ def problems(name, doc, bbox_by_country=None):
             bad.append(f"{w}: point outside {r.get('country')}")
         if r.get("from") and r.get("to") and r["from"] > r["to"]:
             bad.append(f"{w}: from is after to")
-        if not r.get("numbers"):
+        if not r.get("numbers") and not src.get("class"):      # a class layer (civil parishes) has no number; its rows still need the Wikidata item
             bad.append(f"{w}: no official number")
     if not doc.get("places"):
         bad.append(f"{name}: no places")

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeNews, pickHeadlines, searchUrl } from "../../workers/api/src/news.js";
+import { makeNews, pickHeadlines, searchUrl, countryTerms } from "../../workers/api/src/news.js";
 import { makeHandler } from "../../workers/api/src/handler.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,11 +35,19 @@ test("the name is matched whole and without accents: Montreal finds Montréal, P
   assert.equal(pickHeadlines(a, "Perth").length, 0);
 });
 
-test("the search asks for the quoted place, recent, newest first, with the key", () => {
-  const u = new URL(searchUrl("Port of Spain", KEY, Date.UTC(2026, 11, 3)));
+test("the search asks for the quoted place and its country, recent, by relevance, with the key", () => {
+  const u = new URL(searchUrl("Port of Spain", KEY, Date.UTC(2026, 11, 3), "TT"));
   assert.equal(u.origin + u.pathname, "https://content.guardianapis.com/search");
-  assert.equal(u.searchParams.get("q"), '"Port of Spain"'); assert.equal(u.searchParams.get("from-date"), "2026-11-12");
-  assert.equal(u.searchParams.get("order-by"), "newest"); assert.equal(u.searchParams.get("api-key"), KEY);
+  assert.equal(u.searchParams.get("q"), '"Port of Spain" AND ("Trinidad & Tobago")'); assert.equal(u.searchParams.get("from-date"), "2026-11-12");
+  assert.equal(u.searchParams.get("order-by"), "relevance"); assert.equal(u.searchParams.get("api-key"), KEY);
+});
+
+test("the country is asked for in the story's words, so a namesake elsewhere is not fetched", () => {
+  assert.deepEqual(countryTerms("AU"), ["Australia"]);
+  assert.ok(countryTerms("gb").includes("United Kingdom") && countryTerms("GB").includes("Scotland"));
+  assert.ok(countryTerms("US").includes("USA"));
+  assert.deepEqual(countryTerms(""), []); assert.deepEqual(countryTerms("Australia"), []);
+  assert.equal(new URL(searchUrl("Brisbane", KEY, Date.now(), "AU")).searchParams.get("q"), '"Brisbane" AND ("Australia")');
 });
 
 function fakeCache() { const m = new Map(); return { async match(k) { const r = m.get(k); return r ? r.clone() : undefined; }, async put(k, r) { m.set(k, r); } }; }
@@ -58,10 +66,10 @@ test("no key, a bad query, a failing Guardian or a thrown error are each said pl
   assert.equal((await makeNews({})({ q: "x", key: KEY })).status, 400);
   const cache = fakeCache(); let calls = 0;
   const failing = makeNews({ fetchImpl: async () => { calls++; return new Response("no", { status: 429 }); }, cache });
-  const r = await failing({ q: "Pazin", key: KEY });
+  const r = await failing({ q: "Pazin", country: "HR", key: KEY });
   assert.equal(r.status, 502); assert.equal(r.body.upstream, 429); assert.equal(r.body.unavailable, true);
-  assert.equal((await failing({ q: "Pazin", key: KEY })).status, 502); assert.equal(calls, 1, "remembered, not asked again at once");
-  const thrown = await makeNews({ fetchImpl: async () => { throw new Error(`secret ${KEY}`); } })({ q: "Pazin", key: KEY });
+  assert.equal((await failing({ q: "Pazin", country: "HR", key: KEY })).status, 502); assert.equal(calls, 1, "remembered, not asked again at once");
+  const thrown = await makeNews({ fetchImpl: async () => { throw new Error(`secret ${KEY}`); } })({ q: "Pazin", country: "HR", key: KEY });
   assert.equal(thrown.status, 502); assert.doesNotMatch(JSON.stringify(thrown.body), /secret|test-key/);
 });
 
@@ -72,9 +80,11 @@ test("the route is GET /v1/news, takes the key from the Worker's env, is open to
   const r = await handle(new Request("https://api.test/v1/news?q=Brisbane&country=AU"), { GUARDIAN_API_KEY: KEY });
   assert.equal(r.status, 200); assert.equal(r.headers.get("access-control-allow-origin"), "*"); assert.match(r.headers.get("cache-control"), /max-age=1800/);
   assert.equal((await r.json()).items.length, 2); assert.match(seen, /api-key=test-key-not-real/);
-  assert.equal((await handle(new Request("https://api.test/v1/news?q=Brisbane"), {})).status, 503, "no secret set");
+  assert.equal((await handle(new Request("https://api.test/v1/news?q=Brisbane&country=AU"), {})).status, 503, "no secret set");
+  const nocountry = await (await handle(new Request("https://api.test/v1/news?q=Brisbane"), { GUARDIAN_API_KEY: KEY })).json();
+  assert.equal(nocountry.count, 0); assert.match(nocountry.note, /No country/);
   assert.equal((await handle(new Request("https://api.test/v1/news?q="), { GUARDIAN_API_KEY: KEY })).status, 400);
-  assert.equal((await makeHandler({})(new Request("https://api.test/v1/news?q=Brisbane"), {})).status, 404);
+  assert.equal((await makeHandler({})(new Request("https://api.test/v1/news?q=Brisbane&country=AU"), {})).status, 404);
 });
 
 test("the key is never written into the Worker's source", () => {

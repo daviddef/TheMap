@@ -81,8 +81,8 @@ def measure():
             except Exception:
                 pass
     m["surnameRegisters"] = regs
-    # Area decisions already taken (admin divisions / governorates) but not yet
-    # reflected in the frozen unplaced snapshot until the world harvest is rematched.
+    # Area decisions already taken (admin divisions / governorates). The Nov 2025
+    # rematch stamp matches the world harvest; leftover unplaced names are still unmatched.
     try:
         areas = load("data/fs-volumes-areas.json").get("areas") or []
         m["areaDecisions"] = len(areas)
@@ -109,7 +109,7 @@ LABEL = {
     "surnameFamilies": "Surname families (hand-built)", "givenNameFamilies": "Given-name families", "givenNameForms": "Given-name forms",
     "givenNameFormsLeadOnly": "Given-name forms that are only a lead", "givenNameFamiliesTwoFormsOrFewer": "Given-name families with two forms or fewer",
     "surnameRegisters": "Countries with a published surname table",
-    "areaDecisions": "Unplaced names decided as areas (awaiting rematch)",
+    "areaDecisions": "Unplaced names decided as areas (in fs-volumes-areas.json)",
     "areaDecisionVolumes": "Volumes covered by those area decisions",
     "starterGaps": "Countries still empty after starter-card attempts",
 }

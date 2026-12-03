@@ -20,6 +20,8 @@
     if (!v || (looksLikeStory && looksLikeStory(v))) return false;
     /* «senj cemetry» (David, 4 Dec 2026): a burial-ground word, spelt however, beside anything else is a request for the burial grounds of a place; no preposition needed */
     if (GRAVE_WORD.test(v) && v.split(/\s+/).length >= 2) return true;
+    /* «zagreb death» (David, 4 Dec 2026) flew the map to Death Valley: a place, then the kind of record, last. «Death Valley» (the kind word first) is left to the map. */
+    if (/^(?:\S+\s+){1,4}(?:births?|marriages?|deaths?|baptisms?|burials?)(?:\s+(?:records?|books?|registers?))?$/i.test(v)) return true;
     /* «marriage books for senj», «church records in zadar»: no question word, but plainly a request for what the Atlas holds for a place (David, 4 Dec 2026) */
     if (/^(?:[a-z'’-]+\s+){0,2}(?:books?|registers?|records?|sources?|archives?|volumes?|collections?)\s+(?:for|in|near|at|around|from)\s+\S/i.test(v) && v.split(/\s+/).length >= 3) return true;
     if (v.split(/\s+/).length < 4) return false;

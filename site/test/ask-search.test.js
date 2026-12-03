@@ -204,3 +204,10 @@ test("a burial-ground word, misspelt or without a preposition, is taken as a que
   assert.equal(A.looksLikeQuestion("cemetery", story), false);
   assert.equal(A.looksLikeQuestion("graves family", story), false);
 });
+
+test("a place followed by a kind of record is a question; the kind word first is left to the map", () => {
+  for (const v of ["zagreb death", "senj marriages", "pula birth records", "otocac baptisms"])
+    assert.equal(A.looksLikeQuestion(v, story), true, v);
+  for (const v of ["death valley", "birth", "death", "marriage"])
+    assert.equal(A.looksLikeQuestion(v, story), false, v);
+});

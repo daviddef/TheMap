@@ -12,7 +12,7 @@
   ("what which where when who whom whose why how is are was were do does did can could should will would i me my we you your the a an of in on at to for from by with " +
    "and or any all some there here this that these those it its be been tell show find get see use using sources source records record details detail information " +
    "info about around during between after before into than then if so as not no yes please might may also still just only really very much many more most other " +
-   "flag flags banner banners have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
+   "flag flags banner banners name names surname surnames spelled spelling spellings variant variants origin come comes came have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
 
   /* a question: four words or more, not a story, and either it ends in a question mark or it opens with a question word or a request */
   function looksLikeQuestion(v, looksLikeStory) {
@@ -129,7 +129,24 @@
     return { chosen: chosen, all: list };
   }
 
-  var api = { isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+  /* A SURNAME QUESTION («where does the defranceski name come from?») GETS THE CATALOGUE'S FAMILY, never an invented origin. The Atlas holds
+     spellings, each with its evidence; it holds no etymologies, and says so. */
+  var NAME_WORDS = /\b(surnames?|names?|spell(?:ed|ing|ings)|variants?|origin|come from|comes from)\b/i;
+  function isNameQuestion(v) { return NAME_WORDS.test(String(v || "")); }
+  function findSurname(rows, question) {
+    var by = {};
+    (rows || []).forEach(function (f) { (f.forms || []).forEach(function (fm) { if (fm[1] === "lead" || fm[1] === "slip" || fm[1] === "not-same") return; var k = fold(fm[0]); (by[k] = by[k] || []).push(f); }); });
+    var cands = placeCandidates(question);
+    cands.sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < cands.length; i++) { var k = cands[i].replace(/ /g, ""), k2 = cands[i]; var hit = by[k2] || by[k]; if (hit) return { family: hit[0], typed: cands[i] }; }
+    return null;
+  }
+  function surnameAnswer(fam) {
+    var pick = function (st) { return (fam.forms || []).filter(function (f) { return st.indexOf(f[1]) >= 0; }).map(function (f) { return f[0]; }); };
+    return { id: fam.id, name: fam.name, same: pick(["same", "rule"]), met: pick(["attested", "case-by-case"]), notSame: (fam.notSame || []).map(function (x) { return Array.isArray(x) ? x[0] : x.name; }) };
+  }
+
+  var api = { isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -244,18 +261,39 @@
       render(nodes);
     }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
   }
+  function surnameCard(question, hit) {
+    var a = surnameAnswer(hit.family), nodes = [head(question)], p = mk("p");
+    p.append(mk("b", null, "The Atlas does not say where the name " + a.name + " comes from: it holds no name origins."));
+    nodes.push(p, note("What it does hold is how the name has been written, each spelling with the record or the family's word behind it."));
+    if (a.same.length) nodes.push(mk("p", null, "Written as one family: " + a.same.join(", ") + "."));
+    if (a.met.length) nodes.push(mk("p", null, "Also met on records of this family: " + a.met.slice(0, 14).join(", ") + (a.met.length > 14 ? " and " + (a.met.length - 14) + " more" : "") + "."));
+    if (a.notSame.length) nodes.push(mk("p", null, "Not the same name: " + a.notSame.slice(0, 6).join(", ") + "."));
+    var r = mk("div", "ra-ask-row");
+    r.append(link("Every spelling and where " + a.name + " is found", BASE + "surname/" + a.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-") + "/", "ra-ask-b"),
+             link("All the name families", BASE + "surname-families/#" + a.id, "ra-ask-b g"));
+    nodes.push(r); return nodes;
+  }
   function doAsk() {
     var question = q.value.trim(); if (!question) return;
     var mine = ++token;
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
-    placeIndex().then(function (by) {
+    var surnames = function () { return fetchJson("surname-families.json").then(function (d) { return findSurname(d.rows || [], question); }).catch(function () { return null; }); };
+    var nameFirst = isNameQuestion(question);
+    (nameFirst ? surnames() : Promise.resolve(null)).then(function (sHit) {
       if (mine !== token) return;
-      var hit = findPlace(by, question);
+      if (sHit) { render(surnameCard(question, sHit)); return null; }
+      return placeIndex().then(function (by) { return { by: by }; });
+    }).then(function (st) {
+      if (!st || mine !== token) return;
+      var by = st.by, hit = findPlace(by, question);
       if (!hit) {
-        render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
-                note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
-                (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
-        return;
+        return (nameFirst ? Promise.resolve(null) : surnames()).then(function (sHit) {
+          if (mine !== token) return;
+          if (sHit) { render(surnameCard(question, sHit)); return; }
+          render([head(question), (function () { var p = mk("p"); p.append(mk("b", null, "I could not find a place in that question.")); return p; })(),
+                  note("Try the place on its own in the box, such as Senj, or name the place and the years: Senj 1950s."),
+                  (function () { var r = mk("div", "ra-ask-row"); r.append(link("How to search", BASE + "how-to-search/", "ra-ask-b g")); return r; })()]);
+        });
       }
       if (hit.rows.length === 1) { placeAnswer(hit.rows[0], question); return; }
       var ul = mk("ul"), nodes = [head(question), (function () { var p = mk("p"); p.append(mk("b", null, "More than one place is called " + shortName(hit.rows[0][1]) + ". Which do you mean?")); return p; })()];

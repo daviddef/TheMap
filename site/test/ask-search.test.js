@@ -82,3 +82,17 @@ test("a flag question is recognised, and the flag is chosen by year or as today'
   assert.deepEqual(A.rowYears("17 July 1973 – 27 April 1978", 2026), [1973, 1978]);
   assert.deepEqual(A.rowYears("15 August 2021 – present", 2026), [2021, 2026]);
 });
+
+test("a surname question finds the catalogue family and answers with spellings, not an origin", () => {
+  const A = globalThis.raAsk;
+  const rows = [{ id: "defranceschi", name: "Defranceschi", forms: [["Defranceschi", "same"], ["Defranceski", "same"], ["Defrančeski", "same"], ["Deffranceschi", "attested"], ["De Francesco", "lead"]], notSame: [["Franceschini", "a different name"]] }];
+  assert.equal(A.isNameQuestion("where does the defranceski name come from ?"), true);
+  assert.equal(A.isNameQuestion("what flag does senj have?"), false);
+  const hit = A.findSurname(rows, "where does the defranceski name come from ?");
+  assert.equal(hit.family.id, "defranceschi");
+  assert.equal(A.findSurname(rows, "where does the francesco name come from?"), null);   // a lead is never a match
+  const a = A.surnameAnswer(hit.family);
+  assert.deepEqual(a.same, ["Defranceschi", "Defranceski", "Defrančeski"]);
+  assert.deepEqual(a.met, ["Deffranceschi"]);
+  assert.deepEqual(a.notSame, ["Franceschini"]);
+});

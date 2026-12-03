@@ -74,7 +74,7 @@ export function makeHandler(tools, { version = "1", news = null } = {}) {
       if (p[0] === "v1" && p[1] === "health") return jsonRes({ ok: true, v: 1, tools: Object.keys(tools), app: who.app }, 200, { "Cache-Control": "no-store" });
       if (p[0] === "v1" && p[1] === "tools") return jsonRes({ tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, input: t.input })) });
       if (p[0] === "v1" && p[1] === "news" && news) {        // headlines for a place: a REST route only, never an MCP tool (it reaches a third party)
-        const r = await news({ q: u.searchParams.get("q"), country: u.searchParams.get("country"), limit: u.searchParams.get("limit") });
+        const r = await news({ q: u.searchParams.get("q"), country: u.searchParams.get("country"), limit: u.searchParams.get("limit"), key: env.GUARDIAN_API_KEY });
         return jsonRes(r.body, r.status, { "Cache-Control": r.status === 200 ? "public, max-age=1800" : "no-store" });
       }
       if (p[0] === "v1" && REST[p[1]]) {

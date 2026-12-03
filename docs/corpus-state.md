@@ -4,13 +4,13 @@ Written by `scripts/corpus_state.py` from the data files in the repository. Each
 
 | Measure | Now | Ceiling |
 |---|--:|--:|
-| Catalogue rows (sources) | 2,794 |  |
-| Rows whose access has never been surveyed | 1,421 |  |
-| Share of rows never surveyed (tenths of a percent) | 509 | 509 |
-| Rows with no Wikidata id | 1,602 |  |
-| Rows with no deep link | 1,652 |  |
+| Catalogue rows (sources) | 2,796 |  |
+| Rows whose access has never been surveyed | 1,416 |  |
+| Share of rows never surveyed (tenths of a percent) | 506 | 508 |
+| Rows with no Wikidata id | 1,604 |  |
+| Rows with no deep link | 1,654 |  |
 | Countries | 237 |  |
-| Countries with no source at all | 29 | 29 |
+| Countries with no source at all | 27 | 27 |
 | Countries with three sources or fewer | 135 | 135 |
 | FamilySearch book names with no place | 6,867 | 6,867 |
 | FamilySearch volumes with no place (12 Nov figure) | 35,344 | 35,344 |

@@ -197,3 +197,10 @@ test("a books-for-a-place phrase is a question the Ask box takes", () => {
   for (const v of ["records of my grandfather", "books", "smith records", "marriage books"])
     assert.equal(A.looksLikeQuestion(v, story), false, v);
 });
+
+test("a burial-ground word, misspelt or without a preposition, is taken as a question", () => {
+  for (const v of ["senj cemetry", "senj cemetery", "cemeteries zadar", "pula groblje", "burial grounds senj"])
+    assert.equal(A.looksLikeQuestion(v, story), true, v);
+  assert.equal(A.looksLikeQuestion("cemetery", story), false);
+  assert.equal(A.looksLikeQuestion("graves family", story), false);
+});

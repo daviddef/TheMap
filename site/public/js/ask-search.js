@@ -18,7 +18,8 @@
   function looksLikeQuestion(v, looksLikeStory) {
     v = String(v || "").trim();
     if (!v || (looksLikeStory && looksLikeStory(v))) return false;
-    if (/\b(burial grounds?|cemeter(?:y|ies)|graveyards?|churchyards?)\b/i.test(v) && v.split(/\s+/).length >= 3 && /\b(near|in|at|around|by|for)\b/i.test(v)) return true;
+    /* «senj cemetry» (David, 4 Dec 2026): a burial-ground word, spelt however, beside anything else is a request for the burial grounds of a place; no preposition needed */
+    if (GRAVE_WORD.test(v) && v.split(/\s+/).length >= 2) return true;
     /* «marriage books for senj», «church records in zadar»: no question word, but plainly a request for what the Atlas holds for a place (David, 4 Dec 2026) */
     if (/^(?:[a-z'’-]+\s+){0,2}(?:books?|registers?|records?|sources?|archives?|volumes?|collections?)\s+(?:for|in|near|at|around|from)\s+\S/i.test(v) && v.split(/\s+/).length >= 3) return true;
     if (v.split(/\s+/).length < 4) return false;
@@ -26,7 +27,8 @@
     return /^(what|which|where|when|who|whom|whose|why|how|is|are|was|were|do|does|did|can|could|should|will|would|tell me|show me|find me|help me)\b/i.test(v);
   }
   /* «burial grounds near senj» (David, 3 Dec 2026): read as a name and a place, it answered nothing. The Atlas holds the burial grounds around each place. */
-  function isGraveQuestion(v) { return /\b(burial grounds?|cemeter(?:y|ies)|graveyards?|churchyards?|graves?)\b/i.test(String(v || "")); }
+  var GRAVE_WORD = /\b(burial grounds?|cemet\w*|cemit\w*|semet\w*|graveyards?|churchyards?|groblj[ea])\b/i;
+  function isGraveQuestion(v) { return GRAVE_WORD.test(String(v || "")) || /\bgraves?\b/i.test(String(v || "")); }
 
   /* the years a question asks about: «1950s» is 1950 to 1959; «1850 to 1900» is that range; one year is that year */
   function parseYears(v) {

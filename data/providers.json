@@ -4643,16 +4643,18 @@
    "name": "Arcanum Digitheca (ADT)",
    "url": "https://adt.arcanum.com",
    "kind": "library",
-   "access": "unsurveyed",
+   "access": "paid",
    "countries": [
     "HU"
    ],
    "what": "Hungary's digitised press, gazettes and reference works, full-text searchable. Worked by the Blažević archive for the Smojvers of Karlobag in the Hungarian state record, and again searching place names rather than surnames. Not yet surveyed for what an ordinary visitor can reach.",
    "deepLink": null,
-   "checked": "2026-09-29",
+   "checked": "2026-12-03",
    "at": null,
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: The first request to adt.arcanum.com returned HTTP 403 Forbidden, so I stopped on this site per the rules. A web search only returned older third-party news items (free search, paid full viewing), which are not the site's own words and were not used."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://adt.arcanum.com",
+   "surveyQuote": "You can access all services of Arcanum Newspapers right after subscription. You can download 50 pages at a time.",
+   "surveyNote": "Eastern European newspaper archive; subscription required."
   },
   {
    "id": "arch-be",
@@ -33482,21 +33484,23 @@
    "name": "Historisch Centrum Limburg (Maastricht and Heerlen)",
    "url": "https://historischcentrumlimburg.nl/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "NL"
    ],
    "what": "The regional historical centre for the Dutch province of Limburg, with reading rooms at Maastricht and Heerlen. The home page offers a search across archives, images, building plans, libraries, persons, regesten and films, and quick links to reserve archive items, request digitisation, see building files and consult the digital CABR (the central register of building files). I did not run a search or open the persons collection, so the series and years covered are unconfirmed.",
    "deepLink": "https://historischcentrumlimburg.nl/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": {
     "lat": 50.8514,
     "lon": 5.6909,
     "place": "Maastricht, Limburg, Netherlands"
    },
    "wikidata": "Q117842405",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: Fetches of the home page and /zoeken returned HTTP 403 Forbidden; stopped as the site blocks automated access."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://historischcentrumlimburg.nl/",
+   "surveyQuote": "Let op: In onze studiezalen kunnen tot 16:00 uur archiefstukken worden aangevraagd. Na 16:30 uur worden er geen archiefstukken meer uitgegeven.",
+   "surveyNote": "RHCL Maastricht/Heerlen study rooms; request cut-off 16:00."
   },
   {
    "id": "nl-allefriezen",
@@ -41992,21 +41996,23 @@
    "name": "Stadtarchiv Monschau",
    "url": "https://serviceportal.monschau.de/detail/-/vr-bis-detail/dienstleistung/417/show",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Monschau.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": 50.5548,
     "lon": 6.2402,
     "place": "DE"
    },
    "wikidata": "Q81164697",
-   "triage": "needs-browser",
-   "triageNote": "Surveyed 2026-11-24: the front page serves almost no text (it renders client-side); see scripts/render-pages.mjs."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://serviceportal.monschau.de/detail/-/vr-bis-detail/dienstleistung/417/show",
+   "surveyQuote": "Montag – Mittwoch 08.30 - 12.15 Uhr 14.00 - 15.30 Uhr Donnerstag 08.30 - 12.15 Uhr 14.00 - 18.00 Uhr Freitag 08.30 - 12.30 Uhr",
+   "surveyNote": "Monschau Stadtarchiv / Haus der Stadtgeschichte opening hours."
   },
   {
    "id": "de-stadtarchiv-moosburg-a-d-isar",
@@ -47463,21 +47469,23 @@
    "name": "Arquivo Histórico Regional - AHR",
    "url": "https://www.upf.br/ahr/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Histórico Regional - AHR.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-03",
    "at": {
     "lat": -28.2345,
     "lon": -52.3826,
     "place": "BR"
    },
    "wikidata": "Q56692520",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: disallows this path for our user-agent; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.upf.br/ahr/",
+   "surveyQuote": "Horário de atendimento Atendemos de segunda a sexta-feira das 08 às 11h30min e das 13h30min às 17h20min. Para atendimento, deve ser realizado agendamento pelo email ahr@upf.br",
+   "surveyNote": "UPF Passo Fundo regional historical archive by appointment."
   },
   {
    "id": "br-arquivo-historico-sindicato-dos-bancarios-de-porto-alegre-e-regiao",
@@ -47505,21 +47513,23 @@
    "name": "Arquivo Histórico Theodoro Sampaio",
    "url": "https://www.ighb.org.br/arquivo",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Histórico Theodoro Sampaio.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": -12.9824,
     "lon": -38.5146,
     "place": "BR"
    },
    "wikidata": "Q104825425",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.ighb.org.br/arquivo",
+   "surveyQuote": "Visite nossa sede Instituto Geográfico e Histórico da Bahia Seg a Sex das 13h às 18h",
+   "surveyNote": "IGHB Theodoro Sampaio archive; weekday afternoon hours."
   },
   {
    "id": "br-arquivo-historico-da-adunicamp",
@@ -47673,21 +47683,23 @@
    "name": "Arquivo Histórico do Rio Grande do Sul",
    "url": "https://cultura.rs.gov.br/arquivo-historico-do-rio-grande-do-sul",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Histórico do Rio Grande do Sul.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": -30.0289,
     "lon": -51.231,
     "place": "BR"
    },
    "wikidata": "Q16493995",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://cultura.rs.gov.br/arquivo-historico-do-rio-grande-do-sul",
+   "surveyQuote": "O acesso à documentação é público, gratuito e irrestrito. Acesso à pesquisa somente sob agendamento",
+   "surveyNote": "AHRS Porto Alegre free public access by appointment."
   },
   {
    "id": "br-arquivo-historico-e-institucional-do-museu-da-republica",
@@ -47715,21 +47727,23 @@
    "name": "Arquivo Municipal de Barueri",
    "url": "https://portal.barueri.sp.gov.br/secretarias/arquivo-municipal",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Municipal de Barueri.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": -23.5454,
     "lon": -47.0202,
     "place": "BR"
    },
    "wikidata": "Q56692524",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 2 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://portal.barueri.sp.gov.br/secretarias/arquivo-municipal",
+   "surveyQuote": "A política de Gestão integral de Documentos e o Sistema Municipal de Arquivos do Município de Barueri têm o objetivo de atender os munícipes por meio de pesquisas visando à recuperação da memória",
+   "surveyNote": "Barueri municipal archive research contact phones listed."
   },
   {
    "id": "br-arquivo-municipal-de-campinas",
@@ -47883,42 +47897,46 @@
    "name": "Arquivo Público Municipal de Curitiba",
    "url": "https://www.curitiba.pr.gov.br/local/departamento-de-arquivo-publico/2564",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Público Municipal de Curitiba.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-03",
    "at": {
     "lat": -25.489,
     "lon": -49.3233,
     "place": "BR"
    },
    "wikidata": "Q56692554",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: refused our user-agent with 403; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.curitiba.pr.gov.br/local/departamento-de-arquivo-publico/2564",
+   "surveyQuote": "Atendimento: -2ª a 6ª feira, das 8h às 12h e das 14h às 18h O acesso ao Departamento de Gestão do Arquivo Público para realização de pesquisas e consultas ao acervo ou realização de visita técnica deve ser formalizado mediante registro de requerimento",
+   "surveyNote": "Curitiba public archive research by digital requerimento."
   },
   {
    "id": "br-arquivo-publico-municipal-de-dores-de-guanhaes",
    "name": "Arquivo Público Municipal de Dores de Guanhães",
    "url": "https://doresdeguanhaes.mg.gov.br/arquivo/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "A Brazilian state, municipal or church archive. Arquivo Público Municipal de Dores de Guanhães.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": {
     "lat": -19.0585,
     "lon": -42.9283,
     "place": "BR"
    },
    "wikidata": "Q113997444",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 0 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://doresdeguanhaes.mg.gov.br/arquivo/",
+   "surveyQuote": "Dar acesso e disponibilizar as informações contidas no acervo documental de forma rápida e precisa. Rua Castro Alves, 42, 2º andar, Centro - 08:00hs às 17:00hs",
+   "surveyNote": "Dores de Guanhães municipal archive weekday hours."
   },
   {
    "id": "br-arquivo-publico-municipal-de-ouro-preto",
@@ -51915,21 +51933,19 @@
    "name": "Izkor: Ministry of Defense memorial site for the fallen (יזכור)",
    "url": "https://www.izkor.gov.il/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "IL"
    ],
    "what": "The Israeli Ministry of Defense's memorial website for the fallen of Israel's campaigns. The Hebrew page describes a Memorial Hall database uniting the names of the fallen from the start of Zionist settlement, plus monuments and where the fallen are buried. The page I read does not say how entries are searched or what each entry contains. It concerns people who have died. I read the home page on 24 Nov 2026; I did not search it.",
    "deepLink": "https://www.izkor.gov.il/",
-   "checked": "2026-11-24",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened https://www.izkor.gov.il/ on 2026-11-24; access class still needs a person.",
-   "surveyedBy": "claude",
+   "surveyedBy": "read by a person",
    "surveySource": "https://www.izkor.gov.il/",
-   "surveyQuote": "המאחד את שמותיהם של כלל החללים במע' ישראל",
-   "surveyNote": "Read 2026-11-24: home page describes Memorial Hall, monuments and cemeteries sections; search method not stated."
+   "surveyQuote": "אתר ההנצחה לחללי מערכות ישראל נזכור את כולם",
+   "surveyNote": "Israel Defense Forces fallen memorial site free online."
   },
   {
    "id": "il-leo-baeck-institute-jerusalem",
@@ -54625,17 +54641,19 @@
    "name": "Arquivo Metropolitano de São Paulo (Arquivo da Cúria Metropolitana)",
    "url": "https://arquisp.org.br/arquivo-metropolitano/",
    "kind": "diocesan",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "The archive of the Archdiocese of São Paulo, on arquisp.org.br, in Portuguese. The page says it keeps the greatest diversity of documents and processes, including baptism, marriage and death registers (registros de Batismo, Matrimônio e Óbito), ecclesiastical processes, wills and inventories, photographs, music scores and plans. It names the first parish in the state, São Paulo do Campo, 'erigida em 1591' as the earliest material, and says the archive was founded in April 1918. Access follows a 70-year rule modelled on the Vatican Archive, with exceptions possible; researchers write or phone first (Av. Nazaré 993, Ipiranga). The page gives no online search and no list of which parishes' books are held.",
    "deepLink": null,
-   "checked": "2026-11-25",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Added 2026-11-25 by a researcher pass; each page opened and read; access class not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://arquisp.org.br/arquivo-metropolitano/",
+   "surveyQuote": "O Arquivo é aberto à pesquisa de pessoas e entidades dentro de certas normativas semelhantes à do Arquivo do Vaticano, que estabelece o prazo de 70 anos para a liberação do acesso aos documentos",
+   "surveyNote": "São Paulo metropolitan ecclesiastical archive; 70-year access rule."
   },
   {
    "id": "br-instituto-historico-e-geografico-brasileiro",
@@ -54710,17 +54728,19 @@
    "name": "Arquivo Histórico Eclesiástico de Santa Catarina (Arquidiocese de Florianópolis)",
    "url": "https://arquifln.org.br/arquivo-historico",
    "kind": "diocesan",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "The historical archive of the Archdiocese of Florianópolis, on arquifln.org.br, in Portuguese. The page says it was created by decree of 25 November 1949 and holds records for people born in the archdiocese's present territory from 1751 to 1889 (the Church recorded births, marriages and deaths before the Republic); the oldest book is a marriage register of the Catedral Metropolitana parish beginning in 1714 and the oldest baptism register begins in 1751. It also holds papers on Church history in Santa Catarina, especially from the creation of the Bishopric of Florianópolis in 1908. External hours are Tuesday to Friday; CONARQ's register entry for it adds that consultation is open to the public and that it issues baptism, marriage and death certificates.",
    "deepLink": null,
-   "checked": "2026-11-25",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Added 2026-11-25 by a researcher pass; each page opened and read; access class not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://arquifln.org.br/arquivo-historico",
+   "surveyQuote": "Expediente externo do Arquivo Histórico: De terça a sexta-feira das 8h30 às 11h30 e das 13h30 às 16h30",
+   "surveyNote": "Florianópolis archdiocesan historical archive external hours Tue–Fri."
   },
   {
    "id": "br-arquivo-publico-do-estado-de-santa-catarina",
@@ -54778,17 +54798,19 @@
    "name": "Arquivo Eclesiástico Arquidiocesano Dom João Antônio Pimenta (Montes Claros)",
    "url": "https://arquimoc.org/arcebispado/arquivo-arquidiocesano/",
    "kind": "diocesan",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "The archdiocesan archive of Montes Claros, Minas Gerais, on arquimoc.org, in Portuguese. The page I read gives only its location (Palácio Santa Cruz, Praça Doutor Chaves 52), weekday morning hours, a contact e-mail and the team; it does not describe holdings or years. CONARQ's register entry for it says it keeps parish registers (baptism, marriage, death and tombo), correspondence, decrees, photographs and maps and a specialised library, that access is restricted and needs the administrative director's authorisation, and that it issues certificates.",
    "deepLink": null,
-   "checked": "2026-11-25",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Added 2026-11-25 by a researcher pass; each page opened and read; access class not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://arquimoc.org/arcebispado/arquivo-arquidiocesano/",
+   "surveyQuote": "Horário de atendimento: Segunda a sexta / 8h às 11h Palácio Santa Cruz (Palácio do Bispo)",
+   "surveyNote": "Montes Claros archdiocesan archive morning hours."
   },
   {
    "id": "br-arquivo-da-curia-metropolitana-de-maceio",
@@ -54829,17 +54851,19 @@
    "name": "Arquivo Histórico da Cúria Metropolitana de Porto Alegre",
    "url": "https://www.arquipoa.com/o-que-fazemos/arquivo",
    "kind": "diocesan",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "The historical archive of the Archdiocese of Porto Alegre, on arquipoa.com, in Portuguese. The page says it 'guarda, mantém e disponibiliza a documentação histórica da Arquidiocese', gives its address (Rua Espírito Santo 95) and public hours Monday to Thursday afternoons, and states no years. CONARQ's register entry for it says it holds the parishes' ecclesiastical documentation 'de 1747 aos dias atuais' and the institution's own papers from the time of the Vigararias Forâneas to the early 20th century, was founded in 1853, restricts only documents in poor condition, and helps with historical and genealogical research and certificates.",
    "deepLink": null,
-   "checked": "2026-11-25",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Added 2026-11-25 by a researcher pass; each page opened and read; access class not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.arquipoa.com/o-que-fazemos/arquivo",
+   "surveyQuote": "Atendimento: de segunda a quinta-feira, das 13h30min às 16h30min; (sexta-feira: expediente interno)",
+   "surveyNote": "Porto Alegre curia historical archive weekday afternoon hours."
   },
   {
    "id": "br-arquivo-publico-e-historico-municipal-do-rio-grande",
@@ -55190,17 +55214,19 @@
    "name": "Instituto Dominicano de Genealogía, Inc.",
    "url": "https://www.idg.org.do/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "DO"
    ],
    "what": "A genealogy institute founded on 26 January 1983, at Casa de las Academias, Calle Mercedes 204, Ciudad Colonial, Santo Domingo, on idg.org.do, in Spanish. The home page lists publications (Boletines Raíces, folletos, essays), 'Apuntes de Familias' and 'Cápsulas Genealógicas', talks and seminars, and board minutes; it does not say it holds an archive, library or registers.",
    "deepLink": null,
-   "checked": "2026-11-25",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "unverified",
-   "triageNote": "Added 2026-11-25 by a researcher pass; each page opened and read; access class not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.idg.org.do/",
+   "surveyQuote": "El conocimiento de nuestros orígenes familiares y nacionales, nos hace más conscientes de nuestro ser y más responsables con nuestra Patria",
+   "surveyNote": "Dominican genealogy institute home; free institutional site."
   },
   {
    "id": "do-academia-dominicana-de-genealogia-y-heraldica",
@@ -56419,17 +56445,19 @@
    "name": "La Gaceta (Tucumán): Fúnebres",
    "url": "https://funebres.lagaceta.com.ar/",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "AR"
    ],
    "what": "Searchable funeral notice site with the day's notices. It covers burials, participations, masses, thanks and remembrances. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://funebres.lagaceta.com.ar/",
+   "surveyQuote": "Avisos fúnebres del día Sepelios 03/12/26 BOUSO, Jorge Fabián",
+   "surveyNote": "La Gaceta Tucumán death notices freely listed."
   },
   {
    "id": "at-aspetos",
@@ -57187,17 +57215,19 @@
    "name": "Prensa Libre: Nota de duelo",
    "url": "https://www.prensalibre.com/tema/nota-de-duelo/",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "GT"
    ],
    "what": "Newspaper topic page listing published mourning notices. The notices read are condolence announcements. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.prensalibre.com/tema/nota-de-duelo/",
+   "surveyQuote": "Grupo Prensa Libre lamenta el fallecimiento de Rosmery Monasterio Nota de Duelo, Gonzalo Menéndez Park",
+   "surveyNote": "Prensa Libre Guatemala death-notice theme freely readable."
   },
   {
    "id": "hr-glas-istre-osmrtnice",
@@ -57654,17 +57684,19 @@
    "name": "La Prensa (Panamá): Luctuosa",
    "url": "https://www.prensa.com/tema/luctuosa/",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "PA"
    ],
    "what": "Newspaper topic page of mourning notices. It includes condolences and memorials. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.prensa.com/tema/luctuosa/",
+   "surveyQuote": "TEMA: Luctuosa Paz a su alma. En memoria de Gabriel Antonio Mata Herrera",
+   "surveyNote": "La Prensa Panamá death notices theme freely readable."
   },
   {
    "id": "pl-wielcy-pl-nekrologia",
@@ -57821,17 +57853,19 @@
    "name": "La Auxiliadora: Libro de Memorias",
    "url": "https://laauxiliadora.com/libro-de-memorias",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "SV"
    ],
    "what": "Salvadoran funeral company's memorial book page listing individual obituaries. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://laauxiliadora.com/libro-de-memorias",
+   "surveyQuote": "Ana Gertrudis Guerrero Munguia 03 Diciembre, 2026 Gilma Abigail Lemus Vda. De Hernández 03 Diciembre, 2026",
+   "surveyNote": "La Auxiliadora El Salvador memorial book listings free online."
   },
   {
    "id": "sz-times-of-eswatini-death-notices",
@@ -57893,34 +57927,38 @@
    "name": "Legacy.com",
    "url": "https://www.legacy.com/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "US"
    ],
    "what": "Obituary and death-notice platform. The home page cites nearly 10,000 newspaper and funeral home partners, described as from around the United States. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.legacy.com/",
+   "surveyQuote": "Legacy | Obituary Search and Publishing Search United States Obituaries",
+   "surveyNote": "Legacy.com obituary search freely browsable; paid publish separate."
   },
   {
    "id": "uy-montevideo-portal-servicios-funebres",
    "name": "Montevideo Portal: Servicios Fúnebres",
    "url": "https://www.montevideo.com.uy/funebres/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "UY"
    ],
    "what": "Search of funeral services in the Montevideo area by deceased name, company and date range. It shows wake and burial details. Recent notices may name living people.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.montevideo.com.uy/funebres/",
+   "surveyQuote": "Información actualizada de servicios, velatorios y sepelios en Montevideo y área metropolitana",
+   "surveyNote": "Montevideo Portal funeral/velatorio listings free to read."
   },
   {
    "id": "ve-cementerio-del-este-obituarios",
@@ -58207,17 +58245,19 @@
    "name": "Arquivo CHC Santa Casa de Porto Alegre: cemetery burial records",
    "url": "https://chcsantacasa.org.br/arquivo/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "BR"
    ],
    "what": "The Santa Casa archive in Porto Alegre holds burial records of its cemetery and of the free Campo Santo, books of deaths of enslaved and free people, and patient registers. Recent burials are asked for from the cemetery office. Years: cemetery burials 1850-1987; Campo Santo to 1993; deaths of enslaved people 1850-1884.",
    "deepLink": null,
-   "checked": "2026-11-30",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened on 2026-11-30 within the site's rules for automated visitors. No search was run and no record or notice was requested one by one. What a visitor pays is not surveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://chcsantacasa.org.br/arquivo/",
+   "surveyQuote": "A Sala de Pesquisa está aberta para o público nas terças, quartas e quintas-feiras, das 09h às 12h e das 13h às 16h, sob agendamento.",
+   "surveyNote": "Santa Casa Porto Alegre research room by appointment; cemetery burial registers noted."
   },
   {
    "id": "hr-kd-kozala-rijeka-trazilica-pokojnika",

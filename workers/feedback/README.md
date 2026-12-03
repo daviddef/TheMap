@@ -1,0 +1,70 @@
+# Record Atlas feedback Worker
+
+The "Was this what you wanted?" row under every answer in the map's Ask box. **Status: built and tested, not deployed.**
+
+## What it keeps
+
+One small object per press, in the R2 bucket `record-atlas-feedback`, under `fb/<date>/<time>-<random>.json`.
+
+| Press | Kept |
+|---|---|
+| **Yes** | the kind of question (`sources`, `flag`, `ruler`, `oldname`, `same`, `surname`, `none`) and the time. Never the words. |
+| **No**, then **Send** | the same, plus the question the visitor typed (300 characters at most) and an optional note (300 at most). Sent only when the visitor presses Send, under a line that says what goes. |
+
+Never kept: IP address, browser, cookie, account. The address is used only for the rate limit (6 sends a minute, Cloudflare's own
+limiter) and is not written anywhere. An email address, a link or a run of seven digits makes the Worker refuse the send.
+
+## What it is for
+
+The list of "No" questions is the evidence for the next answer to write. Each kind of question the Ask box handles today is a small
+tested rule that reads a file the Atlas already publishes; this list says which rule is missing. A question no rule can answer is also
+what would be sent to a bot, if one is ever built.
+
+## Deploy it (David, in your own terminal)
+
+Run these one at a time. The deploy token stays on your side; a session never holds it.
+
+```bash
+cd "/Volumes/DJ - Crucial - 4TB-SSD/Claude Projects/Family Projects/Record Atlas/workers/feedback"
+```
+
+```bash
+npx wrangler@4 r2 bucket create record-atlas-feedback
+```
+
+```bash
+npx wrangler@4 deploy --dry-run
+```
+
+```bash
+npx wrangler@4 deploy
+```
+
+Set a key so only you can read the list (choose a long random string; paste it when asked; keep it in your password manager):
+
+```bash
+npx wrangler@4 secret put STATS_KEY
+```
+
+Check it answers, and that it refuses what it should:
+
+```bash
+curl -s https://feedback.recordatlas.org/v1/health
+```
+
+```bash
+curl -s -X POST https://feedback.recordatlas.org/v1/feedback -H "Content-Type: application/json" -H "Origin: https://recordatlas.org" -d '{"ok":true,"intent":"flag"}'
+```
+
+## Read it
+
+```bash
+curl -s "https://feedback.recordatlas.org/v1/summary?days=7" -H "X-Stats-Key: YOUR-KEY"
+```
+
+Returns Yes and No totals by kind of question, and the "No" questions newest first. With no `STATS_KEY` set the route does not exist.
+
+## If the rate limiter binding is refused
+
+`wrangler.jsonc` uses the `ratelimits` binding. If `deploy --dry-run` rejects it, delete that one line: the Worker treats a missing
+limiter as "no limit", and the size cap and the refusal of personal details still apply.

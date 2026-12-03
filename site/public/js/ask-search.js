@@ -12,7 +12,7 @@
   ("what which where when who whom whose why how is are was were do does did can could should will would i me my we you your the a an of in on at to for from by with " +
    "and or any all some there here this that these those it its be been tell show find get see use using sources source records record details detail information " +
    "info about around during between after before into than then if so as not no yes please might may also still just only really very much many more most other " +
-   "have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
+   "flag flags banner banners have has had having look looking search searching start begin begins researching research hold holds held know known").split(" ").forEach(function (w) { STOP[w] = 1; });
 
   /* a question: four words or more, not a story, and either it ends in a question mark or it opens with a question word or a request */
   function looksLikeQuestion(v, looksLikeStory) {
@@ -110,7 +110,26 @@
     return { lead: lead, gap: gap && !items.length, items: items, total: total, capped: capped, name: name, country: det.country || "" };
   }
 
-  var api = { shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+
+  /* A FLAG QUESTION IS ANSWERED WITH THE FLAG, NOT WITH SENTENCES ABOUT IT (David, 3 Dec 2026: «what flag does senj have? ... can it just show it?»).
+     Rows are the ones the place page's flag strip holds: [«slug--era-id», polity, dates]. */
+  function isFlagQuestion(v) { return /\b(flags?|banners?)\b/i.test(String(v || "")); }
+  function rowYears(dates, now) {
+    var n = String(dates || "").match(/\b\d{3,4}\b/g) || [], present = /present|today|now/i.test(dates);
+    if (!n.length) return null;
+    var from = +n[0], to = present ? now : +n[n.length - 1];
+    return [from, Math.max(from, to)];
+  }
+  function pickFlags(rows, yrs, now) {
+    var list = (rows || []).map(function (r) { return { key: r[0], polity: r[1], dates: r[2], y: rowYears(r[2], now) }; }).filter(function (r) { return r.y; });
+    list.sort(function (a, b) { return a.y[0] - b.y[0]; });
+    var chosen;
+    if (yrs) chosen = list.filter(function (r) { return r.y[0] <= yrs[1] && r.y[1] >= yrs[0]; });
+    else { var cur = list.filter(function (r) { return r.y[1] >= now; }); chosen = cur.length ? [cur[cur.length - 1]] : list.slice(-1); }
+    return { chosen: chosen, all: list };
+  }
+
+  var api = { isFlagQuestion: isFlagQuestion, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -135,7 +154,10 @@
     "#ra-ask li span{color:var(--ink-3,#666);font-size:12px;white-space:nowrap}" +
     "#ra-ask .ra-ask-b{font:600 13px/1 var(--sans,system-ui,sans-serif);border:1px solid var(--accent,#1f5c6b);background:var(--accent,#1f5c6b);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}" +
     "#ra-ask .ra-ask-b.g{background:none;color:var(--accent,#1f5c6b)}" +
-    "#ra-ask .ra-ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}";
+    "#ra-ask .ra-ask-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}" +
+    "#ra-ask .ra-ask-flag{display:flex;align-items:center;gap:12px;margin:8px 0}#ra-ask .ra-ask-flag img{border:1px solid var(--line,#d8d4c8);border-radius:3px;background:#fff;flex:0 0 auto}" +
+    "#ra-ask .ra-ask-flag small{display:block;color:var(--ink-3,#666);font-size:12.5px}#ra-ask .ra-ask-flag.big b{font-size:16px}" +
+    "#ra-ask .ra-ask-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}";
   document.head.appendChild(css);
 
   var ask = document.createElement("button"); ask.type = "button"; ask.className = "ra-q-ask"; ask.textContent = "Ask"; ask.hidden = true;
@@ -162,7 +184,47 @@
             (function () { var r = mk("div", "ra-ask-row"); r.append(askButton()); return r; })()]);
   }
   function note(t) { return mk("p", "ra-ask-mono", t); }
+  function flagRows(id) {
+    /* the page's own strip is the source, so the answer can never differ from the page: its era table where the atlas has one, else the country's flags */
+    return fetch(BASE + "place/" + encodeURIComponent(id) + "/").then(function (r) { if (!r.ok) throw new Error("page " + r.status); return r.text(); }).then(function (html) {
+      var box = new DOMParser().parseFromString(html, "text/html").querySelector(".pg-flags");
+      if (!box) return { rows: [], own: false, name: "", href: "" };
+      var own = box.getAttribute("data-own"), name = box.getAttribute("data-name") || "", href = box.getAttribute("data-flags") || "";
+      if (own) return { rows: JSON.parse(own), own: true, name: name, href: href };
+      var slug = box.getAttribute("data-slug");
+      if (!slug) return { rows: [], own: false, name: name, href: href };
+      return fetchJson("country-flags.json").then(function (d) { return { rows: (d[slug] || []).map(function (r) { return [slug + "--" + r[0], r[1], r[2]]; }), own: false, name: name, href: href }; });
+    });
+  }
+  function flagFig(r, big) {
+    var f = mk("div", "ra-ask-flag" + (big ? " big" : "")), im = document.createElement("img"), cap = mk("div", null);
+    im.src = BASE + "fl/" + r.key + ".svg"; im.alt = "Flag: " + r.polity; im.width = big ? 132 : 44; im.height = big ? 88 : 29; im.loading = "lazy";
+    cap.append(mk("b", null, r.polity), mk("small", null, r.dates)); f.append(im, cap); return f;
+  }
+  function flagAnswer(row, question) {
+    var mine = ++token, yrs = parseYears(question), nm = shortName(row[1]);
+    render([head(question), mk("p", null, "Looking in the Atlas…")]);
+    return flagRows(row[0]).then(function (fl) {
+      if (mine !== token) return;
+      var pick = pickFlags(fl.rows, yrs, new Date().getFullYear()), nodes = [head(question)];
+      if (!pick.chosen.length) {
+        var p0 = mk("p"); p0.append(mk("b", null, "The Atlas has no flag for " + nm + (yrs ? " in " + yearsText(yrs) : "") + "."));
+        nodes.push(p0, note("That is a gap in this map, not a statement about the flags."));
+      } else {
+        var p = mk("p"); p.append(mk("b", null, (yrs ? "The flag over " + nm + " in " + yearsText(yrs) : "The flag over " + nm + " today") + (pick.chosen.length > 1 ? ", in turn:" : ":")));
+        nodes.push(p);
+        pick.chosen.slice(0, 4).forEach(function (r) { nodes.push(flagFig(r, true)); });
+        if (!fl.own) nodes.push(note("The Atlas has not yet mapped who ruled this exact place by date, so " + (pick.chosen.length > 1 ? "these are the country’s flags" : "this is the country’s flag") + ", not a claim about " + nm + "."));
+        var rest = pick.all.filter(function (r) { return pick.chosen.indexOf(r) < 0; });
+        if (rest.length) { nodes.push(head("Other flags " + (fl.own ? "that flew over this ground" : "of " + (fl.name || "the country")))); var st = mk("div", "ra-ask-strip"); rest.slice(0, 8).forEach(function (r) { st.append(flagFig(r, false)); }); nodes.push(st); }
+      }
+      var row2 = mk("div", "ra-ask-row"); row2.append(link("Open the page for " + nm, BASE + "place/" + row[0] + "/", "ra-ask-b"));
+      if (fl.href) row2.append(link("All the flags of " + (fl.name || "the country"), fl.href, "ra-ask-b g"));
+      nodes.push(row2); render(nodes);
+    }).catch(function () { if (mine === token) render([head(question), mk("p", null, "The Atlas could not be reached just now. Try again in a moment.")]); });
+  }
   function placeAnswer(row, question) {
+    if (isFlagQuestion(question)) return flagAnswer(row, question);
     var mine = ++token;
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return fetchJson("p/" + encodeURIComponent(row[0]) + ".json").then(function (det) {

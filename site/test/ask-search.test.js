@@ -68,3 +68,17 @@ test("sources held for the place, or its district, are listed with their kind", 
   assert.deepEqual(a.items.map((i) => i.tag), ["index", "for its district", "FamilySearch"]);
   assert.equal(a.gap, false);
 });
+
+test("a flag question is recognised, and the flag is chosen by year or as today's", () => {
+  const A = globalThis.raAsk;
+  assert.equal(A.isFlagQuestion("what flag does senj have?"), true);
+  assert.equal(A.isFlagQuestion("what sources can i use to find details for senj in the 1950s?"), false);
+  assert.deepEqual(A.placeCandidates("what flag does senj have?").includes("flag"), false);
+  const rows = [["a--e1", "Habsburg", "1374–1805"], ["a--e2", "Austria–Hungary", "1815–1918"], ["a--e3", "Italy", "1918–1943"], ["a--e4", "Croatia", "1991–present"]];
+  assert.equal(A.pickFlags(rows, null, 2026).chosen[0].polity, "Croatia");
+  assert.deepEqual(A.pickFlags(rows, [1900, 1900], 2026).chosen.map((r) => r.polity), ["Austria–Hungary"]);
+  assert.deepEqual(A.pickFlags(rows, [1850, 1950], 2026).chosen.map((r) => r.polity), ["Austria–Hungary", "Italy"]);
+  assert.deepEqual(A.pickFlags(rows, [1960, 1970], 2026).chosen, []);
+  assert.deepEqual(A.rowYears("17 July 1973 – 27 April 1978", 2026), [1973, 1978]);
+  assert.deepEqual(A.rowYears("15 August 2021 – present", 2026), [2021, 2026]);
+});

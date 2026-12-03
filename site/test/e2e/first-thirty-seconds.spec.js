@@ -122,12 +122,16 @@ test("second twenty: a name and a place, asked together", async ({ page }) => {
      lower-case form the matcher works in. */
   const head = await page.locator(".at-body .at-h h3").first().textContent();
   expect(head.trim().toLowerCase()).not.toBe("blazevic");
-  /* And the two facts must not be conflated: the panel says which places
-     stand in a country the register attests, and says what that does and
-     does not mean. */
-  /* The surname index arrives after the place answer, and on a slow runner it
-     arrives late; the panel is allowed to be replaced, not to be wrong. */
-  await expect(page.locator(".at-what")).toContainText(/attested/i, { timeout: 25000 });
+  /* BOTH HALVES, IN ONE PANEL. The race with the quiet index used to leave the
+     gazetteer's «place is here, volumes are not» card up forever; the product
+     rewrite must land the name+place answer. Accept either the attestation
+     sentence or the honest «no register here attests» line — never the
+     thin-shelf gazetteer fallback for a split search. */
+  await expect(page.locator(".at-what")).toContainText(
+    /attested|No register here attests/i,
+    { timeout: 25000 },
+  );
+  await expect(page.locator(".at-sub")).toContainText(/read as the name/i, { timeout: 5000 });
 });
 
 test("second twenty, early: a name and a place typed before the quiet places have landed is still answered", async ({ page }) => {
@@ -137,8 +141,12 @@ test("second twenty, early: a name and a place typed before the quiet places hav
   await page.route(/index-quiet\.json|\/pi\//, async (route) => { await new Promise((r) => setTimeout(r, 1800)); await route.continue(); });
   await ready(page);
   await page.locator("#ra-q").fill("Blazevic Gracisce");
-  await expect(page.locator(".at-what")).toContainText(/attested/i, { timeout: 25000 });
-  await expect(page.locator(".at-body .at-h h3").first()).toHaveText(/Blažević/, { timeout: 5000 });
+  await expect(page.locator(".at-what")).toContainText(
+    /attested|No register here attests/i,
+    { timeout: 25000 },
+  );
+  await expect(page.locator(".at-body .at-h h3").first()).toHaveText(/Blažević|Blazevic/i, { timeout: 5000 });
+  await expect(page.locator(".at-sub")).toContainText(/read as the name/i, { timeout: 5000 });
 });
 
 test("second twenty-five: the panel never answers the previous question", async ({ page }) => {

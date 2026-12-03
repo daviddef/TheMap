@@ -6129,9 +6129,15 @@ window.addEventListener("load", async function () {
         apply();
         return;
       }
-      if (qName && qv && bothFor !== qv) {
+      /* A NAME+PLACE SEARCH MUST NOT KEEP THE GAZETTEER FALLBACK. When the quiet
+         half lands and the split becomes possible, rewrite the panel even if an
+         earlier pass already wrote something (the thin-shelf «place is here»
+         card was winning the race against both() in CI). */
+      if (qName && qv) {
         var vis0 = markers.filter(function (m) { return shelfLayer.hasLayer(m); });
-        if (vis0.length) { searchHit = true; both(vis0, qName, qv); }
+        if (vis0.length && (bothFor !== qv || !panel.querySelector(".at-sub"))) {
+          searchHit = true; both(vis0, qName, qv);
+        }
       }
       return;
     }

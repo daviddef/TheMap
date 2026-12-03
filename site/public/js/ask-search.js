@@ -85,11 +85,18 @@
   function yearsText(yrs) { return !yrs ? "" : yrs[0] === yrs[1] ? String(yrs[0]) : (yrs[1] - yrs[0] === 9 && yrs[0] % 10 === 0 ? "the " + yrs[0] + "s" : yrs[0] + " to " + yrs[1]); }
 
   /* WHAT THE ATLAS HOLDS FOR ONE PLACE, AS A FEW PLAIN FACTS. det is the place's file (p/<id>.json). Returns {lead, gap, items[], total, more}. */
-  function answerFor(det, yrs) {
+  /* THE KIND OF BOOK ASKED FOR (David, 3 Dec 2026: «what marriage books can i use for senj?» listed all seven). Exactly one kind named, or none. */
+  var KINDS = [["Births", "birth", /\b(births?|baptisms?|baptisms|christenings?)\b/i], ["Marriages", "marriage", /\b(marriages?|weddings?|banns)\b/i], ["Deaths", "death", /\b(deaths?|burials?|funerals?)\b/i]];
+  function kindOf(v) {
+    var hit = KINDS.filter(function (k) { return k[2].test(String(v || "")); });
+    return hit.length === 1 ? { kind: hit[0][0], word: hit[0][1] } : null;
+  }
+  function answerFor(det, yrs, kind) {
     var name = shortName(det.name) || "this place";
-    var books = det.volumes || [];
-    var total = det.volumesTotal != null ? det.volumesTotal : books.length;
-    var capped = !!det.volumesAt || total > books.length;
+    var all = det.volumes || [], books = kind ? all.filter(function (b) { return (b.kinds || []).indexOf(kind.kind) >= 0; }) : all;
+    var kw = kind ? kind.word + " " : "";
+    var total = kind ? books.length : det.volumesTotal != null ? det.volumesTotal : books.length;
+    var capped = !!det.volumesAt || (!kind && total > books.length);
     var inYears = books.filter(function (b) { return overlaps(b, yrs); });
     var fsNear = (det.fs || []).filter(function (c) { return c.rank != null && c.rank <= 2 && overlaps(c, yrs); });
     var local = (det.local || []).filter(function (r) { return overlaps(r, yrs); });
@@ -98,12 +105,12 @@
     var lead, gap = false;
     if (yrs) {
       var ytxt = yearsText(yrs);
-      if (inYears.length) lead = "The Atlas holds " + (capped ? "at least " : "") + plural(inYears.length, "book") + " for " + name + " that cover " + ytxt + ".";
-      else if (total === 0) { lead = "The Atlas holds no books for " + name + " yet."; gap = true; }
-      else if (capped) lead = "The Atlas holds " + plural(total, "book") + " for " + name + ". Its place file lists only the oldest, so open the full list to see whether any cover " + ytxt + ".";
-      else { lead = "The Atlas holds no books for " + name + " that cover " + ytxt + ". Its " + plural(total, "book") + " run from " + earliest + " to " + latest + "."; gap = true; }
-    } else if (total) lead = "The Atlas holds " + plural(total, "book") + " for " + name + (earliest < 1e9 ? ", from " + earliest + " to " + latest : "") + ".";
-    else { lead = "The Atlas holds no books for " + name + " yet."; gap = true; }
+      if (inYears.length) lead = "The Atlas holds " + (capped ? "at least " : "") + plural(inYears.length, kw + "book") + " for " + name + " that cover " + ytxt + ".";
+      else if (total === 0) { lead = "The Atlas holds no " + kw + "books for " + name + " yet."; gap = true; }
+      else if (capped) lead = "The Atlas holds " + plural(total, kw + "book") + " for " + name + ". Its place file lists only the oldest, so open the full list to see whether any cover " + ytxt + ".";
+      else { lead = "The Atlas holds no " + kw + "books for " + name + " that cover " + ytxt + ". Its " + plural(total, kw + "book") + " run from " + earliest + " to " + latest + "."; gap = true; }
+    } else if (total) lead = "The Atlas holds " + (capped && kind ? "at least " : "") + plural(total, kw + "book") + " for " + name + (earliest < 1e9 ? ", from " + earliest + " to " + latest : "") + ".";
+    else { lead = "The Atlas holds no " + kw + "books for " + name + " yet." + (kind && all.length ? " It holds " + plural(all.length, "other book") + ", on the place page." : ""); gap = true; }
     var items = [];
     local.slice(0, 3).forEach(function (r) { items.push({ text: r.name + (span(r) ? " (" + span(r) + ")" : ""), url: r.url, tag: r.area ? "for its district" : (r.access || "") }); });
     fsNear.slice(0, 3).forEach(function (c) { items.push({ text: c.t + (span(c) ? " (" + span(c) + ")" : ""), url: c.url, tag: "FamilySearch" }); });
@@ -111,7 +118,7 @@
     var shown = (yrs ? inYears : books).slice().sort(function (x, y) { return (x.from || 0) - (y.from || 0); }).slice(0, 10);
     shown.forEach(function (b) { if (b.t) items.push({ text: b.t, url: b.url || "", tag: b.conf || "FamilySearch" }); });
     var nBooks = shown.length;
-    if (!books.length && items.length) lead = "The Atlas lists no single book for " + name + ", but these collections cover it:";
+    if (!books.length && items.length) lead = "The Atlas lists no single " + kw + "book for " + name + ", but these collections cover it:";
     return { lead: lead, gap: gap && !items.length, items: items, nBooks: nBooks, total: total, capped: capped, name: name, country: det.country || "" };
   }
 
@@ -227,7 +234,7 @@
     return null;
   }
 
-  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, countryFor: countryFor, countryName: countryName, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, fold: fold };
+  var api = { isOldNameQuestion: isOldNameQuestion, isRulerQuestion: isRulerQuestion, isSameQuestion: isSameQuestion, nameAnswer: nameAnswer, indexGiven: indexGiven, sameNames: sameNames, isNameQuestion: isNameQuestion, findSurname: findSurname, surnameAnswer: surnameAnswer, isFlagQuestion: isFlagQuestion, countryFor: countryFor, countryName: countryName, rowYears: rowYears, pickFlags: pickFlags, shortName: shortName, looksLikeQuestion: looksLikeQuestion, parseYears: parseYears, placeCandidates: placeCandidates, indexPlaces: indexPlaces, findPlace: findPlace, answerFor: answerFor, kindOf: kindOf, fold: fold };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raAsk = api;
   if (typeof document === "undefined") return;
@@ -386,7 +393,7 @@
     render([head(question), mk("p", null, "Looking in the Atlas…")]);
     return fetchJson("p/" + encodeURIComponent(row[0]) + ".json").then(function (det) {
       if (mine !== token) return;
-      var a = answerFor(det, parseYears(question)), nodes = [head(question)], p = mk("p"); p.append(mk("b", null, a.lead)); nodes.push(p);
+      var a = answerFor(det, parseYears(question), kindOf(question)), nodes = [head(question)], p = mk("p"); p.append(mk("b", null, a.lead)); nodes.push(p);
       if (a.gap) nodes.push(note("That is a gap in this map, not a gap in the record."));
       if (a.items.length) {
         var ul = mk("ul");
@@ -395,7 +402,7 @@
       }
       var row2 = mk("div", "ra-ask-row");
       row2.append(link("Open the page for " + a.name, BASE + "place/" + row[0] + "/", "ra-ask-b"));
-      if (a.capped && det.volumesAt) row2.append(link("All " + a.total.toLocaleString("en-GB") + " books (data file)", BASE + det.volumesAt, "ra-ask-b g"));
+      if (a.capped && det.volumesAt && !kindOf(question)) row2.append(link("All " + a.total.toLocaleString("en-GB") + " books (data file)", BASE + det.volumesAt, "ra-ask-b g"));
       if (a.country) row2.append(link("Sources for the country", BASE + "country/" + String(a.country).toLowerCase() + "/", "ra-ask-b g"));
       nodes.push(row2);
       render(nodes);

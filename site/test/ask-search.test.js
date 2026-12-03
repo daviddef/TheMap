@@ -160,3 +160,20 @@ test("the sources answer lists the books it counts, and says so for a country wi
   assert.match(c.lead, /no single book for Croatia/);
   assert.equal(c.items.length, 1);
 });
+
+test("a named kind of book narrows the sources answer", () => {
+  assert.deepEqual(A.kindOf("what marriage books can i use for senj?"), { kind: "Marriages", word: "marriage" });
+  assert.equal(A.kindOf("births and deaths for senj"), null);
+  assert.equal(A.kindOf("which books for senj"), null);
+  const det = { name: "Senj", country: "HR", volumes: [
+    { t: "Births 1734-1756", kinds: ["Births"], from: 1734, to: 1756, url: "u1" },
+    { t: "Marriages 1734-1819", kinds: ["Marriages"], from: 1734, to: 1819, url: "u2" },
+    { t: "Marriages 1859-1920", kinds: ["Marriages"], from: 1859, to: 1920, url: "u3" } ] };
+  const m = A.answerFor(det, null, A.kindOf("marriage books for senj"));
+  assert.match(m.lead, /2 marriage books for Senj/);
+  assert.deepEqual(m.items.map((i) => i.text), ["Marriages 1734-1819", "Marriages 1859-1920"]);
+  const d = A.answerFor({ name: "Senj", volumes: det.volumes.slice(0, 2).filter((v) => v.kinds[0] !== "Deaths") }, null, A.kindOf("death books for senj"));
+  assert.match(d.lead, /no death books for Senj yet\. It holds 2 other books/);
+  const c = A.answerFor({ name: "Croatia", volumes: [], fs: [{ t: "Croatia, Church Books", from: 1515, to: 1994, rank: 0, url: "c" }] }, null, A.kindOf("marriage books for croatia"));
+  assert.match(c.lead, /no single marriage book for Croatia/);
+});

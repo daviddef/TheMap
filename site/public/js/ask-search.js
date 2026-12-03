@@ -107,7 +107,12 @@
     var items = [];
     local.slice(0, 3).forEach(function (r) { items.push({ text: r.name + (span(r) ? " (" + span(r) + ")" : ""), url: r.url, tag: r.area ? "for its district" : (r.access || "") }); });
     fsNear.slice(0, 3).forEach(function (c) { items.push({ text: c.t + (span(c) ? " (" + span(c) + ")" : ""), url: c.url, tag: "FamilySearch" }); });
-    return { lead: lead, gap: gap && !items.length, items: items, total: total, capped: capped, name: name, country: det.country || "" };
+    /* THE BOOKS THEMSELVES (David, 3 Dec 2026: «isnt it supposed to show me something?» after «The Atlas holds 7 books for Senj» and no book). Up to ten, oldest first, the ones that cover the years asked for when years were asked. */
+    var shown = (yrs ? inYears : books).slice().sort(function (x, y) { return (x.from || 0) - (y.from || 0); }).slice(0, 10);
+    shown.forEach(function (b) { if (b.t) items.push({ text: b.t, url: b.url || "", tag: b.conf || "FamilySearch" }); });
+    var nBooks = shown.length;
+    if (!books.length && items.length) lead = "The Atlas lists no single book for " + name + ", but these collections cover it:";
+    return { lead: lead, gap: gap && !items.length, items: items, nBooks: nBooks, total: total, capped: capped, name: name, country: det.country || "" };
   }
 
 
@@ -385,7 +390,7 @@
       if (a.gap) nodes.push(note("That is a gap in this map, not a gap in the record."));
       if (a.items.length) {
         var ul = mk("ul");
-        a.items.forEach(function (it) { var li = mk("li"), l = link(it.text, it.url); l.target = "_blank"; l.rel = "noopener"; li.append(l, mk("span", null, it.tag || "")); ul.append(li); });
+        a.items.forEach(function (it) { var li = mk("li"), l = it.url ? link(it.text, it.url) : mk("span", null, it.text); if (it.url) { l.target = "_blank"; l.rel = "noopener"; } li.append(l, mk("span", null, it.tag || "")); ul.append(li); });
         nodes.push(ul);
       }
       var row2 = mk("div", "ra-ask-row");

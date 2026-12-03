@@ -148,3 +148,15 @@ test("a flag question about a country finds the country by its name or its adjec
   assert.equal(A.countryName("new-zealand"), "New Zealand");
   assert.equal(A.countryName("uk"), "the United Kingdom");
 });
+
+test("the sources answer lists the books it counts, and says so for a country with collections only", () => {
+  const answerFor = A.answerFor;
+  const det = { name: "Senj (Senj)", country: "HR", volumes: [
+    { t: "Births 1756-1858", from: 1756, to: 1858, url: "https://x/2", conf: "Roman Catholic" },
+    { t: "Births 1734-1756", from: 1734, to: 1756, url: "https://x/1", conf: "Roman Catholic" } ] };
+  const a = answerFor(det, null);
+  assert.deepEqual(a.items.map((i) => i.text), ["Births 1734-1756", "Births 1756-1858"]);
+  const c = answerFor({ name: "Croatia", volumes: [], fs: [{ t: "Croatia, Church Books", from: 1515, to: 1994, rank: 0, url: "https://x/c" }] }, null);
+  assert.match(c.lead, /no single book for Croatia/);
+  assert.equal(c.items.length, 1);
+});

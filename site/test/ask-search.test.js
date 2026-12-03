@@ -190,3 +190,24 @@ test("a surname Graves is not taken for a burial-ground question", () => {
   assert.equal(A.looksLikeQuestion("graves family in texas", story), false);
   assert.equal(A.looksLikeQuestion("where are the graves near senj", story), true);
 });
+
+test("a books-for-a-place phrase is a question the Ask box takes", () => {
+  for (const v of ["marriage books for senj", "church records in zadar", "sources near pula", "books for senj", "parish registers around lika"])
+    assert.equal(A.looksLikeQuestion(v, story), true, v);
+  for (const v of ["records of my grandfather", "books", "smith records", "marriage books"])
+    assert.equal(A.looksLikeQuestion(v, story), false, v);
+});
+
+test("a burial-ground word, misspelt or without a preposition, is taken as a question", () => {
+  for (const v of ["senj cemetry", "senj cemetery", "cemeteries zadar", "pula groblje", "burial grounds senj"])
+    assert.equal(A.looksLikeQuestion(v, story), true, v);
+  assert.equal(A.looksLikeQuestion("cemetery", story), false);
+  assert.equal(A.looksLikeQuestion("graves family", story), false);
+});
+
+test("a place followed by a kind of record is a question; the kind word first is left to the map", () => {
+  for (const v of ["zagreb death", "senj marriages", "pula birth records", "otocac baptisms"])
+    assert.equal(A.looksLikeQuestion(v, story), true, v);
+  for (const v of ["death valley", "birth", "death", "marriage"])
+    assert.equal(A.looksLikeQuestion(v, story), false, v);
+});

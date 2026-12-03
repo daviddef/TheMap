@@ -46,31 +46,39 @@
   "ceilingsRaised": [
     {
       "when": "2026-12-02",
-      "measures": ["providersUnsurveyedTenthsPct 492 -> 513"],
+      "measures": [
+        "providersUnsurveyedTenthsPct 492 -> 513"
+      ],
       "why": "David's decision (2 Dec 2026). The sources job added 116 catalogue rows (death, funeral and obituary notice sites, from a worldwide survey), each a real source seen in use and none yet surveyed for what a visitor pays, so the unsurveyed share rose from 49.2% to 51.3%. They are additions, not a closed gap reopened; each stays 'unsurveyed' until a person surveys it. No row is marked surveyed to fit the number."
     },
     {
       "when": "2026-11-29",
-      "measures": ["givenNameFamiliesTwoFormsOrFewer 646 -> 650"],
+      "measures": [
+        "givenNameFamiliesTwoFormsOrFewer 646 -> 650"
+      ],
       "why": "David's decision. Four given names met with one spelling each (Davorin, Filipina, Melkior, Milkan, added in 77a5ca96) are real additions to the catalogue, not gaps reopened, and they stopped every deploy. No second spelling is invented to fit the number."
     },
     {
       "when": "2026-11-26",
-      "measures": ["givenNameFamiliesTwoFormsOrFewer 645 -> 646"],
+      "measures": [
+        "givenNameFamiliesTwoFormsOrFewer 645 -> 646"
+      ],
       "why": "David's decision. A given name met on a record with one spelling (Giordano, d18d686f) is a real addition to the catalogue, not a gap reopened, and it stopped every deploy. No second spelling has been seen, and none is invented to fit the number."
     },
     {
       "when": "2026-11-26",
-      "measures": ["givenNameFormsLeadOnly 5011 -> 5014"],
+      "measures": [
+        "givenNameFormsLeadOnly 5011 -> 5014"
+      ],
       "why": "Three Portuguese forms of Stephen (Estêvão, Estevão, Estevam), sourced to Wiktionary and not yet seen by an archive on a record, so they are leads. New additions, not a closed gap reopened. Proposed in the pull request that adds them: merging it is the decision."
     }
   ],
   "ceilings": {
-    "countriesWithNoSource": 36,
-    "countriesWithThreeOrFewer": 140,
+    "countriesWithNoSource": 35,
+    "countriesWithThreeOrFewer": 135,
     "unplacedNames": 6867,
     "unplacedVolumes": 35344,
-    "givenNameFormsLeadOnly": 5014,
+    "givenNameFormsLeadOnly": 4983,
     "givenNameFamiliesTwoFormsOrFewer": 650,
     "providersUnsurveyedTenthsPct": 513
   }

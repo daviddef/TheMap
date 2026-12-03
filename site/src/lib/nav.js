@@ -92,6 +92,8 @@ export const nav = [
     /* THE LIST OF EVERY SOURCE WAS NOT IN THE MENU. David: «where is the list of every source in the menu? i cant see it». The sources page
        held the list and the menu held only «Add source», so the way to the page was a link inside another page. */
     ["/providers/", "Every source"],
+    /* THE CORPUS SCOREBOARD. Measured by scripts/corpus_state.py; ceilings only go down. */
+    ["/corpus/", "State of the corpus"],
     /* "Who holds records" and "What's missing" are tabs of Records by country now (Sources, Gaps), and the Places menu holds the one link. */
     /* The survey queue is a section of /providers/ now (Help check a source); /survey/ redirects there. */
     /* Moved here from the header bar, where it was a pill on every page. */
@@ -108,6 +110,7 @@ export const nav = [
 export const footLinks = [
   ["/how-to-search/", "How to search"],
   ["/start/#who", "About and contact"],
+  ["/corpus/", "State of the corpus"],
   ["/data/", "Use the data"],
   ["/connect/", "Connect to the Atlas"],
   ["/support/", "Support the atlas"],

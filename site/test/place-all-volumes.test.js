@@ -25,3 +25,15 @@ test("no place has so many collections that listing them all breaks the page bud
   const worst = Math.max(...places.map((p) => (p.collections || []).length));
   assert.ok(worst < 400, `a place has ${worst} collections: list them in pages before rendering them all`);
 });
+
+test("every access class the build can write is listed on the page, not only counted", () => {
+  const build = fs.readFileSync(path.join(here, "../../scripts/build.py"), "utf8");
+  const m = build.match(/^RANK = \[([^\]]*)\]/m);
+  assert.ok(m, "scripts/build.py RANK not found");
+  const classes = [...m[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1]);
+  const rank = page.match(/const RANK = \[([^\]]*)\]/)[1];
+  for (const c of classes) {
+    assert.ok(rank.includes(`"${c}"`), `place page RANK lacks "${c}": rows of that class are counted in the heading but never listed (Pazin: 148 counted, 31 shown)`);
+    assert.match(page, new RegExp(`\\b${c}: "`), `place page ACC has no label for "${c}"`);
+  }
+});

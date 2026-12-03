@@ -7506,15 +7506,17 @@ window.addEventListener("load", async function () {
     var sp = "", sh = c.f ? ncSur(c, P.sur) : null;
     if (sh) {
       found++;
-      var fam = c.f.rows[sh.ids[0]], st = "", same = [], att = 0, typed = ncKey(P.sur);
+      var fam = c.f.rows[sh.ids[0]], st = "", same = [], att = 0, attForms = [], typed = ncKey(P.sur);
       fam.forms.forEach(function (fm) {
         if (ncKey(fm[0]) === typed || (sh.loosely && ncLoose(fm[0]) === ncLoose(P.sur))) st = st || fm[1];
-        if (fm[1] === "same") same.push(fm[0]); else if (fm[1] === "attested") att++;
+        if (fm[1] === "same") same.push(fm[0]); else if (fm[1] === "attested") { att++; attForms.push(fm[0]); }
       });
       sp = '<div class="ra-nc-u"><h4>' + esc(P.sur) + '<span>' + T("Surname") + '</span></h4><p class="ra-nc-n">' + esc(cap1(P.sur)) +
         (sh.loosely ? " " + T("is spelt like") : " " + T("is written in")) + " " + T("the") + " <b>" + esc(fam.name) + "</b> " + T("family") + (st && NC_ST[st] ? " (" + esc(T(NC_ST[st])) + ")" : "") + ".</p>" +
         (same.length ? '<p class="ra-nc-f">' + same.slice(0, 8).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" : "") +
-        '<p class="ra-nc-n">' + (att ? att + " " + T("more spellings met on this line's records") + ". " : "") + '<a href="' + esc(BASE + "surname-families/#" + fam.id) + '">' + T("Every spelling, with its evidence") + "</a></p></div>";
+        /* THE SPELLINGS COUNTED ARE SHOWN (David, 4 Dec 2026: «i cant click to see the 15?»): the count opens to the forms themselves, and the link still goes to their evidence. */
+        (att ? '<details class="ra-nc-more"><summary>' + att + " " + T(att === 1 ? "more spelling met on this line's records" : "more spellings met on this line's records") + '</summary><p class="ra-nc-f">' + attForms.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p></details>" : "") +
+        '<p class="ra-nc-n"><a href="' + esc(BASE + "surname-families/#" + fam.id) + '">' + T("Every spelling, with its evidence") + "</a></p></div>";
     }
     if (!found) return "";
     var href = BASE + "your-name/?q=" + encodeURIComponent(t).replace(/%20/g, "+");
@@ -11884,6 +11886,8 @@ window.addEventListener("load", async function () {
   :global(.ra-nc-n b) { color: var(--ink); font-weight: 600; }
   :global(.ra-nc-n a) { color: var(--accent); text-decoration: none; }
   :global(.ra-nc-n a:hover) { text-decoration: underline; }
+  :global(.ra-nc-more) { margin: 6px 0 0; font: 400 13px/1.4 var(--sans); color: var(--ink-2); }
+  :global(.ra-nc-more summary) { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; width: fit-content; }
   :global(.ra-nc-f) { margin: 5px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; font: 400 12.5px/1.4 var(--sans); }
   :global(.ra-nc-f span) { padding: 1px 9px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); color: var(--ink-2); }
   :global(.ra-nc-f span b) { font: 700 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-right: 5px; }

@@ -133,9 +133,12 @@ const ACC = {
   mixed: "Partly free, partly paid",
   paid: "Images, behind a paywall",
   catalogue: "A catalogue entry — not photographed",
+  unsurveyed: "Listed by the archive — how to open them has not been surveyed",
   onsite: "On paper, in the building",
 };
-const RANK = ["free", "account", "index", "mixed", "paid", "catalogue", "onsite"];
+/* «unsurveyed» is the build's own class for a row nobody has checked (scripts/build.py RANK ranks it above onsite). It was missing
+   here, so Pazin's 117 DAPA registers were counted in «148 volumes» but never listed: 31 rows under a heading of 148. */
+const RANK = ["free", "account", "index", "mixed", "paid", "catalogue", "unsurveyed", "onsite"];
 /* EVERY ROW, NOT THE FIRST TWENTY. The list was cut at 20 when the site had to fit in GitHub Pages' 1 GB and Sutrio's 126 rows were most of
    483 MB across the pages. Since the 10 Nov 2026 move to R2 that limit is gone, and only 46 places have more than 20 (1,666 extra rows in
    all, about 175 bytes on the average place page, against a 79,000-byte budget that check-built.py enforces). David, 3 Dec 2026, on Pazin's
@@ -716,7 +719,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   .d-free { background: var(--acc-free) } .d-account { background: var(--acc-account) }
   .d-index { background: var(--acc-index) } .d-mixed { background: var(--acc-mixed) }
   .d-paid { background: var(--acc-paid) } .d-catalogue { background: var(--acc-catalogue) }
-  .d-onsite { background: var(--acc-onsite) }
+  .d-onsite { background: var(--acc-onsite) } .d-unsurveyed { background: var(--acc-unsurveyed, var(--acc-onsite)) }
   .reg { display: inline-flex; align-items: baseline; gap: 7px; }
   .reg i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; flex: 0 0 auto; }
   .none { color: var(--ink-3); font-style: italic; }

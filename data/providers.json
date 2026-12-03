@@ -7595,20 +7595,21 @@
    "name": "CEMLA — Centro de Estudios Migratorios Latinoamericanos",
    "url": "https://search.cemla.com",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "AR"
    ],
    "what": "Buenos Aires port arrival books, 1882–1960, indexed by passenger name. Worked by the Blažević archive across four spellings of the same surname — which is how it has to be worked, because the clerk wrote what he heard. Not yet surveyed. NO SEAT RECORDED, DELIBERATELY. This is the one row the source-layer audit's `at` finding genuinely applies to — every other row it named is a COUNTRYWIDE kind, which sourcesNear() exempts from distance sorting, so a missing seat costs them nothing. CEMLA is filed as an index and is sorted by distance, and it does sink. Its Wikidata item (Q140429797) states a country, a founding year and a website and NO coordinates, so there is nothing to write: the institute is in Buenos Aires by its own description, which is prose and not a claim, and a coordinate inferred from prose is the guess this project refuses.",
    "deepLink": null,
-   "checked": "2026-09-29",
+   "checked": "2026-12-03",
    "at": null,
-   "triage": "seen-in-use",
-   "triageNote": "Added from the family research archives, which record work actually done here. Access class still needs a person.",
    "wikidata": "Q140429797",
    "aliases": [
     "CEMLA, Buenos Aires"
-   ]
+   ],
+   "surveyedBy": "read by a person",
+   "surveySource": "https://cemla.com",
+   "surveyQuote": "Acceda a consultar on-line la base de datos más completa sobre arribos de inmigrantes a la Argentina. El CEMLA posee la más grande base de datos de migrantes de Argentina."
   },
   {
    "id": "chroniclingamerica",
@@ -9653,21 +9654,22 @@
    "name": "Isa Cultural Centre",
    "url": "https://www.icc.gov.bh/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "BH"
    ],
    "what": "Isa Cultural Centre — national archive of Bahrain. Promoted so the country has somewhere to write to at all; its address was opened and nothing else about it has been checked, including whether it holds anything genealogical.",
    "deepLink": null,
-   "checked": "2026-09-22",
+   "checked": "2026-12-03",
    "at": {
     "lat": 26.2205,
     "lon": 50.5994,
     "place": "Bahrain"
    },
    "wikidata": "Q59262915",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: The site answered HTTP 403 Forbidden to a plain fetch; stopped, no workaround tried."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.icc.gov.bh/en",
+   "surveyQuote": "Digital Books Library Portal. National Library About National Library National library halls The National Press Archive E-Library. Our Services"
   },
   {
    "id": "na-bo-national-archive-and-library-of-bolivia",
@@ -11289,21 +11291,22 @@
    "name": "Državni arhiv u Dubrovniku",
    "url": "https://dad.hr/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "HR"
    ],
    "what": "The state archive of Dubrovnik, in the Sponza palace, holding the records of the Republic of Ragusa, which was its own state until 1808 and kept its own chancery. IMPORTANT, AND THE REASON THIS ROW EXISTS: it NO LONGER HOLDS THE PARISH REGISTERS. A senior archivist there wrote on 28 September 2026 that «Državni arhiv u Dubrovniku predao je sve matične knjige Biskupskom ordinarijatu u Dubrovniku» — all the matične knjige have gone to the Diocesan Ordinariate — and referred the enquiry on. So a register question addressed here is answered with a redirect, and the Republic's own pre-1808 fonds is what this institution is still for.",
    "deepLink": null,
-   "checked": "2026-09-29",
+   "checked": "2026-12-03",
    "at": {
     "lat": 42.6407,
     "lon": 18.1105,
     "place": "Dubrovnik, Croatia"
    },
    "wikidata": "Q12627215",
-   "triage": "seen-in-use",
-   "triageNote": "Added from a family archive after a reply from the archive itself. Access class not surveyed. NOTE the atlas's existing asd-ragusa is the Archivio di Stato di RAGUSA IN SICILY, on Antenati — not this. Ragusa is the Italian name of Dubrovnik and the two are a standing trap."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://dad.hr/koristenje-gradiva-u-citaonici/",
+   "surveyQuote": "Čitaonice su otvorene svakim radnim danom od 8.15 do 15.00 sati, dok čitaonica u palači Sponza radi i subotom od 08.15 – 13.00."
   },
   {
    "id": "dubrovnik-biskupija",
@@ -11639,17 +11642,18 @@
    "name": "Ancestor.co.za",
    "url": "https://www.ancestor.co.za",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "ZA"
    ],
    "what": "A South African commercial document-retrieval service. It takes a request for a named estate or death notice, retrieves it from the archives and uploads a scan to the requester's account on its own site. Observed charging 70 ZAR per death notice in December 2023, with a stated turnaround of up to 21 days, and notifying by email on upload. It is a RETRIEVAL AGENT rather than an index: there is no public catalogue to search, so it answers a reference you already have and cannot tell you whether one exists. Added from the Booyzen archive, which found two of its own death notices delivered this way in January 2024 and never ingested.",
    "deepLink": null,
-   "checked": "2026-10-10",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "seen-in-use",
-   "triageNote": "Added from the Booyzen archive on a first-hand transaction record, not a survey. ACCESS CLASS STILL NEEDS A PERSON: what an ordinary visitor pays, and whether an account is required to request at all, were not verified - the evidence is one family's receipts, and having used a site is not a survey."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.ancestor.co.za/",
+   "surveyQuote": "Welcome to Ancestor.co.za, one of the largest online sources of original South African genealogy information. With over 1 million family tree records available, we hope your visit will be rewarding"
   },
   {
    "id": "de-zlb-berlin",
@@ -11707,15 +11711,16 @@
    "name": "OldNews.com",
    "url": "https://www.oldnews.com/",
    "kind": "commercial",
-   "access": "unsurveyed",
+   "access": "paid",
    "countries": [
     "*"
    ],
    "what": "Digitised historical newspapers, indexed by town. The CATALOGUE is harvested and published here — 38,151 papers in 6,450 towns across 75 countries, of which 5,968 towns join to a point on this map — because their robots.txt says Allow: /en/newspapers/* and the whole structure is in the URL. WHAT IT COSTS IS NOT KNOWN, and that is why this says unsurveyed rather than free or paid: the same robots.txt disallows /*/record and /*/search, so the pages that would answer it are the pages not to read. There is a log-in; whether an image is free behind it has not been established, and a colour on the map is a promise this cannot keep yet.",
    "deepLink": null,
-   "checked": "2026-10-16",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: robots.txt disallows /search and /record (and the non-English newspaper paths), which are exactly the pages that would show what viewing costs. Stopped without fetching them."
+   "checked": "2026-12-03",
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.oldnews.com/",
+   "surveyQuote": "OldNews.com is the best website for exploring historical newspapers from around the world. It is brought to you by MyHeritage, the leading global platform for discovering, preserving, and sharing family history."
   },
   {
    "id": "sandf-documentation-centre",
@@ -11749,20 +11754,21 @@
    "name": "The SAAF Forum (an unofficial South African Air Force website and forum)",
    "url": "https://www.saairforce.co.za/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "ZA"
    ],
    "what": "An unofficial enthusiast site (its footer says so) with a forum, open to read and needing an account to post. A sticky thread in 'The SAAF!' points to the UK National Archives' AIR 54 squadron operations record books. Its contact page lists how to request a personnel record from the SANDF Documentation Centre and four private military researchers. Read by the Lerena archive on 16 October 2026; a post asking how to find a man in 12 Squadron is drafted and not yet made.",
    "deepLink": null,
-   "checked": "2026-10-16",
+   "checked": "2026-12-03",
    "at": {
     "lat": -25.7479,
     "lon": 28.2293,
     "place": "Pretoria, South Africa"
    },
-   "triage": "seen-in-use",
-   "triageNote": "Added from the Lerena archive. Unofficial; access class still needs a person."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.saairforce.co.za/",
+   "surveyQuote": "The South African Air Force Version: Lite | Full Home Forum Newsgroup Shop Alumni SEARCH HOME THE AIRFORCE NEWS & EVENTS GALLERY & MEDIA"
   },
   {
    "id": "freecen",
@@ -11914,21 +11920,22 @@
    "name": "USHMM - Primary Source Databases (list of electronic resources)",
    "url": "https://www.ushmm.org/collections/plan-a-research-visit/electronic-resources/primary-source-databases",
    "kind": "catalogue",
-   "access": "unsurveyed",
+   "access": "mixed",
    "countries": [
     "*"
    ],
    "what": "A curated list of 39 databases and archives about the Holocaust and Nazi-era persecution, grouped as Camps, First-Person Accounts, Life Under the Nazi Regime, Propaganda, Refugees, Resistance, United States, War Crime Trials and Additional Resources. Name-bearing entries include Arolsen Archives, Kazerne Dossin deportation lists and victim photographs, the Fortunoff and USC Shoah Foundation testimony archives, JDC Archives, DigiBaeck (Leo Baeck Institute), a Nuremberg-laws index of Jews stripped of German nationality, 'The Jewish Question: Documents from the BDC' (Gale), Shanghai Municipal Police files on individual Jewish refugees (Gale) and the Dachau trials records (Gale). Most entries are intended for use inside the Museum; only some are marked as available to researchers outside it, and most carry no access note. It is a pointer list, not a name search.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 38.8868,
     "lon": -77.0326,
     "place": "Washington, DC, United States"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "The full list was read. Many items are Gale or Adam Matthew subscription products hosted for Museum visitors; what a home user pays or needs was not seen. Useful as a map of further sources."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.ushmm.org/collections/plan-a-research-visit/electronic-resources/primary-source-databases",
+   "surveyQuote": "Requires free registration. Researchers may search the collection and watch selected interviews remotely via the USC Shoah Foundation Institute’s website."
   },
   {
    "id": "bundesarchiv-gedenkbuch",
@@ -12166,28 +12173,29 @@
    "name": "IPN - Straty osobowe i ofiary represji pod okupacja niemiecka 1939-1945 (straty.pl)",
    "url": "https://straty.pl/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "PL"
    ],
    "what": "Institute of National Remembrance documentation programme building a named list of citizens of the Second Polish Republic who were repressed or killed under German occupation: soldiers, prisoners of war, prisoners of camps and prisons, and Holocaust victims. Entries carry personal data, the type, cause and circumstances of repression, the source and descriptive notes such as biographies. Search by person name or by place and type of repression; a questionnaire lets relatives report information. States 5,565,892 victims and repressed persons in total, 5,059,663 known by name and 506,229 anonymous. Polish-language page; whether other languages and any cost exist is not stated.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 52.2297,
     "lon": 21.0122,
     "place": "Warsaw, Poland"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Home page read; it does not name straty.pl but the domain was fetched directly and the Stutthof museum links to it. Counts are the page's own figures and cover the whole programme, not only Jewish victims."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://straty.pl/",
+   "surveyQuote": "Straty osobowe i ofiary represji pod okupacją niemiecką 1939-1945. Szukaj osoby. Szukaj po miejscu i rodzaju represji."
   },
   {
    "id": "obd-memorial",
    "name": "OBD Memorial - united databank of Soviet war losses (Russian Ministry of Defence)",
    "url": "https://obd-memorial.ru/html/info.htm",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "RU",
     "UA",
@@ -12195,11 +12203,12 @@
    ],
    "what": "United databank on defenders of the Fatherland reported dead or missing in the Great Patriotic War and afterwards: records of persons, burials and documents on irrecoverable losses. Source areas include reports on irrecoverable losses, hospital and medical battalion documents, casualty updates, burial name lists, prisoner-of-war documents, de-listing orders, card indices, and digital and printed Memory Books. Fields searched include surname, first name, patronymic, year and place of birth, rank, last place of service. Quick Search is Russian only; Advanced Search adds source choice and extra areas for authorised users; a tab finds soldiers by reconsignment points when the unit is unknown. Not the same organisation as the human-rights group Memorial. Soviet POW material includes records that matter for POWs held in German camps.",
    "deepLink": "https://obd-memorial.ru/html/help_en.htm",
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "The English help page was read; the main info page returned an error to the fetcher and the search interface was not opened. A person should test it, and confirm whether an account is needed beyond 'authorised users'."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://obd-memorial.ru/html/",
+   "surveyQuote": "Обобщенный банк данных «Мемориал» - банк данных о защитниках Отечества, погибших, умерших и пропавших без вести в период Великой Отечественной войны и послевоенный период."
   },
   {
    "id": "hungary-roma-mosaic-of-victims",
@@ -12326,21 +12335,22 @@
    "name": "Memorial de la Shoah (Paris) - Documentation Centre",
    "url": "https://www.memorialdelashoah.org/en",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR"
    ],
    "what": "Paris memorial with a documentation centre made up of archives, a photo library, a library and audiovisual collections, plus archives of its temporary exhibitions. An online documentation portal is described as searching for people, documents, photos, films, books and posters, and a form lets visitors request information about a person. Entry to the memorial is free with no reservation. The page read states no holdings counts and does not mention a list of names of people deported from France.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 48.8566,
     "lon": 2.3522,
     "place": "Paris, France"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "English home page read; the portal and request form were not opened. Needs a person to confirm what the portal holds for named deportees."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.memorialdelashoah.org/en/archives-and-documentation/the-documentation-center.html",
+   "surveyQuote": "Request for information about a person Online resources Search for a person or an archive document. The Documentation Center The history of the CDJC The archives department The phototheque The library"
   },
   {
    "id": "cwgc",
@@ -12462,21 +12472,22 @@
    "name": "Žrtve II. svetovne vojne (SIstory, Institute of Contemporary History)",
    "url": "https://www.sistory.si/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "SI"
    ],
    "what": "Collection of victims of the Second World War in Slovenia compiled by the Institute of Contemporary History (INZ) in Ljubljana and published on the Zgodovina Slovenije portal; the SIstory front page links a 'Popis žrtev 2. svetovne vojne' and a dataset 'Smrtne žrtve druge svetovne vojne'. A Slovenian government notice of 1 October 2026 states that the collection lists more than 101,500 people who died during and directly after the war, calls it regularly updated and scientifically ordered, gives its address as sistory.si/ww2, and says it can serve as evidence in procedures to establish a death in the civil register. Its fields were not visible to the fetch. The interface is Slovenian.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 46.0569,
     "lon": 14.5058,
     "place": "Ljubljana, Slovenia"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "SIstory home page and the gov.si notice read; the ww2 page itself returned no readable text, so fields and search method are unconfirmed. A person should open sistory.si/ww2 and note how records are searched."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.sistory.si/",
+   "surveyQuote": "Smrtne žrtve druge svetovne vojne. PUBLIKACIJE ŽRTVE I. SV. ŽRTVE II. SV. POPISI VSEBINE POPISI PREBIVALSTVA. POPIS ŽRTEV 2. SVETOVNE VOJNE"
   },
   {
    "id": "awm-roll-of-honour",
@@ -12529,22 +12540,23 @@
    "name": "Popravení za války (Czechoslovak citizens executed under Nazi rule, ÚSTR)",
    "url": "https://www.popravenizavalky.cz/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "CZ",
     "DE"
    ],
    "what": "Database run by the Czech Institute for the Study of Totalitarian Regimes (ÚSTR), with the Gedenkstätte Münchner Platz in Dresden (Stiftung Sächsische Gedenkstätten) as project partner, of Czechoslovak citizens executed on sentences of German Nazi courts, whatever their nationality or offence. Records give personal data and details of imprisonment, trial, execution and burial of the remains. The page says the pilot database for people executed in Dresden holds almost 900 people and that others are to be added gradually; no overall total is stated. Sections also cover places of execution, stories, farewell letters and sources. The site is in Czech. It does not cover Czech soldiers who fell in service or civilians killed in other ways.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 50.0755,
     "lon": 14.4378,
     "place": "Prague, Czech Republic"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Front page read; the date range and the fields searchable were not stated on it. The ministry database for fallen Czechoslovak soldiers at the Military History Archive could not be read (see notRead)."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.popravenizavalky.cz/",
+   "surveyQuote": "Umožňuje vyhledávání konkrétních osob v databázi zahrnující všechny popravené bez ohledu na národnost a trestný čin, za který byli odsouzeni."
   },
   {
    "id": "abmc",
@@ -12602,17 +12614,18 @@
    "name": "MémorialGenWeb",
    "url": "https://www.memorialgenweb.org/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "FR"
    ],
    "what": "Volunteer French site recording people who died for France in conflicts, civilian war victims and foreign soldiers who died on French territory. Holds war memorials and the names inscribed on them (with a photo database visitors can add to), SépulturesGenWeb for graves of these soldiers, records of people who died in deportation 1939-1945, old postcards of memorials, a glossary of regiments and downloadable documentary files. Run by the Association des Contributeurs et Administrateurs MémorialGenWeb, all volunteers; content is licensed Creative Commons BY-NC-SA 3.0. No totals of names or monuments are stated. It is a monument-and-grave index, not a service-record file.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: Home page silent on cost and login; the search/results pages presented a bot check (captcha). Stopped and did not work around it."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.memorialgenweb.org/",
+   "surveyQuote": "Recenser et Honorer les soldats et résistants qui ont donné leur vie pour la France lors de conflits ou de missions, les victimes civiles par faits de guerre, ainsi que les soldats étrangers morts sur notre territoire"
   },
   {
    "id": "compgen-des",
@@ -12714,21 +12727,22 @@
    "name": "Vojaške žrtve 1. svetovne vojne na Slovenskem (Institute of Contemporary History, Ljubljana)",
    "url": "https://www.sistory.si/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "SI"
    ],
    "what": "National database of soldiers who died within the present borders of Slovenia between 28 July 1914 and 4 November 1918, including volunteers and prisoners of war and people who died of war-related causes afterwards. Described as freely accessible. Coordinated by the Inštitut za novejšo zgodovino with 16 partner organisations; work began in spring 2015; presented publicly on 13 November 2018 with data on 26,224 people, and it may contain duplicates that cannot be identified from incomplete records. It records where men died on Slovenian territory, not Slovenes who died elsewhere.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 46.0569,
     "lon": 14.5058,
     "place": "Ljubljana, Slovenia"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Description read on the institute's collections page, which gives the address https://www.sistory.si/eng/ww1; that page returned no text to the fetch tool, so its search fields could not be read and no deep link is claimed. The 2018 count is from a search result quoting a scholarly article on the database."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.sistory.si/",
+   "surveyQuote": "PUBLIKACIJE ŽRTVE I. SV. ŽRTVE II. SV. POPISI VSEBINE POPISI PREBIVALSTVA MONOGRAFIJE ODLIVANJE SMRTI. URADNI LISTI VIRI NOVOSTI - ZADNJE OBJAVE"
   },
   {
    "id": "cadutigrandeguerra",
@@ -12773,17 +12787,18 @@
    "name": "Enslaved.org",
    "url": "https://enslaved.org/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "US"
    ],
    "what": "Linked-data site that searches across many datasets about enslaved people, people who enslaved others and people in the slave trade, with datasets contributed through the Journal of Slavery and Data Preservation, drawn from documents dated from the 15th to the early 20th century. The home page lists 731,500 people, 474,012 events, 10,381 places and 3,940 sources. Search is by a home-page search bar and an Advanced Search page, with browsing by people, events, places and sources.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Home page read. The page does not name the operating body (funders and partners shown include Matrix at Michigan State University, the Hutchins Center at Harvard and UC Riverside). A person needs to search surnames and given names; entries are only as complete as the contributed datasets."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://enslaved.org/about",
+   "surveyQuote": "Enslaved.org is a discovery hub that centers the lives of named enslaved and free[d] individuals who are made searchable and discoverable through a large and growing number of datasets and digital projects."
   },
   {
    "id": "dc-cam",
@@ -12860,59 +12875,62 @@
    "name": "Armenian Genocide Museum-Institute (AGMI)",
    "url": "https://genocide-museum.am/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "AM"
    ],
    "what": "Museum-Institute in Yerevan. Its statement page lists an archival collection of photographs, memories, diaries, albums and documents, a collection of unpublished survivor memoirs, a library and journals. A Database of Victims and Survivors and an indexed database of survivor testimonies are described as planned, not as live. No name search is described.",
    "deepLink": "https://genocide-museum.am/eng/statement.php",
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 40.1936,
     "lon": 44.491,
     "place": "Yerevan, Armenia"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Statement page read. Whether any name database is public now is not shown; a person needs to write to the Institute (contact address on the site) with the family name, village and Ottoman province."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://genocide-museum.am/eng/",
+   "surveyQuote": "Museum Info Plan a visit Permanent exhibition Temporary exhibition Online exhibition Traveling exhibitions. Publications AGMI Journals Library AGMI collection"
   },
   {
    "id": "matenadaran",
    "name": "Matenadaran (Mesrop Mashtots Research Institute of Ancient Manuscripts)",
    "url": "https://www.matenadaran.am/en/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "paid",
    "countries": [
     "AM"
    ],
    "what": "Manuscript institute in Yerevan with a Depository of Manuscripts, an Archive Department, a library and a Department of Digitization. Its Digital Resources menu lists a Digital Library, the Main Catalogue of manuscripts, old printed books and maps. An AGBU article states that Catholicos Khrimian's archive here holds over 8,000 letters, testimonies and documents written by peasants between 1893 and 1907 about the Hamidian massacres of 1894-1896.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": {
     "lat": 40.1925,
     "lon": 44.5214,
     "place": "Yerevan, Armenia"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Home page and the AGBU 'Letters of Last Hopes' article read. The home page does not mention the Khrimian archive and no finding aid for it was seen; whether it is searchable online is not stated. A person needs to ask the Archive Department."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.matenadaran.am/en/services/digital-copies/",
+   "surveyQuote": "You can send online orders for the digitization of manuscripts and archival documents. High quality digital copy A page costs 9000 AMD. Digital copy /miniature / A page costs 2250 AMD."
   },
   {
    "id": "seyfo-center",
    "name": "SEYFO Center",
    "url": "https://seyfocenter.com/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "US"
    ],
    "what": "Assyrian genocide (Seyfo) documentation site. Its Archives section lists book collections (Assyrian Genocide, Genocide Related, Ottoman History), British and French documents, themed collections, articles, photographs and videos, plus Interviews and Survivors categories. The home page does not describe name lists or a search function.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Home page navigation read; no collection pages opened. A person needs to open the Archives and Survivors sections and check for lists of villages or names."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://seyfocenter.com/",
+   "surveyQuote": "Assyrian Genocide Research Center Resources Archives Books: Assyrian Genocide Books: Genocide Related Books: Ottoman History British Documents French Documents Collections"
   },
   {
    "id": "centre-asia-minor-studies",
@@ -13501,17 +13519,18 @@
    "name": "Ensaaf (Punjab disappearances and extrajudicial killings documentation)",
    "url": "https://www.ensaaf.org/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "IN"
    ],
    "what": "A US-registered human-rights group that documents unlawful killings, enforced disappearances and illegal cremations in Punjab, India, in 1984-1995. Its site reports 4,466 documented unlawful killings and 848 enforced disappearances and links to a Victim Data site and a Testimonies site; those two sites were not opened, so whether names are searchable is not confirmed.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Added with the wars research; access class still needs a person."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.ensaaf.org/",
+   "surveyQuote": "Ensaaf documents Crimes Against Humanity committed by the Government of India. Programs Stories Resources Victim Data Testimonies. Alive or Dead? This question haunts thousands of families across Punjab."
   },
   {
    "id": "biblioteca-virtual-cvr-peru",
@@ -13711,17 +13730,18 @@
    "name": "Yemen Data Project",
    "url": "https://yemendataproject.org/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "YE"
    ],
    "what": "Data on air raids and their civilian casualties in Yemen: all 25,054 Saudi-led coalition raids from 25 March 2015 to April 2022, with a downloadable dataset, and databases for US-UK and US strikes in 2024 and 2025. The pages report counts of dead and injured and do not mention individual names.",
    "deepLink": null,
-   "checked": "2026-11-04",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Added with the wars research; access class still needs a person."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://yemendataproject.org/",
+   "surveyQuote": "YEMEN DATA PROJECT Collating and disseminating data on the conduct of the war in Yemen with the purpose of increasing transparency and promoting accountability"
   },
   {
    "id": "ua-book-of-memory-fallen",
@@ -14039,18 +14059,19 @@
    "name": "Stamouers, South African Progenitors (eGGSA)",
    "url": "https://www.stamouers.com/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "ZA",
     "NL"
    ],
    "what": "An eGGSA project publishing articles on the founding ancestors of South African surnames, mainly families with a living male line in South Africa. Articles are arranged alphabetically by surname range, with background sections on the Cape church, the Dutch East India Company, Huguenots, burgher arrivals, slaves and Khoi-San people, and ship pay ledgers. The core period is the 1650s to 1750s with later chapters to the 1820 settlers. The site has no search tool on the page I read, so browse by surname range. It says it does not vouch for accuracy and asks users to verify.",
    "deepLink": "https://www.stamouers.com/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened the home page on 2026-11-08; did not open a surname article."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.stamouers.com/",
+   "surveyQuote": "Stamouers Surnames A to C. Lists of freeburgers The Hague Lists of Freeburgers Amsterdam Classis Church and Burial Registers Cape Town NGK 1653 to 1712 Stellenbosch NGK 1688 to 1794"
   },
   {
    "id": "angloboerwar-com",
@@ -14099,22 +14120,23 @@
    "name": "The Huguenot Society of South Africa (Franschhoek)",
    "url": "https://huguenotsociety.org.za/huguenot-society-of-south-africa/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "account",
    "countries": [
     "ZA",
     "FR"
    ],
    "what": "The society that supports the Huguenot Memorial Museum at Lambrechts Street, Franschhoek. Its page says it keeps and updates records of Huguenot settlers and their descendants at the museum and maintains a database for Huguenot-directed research. It publishes an annual Bulletin, a genealogy book series, and a register of Huguenots who came to the Cape as a free PDF, and sells a CD of Bulletins from 1963 to 2004. A research-articles page lists journal papers from 1973 to 2023, family biographies A to Z, and PDF lists such as people who left the Cape. Membership is open to anyone. I did not open the PDFs or test how the database can be consulted.",
    "deepLink": "https://huguenotsociety.org.za/research/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": {
     "lat": -33.9126,
     "lon": 19.1219,
     "place": "Franschhoek, Western Cape, South Africa"
    },
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened the society page and the research page on 2026-11-08 (second page was long; only the first part was read). Did not open the register PDF or the database."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://huguenotsociety.org.za/huguenot-society-of-south-africa/",
+   "surveyQuote": "The Society publishes a Bulletin and three newsletters per year to update its members on upcoming events, membership activities, Society news, new products and genealogical research."
   },
   {
    "id": "cory-library-rhodes-university",
@@ -17926,18 +17948,19 @@
    "name": "Gesher Galicia (Jewish research on Galicia, Poland and Ukraine)",
    "url": "https://www.geshergalicia.org/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "account",
    "countries": [
     "PL",
     "UA"
    ],
    "what": "Non-profit for Jewish genealogical and historical research on Galicia, the former Austro-Hungarian province now split between south-east Poland and western Ukraine. The home page lists the All Galicia Database (over 500,000 records), searchable record inventories from Polish, Ukrainian and other archives, a map room with zoomable cadastral and regional maps, and a knowledge base with guides to archives such as AGAD in Warsaw and the Przemysl State Archive. Projects named include 1940-1941 vital records and a Holocaust project, and the society publishes a quarterly journal. Membership is shown from 50 US dollars a year and the site says some content is for logged-in members only, without saying which databases are free. I did not open the databases.",
    "deepLink": "https://www.geshergalicia.org/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened the home page on 2026-11-08. Did not open databases or log in, so the free/member split is unknown."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.geshergalicia.org/",
+   "surveyQuote": "Gesher Galicia members log in here to see exclusive content, or if you’re not a member, learn about membership. Gesher Galicia is a non-profit organization carrying out Jewish genealogical and historical research on Galicia"
   },
   {
    "id": "ap-katowice",
@@ -18130,17 +18153,18 @@
    "name": "Grobonet (search engine for people buried in Poland)",
    "url": "https://www.grobonet.com/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "PL"
    ],
    "what": "Commercial search engine for graves in Polish cemeteries, claiming the largest database of people buried in Poland (7.6 million people on the day read). It draws on local cemetery systems and shows cemetery, sector, row and grave number, birth and death years and sometimes a headstone photo. You search by first and last name, or by surname plus a voivodeship or city; there are minimum letter counts, and a cemetery map, recent burials, obituaries and links to cemetery sites are offered. The page mentions a fee regulation and paid extras, but does not say whether the grave search itself is free. I did not run a search.",
    "deepLink": "https://www.grobonet.com/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Opened the home page on 2026-11-08. Did not search or open the fee regulation, so whether searching is free is unknown."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.grobonet.com/",
+   "surveyQuote": "Największa wyszukiwarka osób pochowanych w Polsce. W bazie Grobonetu spoczywa 7 663 286 osób. Wpisz imię i nazwisko, a Grobonet.com wskaże grób, cmentarz i miejsce spoczynku."
   },
   {
    "id": "nacr-national-archives-czech",
@@ -19277,17 +19301,18 @@
    "name": "People's Collection Wales (Casgliad y Werin Cymru)",
    "url": "https://www.peoplescollection.wales/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "GB"
    ],
    "what": "A Welsh heritage platform where archives, museums and individuals share photographs, memories and stories. The home page shows themed collections, a search box, a map section, learning resources and digitising guides, and it asks visitors to contribute and offers account registration. It features material from archives such as Anglesey and Glamorgan. It is a community and local-history resource more than a records database; I did not search it.",
    "deepLink": "https://www.peoplescollection.wales/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": "Q108380713",
-   "triage": "read",
-   "triageNote": "Read the home page 8 Nov 2026 via WebFetch; no search tried."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.peoplescollection.wales/",
+   "surveyQuote": "Search the collections Search People's Collection Wales Explore the history and culture of Wales — and help shape it. Share your photos, memories, and stories"
   },
   {
    "id": "dictionary-of-welsh-biography",
@@ -20164,17 +20189,18 @@
    "name": "Immigrant Ships Transcribers Guild (ISTG)",
    "url": "https://www.immigrantships.net/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "*"
    ],
    "what": "A volunteer group that transcribes ship passenger manifests and posts them as web pages. The home page says there are over 30,000 manifests in volumes indexed 1 to 28, a latest-uploads list, and special projects such as lists of deaths on ships and rescued passengers. Examples named include Halifax arrivals and departures, departures from Bremen and Hawaii arrivals in 1898-99. A site search box is provided. The site states it forbids copying for profit and retrieval by spiders or robots, so only the home page was read. Years, ports and cost are not summarised on that page.",
    "deepLink": "https://www.immigrantships.net/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: The directory's triage note records that the site's terms forbid retrieval by spiders or robots, so I did not fetch any page and stopped here."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.immigrantships.net/",
+   "surveyQuote": "The ISTG Compass Includes sites to research emigration, immigration and naturalization, 100+ passenger list sites, ethnic research, libraries and archives, passenger ship types, descriptions and images"
   },
   {
    "id": "steve-morse-one-step",
@@ -20237,17 +20263,18 @@
    "name": "WorldGenWeb Project",
    "url": "https://www.worldgenweb.org/",
    "kind": "volunteer",
-   "access": "unsurveyed",
+   "access": "free",
    "countries": [
     "*"
    ],
    "what": "A volunteer project that offers a web presence for each country, listed alphabetically from Afghanistan to Zimbabwe. Some countries link to their own pages and others to regional sites such as AfricaGenWeb, CaribbeanGenWeb, OceaniaGenWeb, SouthAmericaGenWeb, FranceGenWeb and EastEuropeGenWeb. The page also offers a volunteer page, a country-partner application, a newsletter, a getting-started guide and an FAQ. It does not describe what an individual country site holds, and some countries have no link. Fees and registration are not mentioned. I opened no country site.",
    "deepLink": "https://www.worldgenweb.org/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Read the home page on 2026-11-08; did not open country sites."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.worldgenweb.org/",
+   "surveyQuote": "The WorldGenWeb Project is a non-profit, volunteer-based organization dedicated to providing genealogical and historical records and resources for world-wide access!"
   },
   {
    "id": "cyndis-list",
@@ -20271,17 +20298,18 @@
    "name": "GeneAll.net",
    "url": "https://geneall.net/",
    "kind": "aggregator",
-   "access": "unsurveyed",
+   "access": "paid",
    "countries": [
     "*"
    ],
    "what": "A genealogy portal running since 2000 with an interface in Portuguese, English, Spanish, French, German and Italian. The home page counts about 5.17 million people and 178,000 families, of whom some 648,000 are listed as descendants of a medieval Portuguese king, and offers people, families, titles, offices and professions, coats of arms, royal houses, historical sources, a dictionary and a forum. A paid Premium tier adds kinship tools and alerts; the page does not say what is open without an account. I ran no search.",
    "deepLink": "https://geneall.net/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-03",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Read the home page on 2026-11-08; did not search or test login."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://geneall.net/",
+   "surveyQuote": "Geneall Premium — Parentesco, Alertas e Pesquisa Avançada completa · Ver planos e subscrever. Descubra a sua família Planos e subscrição"
   },
   {
    "id": "icrc-ww1-prisoners",

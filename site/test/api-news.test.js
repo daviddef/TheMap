@@ -60,7 +60,9 @@ test("a bad query is refused; a feed that fails is said plainly, not cached and 
   assert.equal((await news({ q: "x" })).status, 400);
   const r = await news({ q: "Pazin Croatia" });
   assert.equal(r.status, 502); assert.equal(r.body.unavailable, true);
-  assert.equal(await cache.match("https://news-cache.recordatlas.invalid/pazin%20croatia/-/2"), undefined);
+  assert.equal(r.body.upstream, 503);
+  let calls = 0; const again = makeNews({ fetchImpl: async () => { calls++; return new Response("no", { status: 503 }); }, cache });
+  assert.equal((await again({ q: "Pazin Croatia" })).status, 502); assert.equal(calls, 0, "a recent failure is remembered for a few minutes, not asked again on every tap");
   const thrown = makeNews({ fetchImpl: async () => { throw new Error("secret detail"); } });
   const t = await thrown({ q: "Pazin" }); assert.equal(t.status, 502); assert.doesNotMatch(JSON.stringify(t.body), /secret/);
 });

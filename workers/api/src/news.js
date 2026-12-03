@@ -14,7 +14,8 @@
 
 export const NEWS_TTL = 30 * 60;                       // seconds an answer is kept
 const MAX_FEED = 400000;                               // bytes of feed read: a feed is ~100 KB; anything far larger is not one
-const FETCH_MS = 5000;
+const FETCH_MS = 8000;
+const FAIL_TTL = 5 * 60;                              // seconds a failure is remembered, so a blocked feed is not asked again on every tap
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 export const decode = s => String(s || "")
@@ -63,14 +64,15 @@ export function makeNews({ fetchImpl = fetch, cache = null, now = Date.now } = {
     const key = `https://news-cache.recordatlas.invalid/${encodeURIComponent(query.toLowerCase())}/${c || "-"}/${n}`;
     if (cache) {
       const hit = await cache.match(key);
-      if (hit) { try { return { status: 200, body: await hit.json() }; } catch { /* a bad copy is a miss */ } }
+      if (hit) { try { const b = await hit.json(); return { status: b.unavailable ? 502 : 200, body: b }; } catch { /* a bad copy is a miss */ } }
     }
+    const fail = async upstream => { const body = { error: "the news source did not answer", unavailable: true, upstream }; if (cache) await cache.put(key, new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${FAIL_TTL}` } })); return { status: 502, body }; };
     let xml;
     try {
       const res = await fetchImpl(feedUrl(query, c), { headers: { "User-Agent": "RecordAtlasNews/1.0 (+https://recordatlas.org)", Accept: "application/rss+xml, application/xml" }, signal: AbortSignal.timeout(FETCH_MS) });
-      if (!res.ok) return { status: 502, body: { error: "the news source did not answer", unavailable: true } };
+      if (!res.ok) return fail(res.status);
       xml = (await res.text()).slice(0, MAX_FEED);
-    } catch { return { status: 502, body: { error: "the news source did not answer", unavailable: true } }; }
+    } catch (e) { return fail(e && e.name === "TimeoutError" ? "timeout" : "unreachable"); }
     const body = {
       source: "Google News RSS (public feed)", edition: `${c || "US"}:en`, query, asOf: new Date(now()).toISOString(),
       note: "Headlines are the outlets', linked to them; only the headline, outlet and date are kept. A headline matched on a place name may be about a namesake. An empty list means nothing was found just now, not that nothing is happening.",

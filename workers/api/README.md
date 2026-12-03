@@ -18,6 +18,7 @@ publishes (cached for an hour) and the reading-the-record cards bundled at deplo
 | `GET /v1/gap-check?places=["Cape Town","Bathurst"]` | `atlas_gap_check` | up to 25 place names, each `held`, `district-only`, `gap`, `ambiguous` or `unmatched`; place names only, never people |
 | `GET /v1/place-name-at?place=Harare&year=1954` | `atlas_place_name_at` | what the place was called that year from the dated catalogue; undated names only as leads |
 | `GET /v1/surname/Lerena` | `atlas_surname` | the catalogue's spellings with status, and look-alikes held to be different; not catalogued is not "no variants" |
+| `GET /v1/news?q=Brisbane Australia&country=AU&limit=2` | (REST only, not an MCP tool) | one or two current headlines for a place from Google News's public RSS feed (country edition), cached 30 minutes: headline, outlet, link and date only, never article text. Only the place name reaches Google, from the Worker. A headline matched on a name may be about a namesake; an empty list is "nothing found just now" |
 | `GET /v1/context` | `atlas_context` | when the data was built and how to read eras |
 | `GET /v1/health`, `GET /v1/tools` | | a liveness check, and the tool list with schemas |
 

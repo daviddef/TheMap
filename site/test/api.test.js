@@ -140,7 +140,7 @@ test("there is no write tool, and a failing data file never leaks its cause", as
 });
 
 test("the Worker source names no secret and keeps nothing", () => {
-  for (const f of ["tools.js", "handler.js", "index.js"]) {
+  for (const f of ["tools.js", "handler.js", "index.js", "news.js"]) {
     const s = fs.readFileSync(path.join(here, "../../workers/api/src", f), "utf8");
     assert.doesNotMatch(s, /localStorage|api[_-]?key\s*=\s*["'][A-Za-z0-9]{12,}|BEGIN (RSA|PRIVATE)/i, f);
   }

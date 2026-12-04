@@ -169,6 +169,114 @@
       "raw_items": 133657
     }
   ],
+  "soft_skips": [
+    {
+      "country": "CZ",
+      "name": "Czechia",
+      "kind": "national_register_absent",
+      "note": "Ministry marks open-data request cannot publish; no redistributable table."
+    },
+    {
+      "country": "NL",
+      "name": "Netherlands",
+      "kind": "national_register_absent",
+      "note": "CBS has no surname table; Meertens not used as open dump."
+    },
+    {
+      "country": "SE",
+      "name": "Sweden",
+      "kind": "national_register_absent",
+      "note": "SCB stopped name statistics; public lookup + top-100 only."
+    },
+    {
+      "country": "AR",
+      "name": "Argentina",
+      "kind": "national_register_absent",
+      "note": "RENAPER catalogue exists; open dump not harvested here."
+    },
+    {
+      "country": "HU",
+      "name": "Hungary",
+      "kind": "national_register_absent",
+      "note": "Top-name files found; no reuse licence stated."
+    },
+    {
+      "country": "HR",
+      "name": "Croatia",
+      "kind": "national_register_absent",
+      "note": "DZS one-name lookup only; no published full list."
+    },
+    {
+      "country": "DE",
+      "name": "Germany",
+      "kind": "national_register_absent",
+      "note": "No federal open surname-frequency register."
+    },
+    {
+      "country": "AT",
+      "name": "Austria",
+      "kind": "national_register_absent",
+      "note": "Open data covers given names, not surnames."
+    },
+    {
+      "country": "PT",
+      "name": "Portugal",
+      "kind": "national_register_absent",
+      "note": "No redistributable national surname frequency file located."
+    },
+    {
+      "country": "LV",
+      "name": "Latvia",
+      "kind": "national_register_absent",
+      "note": "CSP CC BY 4.0 claimed elsewhere; host did not answer this run."
+    },
+    {
+      "country": "FO",
+      "name": "Faroe Islands",
+      "kind": "national_register_absent",
+      "note": "PxWeb host returned 403."
+    },
+    {
+      "country": "GL",
+      "name": "Greenland",
+      "kind": "national_register_absent",
+      "note": "Statbank returned 500."
+    },
+    {
+      "country": "JP",
+      "name": "Japan",
+      "kind": "national_register_absent",
+      "note": "No open national surname frequency table on e-Stat; Wikidata origin/name_language only."
+    },
+    {
+      "country": "KR",
+      "name": "South Korea",
+      "kind": "national_register_absent",
+      "note": "SGIS last-name API requires token; not called."
+    },
+    {
+      "country": "AL",
+      "name": "Albania",
+      "kind": "national_register_absent",
+      "note": "Looks covered by thin Wikipedia-common + Wikidata language tags (35 new surnames) but has no redistributable national register. Worked miss: Selaj — see selaj-surname-gap.md. Do not invent frequency rows from Forebears/Acta."
+    },
+    {
+      "country": "XK",
+      "name": "Kosovo",
+      "kind": "national_register_absent",
+      "note": "Same shape as AL: thin common-list crumbs (some look like given names), no national register. See selaj-surname-gap.md."
+    }
+  ],
+  "gap_notes": {
+    "selaj": {
+      "doc": "selaj-surname-gap.md",
+      "summary": "Mid-frequency Albanian/Kosovo surname attested via Forebears (cite-only) and Wikipedia athletes; no inventory row invented (no redistributable register; no Wikidata family-name item).",
+      "countries": [
+        "AL",
+        "XK"
+      ]
+    }
+  },
   "countries": [
     {
       "country": "AF",
@@ -194,7 +302,9 @@
         "sigpwned-wikipedia-common",
         "wikidata-family-names"
       ],
-      "name": "Albania"
+      "name": "Albania",
+      "note": "No national surname register in harvest; thin lists only. Soft-skip as register coverage. See soft_skips and selaj-surname-gap.md.",
+      "register_coverage": "thin_lists_only"
     },
     {
       "country": "AM",
@@ -1206,7 +1316,9 @@
         "sigpwned-wikipedia-common",
         "wikidata-family-names"
       ],
-      "name": "Kosovo"
+      "name": "Kosovo",
+      "note": "No national surname register in harvest; thin lists only (some XK found_in rows look like given names). Soft-skip as register coverage. See soft_skips and selaj-surname-gap.md.",
+      "register_coverage": "thin_lists_only"
     },
     {
       "country": "ZA",

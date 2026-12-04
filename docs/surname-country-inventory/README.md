@@ -31,8 +31,9 @@ Folding: NFKD, strip combining marks, casefold, collapse whitespace. Matching is
 | --- | --- |
 | [`README.md`](./README.md) | This index |
 | [`surname-country-inventory.csv`](./surname-country-inventory.csv) | Full flat dump |
-| [`data.json`](./data.json) | Machine index: sources, licences, per-country counts |
+| [`data.json`](./data.json) | Machine index: sources, licences, per-country counts, soft-skips |
 | `XX.json` | Per-country/region surname objects (`found_in` / `origin` / `name_language`) |
+| [`selaj-surname-gap.md`](./selaj-surname-gap.md) | Worked example of a mid-frequency miss (AL/XK; no inventable row) |
 
 ## Sources used (redistributable)
 
@@ -204,9 +205,15 @@ Sorted by new-surname count. Open the sibling JSON for the full list.
 | US | United States | 1 | 1 | 0 | 0 | us-census-2020 | `US.json` |
 | ZM | Zambia | 1 | 0 | 1 | 0 | wikidata-family-names | `ZM.json` |
 
+## Known gaps / miss pattern
+
+**Example:** **Selaj** (Albanian / Kosovo) — real mid-frequency surname, absent from TheMap and from inventory **rows**. No redistributable register dump, Forebears/Acta are cite-only, WisdomLib soft-skipped, and Wikidata has no family-name item. Full write-up: [`selaj-surname-gap.md`](./selaj-surname-gap.md).
+
+**Pattern:** surnames that are common enough in AL/XK (and similar Balkan pockets) to be real family names, but sit **below** Wikipedia / “popular names” top-N cuts, lack Wikidata `family name` / `P734` structure, and home in countries whose **national surname registers are soft-absent**. Thin `sigpwned` + sparse Wikidata crumbs can make AL/XK look “covered” while the register-shaped hole remains — do not invent frequency rows from commercial aggregators.
+
 ## Blocked / soft-skipped (absent as national registers here)
 
-Fourteen places that still lack a redistributable national surname **register** in this inventory (or could not be fetched with a quotable licence on this run). Wikipedia-common snippets or Wikidata language tags may still appear above for some of these codes — that is **not** a national register.
+Sixteen places that still lack a redistributable national surname **register** in this inventory (or could not be fetched with a quotable licence on this run). Wikipedia-common snippets or Wikidata language tags may still appear above for some of these codes — that is **not** a national register.
 
 | # | Code | Place | Why absent / soft-skipped |
 | ---: | --- | --- | --- |
@@ -224,6 +231,8 @@ Fourteen places that still lack a redistributable national surname **register** 
 | 12 | GL | Greenland | Statistics Greenland NAXT1 reported reusable; Statbank returned 500 here. Soft-skip. |
 | 13 | JP | Japan (register) | No open national surname frequency table on e-Stat located. Wikidata Japanese family-name items are included as **origin** / **name_language** only. |
 | 14 | KR | South Korea (register) | SGIS last-name API requires an access token; not called. Only CC0 Wikipedia-common forms + sparse Wikidata language tags. |
+| 15 | AL | Albania (register) | No redistributable national surname register harvested. Thin Wikipedia-common + Wikidata language tags exist (see `AL.json`) — **not** a register. Worked miss: [`selaj-surname-gap.md`](./selaj-surname-gap.md). |
+| 16 | XK | Kosovo (register) | Same shape as AL: no national register; thin common-list crumbs (some XK rows look like given names). Soft-skip as register coverage. |
 
 ### Also soft-skipped
 

@@ -52,7 +52,7 @@ print(json.dumps({"new": new, "dup": dup}))`);
 
 test("the shipped Norway layer is sound and holds every municipality number Brett Farley cited", () => {
   const out = py(`
-n, d = pl.layers()[0]
+n, d = next(x for x in pl.layers() if x[0] == "NO-municipalities.json")
 nums = {x for p in d["places"] for x in p["numbers"]}
 print(json.dumps({"problems": pl.problems(n, d, {"NO": [57.0, 4.0, 81.5, 35.0]}), "n": len(d["places"]), "has": [c for c in ["0724","0706","0927","0926","1039","1040","1003"] if c in nums]}))`);
   assert.deepEqual(out.problems, []);

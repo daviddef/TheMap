@@ -165,6 +165,35 @@ RULE_TRY = ["ich", "ic", "itch", "ić", "ič", "ish", "ik", "ics", "itsch", "itz
 RULE_DIA = {"ć": ("c", "ch"), "č": ("c", "ch"), "š": ("s", "sh"), "ž": ("z", "zh"), "đ": ("d", "dj")}
 
 
+def _albanian(w):
+    """A name ending -aj, or written with ç or ë (Selaj): a clerk wrote -aj as -ai or -ay, ç as c or ch, ë as e, and an initial s read as the
+    Albanian sh as Sh or Š. Same algorithm as albanian() in surname-rules.js; forms to try, never findings."""
+    tail = "aj" if (w.endswith("aj") and len(w) >= 5) else ""
+    if not tail and not re.search("[çë]", w):
+        return []
+    stem = w[:-2] if tail else w
+    stems = [stem]
+    def add(s):
+        if s not in stems:
+            stems.append(s)
+    if "ç" in stem:
+        add(stem.replace("ç", "c")); add(stem.replace("ç", "ch"))
+    if "ë" in stem:
+        add(stem.replace("ë", "e"))
+    for s in list(stems):
+        if re.match(r"s(?!h)", s):
+            add("sh" + s[1:]); add("š" + s[1:])
+    ends = ["aj", "ai", "ay"] if tail else [""]
+    out, got = [], {w}
+    for s in stems:
+        for e in ends:
+            f = s + e
+            if f not in got:
+                got.add(f)
+                out.append(f[:1].upper() + f[1:])
+    return out[:14]
+
+
 def rule_forms(word):
     """The usual ways a South-Slavic surname is respelt across a border (Kauzlarić -> Kauzlarich, Kauzlaritsch, Kauzlarics), by rule.
     For searching only: nothing here has been seen on a record, so none of it is a catalogue form or counts toward `cover`."""
@@ -178,7 +207,7 @@ def rule_forms(word):
             break
     has_dia = any(c in RULE_DIA for c in w)
     if not has_end and not has_dia:
-        return []
+        return _albanian(w)
     plain = "".join(RULE_DIA[c][0] if c in RULE_DIA else c for c in stem)
     digraph = "".join(RULE_DIA[c][1] if c in RULE_DIA else c for c in stem)
     orig = stem.replace("zh", "ž").replace("sh", "š").replace("dj", "đ")

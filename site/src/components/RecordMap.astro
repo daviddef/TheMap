@@ -7518,6 +7518,14 @@ window.addEventListener("load", async function () {
         (att ? '<details class="ra-nc-more"><summary>' + att + " " + T(att === 1 ? "more spelling met on this line's records" : "more spellings met on this line's records") + '</summary><p class="ra-nc-f">' + attForms.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p></details>" : "") +
         '<p class="ra-nc-n"><a href="' + esc(BASE + "surname-families/#" + fam.id) + '">' + T("Every spelling, with its evidence") + "</a></p></div>";
     }
+    /* A SURNAME THE CATALOGUE DOES NOT HOLD STILL GETS AN ANSWER (David, 4 Dec 2026: «boris selaj»): it says plainly that the catalogue lists only families a
+       record has shown, and offers the respellings a clerk would have written, as forms to type and never as findings. */
+    if (!sh && found && c.f && P.sur) {
+      var uf = window.raSurnameRules ? window.raSurnameRules.forms(P.sur) : [];
+      sp = '<div class="ra-nc-u"><h4>' + esc(P.sur) + '<span>' + T("Surname") + '</span></h4><p class="ra-nc-n">' +
+        T("Not in the surname catalogue. That is not a finding about the name: the catalogue lists only families a record has shown.") + "</p>" +
+        (uf.length ? '<p class="ra-nc-n">' + T("Forms to try, by rule. None is known to be your family's until a record shows it.") + '</p><p class="ra-nc-f">' + uf.slice(0, 10).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" : "") + "</div>";
+    }
     if (!found) return "";
     var href = BASE + "your-name/?q=" + encodeURIComponent(t).replace(/%20/g, "+");
     h.push('<div class="ra-nc"><p class="ra-nc-k">' + T("This looks like a name") + "</p>" + gp.join("") + sp +
@@ -7617,12 +7625,23 @@ window.addEventListener("load", async function () {
        happens to contain a space is still found whole. */
     if (!exact && !hits.length) {
       var pw = pterm.split(/\s+/).filter(Boolean);
+      /* «BORIS SELAJ» IS A PERSON, NOT SELANGOR (David, 4 Dec 2026). The tail «selaj» was found INSIDE another place's name or alias («selaje» is a Chinese
+         rendering of Celje), so the panel answered with a place, its timeline and the nearest books, and the name card, which knows Boris, never appeared. When
+         every word before the tail is a given name the catalogue knows, a tail counts as a place only if some place is called exactly that. */
+      var headCat = null;
+      if (pw.length > 1) { try { headCat = await nameCatalogues(); } catch (e) { headCat = null; } if (stale()) return; }
       for (var wi = 1; wi < pw.length; wi++) {
         var tail = pw.slice(wi).join(" ");
         if (tail.length < 3) continue;
         var th = await gazetteer(tail);
         if (stale()) return;
-        if (th.length) { hits = th; pterm = tail; break; }
+        if (th.length) {
+          if (headCat && headCat.g && pw.slice(0, wi).every(function (w) { return ncGiven(headCat, w); })) {
+            var ft = fold(tail);
+            if (!th.some(function (r) { return fold(r[0]) === ft || (r[5] || "").split(" ").indexOf(ft) > -1; })) continue;
+          }
+          hits = th; pterm = tail; break;
+        }
       }
     }
     var f = fold(pterm);

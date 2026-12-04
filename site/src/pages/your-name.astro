@@ -29,6 +29,7 @@ const chips = ["Ivan", "Giuseppe", "Antonio", "Franciscus", "Matija", "Katarina"
   dek="Type a name, or your whole name. See every way a clerk wrote it."
   description="Given names and surnames across languages: the Latin of the register, the Italian, Venetian, Croatian, German, Hungarian and English forms, which spellings are one name, and which of them a record has actually shown. Free to use, nothing you type leaves your browser."
 >
+  <script is:inline src={u("/js/surname-rules.js")}></script>
   <section class="yn-find">
     <SayYourFullName chips={fullChips} />
   </section>

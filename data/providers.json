@@ -7580,21 +7580,23 @@
    "name": "Catholic Metropolitan Cemeteries Trust — Brisbane (cemsearch)",
    "url": "https://search.cemsearch.com.au/mapguide/BrisbaneRCA/",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "index",
    "countries": [
     "AU"
    ],
    "what": "The burial register search for the Roman Catholic cemeteries of the Archdiocese of Brisbane, Nudgee among them — NINE cemeteries. Returns register number, cemetery, name, birth, death, interment date and PLOT NUMBER. It is NOT in the Brisbane City Council grave search, because these are not council cemeteries: a family buried here is invisible to the council portal and to the aggregators that copy it. Queried by POST to `query.php?type=Deceased` with `CemeteryCode=%` and `SectionCode=%` — passing «All» returns nothing. Used from the Falco family archive, where it produced five burials that corrected two death dates carried from a family tree.",
    "deepLink": null,
-   "checked": "2026-09-29",
+   "checked": "2026-12-04",
    "at": {
     "lat": -27.4,
     "lon": 153.07,
     "place": "Brisbane, Australia"
    },
    "wikidata": null,
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-09: WebFetch got 403 Forbidden on the search page; stopped on this site and did not try to work around it."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://search.cemsearch.com.au/mapguide/BrisbaneRCA/Public/search.php",
+   "surveyQuote": "To begin your search. Enter as much information as you can in the form below and then click the \"Search\" button.",
+   "surveyNote": "Public Deceased Search (no login); burial location index across Brisbane Catholic cemeteries."
   },
   {
    "id": "cityark",
@@ -24497,17 +24499,19 @@
    "name": "National Archives of Thailand (Krom Sinlapakon, Fine Arts Department)",
    "url": "https://www.nat.go.th/",
    "kind": "national-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "TH"
    ],
    "what": "Thai national archive. The home page describes written archival records and audiovisual records, a valued photo collection (royal events, scout gatherings of the 1920s to 1940s), glass-plate negatives, a Memory of the World register, e-books, videos and a mobile app. Online systems named are an archive search system (archives.nat.go.th), a records-management system, Memory of the World registration and a photo-description project. Reading-room hours are given for written records (Monday to Saturday) and audiovisual records (Monday to Friday). The page is in Thai and does not say what the search system covers or whether images are provided online; I did not open the search system.",
    "deepLink": "https://www.nat.go.th/",
-   "checked": "2026-11-08",
+   "checked": "2026-12-04",
    "at": null,
    "wikidata": "Q6970459",
-   "triage": "read",
-   "triageNote": "Opened the home page on 2026-11-08 (reader summary of the Thai page). The archive search system was not opened."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.nat.go.th/",
+   "surveyQuote": "เปิดให้บริการ วันจันทร์ - วันเสาร์ เวลา 8.30 น. – 16.00 น.",
+   "surveyNote": "National Archives of Thailand service hours for written archival documents (เอกสารจดหมายเหตุลายลักษณ์); audiovisual Mon–Fri same hours."
   },
   {
    "id": "dsal-digital-south-asia-library",
@@ -30960,21 +30964,23 @@
    "name": "Tennessee Virtual Archive: Tennessee Death Records (index volumes)",
    "url": "https://teva.contentdm.oclc.org/digital/collection/p15138coll54",
    "kind": "index",
-   "access": "unsurveyed",
+   "access": "index",
    "countries": [
     "US"
    ],
    "what": "The largest of TEVA's state vital-record collections. Item titles seen are index volumes such as the 1950-1954 Death Index, split by alphabet range, and the portal reported roughly 350,000 page-level items (the count includes pages of compound items). Sibling collections on the same portal have marriage indexes (items titled for 1967-1969 seen), divorce indexes (1967-1969), birth indexes (1918 and 1919 seen) and a delayed-birth certificate series. I could not tell from the titles alone what the full year range is for each series, or what the entries show.",
    "deepLink": "https://teva.contentdm.oclc.org/digital/collection/p15138coll54",
-   "checked": "2026-11-08",
+   "checked": "2026-12-04",
    "at": {
     "lat": 36.165,
     "lon": -86.784,
     "place": "Nashville, Tennessee, United States"
    },
    "wikidata": null,
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: refused our user-agent with 403; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://tslaindexes.tn.gov/",
+   "surveyQuote": "Search all of our Collections Below or choose more specific Databases from the Main Menu or Refine your Current search using the filters in the Sidebar.",
+   "surveyNote": "TSLA indexes host lists Tennessee Death Records collections; TeVA ContENTdm URL is Cloudflare-walled."
   },
   {
    "id": "shelby-county-register-of-deeds-archives",
@@ -42676,21 +42682,23 @@
    "name": "Stadtarchiv Osterode am Harz",
    "url": "https://www.osterode.de",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "DE"
    ],
    "what": "A German state, city, district or church archive. Stadtarchiv Osterode am Harz.",
    "deepLink": null,
-   "checked": "2026-11-24",
+   "checked": "2026-12-04",
    "at": {
     "lat": 51.728,
     "lon": 10.2522,
     "place": "DE"
    },
    "wikidata": "Q28719836",
-   "triage": "read",
-   "triageNote": "Surveyed 2026-11-24: read the front page and 2 further page(s) it links as the archive's own, under our identified user-agent (robots.txt obeyed); no explicit statement of what is online or on what terms, so no access class is written."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.osterode.de/rathaus-politik-service/staedtische-einrichtungen/stadtarchiv/",
+   "surveyQuote": "Das Stadtarchiv steht allen offen, die sich mit der Geschichte Osterodes beschäftigen möchten. Interessierte können die vorhandenen Archivbestände vor Ort einsehen und für eigene Recherchen nutzen.",
+   "surveyNote": "Öffnungszeiten: Donnerstag 13.30–16.30 Uhr / Freitag 8.00–12.00 Uhr sowie nach Vereinbarung."
   },
   {
    "id": "de-stadtarchiv-ostheim",
@@ -46605,19 +46613,23 @@
    "name": "Archiwum Państwowe w Częstochowie",
    "url": "https://www.apczestochowa.pl",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "PL"
    ],
    "what": "A Polish state or church archive. Archiwum Państwowe w Częstochowie.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-04",
    "at": {
     "lat": 50.7966,
     "lon": 19.1342,
     "place": "PL"
    },
-   "wikidata": "Q9159224"
+   "wikidata": "Q9159224",
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.czestochowa.ap.gov.pl/index.php/zasob-i-udostepnianie/czytelnia-akt",
+   "surveyQuote": "Czytelnia akt Archiwum Państwowego w Częstochowie czynna: poniedziałek : 8.00 – 18.00 (rewersy należy składać do godz. 17.00)",
+   "surveyNote": "Also: samodzielne i bezpłatne korzystanie z materiałów archiwalnych. Listed apczestochowa.pl URL is not the working site."
   },
   {
    "id": "pl-archiwum-panstwowe-w-koszalinie",
@@ -48810,21 +48822,23 @@
    "name": "Baldwin County Archives & History",
    "url": "https://baldwincountyal.gov/departments/archives-history",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "US"
    ],
    "what": "A US state, city or church archive. Baldwin County Archives & History.",
    "deepLink": null,
-   "checked": "2026-11-11",
+   "checked": "2026-12-04",
    "at": {
     "lat": 30.8847,
     "lon": -87.7712,
     "place": "US"
    },
    "wikidata": "Q107166871",
-   "triage": "declined",
-   "triageNote": "Surveyed 2026-11-24: robots.txt: refused our user-agent with 403; stopped there, not retried and not worked around."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://baldwincountyal.gov/residents/archives-history/plan-your-visit",
+   "surveyQuote": "Weekday Research Hours (Monday - Thursday, 9:00 a.m. - 3:00 p.m.)",
+   "surveyNote": "Also weekday business hours Mon–Fri 8:00 a.m.–4:30 p.m.; research registration required. Prior /departments/ URL 404'd."
   },
   {
    "id": "us-burke-county-archives",
@@ -49271,19 +49285,21 @@
    "name": "Biskupijski arhiv Porecke i Pulske biskupije",
    "url": "https://www.biskupija-porecko-pulska.hr/",
    "kind": "diocesan",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "HR"
    ],
    "what": "The Poreč-Pula diocese's own site (loads; carries Dobrilina and biskupija@ppb.hr). The archive is reported, by a desk read of the holding archive's own entry and not checked by us, as Biskupijski arhiv Porecke i Pulske biskupije, Dobrilina 3, 52440 Porec, written request required (ppbarhiv@gmail.com, tel. 052/635-418), holding a «Zbirka parica maticnih knjiga s podrucja Porecke i Pulske biskupije» from 1827. Parish by parish the series is reported incomplete. For a parish that passed through Pican, Gradiska and Trieste it is the second place to ask.",
    "deepLink": null,
-   "checked": "2026-11-15",
+   "checked": "2026-12-04",
    "at": null,
-   "triage": "seen-in-use",
-   "triageNote": "Added from the Defranceski archive (worklist row 178). Only the diocese's site was checked by us; the archive's own details are agent-reported. Access class still needs a person.",
    "aliases": [
     "Biskupijski arhiv Poreč-Pula / Ordinariate of Pola"
-   ]
+   ],
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.biskupija-porecko-pulska.hr/biskupijski-arhiv/",
+   "surveyQuote": "Kako bi bio odobren pristup Arhivu potrebno je podnijeti pismeni zahtjev Porečkoj i Pulskoj biskupiji.",
+   "surveyNote": "Also: Istraživanje u Arhivu moguće je uz prethodno odobrenu pismenu zamolbu; access limited to researchers with written application."
   },
   {
    "id": "francearchives",
@@ -56674,17 +56690,19 @@
    "name": "Matični ured Crikvenica",
    "url": "https://www.pgz.hr/ustroj/upravna-tijela/upravni-odjel-za-opcu-upravu-i-pravne-poslove/maticni-uredi/",
    "kind": "regional-archive",
-   "access": "unsurveyed",
+   "access": "onsite",
    "countries": [
     "HR"
    ],
    "what": "The civil registry office at Kralja Tomislava 85, Crikvenica, serving Crikvenica and the Vinodol municipality, as listed by Primorje-Gorski Kotar County with weekday hours.",
    "deepLink": null,
-   "checked": "2026-11-26",
+   "checked": "2026-12-04",
    "at": null,
    "wikidata": null,
-   "triage": "read",
-   "triageNote": "Added 2026-11-26 because a family archive's open letter names this body. The county's list of registry offices was read. No statement of how its records are consulted was read, so access stays unsurveyed."
+   "surveyedBy": "read by a person",
+   "surveySource": "https://www.crikvenica.hr/obavijest-o-preseljenju-maticnog-ureda-crikvenica/",
+   "surveyQuote": "Uredovno vrijeme Matičnog ureda Crikvenica biti će svaki radni dan od 08,30 do 14,00 sati, a stranke će se primati u prostoriji u prizemlju zgrade.",
+   "surveyNote": "City notice on matični ured relocation/hours (Mar 2024); PGZ URL was only a structural path."
   },
   {
    "id": "hr-maticni-ured-imotski",

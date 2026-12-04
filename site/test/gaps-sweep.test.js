@@ -127,3 +127,20 @@ print(json.dumps({"n": len(d), "derived": d[wp]["derived"], "filed": d[wp]["file
   const b = fs.readFileSync(path.join(root, "..", "scripts", "build.py"), "utf8");
   assert.match(b, /\{\*\*fs_book_places\.load_derived\(\), \*\*fs_book_places\.load\(\)\}/);
 });
+
+test("the derived-pin gate counts the parishes a place layer will draw, since data/places.json does not hold them (deploy 47249355116 failed 117 pins on that)", () => {
+  const c = fs.readFileSync(path.join(root, "..", "scripts", "check-data.py"), "utf8");
+  const fn = c.slice(c.indexOf("def book_parish_pins_valid"), c.indexOf("def flag_seams"));
+  assert.match(fn, /place_layers\.layers\(\)/);
+  assert.match(fn, /place_layers\.merge\(drawn, _doc\["places"\]\)/);
+  const out = py(`
+import place_layers as pl
+places = json.load(open("../data/places.json"))["places"]
+doc = json.load(open("../data/place-layers/GB-parishes-cambridgeshire.json"))
+pins = json.load(open("../data/fs-book-parishes.json"))["books"]
+ids = {p["id"] for p in places}
+new, dup = pl.merge(places, doc["places"])
+print(json.dumps({"inBase": sum(1 for b in pins.values() if b["place"] in ids), "afterLayers": sum(1 for b in pins.values() if b["place"] in ids | {p["id"] for p in new}), "n": len(pins)}))`);
+  assert.equal(out.inBase, 0);
+  assert.equal(out.afterLayers, out.n);
+});

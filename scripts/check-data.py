@@ -669,11 +669,17 @@ def book_pins_valid(places):
 def book_parish_pins_valid(places):
     """data/fs-book-parishes.json: a county's book given to the parish its title names. Every row is checked again here, so a hand edit or a
     renamed place cannot leave a book on a parish its title no longer equals: the place exists, and the title still folds to its name."""
-    import fs_book_places, parish_books
+    import fs_book_places, parish_books, place_layers
     if not os.path.exists(fs_book_places.PARISHES):
         return
     rows = json.load(open(fs_book_places.PARISHES, encoding="utf-8")).get("books", {})
-    by = {p["id"]: p for p in places}
+    # THE PARISHES ARE DRAWN BY THE BUILD, from data/place-layers, and are not in data/places.json: the gate that ran only on places.json failed all 117 in CI
+    # (4 Dec 2026) while passing on a machine that held a built places file. Add what the layers will draw, by the same merge the build runs.
+    drawn = list(places)
+    for _n, _doc in place_layers.layers():
+        _new, _dup = place_layers.merge(drawn, _doc["places"])
+        drawn += _new
+    by = {p["id"]: p for p in drawn}
     hand = fs_book_places.load()
     for wp, b in rows.items():
         p = by.get(b.get("place"))

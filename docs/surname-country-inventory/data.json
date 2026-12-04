@@ -1,0 +1,1237 @@
+{
+  "title": "Surname × country inventory — NEW names vs TheMap",
+  "generated": "2026-12-04",
+  "themap_commit": "4810aad3aa7ea23af2201e13113c6eacecf0a4ad",
+  "themap_commit_date": "2026-12-04",
+  "exclusion": {
+    "method": "Unicode-fold match against TheMap surname strings from data/frequencies/*.json, surname-context.json, surname-wiktionary.json, surname-origins.json.gz, and archive-surnames.json. Kept only if folded form is absent.",
+    "themap_unique_folded": 962560,
+    "excluded_candidates": 256807
+  },
+  "counts": {
+    "countries_or_regions": 82,
+    "unique_new_surnames_folded": 57339,
+    "rows": 62254
+  },
+  "sources": [
+    {
+      "id": "ch-bfs-2025",
+      "country": "CH",
+      "name": "Switzerland",
+      "source": "Nachnamen der ständigen Wohnbevölkerung nach Gemeinde, 2025 (BFS ts-x-01.04.00.15)",
+      "url": "https://statistik.admin.ch/rm/asset/36752523",
+      "licence": "OPEN-BY (BFS / opendata.swiss terms_by — free use with attribution)",
+      "licence_url": "https://opendata.swiss/terms-of-use#terms_by",
+      "relation": "found_in",
+      "harvested": "2026-12-04",
+      "note": "National totals summed from commune rows. Only surnames with ≥8 bearers in a commune appear.",
+      "raw_surnames": 25236
+    },
+    {
+      "id": "tw-moi-112",
+      "country": "TW",
+      "name": "Taiwan",
+      "source": "Surname rankings and numbers by three age groups, ROC year 112 / 2023 (MOI Household Registration)",
+      "url": "https://data.gov.tw/en/datasets/126774",
+      "licence": "Open Government Data License, version 1.0 (≈ CC BY 4.0)",
+      "licence_url": "https://data.gov.tw/license",
+      "relation": "found_in",
+      "harvested": "2026-12-04",
+      "note": "Age bands summed per surname.",
+      "raw_surnames": 2731
+    },
+    {
+      "id": "gb-sct-nrs-2024",
+      "country": "GB-SCT",
+      "name": "Scotland (United Kingdom)",
+      "source": "Most Common Surnames 2024 (National Records of Scotland) — BMD registers",
+      "url": "https://www.nrscotland.gov.uk/publications/most-common-surnames-2024/",
+      "licence": "Open Government Licence v3.0",
+      "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "relation": "found_in",
+      "harvested": "2026-12-04",
+      "note": "Region GB-SCT. Counts are 2024 register entries (births+marriages+deaths), threshold ≥10. TheMap’s GB file is England & Wales births only.",
+      "raw_surnames": 2099
+    },
+    {
+      "id": "us-census-2020",
+      "country": "US",
+      "name": "United States",
+      "source": "Frequently Occurring Last Names in the 2020 Census",
+      "url": "https://www.census.gov/topics/population/genealogy/data/2020_names.html",
+      "licence": "Public domain (U.S. Government work)",
+      "relation": "found_in",
+      "harvested": "2026-12-04",
+      "note": "≥100 bearers. 2020 table limited to names also in 2010, so almost all strings already sit in TheMap’s us.json.",
+      "raw_surnames": 156622
+    },
+    {
+      "id": "sigpwned-wikipedia-common",
+      "country": "MULTI",
+      "name": "Multiple countries",
+      "source": "sigpwned/popular-names-by-country-dataset (from Wikipedia most-common-surname lists, Jul 2023)",
+      "url": "https://github.com/sigpwned/popular-names-by-country-dataset",
+      "licence": "CC0 1.0 (dataset); Wikipedia source text is CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "relation": "found_in",
+      "harvested": "2026-12-04",
+      "note": "Common/top surnames only (~tens per country), not full registers. Localized + romanized forms when both present.",
+      "raw_surnames": 3150,
+      "countries": [
+        "AL",
+        "AM",
+        "AR",
+        "AT",
+        "AU",
+        "AZ",
+        "BA",
+        "BD",
+        "BE",
+        "BG",
+        "BR",
+        "BY",
+        "CA",
+        "CH",
+        "CL",
+        "CN",
+        "CO",
+        "CR",
+        "CU",
+        "CZ",
+        "DE",
+        "DK",
+        "DO",
+        "EE",
+        "ES",
+        "FI",
+        "FJ",
+        "FO",
+        "FR",
+        "GB",
+        "GE",
+        "GR",
+        "GT",
+        "HR",
+        "HU",
+        "IE",
+        "IL",
+        "IN",
+        "IS",
+        "IT",
+        "JP",
+        "KH",
+        "KR",
+        "KZ",
+        "LK",
+        "LT",
+        "LU",
+        "LV",
+        "MD",
+        "ME",
+        "MK",
+        "MT",
+        "MX",
+        "NL",
+        "NO",
+        "NP",
+        "NZ",
+        "PE",
+        "PH",
+        "PL",
+        "PT",
+        "PY",
+        "RO",
+        "RS",
+        "RU",
+        "SI",
+        "SK",
+        "SR",
+        "SV",
+        "TR",
+        "TW",
+        "UA",
+        "US",
+        "VN",
+        "XK"
+      ]
+    },
+    {
+      "id": "wikidata-family-names",
+      "country": "MULTI",
+      "name": "Multiple (Wikidata)",
+      "source": "Wikidata via QLever",
+      "url": "https://www.wikidata.org/",
+      "licence": "CC0 1.0 (Wikidata)",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "relation": "origin / name_language",
+      "harvested": "2026-12-04",
+      "note": "origin = P495 country of origin and/or cultural family-name subclass. name_language = P407 language of the name (NOT a country of origin or residence).",
+      "raw_items": 133657
+    }
+  ],
+  "countries": [
+    {
+      "country": "AF",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Afghanistan"
+    },
+    {
+      "country": "AL",
+      "surname_count": 35,
+      "row_count": 36,
+      "relations": {
+        "found_in": 6,
+        "name_language": 30
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Albania"
+    },
+    {
+      "country": "AM",
+      "surname_count": 112,
+      "row_count": 114,
+      "relations": {
+        "found_in": 20,
+        "origin": 46,
+        "name_language": 48
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Armenia"
+    },
+    {
+      "country": "AR",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Argentina"
+    },
+    {
+      "country": "AT",
+      "surname_count": 3,
+      "row_count": 3,
+      "relations": {
+        "origin": 3
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Austria"
+    },
+    {
+      "country": "AU",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Australia"
+    },
+    {
+      "country": "AZ",
+      "surname_count": 7,
+      "row_count": 7,
+      "relations": {
+        "found_in": 5,
+        "origin": 2
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Azerbaijan"
+    },
+    {
+      "country": "BA",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "found_in": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common"
+      ],
+      "name": "Bosnia and Herzegovina"
+    },
+    {
+      "country": "BD",
+      "surname_count": 8,
+      "row_count": 8,
+      "relations": {
+        "found_in": 6,
+        "origin": 2
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Bangladesh"
+    },
+    {
+      "country": "BE",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Belgium"
+    },
+    {
+      "country": "BG",
+      "surname_count": 223,
+      "row_count": 223,
+      "relations": {
+        "found_in": 20,
+        "name_language": 202,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Bulgaria"
+    },
+    {
+      "country": "BJ",
+      "surname_count": 3,
+      "row_count": 3,
+      "relations": {
+        "origin": 3
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Benin"
+    },
+    {
+      "country": "BR",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Brazil"
+    },
+    {
+      "country": "BY",
+      "surname_count": 17,
+      "row_count": 17,
+      "relations": {
+        "found_in": 13,
+        "origin": 4
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Belarus"
+    },
+    {
+      "country": "CD",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "DR Congo"
+    },
+    {
+      "country": "CG",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Congo"
+    },
+    {
+      "country": "CH",
+      "surname_count": 5609,
+      "row_count": 5609,
+      "relations": {
+        "found_in": 5609
+      },
+      "sources": [
+        "ch-bfs-2025"
+      ],
+      "name": "Switzerland"
+    },
+    {
+      "country": "CM",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Cameroon"
+    },
+    {
+      "country": "CN",
+      "surname_count": 114,
+      "row_count": 183,
+      "relations": {
+        "found_in": 30,
+        "name_language": 71,
+        "origin": 82
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "China"
+    },
+    {
+      "country": "CZ",
+      "surname_count": 857,
+      "row_count": 858,
+      "relations": {
+        "name_language": 857,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Czechia"
+    },
+    {
+      "country": "DE",
+      "surname_count": 13932,
+      "row_count": 13933,
+      "relations": {
+        "name_language": 13926,
+        "origin": 7
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Germany"
+    },
+    {
+      "country": "DK",
+      "surname_count": 38,
+      "row_count": 38,
+      "relations": {
+        "name_language": 38
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Denmark"
+    },
+    {
+      "country": "EE",
+      "surname_count": 5421,
+      "row_count": 5421,
+      "relations": {
+        "found_in": 3,
+        "name_language": 5418
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Estonia"
+    },
+    {
+      "country": "ES",
+      "surname_count": 1341,
+      "row_count": 1386,
+      "relations": {
+        "name_language": 1335,
+        "origin": 51
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Spain"
+    },
+    {
+      "country": "FI",
+      "surname_count": 146,
+      "row_count": 153,
+      "relations": {
+        "name_language": 142,
+        "origin": 11
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Finland"
+    },
+    {
+      "country": "FR",
+      "surname_count": 1051,
+      "row_count": 1061,
+      "relations": {
+        "name_language": 941,
+        "origin": 120
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "France"
+    },
+    {
+      "country": "GB",
+      "surname_count": 3,
+      "row_count": 3,
+      "relations": {
+        "name_language": 3
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "United Kingdom"
+    },
+    {
+      "country": "GB-SCT",
+      "surname_count": 7,
+      "row_count": 7,
+      "relations": {
+        "found_in": 3,
+        "name_language": 4
+      },
+      "sources": [
+        "gb-sct-nrs-2024",
+        "wikidata-family-names"
+      ],
+      "name": "Scotland (UK)"
+    },
+    {
+      "country": "GE",
+      "surname_count": 305,
+      "row_count": 316,
+      "relations": {
+        "found_in": 23,
+        "name_language": 143,
+        "origin": 150
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Georgia"
+    },
+    {
+      "country": "GR",
+      "surname_count": 154,
+      "row_count": 154,
+      "relations": {
+        "found_in": 9,
+        "name_language": 144,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Greece"
+    },
+    {
+      "country": "HR",
+      "surname_count": 196,
+      "row_count": 196,
+      "relations": {
+        "name_language": 195,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Croatia"
+    },
+    {
+      "country": "HT",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Haiti"
+    },
+    {
+      "country": "HU",
+      "surname_count": 1133,
+      "row_count": 1133,
+      "relations": {
+        "name_language": 1133
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Hungary"
+    },
+    {
+      "country": "ID",
+      "surname_count": 51,
+      "row_count": 51,
+      "relations": {
+        "name_language": 48,
+        "origin": 3
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Indonesia"
+    },
+    {
+      "country": "IE",
+      "surname_count": 56,
+      "row_count": 56,
+      "relations": {
+        "found_in": 18,
+        "name_language": 36,
+        "origin": 2
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Ireland"
+    },
+    {
+      "country": "IL",
+      "surname_count": 180,
+      "row_count": 180,
+      "relations": {
+        "found_in": 34,
+        "name_language": 146
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Israel"
+    },
+    {
+      "country": "IN",
+      "surname_count": 26,
+      "row_count": 26,
+      "relations": {
+        "found_in": 7,
+        "origin": 7,
+        "name_language": 12
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "India"
+    },
+    {
+      "country": "IQ",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Iraq"
+    },
+    {
+      "country": "IR",
+      "surname_count": 67,
+      "row_count": 69,
+      "relations": {
+        "name_language": 66,
+        "origin": 3
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Iran"
+    },
+    {
+      "country": "IS",
+      "surname_count": 4,
+      "row_count": 4,
+      "relations": {
+        "name_language": 4
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Iceland"
+    },
+    {
+      "country": "IT",
+      "surname_count": 1059,
+      "row_count": 1060,
+      "relations": {
+        "name_language": 1051,
+        "origin": 9
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Italy"
+    },
+    {
+      "country": "JP",
+      "surname_count": 9856,
+      "row_count": 12592,
+      "relations": {
+        "found_in": 100,
+        "name_language": 9669,
+        "origin": 2823
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Japan"
+    },
+    {
+      "country": "KE",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Kenya"
+    },
+    {
+      "country": "KH",
+      "surname_count": 120,
+      "row_count": 120,
+      "relations": {
+        "found_in": 120
+      },
+      "sources": [
+        "sigpwned-wikipedia-common"
+      ],
+      "name": "Cambodia"
+    },
+    {
+      "country": "KR",
+      "surname_count": 123,
+      "row_count": 123,
+      "relations": {
+        "found_in": 108,
+        "name_language": 14,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "South Korea"
+    },
+    {
+      "country": "KZ",
+      "surname_count": 44,
+      "row_count": 44,
+      "relations": {
+        "found_in": 44
+      },
+      "sources": [
+        "sigpwned-wikipedia-common"
+      ],
+      "name": "Kazakhstan"
+    },
+    {
+      "country": "LK",
+      "surname_count": 7,
+      "row_count": 7,
+      "relations": {
+        "found_in": 5,
+        "origin": 2
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Sri Lanka"
+    },
+    {
+      "country": "LT",
+      "surname_count": 559,
+      "row_count": 559,
+      "relations": {
+        "name_language": 558,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Lithuania"
+    },
+    {
+      "country": "LV",
+      "surname_count": 588,
+      "row_count": 588,
+      "relations": {
+        "name_language": 587,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Latvia"
+    },
+    {
+      "country": "MK",
+      "surname_count": 3,
+      "row_count": 3,
+      "relations": {
+        "found_in": 3
+      },
+      "sources": [
+        "sigpwned-wikipedia-common"
+      ],
+      "name": "North Macedonia"
+    },
+    {
+      "country": "MN",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Mongolia"
+    },
+    {
+      "country": "MW",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Malawi"
+    },
+    {
+      "country": "MY",
+      "surname_count": 4,
+      "row_count": 4,
+      "relations": {
+        "name_language": 4
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Malaysia"
+    },
+    {
+      "country": "MZ",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Mozambique"
+    },
+    {
+      "country": "NG",
+      "surname_count": 7,
+      "row_count": 7,
+      "relations": {
+        "origin": 7
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Nigeria"
+    },
+    {
+      "country": "NL",
+      "surname_count": 914,
+      "row_count": 915,
+      "relations": {
+        "name_language": 906,
+        "origin": 9
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Netherlands"
+    },
+    {
+      "country": "NO",
+      "surname_count": 301,
+      "row_count": 302,
+      "relations": {
+        "name_language": 300,
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Norway"
+    },
+    {
+      "country": "NP",
+      "surname_count": 23,
+      "row_count": 23,
+      "relations": {
+        "found_in": 22,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Nepal"
+    },
+    {
+      "country": "PH",
+      "surname_count": 6,
+      "row_count": 6,
+      "relations": {
+        "name_language": 4,
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Philippines"
+    },
+    {
+      "country": "PK",
+      "surname_count": 2,
+      "row_count": 2,
+      "relations": {
+        "origin": 2
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Pakistan"
+    },
+    {
+      "country": "PL",
+      "surname_count": 129,
+      "row_count": 130,
+      "relations": {
+        "origin": 7,
+        "name_language": 123
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Poland"
+    },
+    {
+      "country": "PT",
+      "surname_count": 320,
+      "row_count": 320,
+      "relations": {
+        "name_language": 320
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Portugal"
+    },
+    {
+      "country": "RO",
+      "surname_count": 766,
+      "row_count": 766,
+      "relations": {
+        "name_language": 766
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Romania"
+    },
+    {
+      "country": "RS",
+      "surname_count": 36,
+      "row_count": 36,
+      "relations": {
+        "found_in": 10,
+        "name_language": 26
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Serbia"
+    },
+    {
+      "country": "RU",
+      "surname_count": 4055,
+      "row_count": 4111,
+      "relations": {
+        "found_in": 21,
+        "name_language": 3627,
+        "origin": 463
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Russia"
+    },
+    {
+      "country": "SA",
+      "surname_count": 604,
+      "row_count": 605,
+      "relations": {
+        "name_language": 604,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Saudi Arabia"
+    },
+    {
+      "country": "SE",
+      "surname_count": 541,
+      "row_count": 541,
+      "relations": {
+        "name_language": 541
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Sweden"
+    },
+    {
+      "country": "SI",
+      "surname_count": 101,
+      "row_count": 101,
+      "relations": {
+        "name_language": 101
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Slovenia"
+    },
+    {
+      "country": "SK",
+      "surname_count": 499,
+      "row_count": 500,
+      "relations": {
+        "name_language": 499,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Slovakia"
+    },
+    {
+      "country": "SR",
+      "surname_count": 4,
+      "row_count": 4,
+      "relations": {
+        "found_in": 4
+      },
+      "sources": [
+        "sigpwned-wikipedia-common"
+      ],
+      "name": "Suriname"
+    },
+    {
+      "country": "SS",
+      "surname_count": 35,
+      "row_count": 35,
+      "relations": {
+        "origin": 35
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "South Sudan"
+    },
+    {
+      "country": "TH",
+      "surname_count": 10,
+      "row_count": 10,
+      "relations": {
+        "name_language": 9,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Thailand"
+    },
+    {
+      "country": "TR",
+      "surname_count": 2394,
+      "row_count": 2399,
+      "relations": {
+        "found_in": 5,
+        "name_language": 2393,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Türkiye"
+    },
+    {
+      "country": "TT",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Trinidad and Tobago"
+    },
+    {
+      "country": "TW",
+      "surname_count": 2726,
+      "row_count": 2738,
+      "relations": {
+        "found_in": 2738
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "tw-moi-112"
+      ],
+      "name": "Taiwan"
+    },
+    {
+      "country": "UA",
+      "surname_count": 1679,
+      "row_count": 2260,
+      "relations": {
+        "origin": 915,
+        "name_language": 1345
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Ukraine"
+    },
+    {
+      "country": "UG",
+      "surname_count": 5,
+      "row_count": 5,
+      "relations": {
+        "origin": 5
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Uganda"
+    },
+    {
+      "country": "US",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "found_in": 1
+      },
+      "sources": [
+        "us-census-2020"
+      ],
+      "name": "United States"
+    },
+    {
+      "country": "VN",
+      "surname_count": 49,
+      "row_count": 50,
+      "relations": {
+        "found_in": 46,
+        "name_language": 3,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Vietnam"
+    },
+    {
+      "country": "XK",
+      "surname_count": 7,
+      "row_count": 7,
+      "relations": {
+        "found_in": 6,
+        "origin": 1
+      },
+      "sources": [
+        "sigpwned-wikipedia-common",
+        "wikidata-family-names"
+      ],
+      "name": "Kosovo"
+    },
+    {
+      "country": "ZA",
+      "surname_count": 10,
+      "row_count": 10,
+      "relations": {
+        "name_language": 9,
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "South Africa"
+    },
+    {
+      "country": "ZM",
+      "surname_count": 1,
+      "row_count": 1,
+      "relations": {
+        "origin": 1
+      },
+      "sources": [
+        "wikidata-family-names"
+      ],
+      "name": "Zambia"
+    }
+  ]
+}

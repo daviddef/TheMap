@@ -130,6 +130,13 @@ def ortho_cc(name):
     return None
 
 
+# REGISTERS OF A COUNTRY THAT MANY FAMILIES HAVE MOVED TO. A register says where people are now, and for these the answer is mostly «moved here»:
+# Switzerland's lists hundreds of Albanian names (Ajetaj, Alilaj) beside its own. Such a register still says the name is FOUND there (the panel shows it,
+# with its count), but it never nominates an origin by itself: it is left out of the share and out of the lone-register lead below, so a name that
+# only Switzerland lists gets no derived origin, rather than a wrong one. Any other signal (earliest record, language, spelling) still votes.
+SETTLEMENT = {"CH"}
+
+
 def derive(r):
     """One surname's origin, with its working. None when nothing supports one."""
     basis, votes = [], collections.Counter()   # basis kept for --explain
@@ -167,7 +174,7 @@ def derive(r):
 
     # 2. WHERE THE PEOPLE ARE, per the national registers.
     counts = {c["cc"]: c["n"] for c in (r.get("countries") or [])
-              if c.get("how") == "register" and c.get("n")}
+              if c.get("how") == "register" and c.get("n") and c["cc"] not in SETTLEMENT}
     share = None
     if counts:
         total = sum(counts.values())
@@ -226,7 +233,7 @@ def derive(r):
     # alone rather than tie-broken on no evidence.
     if not votes:
         named = [c["cc"] for c in (r.get("countries") or [])
-                 if c.get("how") == "register"]
+                 if c.get("how") == "register" and c["cc"] not in SETTLEMENT]
         if len(named) == 1:
             basis.append("%s's national register names %s, without a count"
                          % (name_of(named[0]), r["n"]))

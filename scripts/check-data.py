@@ -63,6 +63,7 @@ ATTRIBUTION_NAMES = {
     "geonames": "GeoNames",
     "statbel": "Statbel",
     "istat": "Istat",
+    "open-by": "the Federal Statistical Office (BFS)",
     "national records of scotland": "the National Records of Scotland",
     "openstreetmap": "OpenStreetMap",
     "townlands.ie": "Townlands.ie",

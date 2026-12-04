@@ -30,7 +30,14 @@ ACCESS = {"free", "account", "index", "mixed", "paid", "catalogue", "onsite", "u
 
 
 def load(path=FILE):
-    return json.load(open(path, encoding="utf-8")).get("rows", [])
+    """The hand-written rows, plus any rows a script wrote beside them (data/source-coverage-*.json, one file per source and each says which script
+    wrote it): a thousand municipalities of one source are not hand-written."""
+    rows = json.load(open(path, encoding="utf-8")).get("rows", [])
+    if path == FILE:
+        import glob
+        for f in sorted(glob.glob(os.path.join(os.path.dirname(FILE), "source-coverage-*.json"))):
+            rows = rows + json.load(open(f, encoding="utf-8")).get("rows", [])
+    return rows
 
 
 def km(a, b, c, d):

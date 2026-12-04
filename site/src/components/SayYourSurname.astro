@@ -68,13 +68,19 @@ const live = chips.filter((c) => exact[formKey(c)]);
         + g.forms.map((m: any) => (m.u ? `<a href="${esc(m.u)}">${esc(m.f)}</a>` : `<span>${esc(m.f)}</span>`)).join("") + `</span></p>`).join("")
       + (f.notSame.length ? `<p class="famrow famno"><span class="famst">Not the same name</span><span class="famforms">${f.notSame.map((m: string) => `<span>${esc(m)}</span>`).join("")}</span></p>` : "")
       + `</article>`;
+    const ruleLine = (s: string) => {
+      const rf: string[] = ((window as any).raSurnameRules?.forms(s) || []).slice(0, 10);
+      return rf.length ? ` Forms to try, by rule (none is known to be your family's until a record shows it): ${rf.map((x) => `<span class="famtry">${esc(x)}</span>`).join(" ")}.` : "";
+    };
     const render = (t: string) => {
       const k = formKey(t);
       if (!k) { out.innerHTML = ""; setUrl(""); return; }
       let hit = exact[k], loosely = false;
       if (!hit) { hit = loose[searchKey(t)]; loosely = !!hit; }
       if (!hit) {
-        out.innerHTML = `<p class="cap">No catalogued family holds “${esc(t)}”. That is not a finding about the name: the catalogue only lists families a record has shown. A surname page, if the atlas has one, still offers computed spellings to try.</p>`;
+        out.innerHTML = `<p class="cap">No catalogued family holds “${esc(t)}”. That is not a finding about the name: the catalogue only lists families a record has shown. A surname page, if the atlas has one, still offers computed spellings to try.${ruleLine(t)}</p><div class="ra-lead-slot"></div>`;
+        const slot = out.querySelector<HTMLElement>(".ra-lead-slot"), w = window as any;
+        if (slot) w.raNameLead?.fill(slot, t, { base: import.meta.env.BASE_URL, forms: w.raSurnameRules?.forms(t) || [] });
         setUrl(t); return;
       }
       out.innerHTML = (loosely ? `<p class="cap">Matched ignoring an accent. The catalogue counts an accent as a spelling, so check the form below is the one on your record.</p>` : "")
@@ -99,6 +105,7 @@ const live = chips.filter((c) => exact[formKey(c)]);
   .ssn .famforms { display: flex; flex-wrap: wrap; gap: 6px 8px; }
   .ssn .famforms a, .ssn .famforms span { padding: 1px 10px; background: var(--ground); border: 1px solid var(--rule); border-radius: 999px; line-height: 1.5; text-decoration: none; }
   .ssn .famforms a { color: var(--accent); }
+  .ssn .famtry { display: inline-block; margin: 2px 2px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 999px; }
   .ssn .famst { padding-top: 6px; white-space: nowrap; font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
   .ssn .famno .famforms span { color: var(--ink-3); }
   @media (max-width: 640px) { .ssn .famrow { grid-template-columns: 1fr; } .ssn .famst { padding-top: 0; white-space: normal; } }

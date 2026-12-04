@@ -20,6 +20,23 @@ def load(path=None):
         return json.load(fh)["books"]
 
 
+PARISHES = os.path.join(os.path.dirname(PATH), "fs-book-parishes.json")
+
+
+def load_derived(path=None):
+    """Books a county files under its parishes, given to the parish by an exact name match (scripts/parish_books.py): {waypoint: {place, filed}}.
+    Weaker than a pin its pages settled, so a pin in fs-book-places.json always wins over it (build.py: {**derived, **pins})."""
+    p = path or PARISHES
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        rows = json.load(fh).get("books", {})
+    return {wp: {"place": b["place"], "derived": True,
+                 "filed": "FamilySearch files this book under the county, titled «" + b.get("title", "") + "». It is shown on the parish of that name: the title "
+                          "equals the name of exactly one civil parish in the county (Wikidata). It was not read from the book's pages."}
+            for wp, b in rows.items()}
+
+
 def base(waypoint):
     """The book's own id. The browser walk writes «9R2F-82S», the API «9R2F-82S:391644801,…»."""
     return (waypoint or "").split(":")[0]

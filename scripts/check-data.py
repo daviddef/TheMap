@@ -666,6 +666,26 @@ def book_pins_valid(places):
     print(f"book pins: {len(books)} FamilySearch books placed by their own pages")
 
 
+def book_parish_pins_valid(places):
+    """data/fs-book-parishes.json: a county's book given to the parish its title names. Every row is checked again here, so a hand edit or a
+    renamed place cannot leave a book on a parish its title no longer equals: the place exists, and the title still folds to its name."""
+    import fs_book_places, parish_books
+    if not os.path.exists(fs_book_places.PARISHES):
+        return
+    rows = json.load(open(fs_book_places.PARISHES, encoding="utf-8")).get("books", {})
+    by = {p["id"]: p for p in places}
+    hand = fs_book_places.load()
+    for wp, b in rows.items():
+        p = by.get(b.get("place"))
+        if not p:
+            err(f"fs-book-parishes.json {wp}: «{b.get('place')}» is not a place"); continue
+        if parish_books.fold(b.get("title")) != parish_books.fold(p["name"]):
+            err(f"fs-book-parishes.json {wp}: the title «{b.get('title')}» is not the name of {p['name']}")
+        if wp in hand and hand[wp].get("place") != b["place"]:
+            print(f"book parishes: {wp} is pinned by its pages to {hand[wp].get('place')}; that pin wins over the title match")
+    print(f"book parishes: {len(rows)} county books given to the parish their title names")
+
+
 def flag_seams():
     """data/flag-seams.json: every seam between eras has been listed, and none is new.
 
@@ -2320,6 +2340,7 @@ def main():
     walked_alias_gate(places)
     place_ids_valid(places)
     book_pins_valid(places)
+    book_parish_pins_valid(places)
     dazd_places_gate()
 
     for w in WARN[:12]:

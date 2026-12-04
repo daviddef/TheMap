@@ -475,6 +475,7 @@ try {
     the key out separately. */}
 <script is:inline src={base.replace(/\/$/, "") + "/js/shard-key.js"}></script>
 <script is:inline src={base.replace(/\/$/, "") + "/js/surname-rules.js"}></script>
+<script is:inline src={base.replace(/\/$/, "") + "/js/name-lead.js"}></script>
 {/* WHICH BASEMAP OPENS, DECIDED BEFORE THE MAP IS BUILT. A small classic script, so the answer (the reader's own choice, else the
     theme's default: Night dots in dark theme) is known when the first tile is asked for and the light map never flashes up first. */}
 <script is:inline src={base.replace(/\/$/, "") + "/js/basemaps.js"}></script>
@@ -7014,6 +7015,7 @@ window.addEventListener("load", async function () {
         h.push('<p class="ra-note">No country attested yet. The name is known; where it ' +
                "is found is not, which is a gap in this map rather than in the world.</p>");
       }
+      if (window.raNameLead) how.push('<p class="ra-note"><b>' + esc(T("How sure is each answer?")) + "</b></p>" + window.raNameLead.levelsHtml());
       if (how.length)
         h.push('<details class="ra-how"><summary>' + esc(T("How to read this")) + "</summary>" + how.join("") + "</details>");
       h.push("</div>");
@@ -7525,6 +7527,9 @@ window.addEventListener("load", async function () {
       sp = '<div class="ra-nc-u"><h4>' + esc(P.sur) + '<span>' + T("Surname") + '</span></h4><p class="ra-nc-n">' +
         T("Not in the surname catalogue. That is not a finding about the name: the catalogue lists only families a record has shown.") + "</p>" +
         (uf.length ? '<p class="ra-nc-n">' + T("Forms to try, by rule. None is known to be your family's until a record shows it.") + '</p><p class="ra-nc-f">' + uf.slice(0, 10).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" : "") + "</div>";
+      /* COULD BE FROM (David, 4 Dec 2026: «loosen our floor... so it really guides records finding»): a lead from the shape of the name, where to look in this atlas,
+         and links to the sites that may hold it. Labelled a lead; nothing here is a finding. */
+      if (window.raNameLead) { try { sp += await window.raNameLead.build(P.sur, { base: BASE, forms: uf }); } catch (e) { /* the card stands without it */ } }
     }
     if (!found) return "";
     var href = BASE + "your-name/?q=" + encodeURIComponent(t).replace(/%20/g, "+");

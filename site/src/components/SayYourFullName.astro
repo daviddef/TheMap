@@ -45,6 +45,7 @@ const { chips = [] } = Astro.props;
   .fn-p { margin: 6px 0 0; font-size: .95rem; color: var(--ink-2); }
   .fn-p a { color: var(--accent); }
   .fn-nil { margin: 6px 0 0; font-size: .92rem; color: var(--ink-3); }
+  .fn-try { display: inline-block; margin: 2px 2px; padding: 0 9px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-2, var(--ink-3)); }
   .fn-sub { margin: 30px 0 4px; font-size: 1.5rem; font-weight: 800; }
   .fn-cap { margin: 0 0 10px; font-size: .88rem; color: var(--ink-3); }
   .fn-lines { border: 1px solid var(--rule); border-radius: 20px; background: var(--panel); overflow: hidden; }
@@ -165,7 +166,15 @@ const { chips = [] } = Astro.props;
         + (nameHref && r.id ? ` <a href="${esc(nameHref.replace("{id}", encodeURIComponent(r.id)))}">Open the page for ${esc(cap(r.canon))}</a>: where it comes from, and the page behind each form.` : "") + "</p>";
     };
     const givenNil = `<p class="fn-nil">No given name here is written that way. That is worth knowing, and it is not the same as nobody being called it.</p>`;
-    const surNil = (t: string) => `<p class="fn-nil">No catalogued family holds “${esc(t)}”. That is not a finding about the name: the catalogue only lists families a record has shown.</p>`;
+    const ruleLine = (t: string) => {
+      const rf: string[] = ((window as any).raSurnameRules?.forms(t) || []).slice(0, 10);
+      return rf.length ? ` Forms to try, by rule (none is known to be your family's until a record shows it): ${rf.map((x) => `<span class="fn-try">${esc(x)}</span>`).join(" ")}.` : "";
+    };
+    const surNil = (t: string) => `<p class="fn-nil">No catalogued family holds “${esc(t)}”. That is not a finding about the name: the catalogue only lists families a record has shown.${ruleLine(t)}</p><div class="ra-lead-slot" data-n="${esc(t)}"></div>`;
+    const fillLeads = (root: HTMLElement) => root.querySelectorAll<HTMLElement>(".ra-lead-slot").forEach((el) => {
+      const n = el.dataset.n || "", w = window as any;
+      w.raNameLead?.fill(el, n, { base: import.meta.env.BASE_URL, forms: w.raSurnameRules?.forms(n) || [] });
+    });
 
     const surBlock = (s: { ids: number[]; loosely: boolean }) =>
       (s.loosely ? `<p class="fn-cap" style="margin:6px 0 0">Matched ignoring an accent. The catalogue counts an accent as a spelling, so check the form below is the one on your record.</p>` : "")
@@ -233,6 +242,7 @@ const { chips = [] } = Astro.props;
       }
       if (copy.length) h += `<p class="fn-actions"><button type="button" class="fn-btn fn-copy-list">Copy this list</button></p>`;
       out.innerHTML = h;
+      fillLeads(out);
       listText = copy.join("\n");
       setUrl(text);
     };

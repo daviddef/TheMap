@@ -27,6 +27,14 @@ test("letters with a hook are written out too: č, š, ž, đ", () => {
   assert.ok(R.forms("Šimić").includes("Shimich"));
 });
 
+test("Selaj, an Albanian name in -aj, gets the ways a clerk who did not know the letters would write it", () => {
+  const f = R.forms("Selaj");
+  for (const x of ["Selai", "Selay", "Shelaj", "Šelaj"]) assert.ok(f.includes(x), x);
+  assert.ok(!f.includes("Selaj"));
+  assert.ok(R.forms("Çelaj").includes("Chelaj") && R.forms("Çelaj").includes("Celaj"));
+  assert.ok(R.forms("Hoxhë").includes("Hoxhe"));
+});
+
 test("a name the rules do not touch gets nothing, and short strings are left alone", () => {
   assert.deepEqual(R.forms("Kowalski"), []);
   assert.deepEqual(R.forms("Smith"), []);
@@ -35,7 +43,7 @@ test("a name the rules do not touch gets nothing, and short strings are left alo
 });
 
 test("scripts/surname_variants.py rule-forms gives the same answers as the page", () => {
-  for (const n of ["Kauzlarić", "Brozenich", "Martinčić", "Đurđević", "Kowalski", "Šimić"]) {
+  for (const n of ["Kauzlarić", "Brozenich", "Martinčić", "Đurđević", "Kowalski", "Šimić", "Selaj", "Çelaj", "Hoxhë", "Sylaj"]) {
     const py = JSON.parse(execFileSync("python3", [path.join(here, "../../scripts/surname_variants.py"), "rule-forms", n], { encoding: "utf8" }));
     assert.deepEqual(py, R.forms(n), n);
   }

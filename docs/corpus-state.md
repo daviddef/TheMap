@@ -5,8 +5,8 @@ Written by `scripts/corpus_state.py` from the data files in the repository. Each
 | Measure | Now | Ceiling |
 |---|--:|--:|
 | Catalogue rows (sources) | 2,802 |  |
-| Rows whose access has never been surveyed | 206 |  |
-| Share of rows never surveyed (tenths of a percent) | 74 | 74 |
+| Rows whose access has never been surveyed | 195 |  |
+| Share of rows never surveyed (tenths of a percent) | 70 | 70 |
 | Rows with no Wikidata id | 1,610 |  |
 | Rows with no deep link | 1,660 |  |
 | Countries | 237 |  |

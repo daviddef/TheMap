@@ -1,0 +1,50 @@
+{
+  "about": "What the Atlas says about a kind of page once the reader has recognised it. Hand-written. Every row names where it comes from: a provider row in data/providers.json, a table in this Atlas, or 'the page itself' (read off the page, not looked up). A kind that is not here says nothing; it is never guessed. site/test/doc-clean.test.js checks that every provider named exists.",
+  "kinds": [
+    {
+      "id": "land-register",
+      "match": "land[- ]register|cadastr|parcel (?:protocol|register|list)|grundbuch|grundparzellen|grundsteuer|katastar|katastral|zemljišn",
+      "title": "A land register or cadastre",
+      "what": "It lists who held each plot of land, with the plot number and often the owner's house number. It was made for tax and title, so it has no births, marriages or deaths.",
+      "look": [
+        {
+          "text": "A page like this names a family in a village. It does not say which person in the family. Look for the same surname and house number in the parish registers and the censuses of that village.",
+          "basis": "the page itself"
+        },
+        {
+          "text": "A crossed-out number means the entry was altered. The sheets before and after, or the book's own notes, say how.",
+          "basis": "the page itself"
+        }
+      ]
+    }
+  ],
+  "eras": [
+    {
+      "id": "military-frontier",
+      "match": "\\bgrenz(?:er|e|\\b)|military frontier|vojna krajina|milit[aä]rgrenze",
+      "before": 1881,
+      "text": "The page names the Military Frontier (“Grenz”, “Grenzer”). The Frontier was handed back to Croatia-Slavonia in 1881, so a page that still counts its people as Grenzer is most likely older than that. The page itself carries no date.",
+      "basis": "Record Atlas, regions: Croatia-Slavonia (the Military Frontiers were reincorporated in 1881)",
+      "countries": [
+        "HR"
+      ],
+      "where": [
+        {
+          "provider": "arhinet",
+          "why": "Search the national catalogue for the Military Frontier (Vojna krajina) and for land or cadastral records of the area. The Atlas's own page says it describes what the state archives and others hold.",
+          "name": "ARHiNET — Croatian State Archives",
+          "url": "https://earhiv.gov.hr/"
+        },
+        {
+          "provider": "hda-mk-search",
+          "why": "To follow the family, search the Croatian State Archives' index of parish registers for the surname and its other spellings.",
+          "name": "HDA — Pretraga matičnih knjiga (HR-HDA-1448)",
+          "url": "https://www.arhiv.hr/Pretraga-mati%C4%8Dnih-knjiga"
+        }
+      ],
+      "countryNames": [
+        "Croatia"
+      ]
+    }
+  ]
+}

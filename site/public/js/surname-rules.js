@@ -50,6 +50,17 @@
         var f = s + t; if (got[f]) return; got[f] = 1; out.push(cap(f));
       });
     });
+    /* TWO MORE, for a name that ends -ic: the stem's c is the c-caron of -čić written plain (Radojcic is Radojčić), and a German, Italian or American clerk
+       who did not know the Slavic j wrote it as i before a consonant (Radoicic, Radoičić). Offered after the others, as forms to try. */
+    if (hasEnd) {
+      var extra = [], eg = {};
+      var ex = function (f) { if (!got[f] && !eg[f]) { eg[f] = 1; extra.push(cap(f)); } };
+      var jToI = function (x) { return x.replace(/([aeiou])j(?=[bcdfghklmnprstvzčćšžđ])/g, "$1i"); };
+      var cStem = /c$/.test(plain) ? plain.slice(0, -1) + "č" : "", ji = jToI(plain);
+      if (cStem) ex(cStem + "ić");
+      if (ji !== plain) { ex(ji + "ic"); ex(ji + "ich"); if (cStem) ex(jToI(cStem) + "ić"); }
+      out = out.concat(extra);
+    }
     if (!hasEnd) { var f2 = plain; if (!got[f2]) { got[f2] = 1; out.push(cap(f2)); } if (digraph !== plain && !got[digraph]) { got[digraph] = 1; out.push(cap(digraph)); } }
     return out.slice(0, 14);
   }

@@ -43,7 +43,7 @@ test("a name the rules do not touch gets nothing, and short strings are left alo
 });
 
 test("scripts/surname_variants.py rule-forms gives the same answers as the page", () => {
-  for (const n of ["Kauzlarić", "Brozenich", "Martinčić", "Đurđević", "Kowalski", "Šimić", "Selaj", "Çelaj", "Hoxhë", "Sylaj"]) {
+  for (const n of ["Kauzlarić", "Brozenich", "Martinčić", "Đurđević", "Kowalski", "Šimić", "Selaj", "Çelaj", "Hoxhë", "Sylaj", "Radojcic", "Radojčić", "Bojanac"]) {
     const py = JSON.parse(execFileSync("python3", [path.join(here, "../../scripts/surname_variants.py"), "rule-forms", n], { encoding: "utf8" }));
     assert.deepEqual(py, R.forms(n), n);
   }
@@ -54,4 +54,11 @@ test("the map page loads the rules and shows them as a lead, not a finding", () 
   assert.match(map, /js\/surname-rules\.js/);
   assert.match(map, /ra-forms/);
   assert.match(map, /None is known to be your family's until a record shows it/);
+});
+
+test("Radojcic: the -cic is c-caron written plain, and the j is the i a German or Italian clerk wrote", () => {
+  const f = R.forms("Radojcic");
+  for (const want of ["Radojčić", "Radoicic", "Radoicich", "Radoičić"]) assert.ok(f.includes(want), want + " is offered: " + f.join(" "));
+  assert.ok(!f.includes("Radojcic"), "the name as typed is not offered back");
+  assert.ok(f.length <= 14);
 });

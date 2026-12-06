@@ -87,7 +87,10 @@
   var badge = document.createElement("span"); badge.className = "ra-q-badge"; badge.textContent = "Story"; badge.hidden = true; find.append(badge);
   add.addEventListener("click", function () { file.click(); });
   file.addEventListener("change", function () { if (file.files && file.files.length) addFiles(file.files); file.value = ""; });
-  function addFiles(fl) { if (window.raStoryBox) window.raStoryBox.addFiles(fl).then(show).catch(function () {}); }
+  /* The list is copied FIRST. input.files, a drop's dataTransfer.files and a paste's clipboardData.files are all emptied the moment their handler returns
+     (the input's own "file.value = ''" does it on the very next line), and the story reader loads its scripts before it looks at them: an uncopied list
+     arrived empty, so a picture added from the search box was silently dropped. */
+  function addFiles(fl) { var snap = [].slice.call(fl || []); if (snap.length && window.raStoryBox) window.raStoryBox.addFiles(snap).then(show).catch(function () {}); }
   find.addEventListener("dragover", function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") > -1) e.preventDefault(); });
   find.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
   q.addEventListener("paste", function (e) { var fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); addFiles(fs); } });

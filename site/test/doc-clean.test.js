@@ -37,6 +37,19 @@ test("a ditto mark is the value above it, not a place called ditto", () => {
   assert.ok(!JSON.stringify(d).match(/ditto/i), "no ditto is left anywhere in what is drawn");
 });
 
+test("a ditto cell that says what it stands for, as the live reading did (\"ditto, i.e. Stupovača\", \"ditto, Grenzer\")", () => {
+  const d = DC.resolveDitto({ places_named: ["Stupovača", "ditto"], persons: [
+    { name_as_written: "Raosavljevic", details: { residence: "Stupovača", occupation: "Stand: Grenzer" } },
+    { name_as_written: "Tulekovic", details: { residence: "ditto, i.e. Stupovača", occupation: "ditto, Grenzer", other: "lives ditto, i.e. Stupovača" } },
+    { name_as_written: "Bojanac", details: { residence: "ditto", occupation: "ditto, Grenzer" } },
+  ] });
+  assert.deepEqual(d.persons.map((p) => p.details.residence), ["Stupovača", "Stupovača", "Stupovača"]);
+  assert.deepEqual(d.persons.map((p) => p.details.occupation), ["Stand: Grenzer", "Grenzer", "Grenzer"]);
+  assert.ok(!JSON.stringify(d).match(/ditto/i));
+  const t = R.docText({ persons: [{ name_as_written: "Tulekovic", details: { residence: "ditto, i.e. Stupovača" } }] }, ["Tulekovic"]);
+  assert.match(t.sentences.join(" "), /lived in Stupovača/);
+});
+
 test("a ditto with nothing above it resolves to nothing, never to the word", () => {
   const d = DC.resolveDitto({ persons: [{ name_as_written: "X", details: { residence: "ditto" } }] });
   assert.equal(d.persons[0].details.residence, "");

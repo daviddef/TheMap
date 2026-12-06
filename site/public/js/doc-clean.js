@@ -14,10 +14,14 @@
   var FIELDS = ["residence", "occupation", "birthplace", "born", "age"];
   /* a mark that stands for «the same as above»: the word, a quotation mark, two commas, or the mark with what it stands for in brackets */
   var DITTO = /^\s*(?:ditto|dito|do\.?|dto\.?|idem|id\.|isto|"+|″+|„+|“+|”+|〃|,,+|''+|’’+)\s*(?:\(\s*([^)]*?)\s*\))?\s*$/i;
+  /* a mark followed by what it stands for, in words: «ditto, i.e. Stupovača», «ditto: Stupovača», «do. = Stupovača». The part after the mark is the value. */
+  var DITTO_SAYS = /^\s*(?:ditto|dito|idem|dto\.?)\s*[,;:=]\s*(?:i\.\s?e\.?,?|that is,?|namely|=)?\s*(\S.*?)\s*$/i;
 
-  function isDitto(v) { return typeof v === "string" && DITTO.test(v); }
+  function isDitto(v) { return typeof v === "string" && (DITTO.test(v) || /^\s*ditto\s*[,;:=]/i.test(v)); }
+  /* the value a ditto cell stands for when the cell says it itself; "" when it only points up */
+  function saidValue(v) { var m = DITTO.exec(v); if (m) return (m[1] || "").trim(); m = DITTO_SAYS.exec(v); return m ? m[1].trim() : null; }
   /* «ditto (Stupovaca)» inside a longer line: keep what the mark stands for, drop the word */
-  function inner(v) { return String(v || "").replace(/\bditto\s*\(\s*([^)]*?)\s*\)/gi, "$1").replace(/\s{2,}/g, " ").trim(); }
+  function inner(v) { return String(v || "").replace(/\bditto\s*\(\s*([^)]*?)\s*\)/gi, "$1").replace(/\bditto\s*[,;:]\s*(?:i\.\s?e\.?,?\s*)?/gi, "").replace(/\s{2,}/g, " ").trim(); }
 
   function resolveDitto(doc) {
     doc = doc || {}; var last = Object.create(null), n = 0;
@@ -25,8 +29,8 @@
       var d = p && p.details; if (!d) return;
       FIELDS.forEach(function (k) {
         var v = d[k]; if (typeof v !== "string" || !v.trim()) return;
-        var m = DITTO.exec(v);
-        if (m) { var r = (m[1] || "").trim() || last[k] || ""; d[k] = r; n++; if (r) last[k] = r; }
+        var said = saidValue(v);
+        if (said !== null) { var r = said || last[k] || ""; d[k] = r; n++; if (r) last[k] = r; }
         else last[k] = inner(v), d[k] = last[k];
       });
       if (typeof d.other === "string") d.other = inner(d.other);

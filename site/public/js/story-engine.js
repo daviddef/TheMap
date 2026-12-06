@@ -387,6 +387,10 @@
   var LC = Object.create(null);
   "river hill hills church chapel farm mill house home school college factory shop store market street road lane field fields forest wood woods lake sea ocean bridge hospital station harbour harbor port quay dock docks mine mines pit quarry castle abbey cathedral village cottage barn yard square park garden valley mountain mountains island coast shore beach cliff bay cave tower".split(" ").forEach(function (w) { LC[w] = 1; });
   "young small little big large tiny poor rich quiet busy lonely early late long short".split(" ").forEach(function (w) { COMMON[w] = 1; });
+  /* "look up my family history" is no place (Look, Netherlands) and "Is this in German?" names a language, not a place (German, Isle of Man): the
+     names of languages and of those who speak them are never one place, and the verb look is one only when it is written with a capital after in, at or from. */
+  "german french italian croatian serbian hungarian latin english spanish dutch polish czech slovene slovak greek russian austrian".split(" ").forEach(function (w) { COMMON[w] = 1; });
+  "look looks looked looking".split(" ").forEach(function (w) { LC[w] = 1; });   /* a verb, so a place only when written Look after in / at / from */
   /* WHICH WORDS WERE TYPED WITH A CAPITAL. A story with capitals is told in sentences: a place in it is written with one, so "a coal miner" and
      "a small town" are not places. A story typed all in lower case or all in capitals has no such tell, and every word stays a candidate. */
   function capInfo(raw, tokens) {

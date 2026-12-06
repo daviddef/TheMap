@@ -823,13 +823,26 @@
       var rm = el("button", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remove picture " + (i + 1)); rm.addEventListener("click", function () { URL.revokeObjectURL(x.url); files.splice(i, 1); drawShots(); lastSig = ""; run(); });
       w.append(im, rm); shots.append(w);
     });
-    shots.hidden = !files.length; $("sp-read").hidden = !files.length || files.every(function (x) { return x.r; });
+    shots.hidden = !files.length; $("sp-read").hidden = !files.length || files.every(function (x) { return x.r; }); drawCards();
   }
   $("sp-file").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
   ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("hot"); }); });
   ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove("hot"); }); });
   drop.addEventListener("drop", function (e) { e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
   text.addEventListener("paste", function (e) { var fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); addFiles(fs); } });
+  /* THE CARD UNDER THE STORY: what each read picture is (kind, language, who is on it, where to look), beside the words, never inside them */
+  function storyCountries() {
+    var seen = Object.create(null), out = [];
+    function add(i) { var c = i && i.cc && String(i.cc).toUpperCase(); if (c && !seen[c]) { seen[c] = 1; out.push(c); } }
+    if (last) { (last.route || []).forEach(function (x) { add(x.info); }); add(last.from); add(last.to); ((last.kin || [])).forEach(function (k) { (k.stops || []).forEach(function (x) { add(x.info); }); }); }
+    return out;
+  }
+  function drawCards() {
+    var box = $("sp-doccards"), R = window.raStoryRead; if (!box) return; box.textContent = "";
+    if (!R || !R.card) return;
+    var given = parsed && parsed.name ? String(parsed.name).split(" ")[0] : "";
+    files.forEach(function (x) { if (x.r) { var c = R.card(x.r, { given: given, surname: parsed && parsed.name ? String(parsed.name).split(" ").slice(-1)[0] : "", countries: storyCountries() }); if (c) box.append(c); } });
+  }
   /* READ THE PICTURES: on the press, each is read as a document by Claude, and what it says about the people with the story's surnames is added to the story's words */
   function readPics() {
     var btn = $("sp-read"); if (!files.length) return;
@@ -843,9 +856,9 @@
       text.value = (base + (blocks.length ? "\n\n" + blocks.join("\n\n") : "")).slice(0, 8000); grow();
       var nf = files.filter(function (x) { return x.r && !x.r.found; }).length;
       hold = { bad: !!res.failed, m: res.failed ? "Read " + res.got + " of " + files.length + ", then it stopped: " + (res.failed.message || "something went wrong.")
-        : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say is now in your story above." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") };
+        : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say about your family is now in your story above; what the picture is, and where to look, is in the card below it." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") };
       say(hold.m, hold.bad);
-      drawShots(); lastSig = ""; run();
+      drawShots(); lastSig = ""; run(); drawCards(); setTimeout(drawCards, 1500);
     }).catch(function (e) { hold = { m: (e && e.message) || "The pictures could not be read.", bad: true }; say(hold.m, true); }).then(function () { btn.disabled = false; btn.textContent = btnWas; });
   }
   $("sp-read").addEventListener("click", readPics);
@@ -853,6 +866,24 @@
   /* WHAT THE PAGE HAS UNDERSTOOD, offered to story-ai.js ("AI ready" and "Paste a forum post"), which needs the places the reader found in order to
      pick the Atlas records a draft reply may point at. Read only: nothing here changes the page. */
   window.raStoryPage = { graph: function () { return last; }, countries: function () { return data && data.countries; }, base: BASE };
+
+  /* THE PICTURES FROM THE MAP PAGE: the home page left them in this browser's picture store (story-pics.js, "handoff/N"), with the reading of any it had already
+     read. Taken out here and deleted from the store; a picture that is gone is counted and said. */
+  function restorePics(list, total) {
+    (window.raStoryPics ? Promise.resolve() : loadScript("story-pics.js")).then(function () {
+      return list.reduce(function (chain, m) {
+        return chain.then(function () {
+          return window.raStoryPics.get(m.k).then(function (b) {
+            if (b) { var f = new File([b], m.name || "picture.jpg", { type: b.type || "image/jpeg" }); files.push({ f: f, url: URL.createObjectURL(f), r: m.r || undefined }); }
+            return window.raStoryPics.del(m.k).catch(function () { /* the next visit clears it */ });
+          }, function () { /* this one is lost; counted below */ });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      var n = files.length; drawShots(); lastSig = ""; run();
+      hold = { bad: !n, m: n ? "Your picture" + (n === 1 ? " is" : "s are") + " here from the map page." + (total > n ? " " + (total - n) + " could not be carried over: add " + (total - n === 1 ? "it" : "them") + " again." : "") : "Your pictures could not be carried over from the map page. Add them here." }; say(hold.m, hold.bad);
+    }).catch(function () { say("Your pictures could not be carried over from the map page. Add them here.", true); });
+  }
 
   /* ---- starting: the words handed over from the home page, or a draft kept in this tab ---------------------------------------- */
   function takeAddress() {
@@ -876,7 +907,8 @@
     }
     if (h && h.text && Date.now() - (h.t || 0) < 600000) {
       text.value = String(h.text).slice(0, 8000);
-      if (h.pics) say("You had " + h.pics + " picture" + (h.pics === 1 ? "" : "s") + " on the map page. Add " + (h.pics === 1 ? "it" : "them") + " here to read " + (h.pics === 1 ? "it" : "them") + ".");
+      if (h.pictures && h.pictures.length) restorePics(h.pictures, h.pics || h.pictures.length);
+      else if (h.pics) say("You had " + h.pics + " picture" + (h.pics === 1 ? "" : "s") + " on the map page, and this browser would not carry " + (h.pics === 1 ? "it" : "them") + " over. Add " + (h.pics === 1 ? "it" : "them") + " here to read " + (h.pics === 1 ? "it" : "them") + ".", true);
     } else if (draft) text.value = draft;
     if (text.value.trim()) { grow(); $("sp-clear").hidden = false; run(); }
   })();

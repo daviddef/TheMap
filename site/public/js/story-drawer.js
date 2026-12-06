@@ -38,7 +38,7 @@
   /* The one box: the search box on the map (unified-search.js) hands a typed story, pictures or a clear to the same reader the panel uses. */
   window.raStoryBox = {
     start: function (t) { return ensure().then(function (a) { a.setText(t); }); },
-    addFiles: function (fl) { return ensure().then(function (a) { a.addFiles(fl); }); },
+    addFiles: function (fl) { var snap = [].slice.call(fl || []); return ensure().then(function (a) { a.addFiles(snap); }); },   /* copied now: the live list is empty by the time ensure() resolves */
     clear: function () { return started ? started.then(function (a) { a.clear(); }) : Promise.resolve(); },
     open: function () { open(); },
     handoff: function () { handoff(); },
@@ -46,12 +46,28 @@
     state: function () { return api && api.state ? api.state() : { has: false, name: "" }; }
   };
 
-  /* Take the words (and a count of the pictures) to the story page, which reads them again and draws everything there. */
+  /* Take the words AND THE PICTURES to the story page, which reads the words again and draws everything there. The pictures cannot ride in the address,
+     so each is shrunk and put in this browser's picture store (story-pics.js) under "handoff/N", and the page that opens takes them out again and
+     deletes them. A picture the reader had already read goes with its reading, so it is not read (or paid for) twice. If the store will not take them, the
+     words go alone and the story page says how many pictures were left behind. */
   function handoff() {
-    var qb = document.getElementById("ra-q"), t = $(".sd-text"), txt = ((qb && qb.value) || (t && t.value) || "").trim();
-    var n = api && api.state ? (api.state().files || 0) : 0;
-    try { if (txt) localStorage.setItem("ra-story-handoff", JSON.stringify({ text: txt.slice(0, 8000), t: Date.now(), pics: n })); } catch (e) {}
-    location.href = BASE + "read/#story";
+    var qb = document.getElementById("ra-q"), t = $(".sd-text"), tv = ((t && t.value) || "").trim(), qv = ((qb && qb.value) || "").trim();
+    /* the drawer's words hold the pictures' readings; the search box's do not. A story with a reading in it goes as the drawer has it. */
+    var txt = /\u2014 Picture \d+ \(/.test(tv) ? tv : (qv || tv);
+    var fl = api && api.pictures ? api.pictures() : [];
+    function go(meta) {
+      try { if (txt) localStorage.setItem("ra-story-handoff", JSON.stringify({ text: txt.slice(0, 8000), t: Date.now(), pics: fl.length, pictures: meta || [] })); } catch (e) { /* no storage: the page opens empty */ }
+      location.href = BASE + "read/#story";
+    }
+    if (!fl.length || !txt) { go([]); return; }
+    (window.raStoryPics ? Promise.resolve() : loadScript("story-pics.js")).then(function () {
+      return fl.reduce(function (chain, x, i) {
+        return chain.then(function (meta) {
+          return Promise.resolve(x.shot || window.raStoryPics.shrink(x.f)).then(function (shot) { return window.raStoryPics.put("handoff/" + i, shot.blob); })
+            .then(function () { var r = x.r ? Object.assign({}, x.r) : null; if (r) delete r.doc; meta.push({ k: "handoff/" + i, name: (x.f && x.f.name) || "picture", r: r }); return meta; }, function () { return meta; });
+        });
+      }, Promise.resolve([]));
+    }).then(go, function () { go([]); });
   }
 
   function open() {
@@ -363,6 +379,17 @@
         w.append(im, rm); shots.append(w);
       });
       shots.hidden = !files.length; var rd = $(".sd-read"); if (rd) rd.hidden = !files.length || files.every(function (x) { return x.r; });
+      drawCards();
+    }
+    /* what each read picture is (kind, language, who is on it, where to look), under the words and never inside them */
+    function drawCards() {
+      var box = $(".sd-doccards"), R = window.raStoryRead; if (!box) return; box.textContent = "";
+      if (!R || !R.card) return;
+      var seen = Object.create(null), cc = [];
+      function add(i) { var c = i && i.cc && String(i.cc).toUpperCase(); if (c && !seen[c]) { seen[c] = 1; cc.push(c); } }
+      if (last) { (last.route || []).forEach(function (x) { add(x.info); }); add(last.from); add(last.to); (last.kin || []).forEach(function (k) { (k.stops || []).forEach(function (x) { add(x.info); }); }); }
+      var given = parsedNow && parsedNow.name ? String(parsedNow.name).split(" ")[0] : "";
+      files.forEach(function (x) { if (x.r) { var c = R.card(x.r, { given: given, surname: parsedNow && parsedNow.name ? String(parsedNow.name).split(" ").slice(-1)[0] : "", countries: cc }); if (c) box.append(c); } });
     }
     /* READ THE PICTURES: on the press, each is read as a document by Claude, and what it says about the people with the story's surnames is
        added to the story's own words (a block per picture, replaced if read again). The pictures are shrunk here and kept for Save. */
@@ -378,8 +405,8 @@
         text.value = (base + (blocks.length ? "\n\n" + blocks.join("\n\n") : "")).slice(0, 8000);
         var nf = files.filter(function (x) { return x.r && !x.r.found; }).length;
         status.textContent = res.failed ? "Read " + res.got + " of " + files.length + ", then it stopped: " + (res.failed.message || "something went wrong.") + (typeof res.left === "number" ? " Reads left today: " + res.left + "." : "")
-          : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say is now in your story below." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") + (typeof res.left === "number" ? " Reads left today: " + res.left + "." : "");
-        drawShots(); lastSig = ""; run();
+          : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say about your family is now in your story below; what the picture is, and where to look, is in the card under it." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") + (typeof res.left === "number" ? " Reads left today: " + res.left + "." : "");
+        drawShots(); lastSig = ""; run(); setTimeout(drawCards, 1500);
       }).catch(function (e) { status.textContent = (e && e.message) || "The pictures could not be read."; }).then(function () { btn.disabled = false; });
     }
     $(".sd-read-btn").addEventListener("click", readPics);
@@ -429,6 +456,7 @@
       setText: function (t) { text.value = String(t || "").slice(0, 2000); if (!announced) { announced = true; try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } } run(); },
       addFiles: function (fl) { try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } addFiles(fl); },
       clear: function () { $(".sd-clear").click(); },
+      pictures: function () { return files; },
       state: function () { return { has: !!(parsedNow && ((parsedNow.route && parsedNow.route.length) || parsedNow.from || parsedNow.name || parsedNow.teller || tellable(parsedNow))), name: parsedNow && parsedNow.name || "", files: files.length }; }
     };
   }

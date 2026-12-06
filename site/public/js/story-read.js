@@ -8,6 +8,10 @@
 (function (root) {
   "use strict";
   var BASE = "https://ai.recordatlas.org", SITEKEY = "0x4AAAAAAF2I0BQDrTvBa0pm";
+  /* where this script was loaded from, so its sisters (doc-clean.js, ../doc-kinds.json) are found on any base path */
+  var SELF = ""; try { SELF = (typeof document !== "undefined" && document.currentScript && document.currentScript.src) || ""; } catch (e) { SELF = ""; }
+  var DC = root.raDocClean || null;
+  if (!DC && typeof require === "function") { try { DC = require("./doc-clean.js"); } catch (e) { DC = null; } }
 
   function fold(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
   /* two surnames are the same name written differently when their first five letters differ by at most one ("Slavic", "Slavich") */
@@ -43,7 +47,7 @@
 
   /* One picture as read: the sentences about the people on it that the story is about, a label, and who else is on it. */
   function docText(doc, keys) {
-    doc = doc || {};
+    doc = doc || {}; if (DC) doc = DC.resolveDitto(doc);          /* «ditto» under a village is that village, not a place called ditto */
     var persons = doc.persons || [], yr = yearOf(doc.date_on_document), sents = [], names = [], others = [];
     var mine = persons.filter(function (p, i) { return relevant(p, keys, i); });
     persons.forEach(function (p) { if (mine.indexOf(p) < 0 && p.name_as_written) others.push(cleanName(p.name_as_written)); });
@@ -68,7 +72,14 @@
     }
     var seen = {}; sents = sents.filter(function (s) { var k = fold(s); if (seen[k]) return false; seen[k] = 1; return true; });
     var label = String(doc.doc_type || "").trim() + (yr ? ", " + yr : "");
-    return { label: label.replace(/^,\s*/, ""), sentences: sents, names: names, others: others.slice(0, 12), found: mine.length > 0 };
+    /* every row, as the page has it, for the card: who, and what the page says of them (the match is the one the story is about) */
+    var rows = persons.map(function (p) {
+      var d = p.details || {}, nm = cleanName(p.name_as_written); if (!nm) return null;
+      var bits = [d.other, cleanPlace(d.residence) && "lives in " + cleanPlace(d.residence), d.occupation].map(function (x) { return String(x || "").trim(); }).filter(Boolean);
+      return { name: nm, written: String(p.name_as_written || "").trim(), line: bits.join("; "), mine: mine.indexOf(p) > -1, given: DC ? DC.givenNameSaid(p) : true };
+    }).filter(Boolean);
+    return { label: label.replace(/^,\s*/, ""), sentences: sents, names: names, others: others.slice(0, 12), found: mine.length > 0,
+      what: String(doc.what_it_is || "").trim(), lang: DC ? DC.languageOf(doc) : "", rows: rows, marks: (doc.marks || []).slice(0, 8).map(String), unread: (doc.not_legible || []).slice(0, 6).map(String), dated: !!yr };
   }
   /* the block that goes into the story for one picture */
   function block(n, file, d) {
@@ -128,10 +139,22 @@
 
   /* Read the pictures one after another. `items` are {f (the File), shot?}; each gets .r = {label, sentences, names, others, found, doc} and .shot (the
      shrunk picture, to be kept). Stops at the first failure and says how far it got. */
+  /* the cleaner and the kinds table: loaded beside this script, once. Without either the reading is still shown, only without the extra notes. */
+  var TABLE = null;
+  function siteBase() { return SELF ? SELF.replace(/js\/[^\/]*$/, "") : ""; }
+  function loadClean() {
+    if (DC || typeof document === "undefined" || !SELF) return Promise.resolve();
+    return new Promise(function (ok) { var s = document.createElement("script"); s.src = siteBase() + "js/doc-clean.js"; s.onload = function () { DC = root.raDocClean || null; ok(); }; s.onerror = function () { ok(); }; document.head.appendChild(s); });
+  }
+  function loadKinds() {
+    if (TABLE || typeof fetch !== "function" || !SELF) return Promise.resolve(TABLE);
+    return fetch(siteBase() + "doc-kinds.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (t) { TABLE = t; return t; });
+  }
   function read(items, keys, say) {
     var pics = root.raStoryPics, left = null, failed = null, got = 0;
+    var prep = Promise.all([loadClean(), loadKinds()]);
     return items.reduce(function (chain, it, i) {
-      return chain.then(function () {
+      return chain.then(function () { return prep; }).then(function () {
         if (failed || it.r) return;
         var tag = items.length > 1 ? "picture " + (i + 1) + " of " + items.length : "the picture";
         say("Shrinking " + tag + "…");
@@ -140,10 +163,70 @@
           return call("document", { image: { media_type: "image/jpeg", data: shot.data }, context: { place: "" } });
         }).then(function (j) {
           if (typeof j.left === "number") left = j.left;
-          var d = docText(j.result || {}, keys); d.doc = j.result || {}; it.r = d; got++;
+          var d = docText(j.result || {}, keys); d.doc = j.result || {}; d.kinds = DC ? DC.kindsFor(d.doc, TABLE) : []; d.eras = DC ? DC.erasFor(d.doc, TABLE) : []; it.r = d; got++;
         }).then(null, function (e) { failed = e; });
       });
     }, Promise.resolve()).then(function () { return { failed: failed, left: left, got: got }; });
   }
   api.read = read; api.call = call;
+
+  /* ---- THE CARD: what this picture is, in plain words, under the story -----------------------------------------------------
+     The story gets the sentences about the people it is about. The person also asked a question of the picture (what is it? is it German?), and
+     that answer is not a sentence about a person, so it is shown here, beside the story, never inside it (a word like "German" in the story's
+     own words would be read as a place). Everything is put in as text. Nothing here is a finding: the reader's words are a draft to check against
+     the page, and the era and the archives come from doc-kinds.json, where each says where it is from.
+     ctx = { given: "Peter", countries: ["HR"] }: the story's given name for the person it is about, and the countries of its places. */
+  function css() {
+    if (typeof document === "undefined" || document.getElementById("dc-style")) return;
+    var st = document.createElement("style"); st.id = "dc-style";
+    st.textContent = ".dc{margin:12px 0 0;padding:12px 14px;border:1px solid var(--rule,#d9d4c7);border-radius:10px;background:var(--panel,#fff);color:var(--ink,inherit);font-size:14px;line-height:1.5;text-align:left}" +
+      ".dc h4{margin:0 0 2px;font-size:15px}.dc .dc-sub{margin:0 0 8px;color:var(--ink-2,#555);font-size:13px}.dc p{margin:6px 0}.dc ul{margin:4px 0 6px 18px;padding:0}.dc li{margin:2px 0}" +
+      ".dc .dc-k{display:block;margin-top:10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#777)}.dc .dc-mine{font-weight:600}.dc .dc-fine{font-size:12.5px;color:var(--ink-3,#777)}.dc a{color:var(--accent,#1d5f6e)}";
+    document.head.appendChild(st);
+  }
+  function card(r, ctx) {
+    if (typeof document === "undefined" || !r) return null;
+    css(); ctx = ctx || {};
+    function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = String(text); if (cls) e.className = cls; return e; }
+    var box = el("section", null, "dc"); box.setAttribute("aria-label", "About this picture");
+    box.append(el("h4", "About this picture"));
+    box.append(el("p", [r.label || "A document", r.lang ? "written in " + r.lang : "", r.dated ? "" : "no date on it"].filter(Boolean).join(" \u00b7 "), "dc-sub"));
+    if (r.what) box.append(el("p", r.what));
+    (r.kinds || []).forEach(function (k) {
+      box.append(el("span", k.title || "This kind of page", "dc-k")); if (k.what) box.append(el("p", k.what));
+      var ul = el("ul"); (k.look || []).forEach(function (x) { ul.append(el("li", x.text)); }); if (ul.children.length) box.append(ul);
+    });
+    var cc = (ctx.countries || []).map(function (c) { return String(c).toUpperCase(); });
+    (r.eras || []).forEach(function (e) {
+      box.append(el("span", "When it may be from (a reading of the page, not a date)", "dc-k")); box.append(el("p", e.text));
+      var unknown = !cc.length, here = (e.countries || []).some(function (c) { return cc.indexOf(c) > -1; });
+      if ((here || unknown) && (e.where || []).length) {
+        box.append(el("span", unknown ? "Where to look next, if the village is in " + (e.countryNames || e.countries || []).join(" / ") : "Where to look next", "dc-k")); var ul = el("ul");
+        e.where.forEach(function (w) { var li = el("li"), a = el("a", w.name); a.href = w.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, document.createTextNode(": " + w.why)); ul.append(li); });
+        box.append(ul);
+      }
+    });
+    if ((r.rows || []).length) {
+      box.append(el("span", "Who is on it, as the page writes them", "dc-k")); var ul2 = el("ul");
+      r.rows.slice(0, 14).forEach(function (x) { var li = el("li", x.written || x.name + (x.line ? ": " + x.line : ""), x.mine ? "dc-mine" : ""); if (x.written && x.line) li.textContent = x.written + ": " + x.line; ul2.append(li); });
+      box.append(ul2);
+      var who = ctx.given ? ctx.given : "your relative", gl = r.rows.filter(function (x) { return x.mine && !x.given; });
+      var sn = ctx.surname ? fold(ctx.surname) : "", sp = r.rows.filter(function (x) { return x.mine && sn && fold(surnameOf(x.written)) !== sn; })[0];
+      if (sp) box.append(el("p", "The page writes the name " + surnameOf(sp.written) + "; your story says " + ctx.surname + ". Clerks spelt Slavic names by ear, and a j is often an i in a German or Italian hand, so it may be the same name. The page does not prove it.", "dc-fine"));
+      if (gl.length) box.append(el("p", "The page gives " + (gl.length === 1 ? "this name" : "these names") + " without a first name, so it cannot say that " + gl[0].written + " is " + who + ". It shows that a family of that name was there; the parish registers and the censuses say which person.", "dc-fine"));
+    }
+    if ((r.marks || []).length || (r.unread || []).length) {
+      box.append(el("span", "Left out or marked on the page", "dc-k")); var ul3 = el("ul");
+      (r.marks || []).concat(r.unread || []).forEach(function (x) { ul3.append(el("li", x)); }); box.append(ul3);
+    }
+    box.append(el("p", "Claude read this from the picture, and can be wrong: check it against the page. It is a lead, never a finding.", "dc-fine"));
+    return box;
+  }
+  api.card = card;
+  /* a document already read (the Interpret tab's) described the way a story picture is: ditto resolved, language, kind, era, who is on it */
+  api.describe = function (doc, keys) {
+    return Promise.all([loadClean(), loadKinds()]).then(function () {
+      var d = docText(doc || {}, keys || []); d.doc = doc || {}; d.kinds = DC ? DC.kindsFor(d.doc, TABLE) : []; d.eras = DC ? DC.erasFor(d.doc, TABLE) : []; return d;
+    });
+  };
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

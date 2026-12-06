@@ -479,6 +479,8 @@
       sub(c, "Numbers on it", (d.ids || []).map(function (i) { return (i.kind || "") + ": " + (i.value || ""); }), "cap");
       sub(c, "Not readable", d.not_legible, "cap");
       if (d.legibility) c.append(el("p", d.legibility, "cap"));
+      /* the language, what kind of page it is, when it may be from and where to look: the same card a story picture gets (story-read.js) */
+      var SR = window.raStoryRead; if (SR && SR.describe && SR.card) SR.describe(d, []).then(function (r) { var k = SR.card(r, { countries: [] }); if (k) c.append(k); }).catch(function () { /* the reading above stands without it */ });
       return c;
     }
     /* The parts of the results that come from the reading itself, as plain blocks for the tabs: the story (who may be one person, what happened
@@ -558,7 +560,7 @@
           return shrink(f).then(function (data) {
             say("Reading " + tag + " field by field… this takes up to half a minute.");
             return call("document", { image: { media_type: "image/jpeg", data: data }, context: { place: where } }).then(function (j) {
-              left = j.left; var x = { n: i + 1, name: f.name || "", pic: data, doc: j.result || {} }; got.push(x); out.append(docCard(x));
+              left = j.left; var x = { n: i + 1, name: f.name || "", pic: data, doc: window.raDocClean ? window.raDocClean.resolveDitto(j.result || {}) : (j.result || {}) }; got.push(x);   /* «ditto» is the village above it, not a place called ditto */ out.append(docCard(x));
               if (H) H.documents(got.slice(), null);
             });
           }).then(null, function (e) { failed = e; });

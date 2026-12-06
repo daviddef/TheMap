@@ -226,6 +226,24 @@ def rule_forms(word):
                 continue
             got.add(f)
             out.append(cap(f))
+    # Two more, for a name that ends -ic: the stem's c is the c-caron of -cic written plain (Radojcic is Radojcic with carons), and a German, Italian or
+    # American clerk who did not know the Slavic j wrote it as i before a consonant (Radoicic). Offered after the others; same as surname-rules.js.
+    if has_end:
+        extra, eg = [], set()
+        def ex(f):
+            if f not in got and f not in eg:
+                eg.add(f)
+                extra.append(cap(f))
+        j_to_i = lambda x: re.sub(r"([aeiou])j(?=[bcdfghklmnprstvzčćšžđ])", r"\1i", x)
+        c_stem = plain[:-1] + "č" if plain.endswith("c") else ""
+        ji = j_to_i(plain)
+        if c_stem:
+            ex(c_stem + "ić")
+        if ji != plain:
+            ex(ji + "ic"); ex(ji + "ich")
+            if c_stem:
+                ex(j_to_i(c_stem) + "ić")
+        out += extra
     if not has_end:
         for f2 in (plain, digraph):
             if f2 not in got:

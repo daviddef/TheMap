@@ -820,6 +820,9 @@
     shots.textContent = "";
     files.forEach(function (x, i) {
       var w = el("span", null, "sp-shot"), im = el("img"); im.src = x.url; im.alt = "Picture " + (i + 1) + " you added";
+      im.tabIndex = 0; im.setAttribute("role", "button"); im.title = "Tap to see it large";
+      var big = function () { (window.raStoryPics ? Promise.resolve() : loadScript("story-pics.js")).then(function () { window.raStoryPics.view(x.url, im.alt); }, function () { /* no viewer: the thumbnail stays */ }); };
+      im.addEventListener("click", big); im.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); big(); } });
       var rm = el("button", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remove picture " + (i + 1)); rm.addEventListener("click", function () { URL.revokeObjectURL(x.url); files.splice(i, 1); drawShots(); lastSig = ""; run(); });
       w.append(im, rm); shots.append(w);
     });

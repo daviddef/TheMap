@@ -55,6 +55,9 @@
     "#ra-pills .rs-go{flex:none;font:inherit;font-size:12.5px;font-weight:600;border:0;background:var(--accent,#1f5c6b);color:#fff;padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}" +
     "#ra-pills .rs-go:hover,#ra-pills .rs-go:focus-visible{filter:brightness(1.12);outline:2px solid var(--accent-wash,rgba(31,92,107,.25));outline-offset:1px}" +
     "#ra-pills .rs-ib:hover,#ra-pills .rs-ib:focus-visible{background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);outline:none}" +
+    /* a phone: the name and its places get the whole width, and the three buttons go on a row of their own (one word a line before, 7 Dec 2026) */
+    "@media (max-width:560px){#ra-pills .rs-top{flex-wrap:wrap;row-gap:4px;padding:10px 12px 8px 14px}#ra-pills .rs-sum{flex:1 1 calc(100% - 30px)}#ra-pills .rs-sum small{white-space:normal}" +
+    "#ra-pills .rs-ib,#ra-pills .rs-go{min-height:40px;padding:8px 14px;font-size:14px}#ra-pills .rs-go{margin-left:auto}}" +
     "#ra-pills .rs-body{border-top:1px solid var(--rule,#ddd)}" +
     "#ra-pills .rs-body[hidden]{display:none}" +
     "#ra-pills .rs-sec{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:9px 14px;border-top:1px solid var(--rule,#ddd)}" +

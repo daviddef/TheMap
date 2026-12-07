@@ -73,3 +73,15 @@ test("the one box is a growing text box in the mock-up's shape: 50px, 16px radiu
   assert.match(src, /e\.key === "Enter" && !e\.isComposing && \(!e\.shiftKey \|\| !looksLikeStory\(q\.value\)\)\) e\.preventDefault\(\)/, "Enter searches; it never adds a line to a place search");
   assert.match(src, /top:calc\(var\(--ra-ctl,38px\) \/ 2\)/, "the + and the Story badge stay on the first line");
 });
+
+test("a picture added in the box is shown in the card, even folded: a thumbnail to tap large and a cross to take it off", () => {
+  assert.match(src, /raStoryBox\.pictures\(\)/, "the card asks the drawer, which holds them, for the pictures");
+  assert.match(src, /mk\("div", "rs-pics"\)/);
+  assert.match(src, /im\.setAttribute\("role", "button"\)/, "the thumbnail is a control");
+  assert.match(src, /raStoryBox\.viewPicture\(i\)/); assert.match(src, /raStoryBox\.removePicture\(i\)/);
+  const at = src.indexOf('var pics = window.raStoryBox'), body = src.indexOf("if (!compact) {", at);
+  assert.ok(at > 0 && body > at, "the strip is drawn before, and outside, the part that folds away");
+  assert.doesNotMatch(src, /innerHTML = [^;]*pc\.url/, "no markup is built from a picture's address");
+  const drawer = readFileSync(new URL("../public/js/story-drawer.js", import.meta.url), "utf8");
+  assert.match(drawer, /window\.raStoryBox = \{[\s\S]*pictures: function \(\) \{ return api && api\.pictures/, "the public box hands the pictures out, not only the drawer inside it"); assert.match(drawer, /viewPicture: function \(i\)/); assert.match(drawer, /removePicture: function \(i\)[^\n]*files\.splice\(i, 1\); drawShots\(\)/);
+});

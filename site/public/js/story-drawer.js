@@ -43,7 +43,11 @@
     open: function () { open(); },
     handoff: function () { handoff(); },
     ready: function () { return ensure(); },
-    state: function () { return api && api.state ? api.state() : { has: false, name: "" }; }
+    state: function () { return api && api.state ? api.state() : { has: false, name: "" }; },
+    /* the pictures added so far, so the search box can show them (unified-search.js); none before the drawer has started */
+    pictures: function () { return api && api.pictures ? api.pictures() : []; },
+    viewPicture: function (i) { if (api && api.viewPicture) api.viewPicture(i); },
+    removePicture: function (i) { if (api && api.removePicture) api.removePicture(i); }
   };
 
   /* Take the words AND THE PICTURES to the story page, which reads the words again and draws everything there. The pictures cannot ride in the address,
@@ -460,6 +464,9 @@
       addFiles: function (fl) { try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } addFiles(fl); },
       clear: function () { $(".sd-clear").click(); },
       pictures: function () { return files; },
+      /* the search box shows the pictures too (unified-search.js): it asks the drawer, which holds them, to enlarge or drop one */
+      viewPicture: function (i) { var x = files[i]; if (!x) return; (window.raStoryPics ? Promise.resolve() : loadScript("story-pics.js")).then(function () { window.raStoryPics.view(x.url, "Picture " + (i + 1) + " you added"); }, function () { /* no viewer */ }); },
+      removePicture: function (i) { var x = files[i]; if (!x) return; try { URL.revokeObjectURL(x.url); } catch (e) { /* gone already */ } files.splice(i, 1); drawShots(); lastSig = ""; run(); },
       state: function () { return { has: !!(parsedNow && ((parsedNow.route && parsedNow.route.length) || parsedNow.from || parsedNow.name || parsedNow.teller || tellable(parsedNow))), name: parsedNow && parsedNow.name || "", files: files.length }; }
     };
   }

@@ -89,7 +89,7 @@
   var BLOCK_RE = /(?:^|\n\n)— Picture \d+ \([^\n]*\) —\n[^\n]*/g;
   function stripBlocks(t) { return String(t || "").replace(BLOCK_RE, "").replace(/\s+$/, ""); }
 
-  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks };
+  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks, netError: netError };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryRead = api;
   if (typeof document === "undefined") return;
@@ -130,12 +130,21 @@
     return Promise.all([takeToken(), identity()]).then(function (v) {
       var h = { "Content-Type": "application/json", "X-Turnstile": v[0] };
       if (v[1]) { h["X-AI-Id"] = v[1].id; h["Authorization"] = "Bearer " + v[1].token; }
-      return fetch(BASE + "/v1/" + path, { method: "POST", headers: h, body: JSON.stringify(body) });
+      var payload = JSON.stringify(body), t0 = Date.now();
+      return fetch(BASE + "/v1/" + path, { method: "POST", headers: h, body: payload }).catch(function (e) { throw netError(e, payload.length, Date.now() - t0); });
     }).then(function (r) {
-      try { if (wid != null && window.turnstile) window.turnstile.reset(wid); } catch (e) { /* next press asks again */ }
+      nextToken();
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j.error || "Something went wrong. Try again in a minute.") + (j.reason ? " (reason: " + j.reason + ")" : "")); return j; });
-    });
+    }, function (e) { nextToken(); throw e; });      /* a request that never got an answer used its bot-check token all the same: ask for a new one, or the next press waits for ever */
   }
+  /* The browser's own words for «the request did not get an answer» are «Load failed» (Safari) or «Failed to fetch» (Chrome): true, and no help. Say what happened and
+     what is safe to do, with the size and the time so that a report of it is worth something. */
+  function netError(e, bytes, ms) {
+    var m = new Error("Your phone or browser could not reach Claude: the request was cut off before an answer came back (" + Math.max(1, Math.round((bytes || 0) / 1024)) + " KB sent, " + Math.round((ms || 0) / 1000) + " s" +
+      (typeof navigator !== "undefined" && navigator.onLine === false ? ", and the device says it is offline" : "") + "). Press the button again. If it keeps happening, try Wi-Fi, or switch off a content blocker for recordatlas.org.");
+    m.network = true; m.cause = e; return m;
+  }
+  function nextToken() { try { if (wid != null && window.turnstile) window.turnstile.reset(wid); } catch (e) { /* next press asks again */ } }
 
   /* Read the pictures one after another. `items` are {f (the File), shot?}; each gets .r = {label, sentences, names, others, found, doc} and .shot (the
      shrunk picture, to be kept). Stops at the first failure and says how far it got. */

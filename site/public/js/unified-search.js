@@ -58,6 +58,12 @@
     /* a phone: the name and its places get the whole width, and the three buttons go on a row of their own (one word a line before, 7 Dec 2026) */
     "@media (max-width:560px){#ra-pills .rs-top{flex-wrap:wrap;row-gap:4px;padding:10px 12px 8px 14px}#ra-pills .rs-sum{flex:1 1 calc(100% - 30px)}#ra-pills .rs-sum small{white-space:normal}" +
     "#ra-pills .rs-ib,#ra-pills .rs-go{min-height:40px;padding:8px 14px;font-size:14px}#ra-pills .rs-go{margin-left:auto}}" +
+    /* the pictures that were added, in sight even when the card is folded: a thumbnail to tap (large) and a cross to take it off */
+    "#ra-pills .rs-pics{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:2px 14px 12px}" +
+    "#ra-pills .rs-pic{position:relative;flex:none}" +
+    "#ra-pills .rs-pic img{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--rule,#ccc);cursor:zoom-in;background:var(--panel-2,#eee)}" +
+    "#ra-pills .rs-pic button.rs-x{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#1d2b30;color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer}" +
+    "#ra-pills .rs-picn{flex:1 1 140px;min-width:0;margin:0;font:400 12px/1.35 var(--sans,system-ui,sans-serif);color:var(--ink-3,#666)}" +
     "#ra-pills .rs-body{border-top:1px solid var(--rule,#ddd)}" +
     "#ra-pills .rs-body[hidden]{display:none}" +
     "#ra-pills .rs-sec{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;padding:9px 14px;border-top:1px solid var(--rule,#ddd)}" +
@@ -221,6 +227,20 @@
     var x = mk("button", "rs-ib", "×"); x.type = "button"; x.setAttribute("aria-label", "Take the story off the map"); x.title = "Take the story off the map"; x.style.fontSize = "18px";
     var tg = mk("button", "rs-ib", compact ? "Details" : "Hide"); tg.type = "button"; tg.title = compact ? "Show what was understood" : "Fold this away";
     top.append(mk("span", "rs-dot"), sum, tg, ed, x); pills.append(top);
+    var pics = window.raStoryBox && window.raStoryBox.pictures ? window.raStoryBox.pictures() : [];
+    if (pics.length) {
+      var strip = mk("div", "rs-pics"); strip.setAttribute("aria-label", pics.length === 1 ? "The picture you added" : "The pictures you added");
+      pics.forEach(function (pc, i) {
+        var w = mk("span", "rs-pic"), im = document.createElement("img"); im.src = pc.url; im.alt = "Picture " + (i + 1) + " you added"; im.title = "Tap to see it large"; im.tabIndex = 0; im.setAttribute("role", "button");
+        function big() { if (window.raStoryBox.viewPicture) window.raStoryBox.viewPicture(i); }
+        im.addEventListener("click", big); im.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); big(); } });
+        var rm = mk("button", "rs-x", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Take picture " + (i + 1) + " off"); rm.title = "Take this picture off";
+        rm.addEventListener("click", function () { if (window.raStoryBox.removePicture) { window.raStoryBox.removePicture(i); mirror(); } });
+        w.append(im, rm); strip.append(w);
+      });
+      strip.append(mk("p", "rs-picn", (pics.length === 1 ? "Your picture is kept in this tab. " : pics.length + " pictures are kept in this tab. ") + "Open your story to have Claude read " + (pics.length === 1 ? "it" : "them") + " with your words."));
+      pills.append(strip);
+    }
     function flip() { compact = !compact; userToggled = true; mirror(); }
     tg.addEventListener("click", flip);
     top.addEventListener("click", function (e) { if (e.target === ed || e.target === x || e.target === tg) return; flip(); });

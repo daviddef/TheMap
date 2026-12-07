@@ -119,7 +119,7 @@ test("a story file from anyone is checked: wrong kind refused, markup stays text
 
 test("the page sends the file (saving first, the share sheet where there is one) and opens one dropped on the story box", () => {
   const p = src("story-page.js"), page = fs.readFileSync(path.join(here, "../src/pages/read.astro"), "utf8");
-  assert.match(page, /id="sp-send-btn">Send everything as a file/); assert.match(page, /accept="image\/jpeg,image\/png,image\/webp,application\/json,\.json"/);
+  assert.match(page, /id="sp-send-btn"[^>]*>Send everything as a file/); assert.match(page, /accept="image\/jpeg,image\/png,image\/webp,application\/json,\.json"/);
   assert.match(p, /save\(false\)\.then\(function \(\) \{\s*var ST = window\.raStories, KP = window\.raStoryKeep/, "the story is saved first, so the file is what is saved");
   assert.match(p, /navigator\.canShare && navigator\.canShare\(\{ files: \[file\] \}\)/);
   assert.match(p, /a\.download = name/, "where there is no share sheet the file is downloaded");

@@ -671,7 +671,19 @@
       $("sp-save-btn").disabled = true; setTimeout(function () { $("sp-save-btn").disabled = false; }, 2500);
     }).catch(function () { saveOut.textContent = "Could not save here. Open My research and look for the story there."; });
   }
-  $("sp-save-btn").addEventListener("click", function () { save(false); });
+  $("sp-save-btn").addEventListener("click", function () { save(false).then(function () { savedCount(); }); });
+  /* the same save, as an icon at the top; what it says is shown beside the box, and the count of saved stories beside «My stories» is kept up to date */
+  function savedCount() {
+    var n = $("sp-saved-n"); if (!n) return;
+    (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { var c = window.raStories && window.raStories.list ? window.raStories.list().length : 0; n.textContent = c ? " (" + c + ")" : ""; }, function () { /* the link still works */ });
+  }
+  $("sp-save-top").addEventListener("click", function () {
+    var b = this; if (b.disabled) return; b.disabled = true;
+    say("Saving…");
+    save(false).then(function () { var m = saveOut.textContent; say(m && /^(Saved|Added|Nothing|Tell|This browser|Could not)/.test(m) ? m.replace(/\s+See it in My research.*$/, "") : "Saved. Find it under My stories.", /^(Tell|This browser|Could not)/.test(m)); savedCount(); setTimeout(function () { b.disabled = false; }, 1500); },
+      function () { say("Could not save here.", true); b.disabled = false; });
+  });
+  savedCount();
 
   /* ---- SEND EVERYTHING AS A FILE, and open one that was sent -------------------------------------------------------------------------------------------- */
   function b64(blob) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(blob); }); }
@@ -818,7 +830,7 @@
 
   function run() {
     var raw = text.value, t = readingText(raw), rw = null; checkLang(raw);
-    $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim();
+    $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim(); $("sp-save-top").hidden = !t.trim() && !files.length;
     if (t.trim().length > 12) say("Reading your story…");
     /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to mirko and milica» is two parents and not a journey to a
        village called Mirko. The page shows how it read the words. */

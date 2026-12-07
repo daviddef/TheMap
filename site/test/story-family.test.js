@@ -255,3 +255,8 @@ test("the first place's books are open, and the towns round each place go under 
   assert.match(famJs, /\.concat\(neighHeld\)\.forEach\(function \(n\) \{ all\(n, "\.sp-from-plan"\)/, "a second drawing clears what the plan added to them");
   assert.match(famJs, /neighHeld\.forEach\(function \(nb\) \{ all\(nb, "\.lf-neigh-l > li"\)/, "a town they list is still not listed twice");
 });
+
+test("no bare pill says what the page guessed the story holds («document»)", () => {
+  assert.equal(/E\.HOLDS\[p\.holds\][^;]*chips\.append|chips\.append\(chip\(\(E\.HOLDS/.test(pageJs), false);
+  assert.match(pageJs, /Read " \+ \(unread === 1/, "the pill that asks to read a picture is still there");
+});

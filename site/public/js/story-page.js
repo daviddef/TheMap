@@ -123,7 +123,7 @@
         ov[st.word] = { row: st.alts[0], alts: st.alts.slice(1).concat([st.row]) }; lastSig = ""; run();
       }));
     });
-    if (p.holds !== "story" || files.length) chips.append(chip((E.HOLDS[p.holds] || E.HOLDS.story).t.replace(/^a /, "") + (files.length ? ", kept here" : ""), "warn", "h:" + p.holds));
+    /* no pill for what the page guessed you hold («document», from one word in the story): it said nothing a reader could use or press (David, 7 Dec 2026). The plan still uses the guess. */
     var unread = files.filter(function (x) { return !x.r; }).length;
     if (unread) chips.append(chip("Read " + (unread === 1 ? "the picture" : unread + " pictures") + " with Claude", "warn", "readpics", function () { readPics(); }));
     drawGaps(p);

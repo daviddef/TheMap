@@ -91,3 +91,40 @@ test("the page tidies, saves, and reopens the kept pieces: the original is remem
   assert.match(p, /window\.raStoryRead\.revive\(saved\)/, "the cards are drawn again from the saved doc, with no new try");
   assert.match(src("story-read.js"), /api\.revive = function/);
 });
+
+test("a story is sent as one file: its words, kept pieces and pictures, without the sender's family line, and opens as a story of its own", () => {
+  const story = { name: "Peter's story", line: "radojcic", born: 1905, pick: { x: "y" }, pieces: [
+    { id: "a", kind: "story", label: "The family story", text: "Peter was from Stupovaca.", added: "2026-12-07" },
+    { id: "b", kind: "document", rec: true, label: "Land register (scan)", text: "t", data: '{"label":"Land register"}', added: "2026-12-07" }] };
+  const file = K.packStory(story, [{ pid: "b", type: "image/jpeg", data: "QUJD" }]);
+  assert.equal(file.kind, "record-atlas-story"); assert.equal(file.story.line, undefined, "the sender's family line stays behind"); assert.equal(file.story.pick, undefined);
+  assert.match(file.note, /drop this file on the story box/); assert.match(file.note, /drafts to check/);
+  const got = K.unpackStory(JSON.parse(JSON.stringify(file)));
+  assert.equal(got.name, "Peter's story"); assert.equal(got.born, 1905); assert.equal(got.pieces.length, 2); assert.equal(got.pieces[1].rec, true); assert.equal(got.pieces[1].data, '{"label":"Land register"}');
+  assert.deepEqual(got.pictures, [{ pid: "b", type: "image/jpeg", data: "QUJD" }]);
+  assert.equal(K.fileName("Peter Radojcic's story"), "record-atlas-story-peter-radojcic-s-story.json"); assert.equal(K.fileName(""), "record-atlas-story-story.json");
+});
+
+test("a story file from anyone is checked: wrong kind refused, markup stays text, a picture that is not a plain image or belongs to no piece is dropped, sizes are cut", () => {
+  assert.equal(K.unpackStory(null), null); assert.equal(K.unpackStory({}), null); assert.equal(K.unpackStory({ kind: "record-atlas-story", story: { pieces: [] } }), null);
+  assert.equal(K.unpackStory({ kind: "other", story: { pieces: [{ id: "a", kind: "story", text: "x" }] } }), null);
+  const o = { kind: "record-atlas-story", story: { name: "<b>x</b>", born: 99999, pieces: [{ id: "a", kind: "weird", text: "<img src=x onerror=alert(1)>" }, { id: "a", kind: "story", text: "dup" }, { id: "b", kind: "photo", text: "y".repeat(9000), data: "z".repeat(40000) }] },
+    pictures: [{ pid: "b", type: "image/svg+xml", data: "AAAA" }, { pid: "zzz", type: "image/jpeg", data: "AAAA" }, { pid: "b", type: "image/jpeg", data: "AA AA<" }, { pid: "b", type: "image/png", data: "AAAA" }] };
+  const g = K.unpackStory(o);
+  assert.equal(g.pieces.length, 2, "a repeated piece id is dropped"); assert.equal(g.pieces[0].kind, "note", "an unknown kind becomes a note");
+  assert.equal(g.pieces[0].text, "<img src=x onerror=alert(1)>", "kept as the text it is; the page only ever puts it in as text");
+  assert.ok(g.pieces[1].text.length <= 6000); assert.ok(g.pieces[1].data.length <= K.DATA_MAX);
+  assert.equal(g.born, null); assert.deepEqual(g.pictures.map((p) => p.type), ["image/png"]);
+});
+
+test("the page sends the file (saving first, the share sheet where there is one) and opens one dropped on the story box", () => {
+  const p = src("story-page.js"), page = fs.readFileSync(path.join(here, "../src/pages/read.astro"), "utf8");
+  assert.match(page, /id="sp-send-btn">Send everything as a file/); assert.match(page, /accept="image\/jpeg,image\/png,image\/webp,application\/json,\.json"/);
+  assert.match(p, /save\(false\)\.then\(function \(\) \{\s*var ST = window\.raStories, KP = window\.raStoryKeep/, "the story is saved first, so the file is what is saved");
+  assert.match(p, /navigator\.canShare && navigator\.canShare\(\{ files: \[file\] \}\)/);
+  assert.match(p, /a\.download = name/, "where there is no share sheet the file is downloaded");
+  assert.match(p, /if \(js\.length\) \{ importStoryFile\(js\[0\]\); return; \}/);
+  assert.match(p, /line: "", created: now/, "an opened story belongs to no one's family line but its new owner's");
+  assert.match(p, /ST\.mergeIn\(\{ stories:/); assert.match(p, /location\.assign\(location\.pathname \+ "\?story="/);
+  assert.equal(/innerHTML/.test(p.slice(p.indexOf("function importStoryFile"), p.indexOf("function importStoryFile") + 2500)), false);
+});

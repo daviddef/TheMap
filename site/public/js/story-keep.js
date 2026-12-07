@@ -78,7 +78,44 @@
     return out;
   }
 
-  var api = { LABEL: LABEL, when: when, isOriginal: isOriginal, isTogether: isTogether, readingData: readingData, parseReading: parseReading, readingText: readingText, togetherData: togetherData, parseTogether: parseTogether, find: find, DATA_MAX: DATA_MAX, TEXT_MAX: TEXT_MAX };
+  /* ---- a story sent to someone, as one file ------------------------------------------------------------------------------------------------------------ */
+  /* The Backup page's pack lists volumes and pages, not stories, so a story has its own file: its words, every kept piece with the readings, and the pictures (shrunk
+     as they are kept). Nothing here sends anything: the sender chooses to send the file. The family line and the research ticks stay behind: they are the sender's. */
+  var FILE_KIND = "record-atlas-story", MAX_PICS = 4, MAX_PIC_CHARS = 2500000, MAX_PIECES = 60;
+  function packStory(story, pictures) {
+    var pieces = ((story && story.pieces) || []).slice(0, MAX_PIECES).map(function (p) {
+      var o = { id: p.id, kind: p.kind, label: p.label || "", text: p.text || "", added: p.added || "" };
+      if (p.rec) o.rec = true; if (p.data) o.data = p.data; return o;
+    });
+    var out = { kind: FILE_KIND, v: 1, exported: new Date().toISOString().slice(0, 10),
+      note: "A family story from Record Atlas. Open recordatlas.org/read/ and drop this file on the story box. Readings marked as Claude's are drafts to check, never findings.",
+      story: { name: String((story && story.name) || "A story").slice(0, 80), pieces: pieces }, pictures: [] };
+    if (story && story.born != null) out.story.born = story.born;
+    (pictures || []).slice(0, MAX_PICS).forEach(function (x) { if (x && x.pid && x.data) out.pictures.push({ pid: x.pid, type: x.type || "image/jpeg", data: x.data }); });
+    return out;
+  }
+  /* a file someone sent, checked and cut to size; null when it is not one of ours */
+  function unpackStory(o) {
+    if (!o || typeof o !== "object" || o.kind !== FILE_KIND || !o.story || !Array.isArray(o.story.pieces)) return null;
+    var pieces = [], ids = {};
+    o.story.pieces.slice(0, MAX_PIECES).forEach(function (p) {
+      if (!p || typeof p !== "object" || !p.id) return;
+      var id = String(p.id).slice(0, 40); if (ids[id]) return; ids[id] = 1;
+      var k = ["story", "document", "photo", "note"].indexOf(p.kind) > -1 ? p.kind : "note", q = { id: id, kind: k, label: clip(p.label, 80), text: clip(p.text, 6000), added: clip(p.added, 30) };
+      if (p.rec === true) q.rec = true; if (typeof p.data === "string" && p.data) q.data = clip(p.data, DATA_MAX);
+      pieces.push(q);
+    });
+    var pics = [];
+    (Array.isArray(o.pictures) ? o.pictures : []).slice(0, MAX_PICS).forEach(function (x) {
+      if (x && ids[String(x.pid)] && /^image\/(jpeg|png|webp)$/.test(x.type) && typeof x.data === "string" && /^[A-Za-z0-9+\/=]+$/.test(x.data) && x.data.length <= MAX_PIC_CHARS) pics.push({ pid: String(x.pid), type: x.type, data: x.data });
+    });
+    if (!pieces.length) return null;
+    var b = Math.round(Number(o.story.born));
+    return { name: clip(o.story.name, 80) || "A story", born: b >= 1500 && b <= 2100 ? b : null, pieces: pieces, pictures: pics };
+  }
+  function fileName(name) { return "record-atlas-story-" + (String(name || "story").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "story") + ".json"; }
+
+  var api = { packStory: packStory, unpackStory: unpackStory, fileName: fileName, FILE_KIND: FILE_KIND, LABEL: LABEL, when: when, isOriginal: isOriginal, isTogether: isTogether, readingData: readingData, parseReading: parseReading, readingText: readingText, togetherData: togetherData, parseTogether: parseTogether, find: find, DATA_MAX: DATA_MAX, TEXT_MAX: TEXT_MAX };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryKeep = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

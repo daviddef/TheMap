@@ -606,8 +606,8 @@
   /* keep the words: the story (and the names of any photos) go to My research, where more can be added; the plan too when it was built */
   function save(withPlan) {
     var t = text.value.trim();
-    if (!t && !files.length) { saveOut.textContent = "Tell the story first, then save it."; return; }
-    (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { return files.length && !window.raStoryPics ? loadScript("story-pics.js") : null; })
+    if (!t && !files.length) { saveOut.textContent = "Tell the story first, then save it."; return Promise.resolve(); }
+    return (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { return files.length && !window.raStoryPics ? loadScript("story-pics.js") : null; })
     .then(function () { return window.raStoryKeep ? null : loadScript("story-keep.js"); })
     .then(function () { return togetherKept && !window.raStoryTogether ? loadScript("story-together.js") : null; }).then(function () {
       var ST = window.raStories, KP = window.raStoryKeep, f = last && last.facts, id, how = "Saved";
@@ -664,7 +664,7 @@
       if (CUR.appendOnly) { text.value = ""; grow(); }
       saveLabel();
       try { history.replaceState(null, "", location.pathname + "?story=" + encodeURIComponent(id) + "#story"); } catch (e) { /* none */ }
-      Promise.all(keeps).then(function () {
+      return Promise.all(keeps).then(function () {
         saveOut.textContent = how + (withPlan && lastPlan ? " with the plan" : "") + (extra.length ? ", and kept beside it: " + extra.join(", ") : "") + (kept ? ". " + kept + " picture" + (kept === 1 ? " is" : "s are") + " kept in this browser only (the words and readings travel with the story, the pictures do not)" : "") + (lost ? ". " + lost + " picture" + (lost === 1 ? " was" : "s were") + " not kept: this browser would not store them" : "") + ". ";
         var a = el("a", "See it in My research, with its log"); a.href = BASE + "my-research/#story"; saveOut.append(a, document.createTextNode("."));
       });
@@ -672,6 +672,52 @@
     }).catch(function () { saveOut.textContent = "Could not save here. Open My research and look for the story there."; });
   }
   $("sp-save-btn").addEventListener("click", function () { save(false); });
+
+  /* ---- SEND EVERYTHING AS A FILE, and open one that was sent -------------------------------------------------------------------------------------------- */
+  function b64(blob) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(blob); }); }
+  function sendFile() {
+    var b = $("sp-send-btn"); if (b.disabled) return;
+    if (!text.value.trim() && !files.length) { saveOut.textContent = "Tell the story first, then send it."; return; }
+    b.disabled = true;
+    var done = function (m) { saveOut.textContent = m; b.disabled = false; };
+    save(false).then(function () {
+      var ST = window.raStories, KP = window.raStoryKeep, st = CUR && ST ? ST.get(CUR.id) : null;
+      if (!st) { done("The story could not be saved in this browser, so there is nothing to send."); return; }
+      return Promise.all(KP.find(st).pictures.map(function (p) {
+        return (window.raStoryPics ? window.raStoryPics.get(st.id + "/" + p.id) : Promise.resolve(null)).then(function (blob) { return blob ? b64(blob).then(function (d) { return { pid: p.id, type: blob.type || "image/jpeg", data: d }; }) : null; }, function () { return null; });
+      })).then(function (pics) {
+        var pack = KP.packStory(st, pics.filter(Boolean)), json = JSON.stringify(pack), name = KP.fileName(st.name), file = null;
+        try { file = new File([json], name, { type: "application/json" }); } catch (e) { file = null; }
+        var msg = "Open recordatlas.org/read/ and drop this file on the story box.";
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          return navigator.share({ files: [file], title: st.name, text: "A family story from Record Atlas. " + msg }).then(function () { done("Sent from here. " + msg); }, function (e) { done(e && e.name === "AbortError" ? "Nothing was sent." : "This device could not share it. Use Save to download the file instead."); });
+        }
+        var url = URL.createObjectURL(new Blob([json], { type: "application/json" })), a = el("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        done("The file " + name + " (" + Math.max(1, Math.round(json.length / 1024)) + " KB, with " + pics.filter(Boolean).length + " picture" + (pics.filter(Boolean).length === 1 ? "" : "s") + ") is in your downloads. Send it to them: " + msg);
+      });
+    }).then(null, function () { done("The file could not be made. Save the story and try again."); });
+  }
+  $("sp-send-btn").addEventListener("click", sendFile);
+  /* a story file someone sent: it becomes a story of its own in this browser, with its pictures, and opens here. It is never merged into one you have. */
+  function importStoryFile(file) {
+    if (file.size > 14000000) { say("That file is too big to be a story from Record Atlas.", true); return; }
+    return Promise.all([window.raStories ? null : loadScript("stories.js"), window.raStoryKeep ? null : loadScript("story-keep.js"), window.raStoryPics ? null : loadScript("story-pics.js")]).then(function () {
+      return file.text();
+    }).then(function (raw) {
+      var o; try { o = JSON.parse(raw); } catch (e) { o = null; }
+      var got = window.raStoryKeep.unpackStory(o);
+      if (!got) { say("That file is not a story from Record Atlas.", true); return; }
+      var ST = window.raStories, id = "s" + Math.random().toString(16).slice(2, 12), now = new Date().toISOString();
+      var story = { id: id, name: got.name, line: "", created: now, updated: now, pieces: got.pieces, pgone: {} }; if (got.born != null) story.born = got.born;
+      if (!ST.mergeIn({ stories: (function (m) { m[id] = story; return m; })({}), gone: {} })) { say("This browser would not keep the story. Storage may be full or blocked.", true); return; }
+      return Promise.all(got.pictures.map(function (x) {
+        var bin = atob(x.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return window.raStoryPics.put(id + "/" + x.pid, new Blob([u], { type: x.type })).then(null, function () { /* a picture this browser will not keep is left out */ });
+      })).then(function () { try { localStorage.setItem("ra-story-current", id); } catch (e) { /* the address opens it */ } location.assign(location.pathname + "?story=" + encodeURIComponent(id) + "#story"); });
+    }).then(null, function () { say("That file could not be opened.", true); });
+  }
+
 
   /* ---- reading the words ----------------------------------------------------------------------------------------------------- */
   function signature(p) {
@@ -909,6 +955,8 @@
 
   /* ---- pictures: dropped, pasted or chosen; kept in this tab only ------------------------------------------------------------ */
   function addFiles(list) {
+    var js = [].slice.call(list || []).filter(function (f) { return /\.json$/i.test(f.name || "") || f.type === "application/json"; });
+    if (js.length) { importStoryFile(js[0]); return; }
     [].slice.call(list || []).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); }).slice(0, 4 - files.length).forEach(function (f) { files.push({ f: f, url: URL.createObjectURL(f) }); });
     drawShots(); lastSig = ""; run();
   }

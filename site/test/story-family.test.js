@@ -247,3 +247,11 @@ test("the left-hand list leads to every part of the page, in the page's order, a
   assert.match(rail, /<a class="sp-grp" id="sp-grp-research" href="#sp-else" data-go="sp-else"/, "«Everything else we found» is a link, not only a label");
   assert.match(pageJs, /a\[data-go\]:not\(\.sp-grp\)/, "the group link does not take the highlight from the shelves");
 });
+
+test("the first place's books are open, and the towns round each place go under «Look nearby», not inside the place", () => {
+  assert.match(famJs, /d\.open = i === 0/, "the books are what the reader came for");
+  assert.match(famJs, /neighHeld\.push\(nb\)/, "the nearby towns are taken out of each place card");
+  assert.match(famJs, /after\.after\(nb\)|card\.prepend\(nb\)/, "and put in the Look nearby card");
+  assert.match(famJs, /\.concat\(neighHeld\)\.forEach\(function \(n\) \{ all\(n, "\.sp-from-plan"\)/, "a second drawing clears what the plan added to them");
+  assert.match(famJs, /neighHeld\.forEach\(function \(nb\) \{ all\(nb, "\.lf-neigh-l > li"\)/, "a town they list is still not listed twice");
+});

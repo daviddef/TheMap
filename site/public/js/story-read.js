@@ -232,6 +232,14 @@
     return box;
   }
   api.card = card;
+  /* a reading kept in a saved story, given back as the page holds it: the kinds and the eras are worked out again from the tables, so nothing about them is stored */
+  api.revive = function (saved) {
+    return Promise.all([loadClean(), loadKinds()]).then(function () {
+      var d = Object.assign({}, saved || {});
+      d.kinds = DC && d.doc ? DC.kindsFor(d.doc, TABLE) : []; d.eras = DC && d.doc ? DC.erasFor(d.doc, TABLE) : [];
+      return d;
+    });
+  };
   /* a document already read (the Interpret tab's) described the way a story picture is: ditto resolved, language, kind, era, who is on it */
   api.describe = function (doc, keys) {
     return Promise.all([loadClean(), loadKinds()]).then(function () {

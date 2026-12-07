@@ -64,6 +64,8 @@
   var mode = null, undo = null, lastPost = null, busy = false;
 
   function say(m, bad) { stat.textContent = m || ""; stat.className = "sp-status" + (bad ? " bad" : ""); }
+  /* the page keeps the words as they were before a tidy, so a saved story can keep them (story-page.js `tidied`) */
+  function told(v) { try { if (window.raStoryPage && window.raStoryPage.tidied) window.raStoryPage.tidied(v); } catch (e) { /* the tidy itself is unaffected */ } }
   function setStory(v) { text.value = v; text.dispatchEvent(new Event("input", { bubbles: true })); try { text.focus(); } catch (e) { /* fine */ } }
   function loadScript(src) { return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = BASE + "js/" + src; s.onload = res; s.onerror = function () { rej(new Error(src)); }; document.head.appendChild(s); }); }
   function ready() { return window.raStoryRead && window.raStoryRead.call ? Promise.resolve() : loadScript("story-read.js"); }
@@ -109,7 +111,7 @@
     (r.changes || []).forEach(function (c) { out.append(el("p", "• " + c, "sp-fine")); });
     var row = el("p", null, "sp-row"), use = el("button", "Use this version", "sp-btn"), keep = el("button", "Keep mine", "sp-ghost");
     use.type = keep.type = "button";
-    use.addEventListener("click", function () { undo = text.value; setStory(r.text); drawUndo(); });
+    use.addEventListener("click", function () { undo = text.value; told(undo); setStory(r.text); drawUndo(); });
     keep.addEventListener("click", close);
     row.append(use, keep); out.append(row);
   }
@@ -118,7 +120,7 @@
     out.append(el("p", "\u2713 The story box now holds the tidied version.", "sp-fine"));
     var row = el("p", null, "sp-row"), back = el("button", "Put my words back", "sp-ghost"), done = el("button", "Done", "sp-ghost");
     back.type = done.type = "button";
-    back.addEventListener("click", function () { if (undo != null) setStory(undo); undo = null; close(); });
+    back.addEventListener("click", function () { if (undo != null) { setStory(undo); told(null); } undo = null; close(); });
     done.addEventListener("click", close);
     row.append(back, done); out.append(row);
   }

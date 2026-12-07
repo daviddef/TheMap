@@ -59,7 +59,7 @@ test("Interpret a record is one box: dates, words and a whole line, with Claude 
 
 test("the plan button carries the AI sparkle, the highlights are bright, and the section row is one scrolling line on a phone", () => {
   const page = read("../src/pages/read.astro");
-  assert.match(page, /class="sp-btn sp-btn-ai" id="sp-ai-btn"><svg class="sp-spark"/);
+  assert.match(page, /class="sp-btn sp-btn-ai" id="sp-ai-btn"[^>]*><svg class="sp-spark"/);
   assert.match(page, /--hl-person: #ffd84d/);
   assert.match(page, /flex-wrap: nowrap; gap: 6px; overflow-x: auto/);
 });

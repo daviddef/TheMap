@@ -13,7 +13,7 @@
 (function (root) {
   "use strict";
   var KEY = "ra-stories-v1", KINDS = ["story", "document", "photo", "note"];
-  var NAME_MAX = 80, LABEL_MAX = 80, TEXT_MAX = 6000, PIECES_MAX = 60, STORIES_MAX = 60;
+  var NAME_MAX = 80, LABEL_MAX = 80, TEXT_MAX = 6000, PIECES_MAX = 60, STORIES_MAX = 60, DATA_MAX = 24000;
 
   function now() { return new Date().toISOString(); }
   function rid(prefix) { var a = new Uint8Array(6); (root.crypto || { getRandomValues: function (x) { for (var i = 0; i < x.length; i++) x[i] = Math.floor(Math.random() * 256); } }).getRandomValues(a); return prefix + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
@@ -37,6 +37,10 @@
         if (!p || typeof p !== "object" || st.pgone[p.id]) return;
         st.pieces.push({ id: String(p.id || rid("p")).slice(0, 40), kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: str(p.added, 30) });
         if (typeof p.route === "boolean") st.pieces[st.pieces.length - 1].route = p.route;
+        /* a KEPT piece (David, 7 Dec 2026): what Claude read, or the words as they were before a tidy. `rec` means it is a record of how the story was made, not a
+           second telling of it, so the Atlas does not read it again as the family's words; `data` is the same thing as the page can draw it again (JSON text). */
+        if (p.rec === true) st.pieces[st.pieces.length - 1].rec = true;
+        if (typeof p.data === "string" && p.data) st.pieces[st.pieces.length - 1].data = str(p.data, DATA_MAX);
       });
       if (out.gone[st.id] && out.gone[st.id] >= st.updated) return;
       out.stories[st.id] = st; n++;
@@ -75,6 +79,7 @@
   function routeOn(p) { return typeof p.route === "boolean" ? p.route : p.kind === "story"; }
   function textOf(story, routeOnly) {
     var ps = story && story.pieces || [];
+    ps = ps.filter(function (p) { return !p.rec; });     /* a kept record (the words before a tidy, a reading) is not read again as the family's own words */
     if (routeOnly && ps.some(function (p) { return p.text && routeOn(p); })) ps = ps.filter(routeOn);
     return ps.map(function (p) { return p.text; }).filter(Boolean).join("\n\n");
   }
@@ -115,9 +120,9 @@
     api.update = function (id, fn) { var d = read(), s = d.stories[id]; if (!s) return false; fn(s); touch(s); d.stories[id] = s; return write(d); };
     api.addPiece = function (id, p) {
       var pid = rid("p");
-      return api.update(id, function (s) { s.pieces.push({ id: pid, kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: now() }); }) ? pid : null;
+      return api.update(id, function (s) { var np = { id: pid, kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: now() }; if (p.rec === true) np.rec = true; if (typeof p.data === "string" && p.data) np.data = str(p.data, DATA_MAX); s.pieces.push(np); }) ? pid : null;
     };
-    api.editPiece = function (id, pid, p) { return api.update(id, function (s) { s.pieces.forEach(function (x) { if (x.id === pid) { if (p.label != null) x.label = str(p.label, LABEL_MAX); if (p.text != null) x.text = str(p.text, TEXT_MAX); if (p.kind && KINDS.indexOf(p.kind) > -1) x.kind = p.kind; } }); }); };
+    api.editPiece = function (id, pid, p) { return api.update(id, function (s) { s.pieces.forEach(function (x) { if (x.id === pid) { if (p.label != null) x.label = str(p.label, LABEL_MAX); if (p.text != null) x.text = str(p.text, TEXT_MAX); if (typeof p.data === "string") { if (p.data) x.data = str(p.data, DATA_MAX); else delete x.data; } if (p.rec === true) x.rec = true; if (p.kind && KINDS.indexOf(p.kind) > -1) x.kind = p.kind; } }); }); };
     api.removePiece = function (id, pid) { return api.update(id, function (s) { s.pieces = s.pieces.filter(function (x) { return x.id !== pid; }); s.pgone[pid] = now(); }); };
     api.setRoute = function (id, pid, on) { return api.update(id, function (s) { s.pieces.forEach(function (x) { if (x.id === pid) x.route = !!on; }); }); };
     api.rename = function (id, name) { return api.update(id, function (s) { s.name = str(name, NAME_MAX).trim() || s.name; }); };

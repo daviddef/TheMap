@@ -16,6 +16,8 @@
   var LD = E.createLoader(BASE), data = null;
   var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   var text = $("sp-text"), chips = $("sp-chips"), status = $("sp-status"), shots = $("sp-shots"), drop = $("sp-drop");
+  /* kept beside the words in a saved story (story-keep.js): the words as they were before each tidy, and the story and pictures read together */
+  var toldStack = [], togetherKept = null;
   var files = [], ov = Object.create(null), lastSig = "", parsed = null, token = 0, shown = Object.create(null), last = null, stopItems = [], lastPlan = null;
   var HINT = "My great-grandfather Mirko Kosina came from Gallignana to Hamilton around 1905. All I have is this photo.";
   var LEDE0 = ($("sp-lede") && $("sp-lede").textContent) || "";
@@ -531,8 +533,14 @@
     if (CUR) {
       n.append("Continuing \u201C" + CUR.name + "\u201D" + (CUR.appendOnly ? " (it is long, so what you write here is added to the end)" : "") + ". Save adds what you write to it. ");
       var nb = el("button", "Start a new story instead"); nb.type = "button"; nb.className = "sp-linkbtn";
-      nb.addEventListener("click", function () { CUR = null; saveLabel(); saveOut.textContent = ""; try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ } });
+      nb.addEventListener("click", function () { CUR = null; toldStack = []; togetherKept = null; var tb2 = $("sp-together"); if (tb2) { tb2.hidden = true; tb2.textContent = ""; } saveLabel(); saveOut.textContent = ""; try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ } });
       n.append(nb);
+      /* the words as first written are kept when the story was tidied: they can be put back in the box (the tidied version stays saved until the next save) */
+      if (toldStack[0] && text.value.trim() !== toldStack[0].trim()) {
+        var ob = el("button", "Put my original words back"); ob.type = "button"; ob.className = "sp-linkbtn"; ob.title = "The words as you first wrote them, before Tidy with AI. Saving then replaces the tidied version.";
+        ob.addEventListener("click", function () { text.value = toldStack[0]; text.dispatchEvent(new Event("input", { bubbles: true })); grow(); saveLabel(); });
+        n.append(" ", ob);
+      }
     }
     n.hidden = !CUR;
   }
@@ -542,11 +550,35 @@
       var words = storyWords(st), append = words.length > text.maxLength;
       CUR = { id: id, name: st.name, base: append ? "" : words, appendOnly: append };
       if (st.line) PEND_FAM = st.line;
-      text.value = append ? "" : words; grow(); saveLabel();
-      return true;
+      text.value = append ? "" : words; grow();
+      /* what was kept beside the words comes back too: the original words, each picture with Claude's reading of it, the story and pictures read together */
+      return restoreKept(st).then(function () { saveLabel(); return true; });
     }).catch(function () { return false; });
   }
   var saveOut = $("sp-save-out");
+  /* a saved story's kept pieces (story-keep.js), put back on the page. A failure here never loses the words. */
+  function restoreKept(st) {
+    return (window.raStoryKeep ? Promise.resolve() : loadScript("story-keep.js")).then(function () {
+      var KP = window.raStoryKeep, k = KP.find(st), jobs = [];
+      if (k.original) { CUR.origPid = k.original.id; toldStack = [k.original.text]; }
+      if (k.together) {
+        var tg = KP.parseTogether(k.together.data);
+        if (tg) { CUR.togetherPid = k.together.id; togetherKept = tg; jobs.push((window.raStoryTogether ? Promise.resolve() : loadScript("story-together.js")).then(function () { window.raStoryTogether.draw($("sp-together"), tg.cf, { pics: tg.pics }); })); }
+      }
+      if (k.pictures.length) jobs.push(Promise.all([window.raStoryPics ? null : loadScript("story-pics.js"), window.raStoryRead && window.raStoryRead.revive ? null : loadScript("story-read.js")]).then(function () {
+        return k.pictures.slice(0, 4).reduce(function (chain, p) {
+          return chain.then(function () {
+            return window.raStoryPics.get(st.id + "/" + p.id).then(function (b) {
+              if (!b) return;
+              var saved = p.data ? KP.parseReading(p.data) : null, f = new File([b], "picture.jpg", { type: b.type || "image/jpeg" });
+              return (saved ? window.raStoryRead.revive(saved) : Promise.resolve(undefined)).then(function (r) { files.push({ f: f, url: URL.createObjectURL(f), r: r, sid: st.id, pid: p.id, label: r ? p.label : "" }); });
+            }, function () { /* this picture is not on this device: its reading is still in the saved story's log */ });
+          });
+        }, Promise.resolve()).then(function () { drawShots(); lastSig = ""; });
+      }));
+      return Promise.all(jobs);
+    }).then(null, function () { /* the words are open; the kept pieces could not be put back */ });
+  }
 
   /* ---- keep it: a research family, or just the words ------------------------------------------------------------------------ */
   function drawKeep(g) {
@@ -574,13 +606,15 @@
   /* keep the words: the story (and the names of any photos) go to My research, where more can be added; the plan too when it was built */
   function save(withPlan) {
     var t = text.value.trim();
-    if (!t && !files.length) { saveOut.textContent = "Tell the story first, then save it."; return; }
-    (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { return files.length && !window.raStoryPics ? loadScript("story-pics.js") : null; }).then(function () {
-      var ST = window.raStories, f = last && last.facts, id, how = "Saved";
+    if (!t && !files.length) { saveOut.textContent = "Tell the story first, then save it."; return Promise.resolve(); }
+    return (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { return files.length && !window.raStoryPics ? loadScript("story-pics.js") : null; })
+    .then(function () { return window.raStoryKeep ? null : loadScript("story-keep.js"); })
+    .then(function () { return togetherKept && !window.raStoryTogether ? loadScript("story-together.js") : null; }).then(function () {
+      var ST = window.raStories, KP = window.raStoryKeep, f = last && last.facts, id, how = "Saved";
       if (CUR && ST.get(CUR.id)) {
         id = CUR.id;
         var prior = CUR.appendOnly ? "" : CUR.base, now = new Date(), tag = now.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][now.getMonth()] + " " + now.getFullYear();
-        if (!CUR.appendOnly && t === prior && !files.length && !lastPlan) { saveOut.textContent = "Nothing new to save: the words are as they were."; return; }
+        if (!CUR.appendOnly && t === prior && !files.length && !lastPlan && !(toldStack[0] && !CUR.origPid) && !(togetherKept && !CUR.togetherPid)) { saveOut.textContent = "Nothing new to save: the words are as they were."; return; }
         if (t && (CUR.appendOnly || (prior && t.indexOf(prior) === 0))) {
           var added = CUR.appendOnly ? t : t.slice(prior.length).trim();
           chunked(added).forEach(function (c, i) { ST.addPiece(id, { kind: "story", label: i ? "Added " + tag + " (continued)" : "Added " + tag, text: c }); });
@@ -596,28 +630,106 @@
         if (t.length > CHUNK) ST.addPiece(id, { kind: "story", label: "The family story (continued)", text: t.slice(CHUNK, CHUNK * 2) });
       }
       if (lastPlan && window.raStoryPlan) { var pt = window.raStoryPlan.asText(lastPlan); if (pt) ST.addPiece(id, { kind: "note", label: "Research plan (a draft by Claude Haiku)", text: pt }); }
-      var kept = 0, lost = 0;
+      var kept = 0, lost = 0, same = !!(CUR && CUR.id === id), keptIds = { orig: same ? CUR.origPid : null, together: same ? CUR.togetherPid : null }, extra = [], today = new Date();
+      var has = function (pid) { var s0 = ST.get(id); return !!(pid && s0 && s0.pieces.some(function (p) { return p.id === pid; })); };
+      /* the words as they were before «Tidy with AI», kept as a record: the box holds the tidied version, and this is what it was */
+      var R1 = window.raStoryRead, bare = function (v) { return String(R1 && R1.stripBlocks ? R1.stripBlocks(v) : v).trim(); };   /* without the picture blocks the page adds: the readings are kept as their own pieces */
+      var orig = toldStack[0] ? bare(toldStack[0]) : "";
+      if (orig && orig !== bare(t)) {
+        var op = { kind: "note", rec: true, label: KP.LABEL.original(today), text: chunked(orig)[0] || "" };
+        if (has(keptIds.orig)) ST.editPiece(id, keptIds.orig, op); else keptIds.orig = ST.addPiece(id, op);
+        extra.push("your original words");
+      }
+      /* the story and the pictures read together, as Claude's draft */
+      if (togetherKept && togetherKept.cf && window.raStoryTogether) {
+        var tp = { kind: "note", rec: true, label: KP.LABEL.together(today), text: window.raStoryTogether.asText(togetherKept.cf, { pics: togetherKept.pics }), data: KP.togetherData(togetherKept.cf, togetherKept.pics) };
+        if (has(keptIds.together)) ST.editPiece(id, keptIds.together, tp); else keptIds.together = ST.addPiece(id, tp);
+        extra.push("the story and pictures read together");
+      }
+      /* each picture: what Claude read from it (as text and as the page draws it) with the picture itself, kept in this browser. A picture saved before is updated, not saved again. */
+      var readN = 0;
       var keeps = files.map(function (x) {
-        var label = (x.r && x.r.label ? x.r.label + " (" + String(x.f.name || "").replace(/\.[a-z0-9]+$/i, "") + ")" : String(x.f.name || "Photo").replace(/\.[a-z0-9]+$/i, "")).slice(0, 80);
-        var pid = ST.addPiece(id, { kind: x.r ? "document" : "photo", label: label, text: "" });
+        var piece = { kind: x.r ? "document" : "photo", rec: true, label: x.label && x.r ? x.label : KP.LABEL.picture(x.r, x.f && x.f.name), text: x.r ? KP.readingText(x.r) : "", data: x.r ? KP.readingData(x.r) : "" };
+        if (x.r) readN++;
+        if (x.sid === id && has(x.pid)) { ST.editPiece(id, x.pid, piece); kept++; return Promise.resolve(); }
+        var pid = ST.addPiece(id, piece); x.sid = id; x.pid = pid;
         return Promise.resolve(x.shot || window.raStoryPics.shrink(x.f)).then(function (shot) { return window.raStoryPics.put(id + "/" + pid, shot.blob); }).then(function () { kept++; }, function () { lost++; });
       });
+      if (readN) extra.push(readN === 1 ? "what Claude read from the picture" : "what Claude read from " + readN + " pictures");
       if (parsed && parsed.born != null) ST.setBorn(id, parsed.born);
       var pick = $("sp-fa-line"); if (pick && pick.value && ST.setLine) ST.setLine(id, pick.value);
       try { localStorage.setItem("ra-story-current", id); } catch (e) { /* the page still opens it by address */ }
       /* now saved: the next press changes THIS story, instead of saving a copy */
-      var st2 = ST.get(id); CUR = { id: id, name: st2 ? st2.name : "", base: CUR && CUR.appendOnly ? "" : t, appendOnly: !!(CUR && CUR.appendOnly) };
+      var st2 = ST.get(id); CUR = { id: id, name: st2 ? st2.name : "", base: CUR && CUR.appendOnly ? "" : t, appendOnly: !!(CUR && CUR.appendOnly), origPid: keptIds.orig, togetherPid: keptIds.together };
       if (CUR.appendOnly) { text.value = ""; grow(); }
       saveLabel();
       try { history.replaceState(null, "", location.pathname + "?story=" + encodeURIComponent(id) + "#story"); } catch (e) { /* none */ }
-      Promise.all(keeps).then(function () {
-        saveOut.textContent = how + (withPlan && lastPlan ? " with the plan" : "") + (kept ? " with " + kept + " picture" + (kept === 1 ? "" : "s") + ", kept in this browser only (the words travel with the story, the pictures do not)" : "") + (lost ? ". " + lost + " picture" + (lost === 1 ? " was" : "s were") + " not kept: this browser would not store them" : "") + ". ";
+      return Promise.all(keeps).then(function () {
+        saveOut.textContent = how + (withPlan && lastPlan ? " with the plan" : "") + (extra.length ? ", and kept beside it: " + extra.join(", ") : "") + (kept ? ". " + kept + " picture" + (kept === 1 ? " is" : "s are") + " kept in this browser only (the words and readings travel with the story, the pictures do not)" : "") + (lost ? ". " + lost + " picture" + (lost === 1 ? " was" : "s were") + " not kept: this browser would not store them" : "") + ". ";
         var a = el("a", "See it in My research, with its log"); a.href = BASE + "my-research/#story"; saveOut.append(a, document.createTextNode("."));
       });
       $("sp-save-btn").disabled = true; setTimeout(function () { $("sp-save-btn").disabled = false; }, 2500);
     }).catch(function () { saveOut.textContent = "Could not save here. Open My research and look for the story there."; });
   }
-  $("sp-save-btn").addEventListener("click", function () { save(false); });
+  $("sp-save-btn").addEventListener("click", function () { save(false).then(function () { savedCount(); }); });
+  /* the same save, as an icon at the top; what it says is shown beside the box, and the count of saved stories beside «My stories» is kept up to date */
+  function savedCount() {
+    var n = $("sp-saved-n"); if (!n) return;
+    (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { var c = window.raStories && window.raStories.list ? window.raStories.list().length : 0; n.textContent = c ? " (" + c + ")" : ""; }, function () { /* the link still works */ });
+  }
+  $("sp-save-top").addEventListener("click", function () {
+    var b = this; if (b.disabled) return; b.disabled = true;
+    say("Saving…");
+    save(false).then(function () { var m = saveOut.textContent; say(m && /^(Saved|Added|Nothing|Tell|This browser|Could not)/.test(m) ? m.replace(/\s+See it in My research.*$/, "") : "Saved. Find it under My stories.", /^(Tell|This browser|Could not)/.test(m)); savedCount(); setTimeout(function () { b.disabled = false; }, 1500); },
+      function () { say("Could not save here.", true); b.disabled = false; });
+  });
+  savedCount();
+
+  /* ---- SEND EVERYTHING AS A FILE, and open one that was sent -------------------------------------------------------------------------------------------- */
+  function b64(blob) { return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); }; fr.onerror = function () { no(fr.error); }; fr.readAsDataURL(blob); }); }
+  function sendFile() {
+    var b = $("sp-send-btn"); if (b.disabled) return;
+    if (!text.value.trim() && !files.length) { saveOut.textContent = "Tell the story first, then send it."; return; }
+    b.disabled = true;
+    var done = function (m) { saveOut.textContent = m; b.disabled = false; };
+    save(false).then(function () {
+      var ST = window.raStories, KP = window.raStoryKeep, st = CUR && ST ? ST.get(CUR.id) : null;
+      if (!st) { done("The story could not be saved in this browser, so there is nothing to send."); return; }
+      return Promise.all(KP.find(st).pictures.map(function (p) {
+        return (window.raStoryPics ? window.raStoryPics.get(st.id + "/" + p.id) : Promise.resolve(null)).then(function (blob) { return blob ? b64(blob).then(function (d) { return { pid: p.id, type: blob.type || "image/jpeg", data: d }; }) : null; }, function () { return null; });
+      })).then(function (pics) {
+        var pack = KP.packStory(st, pics.filter(Boolean)), json = JSON.stringify(pack), name = KP.fileName(st.name), file = null;
+        try { file = new File([json], name, { type: "application/json" }); } catch (e) { file = null; }
+        var msg = "Open recordatlas.org/read/ and drop this file on the story box.";
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          return navigator.share({ files: [file], title: st.name, text: "A family story from Record Atlas. " + msg }).then(function () { done("Sent from here. " + msg); }, function (e) { done(e && e.name === "AbortError" ? "Nothing was sent." : "This device could not share it. Use Save to download the file instead."); });
+        }
+        var url = URL.createObjectURL(new Blob([json], { type: "application/json" })), a = el("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        done("The file " + name + " (" + Math.max(1, Math.round(json.length / 1024)) + " KB, with " + pics.filter(Boolean).length + " picture" + (pics.filter(Boolean).length === 1 ? "" : "s") + ") is in your downloads. Send it to them: " + msg);
+      });
+    }).then(null, function () { done("The file could not be made. Save the story and try again."); });
+  }
+  $("sp-send-btn").addEventListener("click", sendFile);
+  /* a story file someone sent: it becomes a story of its own in this browser, with its pictures, and opens here. It is never merged into one you have. */
+  function importStoryFile(file) {
+    if (file.size > 14000000) { say("That file is too big to be a story from Record Atlas.", true); return; }
+    return Promise.all([window.raStories ? null : loadScript("stories.js"), window.raStoryKeep ? null : loadScript("story-keep.js"), window.raStoryPics ? null : loadScript("story-pics.js")]).then(function () {
+      return file.text();
+    }).then(function (raw) {
+      var o; try { o = JSON.parse(raw); } catch (e) { o = null; }
+      var got = window.raStoryKeep.unpackStory(o);
+      if (!got) { say("That file is not a story from Record Atlas.", true); return; }
+      var ST = window.raStories, id = "s" + Math.random().toString(16).slice(2, 12), now = new Date().toISOString();
+      var story = { id: id, name: got.name, line: "", created: now, updated: now, pieces: got.pieces, pgone: {} }; if (got.born != null) story.born = got.born;
+      if (!ST.mergeIn({ stories: (function (m) { m[id] = story; return m; })({}), gone: {} })) { say("This browser would not keep the story. Storage may be full or blocked.", true); return; }
+      return Promise.all(got.pictures.map(function (x) {
+        var bin = atob(x.data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return window.raStoryPics.put(id + "/" + x.pid, new Blob([u], { type: x.type })).then(null, function () { /* a picture this browser will not keep is left out */ });
+      })).then(function () { try { localStorage.setItem("ra-story-current", id); } catch (e) { /* the address opens it */ } location.assign(location.pathname + "?story=" + encodeURIComponent(id) + "#story"); });
+    }).then(null, function () { say("That file could not be opened.", true); });
+  }
+
 
   /* ---- reading the words ----------------------------------------------------------------------------------------------------- */
   function signature(p) {
@@ -718,7 +830,7 @@
 
   function run() {
     var raw = text.value, t = readingText(raw), rw = null; checkLang(raw);
-    $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim();
+    $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim(); $("sp-save-top").hidden = !t.trim() && !files.length;
     if (t.trim().length > 12) say("Reading your story…");
     /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to mirko and milica» is two parents and not a journey to a
        village called Mirko. The page shows how it read the words. */
@@ -804,7 +916,7 @@
         var T = window.raStoryTogether, pics = files.slice(0, T.MAX_PICS).map(function (x) { return x.r && x.r.doc; }).filter(Boolean);
         var ctxs = storyCountries();
         return T.run({ story: story, pictures: pics, atlas: ctxs.length ? "Countries of the places the story names: " + ctxs.join(", ") : "" }).then(function (res) {
-          T.draw($("sp-together"), res.cf, { pics: pics.length });
+          T.draw($("sp-together"), res.cf, { pics: pics.length }); togetherKept = res.cf && !res.cf.unparsed ? { cf: res.cf, pics: pics.length } : null;
           hold = { m: "Done. A draft to check against the pictures, not a finding." + (typeof res.left === "number" ? " Tries left today: " + res.left + "." : "") + (files.length > T.MAX_PICS ? " Only the first " + T.MAX_PICS + " pictures were used." : "") };
           say(hold.m); var t = $("sp-together"); if (t && t.scrollIntoView) { try { t.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { t.scrollIntoView(); } }
         });
@@ -840,6 +952,7 @@
   $("sp-eg").addEventListener("click", function () { text.value = HINT; grow(); run(); });
   $("sp-clear").addEventListener("click", function () {
     files.forEach(function (x) { URL.revokeObjectURL(x.url); }); files = []; drawShots(); text.value = ""; grow(); chips.textContent = ""; $("sp-did").hidden = true;
+    toldStack = []; togetherKept = null; var tb = $("sp-together"); if (tb) { tb.hidden = true; tb.textContent = ""; }
     ov = Object.create(null); parsed = null; shown = Object.create(null); lastSig = ""; clearReport(); hold = null; say("");
     try { sessionStorage.removeItem(DRAFT); } catch (e) { /* none */ }
     $("sp-clear").hidden = true; $("sp-link").hidden = true; $("sp-gaps").hidden = true; clueReset(); langReset(); lang.skip = Object.create(null); readingNow = ""; drawRead(null); text.focus();
@@ -854,6 +967,8 @@
 
   /* ---- pictures: dropped, pasted or chosen; kept in this tab only ------------------------------------------------------------ */
   function addFiles(list) {
+    var js = [].slice.call(list || []).filter(function (f) { return /\.json$/i.test(f.name || "") || f.type === "application/json"; });
+    if (js.length) { importStoryFile(js[0]); return; }
     [].slice.call(list || []).filter(function (f) { return /^image\/(jpeg|png|webp)$/.test(f.type); }).slice(0, 4 - files.length).forEach(function (f) { files.push({ f: f, url: URL.createObjectURL(f) }); });
     drawShots(); lastSig = ""; run();
   }
@@ -910,7 +1025,7 @@
 
   /* WHAT THE PAGE HAS UNDERSTOOD, offered to story-ai.js ("AI ready" and "Paste a forum post"), which needs the places the reader found in order to
      pick the Atlas records a draft reply may point at. Read only: nothing here changes the page. */
-  window.raStoryPage = { graph: function () { return last; }, countries: function () { return data && data.countries; }, base: BASE };
+  window.raStoryPage = { tidied: function (v) { if (v == null) toldStack.pop(); else toldStack.push(String(v)); }, graph: function () { return last; }, countries: function () { return data && data.countries; }, base: BASE };
 
   /* THE PICTURES FROM THE MAP PAGE: the home page left them in this browser's picture store (story-pics.js, "handoff/N"), with the reading of any it had already
      read. Taken out here and deleted from the store; a picture that is gone is counted and said. */

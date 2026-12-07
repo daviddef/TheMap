@@ -35,7 +35,8 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
         <a href="#sp-family" data-go="sp-family" hidden>The family</a>
         <a href="#sp-three" data-go="sp-three" hidden>Do these three first</a>
         <a href="#sp-who" data-go="sp-who" hidden>The chosen person</a>
-        <span class="sp-grp" id="sp-grp-research">Everything else</span>
+        <a href="#sp-places" data-go="sp-places" hidden>The map</a>
+        <a class="sp-grp" id="sp-grp-research" href="#sp-else" data-go="sp-else" hidden>Everything else we found</a>
         <a href="#sp-books" data-go="sp-books" hidden>Church books</a>
         <a href="#sp-web" data-go="sp-web" hidden>Family websites</a>
         <a href="#sp-arch" data-go="sp-arch" hidden>Archives</a>
@@ -534,6 +535,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-rail a.on { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
   .sp-grp { font: 600 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 5px; }
   .sp-grp:first-child { padding-top: 2px; }
+  .sp-rail a.sp-grp { font: 600 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 5px; border-radius: 0; } .sp-rail a.sp-grp:hover { background: none; color: var(--accent); }
   .sp-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .rr-find { margin: 0 0 8px; }
   .rr-say { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 0 0 14px; }

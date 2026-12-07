@@ -146,7 +146,7 @@ test("the story page has the two buttons, a panel that needs a tick before it se
   assert.match(astro, /id="sp-aip-go" disabled/, "the send button starts off");
   assert.match(js, /go\.disabled = busy \|\| !ok\.checked/, "it stays off until the tick");
   assert.match(js, /raStoryRead\.call\(isPost \? "post" : "tidy"/);
-  assert.match(page, /window\.raStoryPage = \{ graph: function \(\) \{ return last; \}/);
+  assert.match(page, /window\.raStoryPage = \{ tidied: function \(v\) \{[^}]*\}, graph: function \(\) \{ return last; \}/);
   assert.equal(/innerHTML|insertAdjacentHTML|document\.write/.test(js), false, "what the server sends is only ever text");
   assert.match(js, /Put my words back/);
   assert.match(js, /This part of Ask Claude is not switched on yet/, "a Worker that has not been redeployed says so instead of \"not found\"");

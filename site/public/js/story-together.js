@@ -129,6 +129,26 @@
     box.append(card);
   }
 
+  /* the same reading as plain text, for a saved story's log and for a pack that is sent to someone: «doc 1» said as «your story», nothing left out that the card shows */
+  function asText(cf, meta) {
+    if (!cf) return "";
+    meta = meta || {};
+    var out = ["Your story and " + (meta.pics === 1 ? "the picture" : "the pictures") + ", read together. A draft by Claude, to check against the pictures. It is a lead, never a finding."];
+    if (cf.unparsed) { out.push(sentence(cf.draft || "")); return out.join("\n").trim(); }
+    if (cf.headline) out.push("", sentence(cf.headline));
+    (cf.groups || []).forEach(function (g) {
+      out.push("", (VERDICT[g.verdict] || g.verdict || "") + ": " + relabel("doc " + (g.docs || []).join(", ")));
+      (g.because || []).forEach(function (x) { out.push("  + " + sentence(x)); });
+      (g.against || []).forEach(function (x) { out.push("  - " + sentence(x)); });
+    });
+    if ((cf.timeline || []).length) { out.push("", "The storyline, in order:"); cf.timeline.forEach(function (t) { out.push("  " + (t.date || "?") + " " + (t.event || "") + (t.place ? " (" + t.place + ")" : "") + (t.who ? ", " + t.who : "") + (t.status === "inferred" ? " [inferred]" : "") + (t.source ? " (" + relabel(t.source) + ")" : "")); }); }
+    if ((cf.profile || []).length) { out.push("", "What they show about the family:"); cf.profile.forEach(function (f) { out.push("  " + sentence(f.fact || "") + (f.status === "inferred" ? " [inferred]" : "") + (f.evidence ? " (" + relabel(f.evidence) + ")" : "")); }); }
+    if ((cf.conflicts || []).length) { out.push("", "Where the story and the pictures do not agree, or leave a gap:"); cf.conflicts.forEach(function (x) { out.push("  " + sentence(x.issue || "") + ": " + sentence(x.detail || "") + (x.how_to_settle ? " To settle it: " + relabel(x.how_to_settle) : "")); }); }
+    if ((cf.next_steps || []).length) { out.push("", "What to look for next:"); cf.next_steps.forEach(function (x) { out.push("  " + relabel(x.look_for || "") + (x.where ? ", " + relabel(x.where) : "") + (x.search_with ? ". Search with: " + relabel(x.search_with) : "") + (x.could_settle ? ". Could settle: " + relabel(x.could_settle) : "")); }); }
+    var notes = (cf.adds || []).concat(cf.cautions || []).map(sentence); if (notes.length) { out.push("", "Notes and cautions:"); notes.forEach(function (x) { out.push("  " + x); }); }
+    return out.join("\n").trim();
+  }
+
   /* the request, as the page makes it: documents = the pictures' readings (already read). Resolves to {cf, left}. */
   function run(opts) {
     var SR = root.raStoryRead; if (!SR || !SR.call) return Promise.reject(new Error("The reader did not load. Reload the page and try again."));
@@ -137,7 +157,7 @@
     return SR.call("casefile", { docs: docs, atlas: opts.atlas || "", question: question(docs.length - 1) }).then(function (j) { return { cf: j.result || null, left: j.left }; });
   }
 
-  var api = { buildDocs: buildDocs, question: question, tries: tries, relabel: relabel, sentence: sentence, draw: draw, run: run, MAX_PICS: MAX_PICS };
+  var api = { buildDocs: buildDocs, question: question, tries: tries, relabel: relabel, sentence: sentence, draw: draw, asText: asText, run: run, MAX_PICS: MAX_PICS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryTogether = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

@@ -438,13 +438,19 @@
       return box;
     }
 
+    /* «Do these three first» in the page and in the left-hand list go together: a link to a section that is not there moves nothing (David, 7 Dec 2026) */
+    function threeShow(on) {
+      var sec = $("sp-three"); if (sec) sec.hidden = !on;
+      var a = D.querySelector('#sp-rail [data-go="sp-three"]'); if (a) a.hidden = !on;
+    }
+
     /* ---- the three to do first ------------------------------------------------------------------------------------------------------------- */
     function drawThree() {
       if (!plan) return;
       var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
       var one = entries.filter(function (e) { return e.key === S.three; })[0] || null;
       var view = threeView(items, one), three = view.list;
-      var sec = $("sp-three"); if (sec) sec.hidden = !(three.length || one);
+      threeShow(!!(three.length || one));
       var tried = three.filter(function (t) { return mark(t.id); }).length;
       if (done) done.textContent = three.length ? tried + " of " + three.length + " tried" : "";
       var head = $("sp-three-h"); if (head) head.textContent = view.title;
@@ -659,7 +665,7 @@
         empty("sp-fam-more"); empty("sp-three-list");
         ["sp-books-desk", "sp-books-near", "sp-books-ground", "sp-times-era", "sp-times-note", "sp-names-note", "sp-plan-notes", "sp-plan-home", "sp-plan-open", "sp-plan-write", "sp-plan-village", "sp-plan-moves", "sp-plan-today", "sp-plan-people", "sp-plan-fine"].forEach(empty);
         shelveStops(parts.stops); foldStops(parts.stops);
-        var three = $("sp-three"); if (three) three.hidden = !places;
+        threeShow(!!places);
         var whose = $("sp-three-for"); if (whose) whose.hidden = true;
         if (places) { var l = $("sp-three-list"); if (l) l.append(el("li", "Working out where to start…", "sp-fine")); var d = $("sp-three-done"); if (d) d.textContent = ""; }
         var who = $("sp-who"); if (who) who.hidden = !(entries.length || places);
@@ -677,7 +683,7 @@
         tree.forEach(function (e, i) { e.items = hand.by[i]; });
         entries = tree.concat(more ? hand.loose.map(function (it) { return looseEntry(it, more); }) : []);
         shelvePlan(drawn); planIndex(); haveShelves(); paintShelves(); paintFree(); counts(); drawThree();
-        if (!p || !p.sections || !p.sections.length) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); var t = $("sp-three"); if (t) t.hidden = !places; }
+        if (!p || !p.sections || !p.sections.length) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); threeShow(!!places); }
         var e = current(); if (!e || (!S.picked && e !== subject())) e = subject();
         if (e) { var same = S.sel === e.key; S.sel = e.key; entries.forEach(function (x) { var on = x === e; x.pick.setAttribute("aria-pressed", on ? "true" : "false"); x.card.classList.toggle("is-on", on); }); drawWho(e, !same); }
       },

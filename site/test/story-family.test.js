@@ -229,3 +229,9 @@ test("the plan's advice about the family names is kept on the names shelf, besid
   assert.match(advice[1], /Veli with the godparents and witnesses in the registers\. They are today's names/);
   assert.match(famJs, /namesNote\.append\(el\("p", i\.advice/);
 });
+
+test("«Do these three first» in the left-hand list goes when its section is hidden, so no link points at nothing", () => {
+  assert.match(famJs, /function threeShow\(on\) \{[^}]*sp-three[^}]*#sp-rail \[data-go="sp-three"\][^}]*a\.hidden = !on/s);
+  assert.equal(/\$\("sp-three"\); if \(\w+\) \w+\.hidden = /.test(famJs.replace(/function threeShow[\s\S]*?\n    \}/, "")), false, "no place sets the section's hidden alone");
+  assert.match(famJs, /threeShow\(!!\(three\.length \|\| one\)\)/, "an empty plan hides the section and its link together");
+});

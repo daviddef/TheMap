@@ -39,10 +39,40 @@
       img.src = url;
     });
   }
+  /* A picture, copied into memory. A blob that comes out of IndexedDB can be a window on a file the browser keeps (iPhone Safari does): delete the record and
+     the picture goes blank, a broken-image mark where the thumbnail was. The bytes are read out first, so the copy outlives the record. */
+  function own(b) {
+    return new Promise(function (ok, fail) {
+      if (!b || typeof FileReader === "undefined") { ok(b || null); return; }
+      var fr = new FileReader();
+      fr.onload = function () { ok(new Blob([fr.result], { type: b.type || "image/jpeg" })); };
+      fr.onerror = function () { fail(fr.error || new Error("That picture could not be read.")); };
+      fr.readAsArrayBuffer(b);
+    });
+  }
+  /* A picture, big. Tapping a thumbnail shows it here: the whole picture, to the edges of the screen, closed by a tap, the button or Escape. Text and an image only. */
+  function view(url, alt) {
+    if (typeof document === "undefined" || !url) return;
+    var old = document.getElementById("ra-pic-view"); if (old) old.remove();
+    if (!document.getElementById("ra-pic-view-css")) {
+      var st = document.createElement("style"); st.id = "ra-pic-view-css";
+      st.textContent = "#ra-pic-view{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(10,14,18,.92);padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);touch-action:pinch-zoom}" +
+        "#ra-pic-view img{max-width:100%;max-height:100%;object-fit:contain;display:block}" +
+        "#ra-pic-view button{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));font:600 15px/1 system-ui,sans-serif;padding:12px 16px;border-radius:999px;border:1px solid #fff8;background:#000a;color:#fff;cursor:pointer}";
+      document.head.appendChild(st);
+    }
+    var prev = document.activeElement, box = document.createElement("div"), im = document.createElement("img"), x = document.createElement("button");
+    box.id = "ra-pic-view"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", alt || "Your picture");
+    im.src = url; im.alt = alt || "Your picture"; x.type = "button"; x.textContent = "Close";
+    function close() { document.removeEventListener("keydown", key, true); box.remove(); try { if (prev && prev.focus) prev.focus(); } catch (e) { /* none */ } }
+    function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+    box.addEventListener("click", close); x.addEventListener("click", close); document.addEventListener("keydown", key, true);
+    box.append(im, x); document.body.appendChild(box); x.focus();
+  }
   var api = {
-    shrink: shrink, dims: dims,
+    shrink: shrink, dims: dims, own: own, view: view,
     put: function (key, blob) { return tx("readwrite", function (os) { return os.put(blob, String(key)); }); },
-    get: function (key) { return tx("readonly", function (os) { return os.get(String(key)); }).then(function (b) { return b || null; }); },
+    get: function (key) { return tx("readonly", function (os) { return os.get(String(key)); }).then(function (b) { return b ? own(b) : null; }); },
     del: function (key) { return tx("readwrite", function (os) { return os.delete(String(key)); }); },
     delStory: function (id) { return tx("readwrite", function (os) { return os.delete(root.IDBKeyRange.bound(String(id) + "/", String(id) + "/￿")); }); }
   };

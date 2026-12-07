@@ -453,6 +453,12 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
   .fd2-stage .ra-find #ra-q::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fd2-stage .ra-find.ra-story-on #ra-q { padding-right: 112px !important; }
   .fd2-stage .ra-q-badge { right: 44px; }
+  /* a story typed or pasted into the box: the words get the width and the STORY mark goes on a line under them, instead of a column 130px wide (David, on an iPhone, 7 Dec 2026) */
+  .fd2-stage .ra-find.ra-story-on #ra-q { padding-right: 48px !important; padding-bottom: 46px !important; }
+  .fd2-stage .ra-find.ra-story-on .ra-q-badge { top: auto; bottom: 12px; right: 14px; transform: none; }
+  .fd2-stage.ra-phonebar .ra-bar-find:has(.ra-find.ra-story-on) { flex-wrap: wrap; row-gap: 8px; }
+  .fd2-stage.ra-phonebar .ra-bar-find .ra-find.ra-story-on { flex: 1 1 100%; }
+  .fd2-stage.ra-phonebar .ra-bar-find:has(.ra-find.ra-story-on) .ra-filters-one { margin-left: auto; }
   .fd2-stage.ra-phonebar .ra-drop-in .ra-drop-in { position: static; width: auto; min-width: 0; max-width: none; max-height: none; overflow: visible; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .fd2-stage.ra-phonebar .ra-drop-in #ra-viewin > .ra-fgroup-h:first-child { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--rule); }
   .fd2-stage .ra-bar-find .ra-phone-year .ra-time { width: 100%; margin: 0; }

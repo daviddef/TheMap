@@ -763,12 +763,53 @@
     } catch (e) { r = null; }
     var first = r && r.confidence === "low" ? r.problems.filter(function (x) { return x.severity !== "info"; })[0] : null;
     box.textContent = "";
-    if (!first) { box.hidden = true; return; }
+    var withPics = files.length > 0;
+    if (!first && !withPics) { box.hidden = true; return; }
     var m = document.createElement("p"); m.className = "sp-doubt-t";
-    m.textContent = "I’m not sure I read this right: " + first.what.replace(/^(?!I[\s\u2019']).|^(?=I$)/, function (c) { return c.toLowerCase(); }).replace(/[.\s]+$/, "") + ". Check the places and the family below against your words, or let the careful reader have a go.";
-    var b = document.createElement("button"); b.type = "button"; b.className = "sp-doubt-b"; b.textContent = "Tidy with AI";
-    b.addEventListener("click", function () { var t2 = $("sp-tidy"); if (t2) t2.click(); });
-    box.append(m, b); box.hidden = false;
+    if (first) m.textContent = "I’m not sure I read this right: " + first.what.replace(/^(?!I[\s\u2019']).|^(?=I$)/, function (c) { return c.toLowerCase(); }).replace(/[.\s]+$/, "") + ". Check the places and the family below against your words, or let the careful reader have a go.";
+    else m.textContent = "You added " + (files.length === 1 ? "a picture" : files.length + " pictures") + ". Claude can read " + (files.length === 1 ? "it" : "them") + " together with your story, as one storyline.";
+    box.append(m);
+    if (first) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "sp-doubt-b"; b.textContent = "Tidy with AI";
+      b.addEventListener("click", function () { var t2 = $("sp-tidy"); if (t2) t2.click(); });
+      box.append(b);
+    }
+    if (withPics) {
+      var unread = files.filter(function (x) { return !(x.r && x.r.doc); }).length, n = Math.min(files.length, 5);
+      var b2 = document.createElement("button"); b2.type = "button"; b2.className = "sp-doubt-b"; b2.id = "sp-together-go";
+      b2.textContent = n === 1 ? "Read story + picture together" : "Read story + pictures together";
+      b2.title = "Claude reads your story and " + (n === 1 ? "the picture" : "the pictures") + " as one storyline: who is who, what the picture confirms, where they disagree, what to look for next. Nothing is sent until you press this. It uses about " + (Math.min(unread, 5) * 2 + 2) + " of your tries today.";
+      b2.addEventListener("click", readTogether);
+      box.append(b2);
+    }
+    box.hidden = false;
+  }
+  /* THE STORY AND THE PICTURES AS ONE STORYLINE (story-together.js): any picture not yet read is read first, then Claude is given the story and every
+     reading at once. The story goes in without the picture blocks the page added to it, so nothing is said twice. Nothing is sent before the press. */
+  var togetherBusy = false;
+  function readTogether() {
+    if (togetherBusy) return;
+    var R0 = window.raStoryRead, story = (R0 && R0.stripBlocks ? R0.stripBlocks(text.value) : text.value).trim();
+    if (!files.length) { say("Add a picture first, then read it with your story.", true); return; }
+    if (story.length < 20) { say("Write a few words of the story first: who, from where, when. Then Claude can read it with the picture.", true); return; }
+    togetherBusy = true; var b = $("sp-together-go"), was = b ? b.textContent : ""; if (b) { b.disabled = true; b.textContent = "Reading together…"; }
+    var box = $("sp-together"); if (box) { box.hidden = true; box.textContent = ""; }
+    function done() { togetherBusy = false; var b2 = $("sp-together-go"); if (b2) { b2.disabled = false; b2.textContent = was || b2.textContent; } }
+    files.forEach(function (x) { if (x.r && !x.r.doc) x.r = undefined; });     /* a reading handed over from the map page keeps its summary, not the page's fields: read it again */
+    var need = files.some(function (x) { return !x.r; });
+    (need ? readPics() : Promise.resolve(true)).then(function (ok) {
+      if (!ok) { togetherBusy = false; return; }          /* readPics has said what stopped it */
+      hold = null; say("Putting your story and the " + (files.length === 1 ? "picture" : "pictures") + " side by side…");
+      return (window.raStoryTogether ? Promise.resolve() : loadScript("story-together.js")).then(function () {
+        var T = window.raStoryTogether, pics = files.slice(0, T.MAX_PICS).map(function (x) { return x.r && x.r.doc; }).filter(Boolean);
+        var ctxs = storyCountries();
+        return T.run({ story: story, pictures: pics, atlas: ctxs.length ? "Countries of the places the story names: " + ctxs.join(", ") : "" }).then(function (res) {
+          T.draw($("sp-together"), res.cf, { pics: pics.length });
+          hold = { m: "Done. A draft to check against the pictures, not a finding." + (typeof res.left === "number" ? " Tries left today: " + res.left + "." : "") + (files.length > T.MAX_PICS ? " Only the first " + T.MAX_PICS + " pictures were used." : "") };
+          say(hold.m); var t = $("sp-together"); if (t && t.scrollIntoView) { try { t.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { t.scrollIntoView(); } }
+        });
+      });
+    }).catch(function (e) { hold = { m: "The pictures were read, but putting them with the story stopped: " + ((e && e.message) || "something went wrong.") + " Each picture is still shown below.", bad: true }; say(hold.m, true); }).then(done);
   }
   /* how the words were read, when they were rewritten into plain who-is-whose sentences */
   var readingNow = "";
@@ -848,10 +889,11 @@
   }
   /* READ THE PICTURES: on the press, each is read as a document by Claude, and what it says about the people with the story's surnames is added to the story's words */
   function readPics() {
-    var btn = $("sp-read"); if (!files.length) return;
+    var btn = $("sp-read"); if (!files.length) return Promise.resolve(false);
+    var allRead = false;
     hold = null; btn.disabled = true; var btnWas = btn.textContent; btn.textContent = "Reading…"; say("Reading the picture. This can take up to half a minute.");
     var keys = []; ((parsed && parsed.people) || []).forEach(function (pe) { if (pe.surname && keys.indexOf(pe.surname) < 0) keys.push(pe.surname); }); if (parsed && parsed.surname && keys.indexOf(parsed.surname) < 0) keys.push(parsed.surname);
-    Promise.all([window.raStoryPics ? null : loadScript("story-pics.js"), window.raStoryRead && window.raStoryRead.read ? null : loadScript("story-read.js")]).then(function () {
+    return Promise.all([window.raStoryPics ? null : loadScript("story-pics.js"), window.raStoryRead && window.raStoryRead.read ? null : loadScript("story-read.js")]).then(function () {
       return window.raStoryRead.read(files, keys, function (m) { say(m); });
     }).then(function (res) {
       var R = window.raStoryRead, base = R.stripBlocks(text.value), blocks = [];
@@ -860,9 +902,9 @@
       var nf = files.filter(function (x) { return x.r && !x.r.found; }).length;
       hold = { bad: !!res.failed, m: res.failed ? "Read " + res.got + " of " + files.length + ", then it stopped: " + (res.failed.message || "something went wrong.")
         : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say about your family is now in your story above; what the picture is, and where to look, is in the card below it." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") };
-      say(hold.m, hold.bad);
+      say(hold.m, hold.bad); allRead = !res.failed && files.every(function (x) { return x.r; });
       drawShots(); lastSig = ""; run(); drawCards(); setTimeout(drawCards, 1500);
-    }).catch(function (e) { hold = { m: (e && e.message) || "The pictures could not be read.", bad: true }; say(hold.m, true); }).then(function () { btn.disabled = false; btn.textContent = btnWas; });
+    }).catch(function (e) { hold = { m: (e && e.message) || "The pictures could not be read.", bad: true }; say(hold.m, true); }).then(function () { btn.disabled = false; btn.textContent = btnWas; return allRead; });
   }
   $("sp-read").addEventListener("click", readPics);
 

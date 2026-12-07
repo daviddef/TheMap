@@ -93,6 +93,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
         <details class="sp-read" id="sp-rewrite" hidden></details>
         <div class="sp-did" id="sp-did" hidden></div>
         <div class="sp-doccards" id="sp-doccards" aria-live="polite"></div>
+        <div class="sp-together" id="sp-together" aria-live="polite" hidden></div>
         <div class="sp-chips" id="sp-chips" aria-live="polite"></div>
 
         <section class="sp-sec sp-fam" id="sp-family" aria-labelledby="sp-family-h" hidden>
@@ -543,6 +544,25 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-doubt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent-wash); }
   .sp-doubt[hidden] { display: none; }
   .sp-doubt-t { margin: 0; flex: 1 1 280px; color: var(--ink); }
+  /* the story and its pictures read together (story-together.js): one card, in the same plain style as the picture cards beside it */
+  .sp-together { margin: 12px 0 0; }
+  .sp-together[hidden] { display: none; }
+  .st { padding: 14px 16px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel, #fff); color: var(--ink); font-size: 14.5px; line-height: 1.55; text-align: left; }
+  .st .st-title { margin: 0 0 2px; font-size: 17px; }
+  .st .st-sub, .st .st-fine { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-3, #777); }
+  .st .st-head { margin: 8px 0 10px; font-size: 15.5px; font-weight: 600; }
+  .st .st-h { margin: 14px 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3, #777); }
+  .st .st-k { display: block; margin: 8px 0 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3, #777); }
+  .st .st-list, .st .st-time { margin: 2px 0 6px; padding-left: 20px; }
+  .st li { margin: 4px 0; }
+  .st .st-on { display: block; font-size: 12.5px; color: var(--ink-3, #777); }
+  .st .st-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--rule, #d9d4c7); font-size: 11px; color: var(--ink-3, #777); }
+  .st .st-verdict { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: var(--accent-wash); }
+  .st .st-verdict.is-unlikely { background: var(--panel-2, #f3efe6); }
+  .st .st-verdict b { margin-right: 8px; }
+  .st .st-why { margin: 6px 0 0; }
+  .st .st-why summary { cursor: pointer; font-weight: 600; }
+  .st .st-next li b { font-weight: 600; }
   .sp-doubt-b { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent, #fff); cursor: pointer; }
   .sp-sublede { color: var(--ink-2); font-size: 15px; margin: 0; }
   .sp-cont { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 0 0 8px; background: var(--panel); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 0 6px 6px 0; }

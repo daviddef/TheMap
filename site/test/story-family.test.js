@@ -229,3 +229,29 @@ test("the plan's advice about the family names is kept on the names shelf, besid
   assert.match(advice[1], /Veli with the godparents and witnesses in the registers\. They are today's names/);
   assert.match(famJs, /namesNote\.append\(el\("p", i\.advice/);
 });
+
+test("«Do these three first» in the left-hand list goes when its section is hidden, so no link points at nothing", () => {
+  assert.match(famJs, /function threeShow\(on\) \{[^}]*sp-three[^}]*#sp-rail \[data-go="sp-three"\][^}]*a\.hidden = !on/s);
+  assert.equal(/\$\("sp-three"\); if \(\w+\) \w+\.hidden = /.test(famJs.replace(/function threeShow[\s\S]*?\n    \}/, "")), false, "no place sets the section's hidden alone");
+  assert.match(famJs, /threeShow\(!!\(three\.length \|\| one\)\)/, "an empty plan hides the section and its link together");
+});
+
+test("the left-hand list leads to every part of the page, in the page's order, and every link has a place to go", () => {
+  const rail = page.match(/<nav class="sp-rail"[\s\S]*?<\/nav>/)[0];
+  const ids = [...rail.matchAll(/data-go="([\w-]+)"/g)].map((m) => m[1]);
+  ids.forEach((id) => assert.match(page, new RegExp(`id="${id}"`), `${id} is on the page`));
+  // the parts of the page that have a heading of their own are all in the list
+  ["sp-family", "sp-three", "sp-who", "sp-places", "sp-else", "sp-keep"].forEach((id) => assert.ok(ids.includes(id), `${id} is in the list`));
+  const at = (id) => page.indexOf(`id="${id}"`), order = ids.map(at);
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b), "the list runs in the order of the page");
+  assert.match(rail, /<a class="sp-grp" id="sp-grp-research" href="#sp-else" data-go="sp-else"/, "«Everything else we found» is a link, not only a label");
+  assert.match(pageJs, /a\[data-go\]:not\(\.sp-grp\)/, "the group link does not take the highlight from the shelves");
+});
+
+test("the first place's books are open, and the towns round each place go under «Look nearby», not inside the place", () => {
+  assert.match(famJs, /d\.open = i === 0/, "the books are what the reader came for");
+  assert.match(famJs, /neighHeld\.push\(nb\)/, "the nearby towns are taken out of each place card");
+  assert.match(famJs, /after\.after\(nb\)|card\.prepend\(nb\)/, "and put in the Look nearby card");
+  assert.match(famJs, /\.concat\(neighHeld\)\.forEach\(function \(n\) \{ all\(n, "\.sp-from-plan"\)/, "a second drawing clears what the plan added to them");
+  assert.match(famJs, /neighHeld\.forEach\(function \(nb\) \{ all\(nb, "\.lf-neigh-l > li"\)/, "a town they list is still not listed twice");
+});

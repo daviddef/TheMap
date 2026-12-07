@@ -84,7 +84,7 @@
     spy = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) { if (en.isIntersecting) { [].forEach.call(rail.querySelectorAll("a"), function (a) { a.classList.toggle("on", a.getAttribute("data-go") === en.target.id); }); } });
     }, { rootMargin: "-10% 0px -70% 0px" });
-    [].forEach.call(rail.querySelectorAll("a[data-go]"), function (a) { var s = $(a.getAttribute("data-go")); if (s && (!s.hidden || s.classList.contains("sp-shelf"))) spy.observe(s); });   /* a closed shelf is watched too: it marks the rail when it opens */
+    [].forEach.call(rail.querySelectorAll("a[data-go]:not(.sp-grp)"), function (a) { var s = $(a.getAttribute("data-go")); if (s && (!s.hidden || s.classList.contains("sp-shelf"))) spy.observe(s); });   /* a closed shelf is watched too: it marks the rail when it opens */
   }
 
   /* ---- what the page understood, as chips ------------------------------------------------------------------------------------ */

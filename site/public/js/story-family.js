@@ -206,7 +206,7 @@
     /* what is chosen survives a redraw (typing redraws the page); a new story clears it */
     /* `three` is the person whose first searches are showing, by key; empty is the whole family's */
     var S = { sel: "", picked: false, three: "", ev: "", shelf: "books", marks: Object.create(null), free: false, mode: "person" };
-    var entries = [], plan = null, items = [], g = null, lifeNode = null, have = Object.create(null), places = false;
+    var entries = [], plan = null, items = [], g = null, lifeNode = null, have = Object.create(null), places = false, neighHeld = [];
 
     /* ---- the family: every box is a way in ---------------------------------------------------------------------------------------------- */
     function keyOf(p, role) { return [p.role, p.key || "", p.name || "", role].join("|"); }
@@ -438,13 +438,19 @@
       return box;
     }
 
+    /* «Do these three first» in the page and in the left-hand list go together: a link to a section that is not there moves nothing (David, 7 Dec 2026) */
+    function threeShow(on) {
+      var sec = $("sp-three"); if (sec) sec.hidden = !on;
+      var a = D.querySelector('#sp-rail [data-go="sp-three"]'); if (a) a.hidden = !on;
+    }
+
     /* ---- the three to do first ------------------------------------------------------------------------------------------------------------- */
     function drawThree() {
       if (!plan) return;
       var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
       var one = entries.filter(function (e) { return e.key === S.three; })[0] || null;
       var view = threeView(items, one), three = view.list;
-      var sec = $("sp-three"); if (sec) sec.hidden = !(three.length || one);
+      threeShow(!!(three.length || one));
       var tried = three.filter(function (t) { return mark(t.id); }).length;
       if (done) done.textContent = three.length ? tried + " of " + three.length + " tried" : "";
       var head = $("sp-three-h"); if (head) head.textContent = view.title;
@@ -556,7 +562,8 @@
       all(stops, ".lf-stop").forEach(function (sec, i) {
         var head = sec.querySelector(".lf-stop-h"), name = (sec.querySelector("h3") || {}).textContent || "";
         if (!head) return;
-        var d = el("details", null, "sp-place-fold"); d.append(el("summary", "Books and where to search: " + name));
+        var d = el("details", null, "sp-place-fold"); d.open = i === 0;   /* the books are what the reader came for: the first place is open, the others open from their name or the list on the left */
+        d.append(el("summary", "Books and where to search: " + name));
         [].slice.call(sec.children).forEach(function (n) { if (n !== head) d.append(n); });
         sec.append(d);
       });
@@ -567,7 +574,14 @@
       var where = { desk: "sp-books-desk", near: "sp-books-near", ground: "sp-books-ground", era: "sp-times-era", home: "sp-plan-home", open: "sp-plan-open", write: "sp-plan-write", village: "sp-plan-village", moves: "sp-plan-moves" };
       Object.keys(where).forEach(function (k) { empty(where[k]); });
       /* the plan can be drawn again (the burial grounds arrive later): what the last drawing added to the places' own lists comes off first */
-      [$("sp-stops"), $("sp-web-places")].forEach(function (n) { all(n, ".sp-from-plan").forEach(drop); });
+      /* the towns round each place leave its card for «Look nearby» (David, 7 Dec 2026: «they should be under the Look Nearby section»). They are kept in `neighHeld`, so a second drawing finds them */
+      all($("sp-stops"), ".lf-stop").forEach(function (st) {
+        var nb = st.querySelector(".lf-neigh"); if (!nb) return;
+        var h = st.querySelector("h3"), name = h ? h.textContent : "", b = nb.querySelector("summary b");
+        if (b && name) b.textContent = b.textContent.replace(/ nearby$/, " near " + name);
+        neighHeld.push(nb);
+      });
+      [$("sp-stops"), $("sp-web-places")].concat(neighHeld).forEach(function (n) { all(n, ".sp-from-plan").forEach(drop); });
       var notes = empty("sp-plan-notes"), today = empty("sp-plan-today"), fine = empty("sp-plan-fine"), caveats = empty("sp-times-note"), namesNote = empty("sp-names-note");
       all(drawn, ".sp-todo-note").forEach(function (n) { notes.append(n); });
       /* today's other moves: the first line is «Do these three first», the rest (write, ask, visit) stay as they were */
@@ -576,7 +590,7 @@
       all(drawn, ".sp-todo-card").forEach(function (card) { var to = where[card.getAttribute("data-key")]; if (to) $(to).append(card); });
       all(drawn, ".sp-fine").forEach(function (n) { fine.append(n); });
       /* a neighbour the place's own list already shows is not listed twice: what only the plan says of it (a doubtful position, the nearest books in time) goes to that line */
-      var listed = Object.create(null); all($("sp-stops"), ".lf-neigh-l > li").forEach(function (li) { var a = li.querySelector("a"); if (a && !listed[a.getAttribute("href")]) listed[a.getAttribute("href")] = li; });
+      var listed = Object.create(null); neighHeld.forEach(function (nb) { all(nb, ".lf-neigh-l > li").forEach(function (li) { var a = li.querySelector("a"); if (a && !listed[a.getAttribute("href")]) listed[a.getAttribute("href")] = li; }); });
       all($("sp-books-near"), ".sp-todo-card > ul > li").forEach(function (li) {
         var a = li.querySelector(".sp-todo-t a"), there = a && listed[a.getAttribute("href")]; if (!there) return;
         var why = li.querySelector(".sp-todo-why"), doubt = why && /Position doubtful.*$/.exec(why.textContent || ""), det = li.querySelector(".sp-todo-det"), regs = li.querySelector(".sp-todo-regs");
@@ -586,6 +600,12 @@
         drop(li);
       });
       all($("sp-books-near"), ".sp-todo-card").forEach(function (c) { if (!c.querySelector("li")) drop(c); });
+      /* the nearby places go in the «Look nearby» card, straight under its heading; if the plan drew none, the card is made for them */
+      if (neighHeld.length) {
+        var nearHost = $("sp-books-near"), card = nearHost && nearHost.querySelector('.sp-todo-card[data-key="near"]');
+        if (nearHost && !card) { card = el("section", null, "sp-todo-card k-card"); card.setAttribute("data-key", "near"); card.append(el("h3", "Look nearby")); nearHost.prepend(card); }
+        if (card) { var after = card.querySelector("h3"); neighHeld.slice().reverse().forEach(function (nb) { if (after) after.after(nb); else card.prepend(nb); }); }
+      }
       /* «the Atlas’s page for the town» and «none of the listed volumes cover your years» are what the place's own card below says: where that card is there, they go */
       var home = plan.anchor && plan.anchor.href;
       if (home && all($("sp-stops"), ".lf-stop a").some(function (a) { return a.getAttribute("href") === home; })) {
@@ -654,12 +674,12 @@
     return {
       /* the page has drawn the story: the tree (already numbered), the place cards, the names and the life block */
       draw: function (graph, parts) {
-        wire(); g = graph; places = !!parts.here; lifeNode = parts.life || null; plan = null; items = []; shownPerson = undefined;
+        wire(); neighHeld = []; g = graph; places = !!parts.here; lifeNode = parts.life || null; plan = null; items = []; shownPerson = undefined;
         if (parts.tree) takeTree(parts.tree); else entries = [];
         empty("sp-fam-more"); empty("sp-three-list");
         ["sp-books-desk", "sp-books-near", "sp-books-ground", "sp-times-era", "sp-times-note", "sp-names-note", "sp-plan-notes", "sp-plan-home", "sp-plan-open", "sp-plan-write", "sp-plan-village", "sp-plan-moves", "sp-plan-today", "sp-plan-people", "sp-plan-fine"].forEach(empty);
         shelveStops(parts.stops); foldStops(parts.stops);
-        var three = $("sp-three"); if (three) three.hidden = !places;
+        threeShow(!!places);
         var whose = $("sp-three-for"); if (whose) whose.hidden = true;
         if (places) { var l = $("sp-three-list"); if (l) l.append(el("li", "Working out where to start…", "sp-fine")); var d = $("sp-three-done"); if (d) d.textContent = ""; }
         var who = $("sp-who"); if (who) who.hidden = !(entries.length || places);
@@ -677,7 +697,7 @@
         tree.forEach(function (e, i) { e.items = hand.by[i]; });
         entries = tree.concat(more ? hand.loose.map(function (it) { return looseEntry(it, more); }) : []);
         shelvePlan(drawn); planIndex(); haveShelves(); paintShelves(); paintFree(); counts(); drawThree();
-        if (!p || !p.sections || !p.sections.length) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); var t = $("sp-three"); if (t) t.hidden = !places; }
+        if (!p || !p.sections || !p.sections.length) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); threeShow(!!places); }
         var e = current(); if (!e || (!S.picked && e !== subject())) e = subject();
         if (e) { var same = S.sel === e.key; S.sel = e.key; entries.forEach(function (x) { var on = x === e; x.pick.setAttribute("aria-pressed", on ? "true" : "false"); x.card.classList.toggle("is-on", on); }); drawWho(e, !same); }
       },

@@ -128,10 +128,23 @@
     if (typeof root.__raAiStub === "function") return Promise.resolve(root.__raAiStub(path, body));       /* the tests stand in for the Worker */
     if (!root.__raAiAnyHost && !/(^|\.)recordatlas\.org$/.test(location.hostname)) return Promise.reject(new Error("Claude can only read pictures on recordatlas.org. This is a test copy of the site, so that button cannot work here."));
     return Promise.all([takeToken(), identity()]).then(function (v) {
-      var h = { "Content-Type": "application/json", "X-Turnstile": v[0] };
-      if (v[1]) { h["X-AI-Id"] = v[1].id; h["Authorization"] = "Bearer " + v[1].token; }
-      var payload = JSON.stringify(body), t0 = Date.now();
-      return fetch(BASE + "/v1/" + path, { method: "POST", headers: h, body: payload }).catch(function (e) { throw netError(e, payload.length, Date.now() - t0); });
+      var payload = JSON.stringify(body), t0 = 0, tries = 0;
+      function send(tok) {
+        var h = { "Content-Type": "application/json", "X-Turnstile": tok };
+        if (v[1]) { h["X-AI-Id"] = v[1].id; h["Authorization"] = "Bearer " + v[1].token; }
+        t0 = Date.now();
+        return fetch(BASE + "/v1/" + path, { method: "POST", headers: h, body: payload });
+      }
+      /* A phone's request that dies at once (Safari: «Load failed» after 0 s, with the bot check passed) is often a connection the phone had gone off: try it once more
+         with a new token (the first one went with the request), and only then give up and say whether even a small request to the same address gets through. */
+      function attempt(tok) {
+        return send(tok).catch(function (e) {
+          var ms = Date.now() - t0;
+          if (tries++ === 0 && ms < 10000) { nextToken(); return takeToken().then(attempt); }
+          return reach().then(function (reached) { throw netError(e, payload.length, ms, reached); });
+        });
+      }
+      return attempt(v[0]);
     }).then(function (r) {
       nextToken();
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j.error || "Something went wrong. Try again in a minute.") + (j.reason ? " (reason: " + j.reason + ")" : "")); return j; });
@@ -139,9 +152,15 @@
   }
   /* The browser's own words for «the request did not get an answer» are «Load failed» (Safari) or «Failed to fetch» (Chrome): true, and no help. Say what happened and
      what is safe to do, with the size and the time so that a report of it is worth something. */
-  function netError(e, bytes, ms) {
+  function reach() {
+    var small = typeof fetch === "function" ? fetch(BASE + "/", { method: "GET", mode: "no-cors", cache: "no-store" }).then(function () { return true; }, function () { return false; }) : Promise.resolve(null);
+    return Promise.race([small, new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); })]);
+  }
+  function netError(e, bytes, ms, reached) {
     var m = new Error("Your phone or browser could not reach Claude: the request was cut off before an answer came back (" + Math.max(1, Math.round((bytes || 0) / 1024)) + " KB sent, " + Math.round((ms || 0) / 1000) + " s" +
-      (typeof navigator !== "undefined" && navigator.onLine === false ? ", and the device says it is offline" : "") + "). Press the button again. If it keeps happening, try Wi-Fi, or switch off a content blocker for recordatlas.org.");
+      (typeof navigator !== "undefined" && navigator.onLine === false ? ", and the device says it is offline" : "") + "; tried twice" +
+      (reached === true ? "; a small request to the same address did get through, so it is the picture's size that was dropped" : reached === false ? "; a small request to the same address failed too, so this network or a blocker is stopping the address" : "") +
+      "). Press the button again. If it keeps happening, try Wi-Fi, or switch off a content blocker for recordatlas.org.");
     m.network = true; m.cause = e; return m;
   }
   function nextToken() { try { if (wid != null && window.turnstile) window.turnstile.reset(wid); } catch (e) { /* next press asks again */ } }

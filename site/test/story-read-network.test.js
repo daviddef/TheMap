@@ -20,7 +20,15 @@ test("a request with no answer is explained, with its size and time, and is not 
 
 test("when the request fails, the bot-check token is renewed, so the next press can go", () => {
   const call = src.slice(src.indexOf("function call(path, body)"), src.indexOf("function netError"));
-  assert.match(call, /\.catch\(function \(e\) \{ throw netError\(e, payload\.length/, "the fetch's own rejection is turned into the explained one");
+  assert.match(call, /throw netError\(e, payload\.length, ms, reached\)/, "the fetch's own rejection is turned into the explained one, after a second try and a small test request");
+  assert.match(call, /tries\+\+ === 0 && ms < 10000\) \{ nextToken\(\); return takeToken\(\)\.then\(attempt\)/, "a request that died at once is tried once more with a new token");
   assert.match(call, /function \(e\) \{ nextToken\(\); throw e; \}/, "and the failure path asks Turnstile for a new token");
   assert.match(call, /\.then\(function \(r\) \{\s*nextToken\(\);/, "as the success path does");
+});
+
+test("the explained error says whether a small request to the same address got through", () => {
+  const R = load();
+  assert.match(R.netError(new Error("x"), 420 * 1024, 0, true).message, /420 KB sent, 0 s; tried twice; a small request.*did get through/);
+  assert.match(R.netError(new Error("x"), 1024, 0, false).message, /failed too/);
+  assert.doesNotMatch(R.netError(new Error("x"), 1024, 0, null).message, /small request/);
 });

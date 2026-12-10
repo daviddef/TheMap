@@ -680,6 +680,11 @@ def main():
         f1 = fold(adm.get("adm1") or "") or None
         f2 = fold(adm.get("adm2") or "") or None
         for c in fs_by_cc.get(place.get("country"), []):
+            # A COLLECTION THAT REACHES THIS COUNTRY ONLY THROUGH A REGION ITS TITLE NAMES («Slovenia, Prekmurje and Međimurje» reaches Croatia
+            # through Međimurje) is listed on the country's page but offered only to the places inside that region (`admin.adm1`).
+            also = (c.get("alsoIn") or {}).get(place.get("country"))
+            if also and fold(adm.get("adm1") or "") != fold(also):
+                continue
             # A DEANERY IS A HANDFUL OF PARISHES, and the catalogue files this one under its country only, so «Delnice Deanery» (Gorski Kotar) was offered
             # for a village near Zagreb and one near Nova Gradiška. Its seat is a place on the shelf: beyond DEANERY_KM of it the collection is not listed.
             seat = deanery_seat(c.get("title", ""), place.get("country"))

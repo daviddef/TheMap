@@ -170,7 +170,7 @@
     var t = (readingNow || readingText(text.value)).trim();
     mirrorPrev = text.value;
     if (t.length < 8) { box.hidden = true; clueReset(); mirrorToks = []; mirrorDraw(); return; }
-    var list = G.gaps(p, t, { files: files.length, place: function (w) { return !!(data && data.map && data.map[S.fold(w)]); } }), PERSONAL = /^(?:name|given|surname|rel|maiden)$/, rest = list.filter(function (g) { return !PERSONAL.test(g.id); }), top = gapsAll ? rest : rest.slice(0, 3);
+    var list = lastGaps = G.gaps(p, t, { files: files.length, place: function (w) { return !!(data && data.map && data.map[S.fold(w)]); } }), PERSONAL = /^(?:name|given|surname|rel|maiden)$/, rest = list.filter(function (g) { return !PERSONAL.test(g.id); }), top = gapsAll ? rest : rest.slice(0, 3);
     box.hidden = false;
     var nowOpen = Object.create(null); list.forEach(function (g) { nowOpen[g.id] = 1; clueSeen[g.id] = 1; });
     if (clueOpen) Object.keys(clueOpen).forEach(function (id) { if (!nowOpen[id]) clueNews.push(id); });
@@ -436,7 +436,7 @@
     if (F) F.draw(g, { tree: tr, stops: sb, names: nb, life: lb, here: here });
     if (here) settingNote(g);
     var whoOn = !$("sp-who").hidden; ["sp-who"].forEach(function (id) { var a = rail.querySelector('[data-go="' + id + '"]'); if (a) a.hidden = !whoOn; });
-    if (here) { drawTodo(g); drawKeep(g); }
+    if (here) { drawTodo(g); drawKeep(g); mountVoices(g); }
     else {
       if (todoTok != null) todoTok++;
       say("No place in the story yet, so there is no map or research plan. Add where someone was born or lived, such as \u201cborn in Senj, Croatia\u201d.");
@@ -923,6 +923,58 @@
       });
     }).catch(function (e) { hold = { m: "The pictures were read, but putting them with the story stopped: " + ((e && e.message) || "something went wrong.") + " Each picture is still shown below.", bad: true }; say(hold.m, true); }).then(done);
   }
+  /* ---- VOICES AND THE ONE PAGE (story-voices.js, story-onepager.js) ----------------------------------------------------------------
+     David, 10 Dec 2026: each person on the tree can be told from more than one side, and the family gets one page to view or keep as a PDF. A voice is a piece of the saved
+     story (kind "voice"); the differences between voices are found by rule on the device; the storyline is Claude's draft, behind its own button. */
+  var lastG = null, lastGaps = [], voicesCf = null, vpTok = 0;
+  function curStory() { var ST = window.raStories; return CUR && ST ? ST.get(CUR.id) : null; }
+  function ensureSaved() { if (curStory()) return Promise.resolve(CUR.id); return save(false).then(function () { return curStory() ? CUR.id : null; }); }
+  function plainStory() { var R0 = window.raStoryRead; return (R0 && R0.stripBlocks ? R0.stripBlocks(text.value) : text.value).trim(); }
+  function readPictures() { return files.map(function (x) { return x.r && x.r.doc; }).filter(Boolean); }
+  function redrawStoryline() {
+    var out = $("sp-vp") && $("sp-vp").querySelector(".sp-vp-out"), T = window.raStoryTogether;
+    if (out && T && voicesCf) T.draw(out, voicesCf.cf, { pics: voicesCf.pics, voices: voicesCf.voices, labels: voicesCf.labels });
+  }
+  function vctx() {
+    var V = window.raStoryVoices, T = window.raStoryTogether;
+    var c = { root: root, ST: window.raStories, story: curStory, ensure: ensureSaved, say: say, P: window.raStoryOnePager,
+      changed: function () { V.panel($("sp-vp"), c); redrawStoryline(); },
+      read: function (out) {
+        var st = curStory(), voices = st ? V.forReader(st) : [];
+        if (!voices.length) return Promise.reject(new Error("Add a voice about someone first."));
+        if (plainStory().length < 20) return Promise.reject(new Error("Write a few words of the story first."));
+        say("Putting your story and the voices side by side…");
+        var ctxs = storyCountries(), pics = readPictures();
+        return T.run({ story: plainStory(), pictures: pics, voices: voices, atlas: ctxs.length ? "Countries of the places the story names: " + ctxs.join(", ") : "" }).then(function (res) {
+          voicesCf = res.cf && !res.cf.unparsed ? { cf: res.cf, pics: res.pics, voices: res.voices, labels: res.labels } : null;
+          T.draw(out, res.cf, { pics: res.pics, voices: res.voices, labels: res.labels });
+          say("Done. A draft to check against the registers, not a finding." + (typeof res.left === "number" ? " Tries left today: " + res.left + "." : ""));
+          if (out.scrollIntoView) { try { out.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { out.scrollIntoView(); } }
+        });
+      },
+      input: function () {
+        var V2 = window.raStoryVoices, T2 = window.raStoryTogether, cards = [].map.call(root.querySelectorAll(".lf-card[data-person]"), function (cd) {
+          var role = cd.querySelector(".lf-card-role");
+          return { name: cd.getAttribute("data-person"), role: role ? [].filter.call(role.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.nodeValue; }).join("").replace(/^your /i, "").trim() : "",
+            lines: [].map.call(cd.querySelectorAll(".lf-card-place, .lf-card-born, .lf-card-ev"), function (n) { return n.textContent.replace(/\s+/g, " ").trim(); }).filter(Boolean) };
+        });
+        var cf = voicesCf ? voicesCf.cf : (togetherKept ? togetherKept.cf : null), labels = voicesCf ? voicesCf.labels : null;
+        return V2.pageInput({ story: curStory(), title: (CUR && CUR.name) || "Our family story", told: plainStory(), cards: cards,
+          places: [].map.call($("sp-stops") ? $("sp-stops").querySelectorAll(".lf-stop h3") : [], function (h) { return h.textContent.trim(); }),
+          pictures: readPictures().map(function (d, i) { var names = ((d.persons || []).map(function (q) { return q.name_as_written; }).filter(Boolean)).slice(0, 6).join(", "); return { text: (d.doc_type || "A document") + (names ? ": " + names : ""), source: "picture " + (i + 1) + ", as Claude read it (check the image)" }; }),
+          gaps: lastGaps.map(function (x) { return x.ask || x; }), plan: lastG && lastG.plan ? lastG.plan.map(function (s) { return { title: s.title, where: s.items && s.items[0] ? s.items[0].text : "", why: s.why }; }) : [],
+          cf: cf, relabel: function (s) { T2.useLabels(labels); return T2.relabel(s); }, made: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) });
+      } };
+    return c;
+  }
+  function mountVoices(g) {
+    lastG = g; var tok = ++vpTok;
+    Promise.all([window.raStories ? null : loadScript("stories.js"), window.raStoryVoices ? null : loadScript("story-voices.js"), window.raStoryTogether ? null : loadScript("story-together.js"), window.raStoryOnePager ? null : loadScript("story-onepager.js")]).then(function () {
+      if (tok !== vpTok || !window.raStoryVoices) return;
+      var c = vctx(); window.raStoryVoices.mount(c); window.raStoryVoices.panel($("sp-vp"), c); redrawStoryline();
+    }).then(null, function () { /* the voices are an extra: a script that did not load leaves the family as it was */ });
+  }
+
   /* how the words were read, when they were rewritten into plain who-is-whose sentences */
   var readingNow = "";
   function drawRead(rw, raw) {

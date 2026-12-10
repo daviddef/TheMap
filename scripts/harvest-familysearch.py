@@ -26,7 +26,7 @@ their province and one for the whole country.
     python3 scripts/harvest-familysearch.py            # the map's own countries
     python3 scripts/harvest-familysearch.py --all      # the whole world
 """
-import argparse, json, os, sys, time, urllib.request
+import argparse, json, os, re, sys, time, urllib.request
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(_ROOT)
@@ -210,6 +210,28 @@ def from_title(title):
     return ISO.get(head) or SUBDIVISION.get(head)
 
 
+# A title can lead with one country and NAME A REGION OF ANOTHER further on. «Slovenia, Prekmurje and Međimurje, Civil Registers,
+# 1895-1918» is filed by FamilySearch under Slovenia, and its place ids resolve to Slovenia alone, but Međimurje is a county of Croatia
+# (Čakovec). from_title only reads the first word, so the country page of Croatia never listed it. A region goes in this table by
+# name and nothing looser, with the country it belongs to and the name that country's places carry for it in `admin.adm1` (data/places.json).
+# It is recorded on the collection as `alsoIn: {"HR": "Međimurje"}`, NOT as a plain country: build.py lists the collection on the
+# country's page but offers it only to places INSIDE that region. A plain country would have put a one-county register on all 1,199
+# Croatian places, Istria and Dalmatia included.
+# Not a scan of every word: «Prussia» is Germany and Poland, «Belgium, Luxembourg» is the country or the province. Add a region only
+# when its title names it and the register is known to hold it.
+TITLE_ALSO = {"Međimurje": ("HR", "Međimurje"), "Medimurje": ("HR", "Međimurje")}
+
+
+def also_in_title(title):
+    """{country: region} a collection reaches because its title names a region there, other than the country it leads with."""
+    out = {}
+    for seg in re.split(r",| and ", title)[1:]:
+        hit = TITLE_ALSO.get(seg.strip())
+        if hit:
+            out[hit[0]] = hit[1]
+    return out
+
+
 # FamilySearch's own region for a collection, reduced to a continent. This is
 # a SANITY CHECK ONLY and it is deliberately coarse.
 #
@@ -369,6 +391,8 @@ def main():
             reps = [r for r in reps
                     if not (set(r.get("cc") or []) & bad) or
                     (set(r.get("cc") or []) - bad)]
+        also = {k: v for k, v in also_in_title(c["title"]).items() if k not in (titled or [])}   # a region named later in the title
+        ccs.update(also)
         if titled:
             # Recorded separately so a page can say "filed under Italy,
             # covers this Croatian place" instead of flattening the two.
@@ -394,6 +418,7 @@ def main():
             # interesting kind.
             "filedUnder": sorted(titled) if titled else [],
             "crosses": crossings,
+            **({"alsoIn": also} if also else {}),
             "places": [{"name": r["name"], "short": r["short"], "type": r["type"],
                         "cc": r.get("cc"), "lat": r.get("lat"), "lon": r.get("lon")}
                        for r in reps],

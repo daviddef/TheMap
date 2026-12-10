@@ -66,3 +66,24 @@ test("the pictures module can make a smaller copy, and the kept copy stays 1600 
   assert.match(pics, /opts\.q \|\| 0\.85/);
   assert.match(fs.readFileSync(path.join(here, "../public/js/story-read.js"), "utf8"), /pics\.shrink\(f, st\)/);
 });
+
+/* The 124 KB copy was dropped too, so the size is not the cause. When every copy is dropped the phone now tests the path itself and the error says what it found. */
+test("when every smaller copy is dropped, the error carries the phone's own three checks", async () => {
+  const R = load();
+  const e = await R.retrySmaller(net(R, 420), { file: "f", kb: 420, say() {}, shrink: () => Promise.resolve({ data: "x".repeat(40 * 1024) }), send: () => Promise.reject(net(R, 40)),
+    probe: () => Promise.resolve({ get: true, small: false, big: false }) }).then(() => null, (x) => x);
+  assert.match(e.message, /dropped too\. Checks from this phone: a plain request to the address got through; a tiny request with the same headers was cut off; a 150 KB request was cut off\./);
+  assert.deepEqual(e.probe, { get: true, small: false, big: false });
+});
+
+test("the checks say 'no answer' for a timeout, and a failing probe never hides the real error", async () => {
+  const R = load();
+  assert.match(R.probeNote({ get: null, small: true, big: false }), /had no answer in 6 s; a tiny request.*got through; a 150 KB request was cut off/);
+  const e = await R.retrySmaller(net(R, 420), { file: "f", kb: 420, say() {}, shrink: () => Promise.resolve({ data: "x" }), send: () => Promise.reject(net(R, 1)), probe: () => Promise.reject(new Error("boom")) }).then(() => null, (x) => x);
+  assert.match(e.message, /dropped too\.$/);
+});
+
+test("the probe sends no bot-check token and posts only to the reading route", () => {
+  const p = src.slice(src.indexOf("function probeOne"), src.indexOf("function nextToken"));
+  assert.match(p, /"X-Turnstile": "probe"/); assert.doesNotMatch(p, /takeToken|token/); assert.match(p, /\/v1\/document/);
+});

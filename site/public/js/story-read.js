@@ -105,12 +105,22 @@
         });
       });
     }, Promise.reject(e)).catch(function (err) {
-      if (err && err.network) err.message += " Smaller copies, down to " + lastKB + " KB, were dropped too.";
-      throw err;
+      if (!err || !err.network) throw err;
+      err.message += " Smaller copies, down to " + lastKB + " KB, were dropped too.";
+      if (!o.probe) throw err;
+      return o.probe().then(function (p) { err.message += probeNote(p); err.probe = p; throw err; }, function () { throw err; });
     });
   }
+  /* What the phone's own checks said, in a line. p = {get, small, big}: each true (an answer came back, of any kind), false (the request was cut off) or null (no answer in 6 s).
+     The three tell the causes apart: get false = the address is not reachable; get true and small false = this phone drops a request that carries the reader's headers
+     (a blocker or a filter on the POST, not the size); small true and big false = the size; all true = the failure is in the picture's own request. */
+  function word(v) { return v === true ? "got through" : v === false ? "was cut off" : "had no answer in 6 s"; }
+  function probeNote(p) {
+    p = p || {};
+    return " Checks from this phone: a plain request to the address " + word(p.get) + "; a tiny request with the same headers " + word(p.small) + "; a 150 KB request " + word(p.big) + ".";
+  }
 
-  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks, netError: netError, retrySmaller: retrySmaller, STEPS: STEPS };
+  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks, netError: netError, retrySmaller: retrySmaller, probeNote: probeNote, STEPS: STEPS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryRead = api;
   if (typeof document === "undefined") return;
@@ -185,6 +195,18 @@
       "). Press the button again. If it keeps happening, try Wi-Fi, or switch off a content blocker for recordatlas.org.");
     m.network = true; m.cause = e; return m;
   }
+  /* the three checks: a plain GET, then a tiny POST with the reader's own headers (so the browser's preflight is part of it), then the same with 150 KB. The server answers a bad one
+     with a 400, which is an answer: all that is asked is whether the request came back at all. No bot-check token is used, so nothing is spent. */
+  function probeOne(opts) {
+    var p = typeof fetch === "function" ? fetch(BASE + (opts.path || "/"), opts.init).then(function () { return true; }, function () { return false; }) : Promise.resolve(null);
+    return Promise.race([p, new Promise(function (ok) { setTimeout(function () { ok(null); }, 6000); })]);
+  }
+  function probe() {
+    var hd = { "Content-Type": "application/json", "X-Turnstile": "probe" }, out = {};
+    return probeOne({ init: { method: "GET", mode: "no-cors", cache: "no-store" } }).then(function (v) { out.get = v; })
+      .then(function () { return probeOne({ path: "/v1/document", init: { method: "POST", headers: hd, body: "{}" } }); }).then(function (v) { out.small = v; })
+      .then(function () { return probeOne({ path: "/v1/document", init: { method: "POST", headers: hd, body: JSON.stringify({ pad: new Array(150 * 1024).join("x") }) } }); }).then(function (v) { out.big = v; return out; });
+  }
   function nextToken() { try { if (wid != null && window.turnstile) window.turnstile.reset(wid); } catch (e) { /* next press asks again */ } }
 
   /* Read the pictures one after another. `items` are {f (the File), shot?}; each gets .r = {label, sentences, names, others, found, doc} and .shot (the
@@ -213,7 +235,7 @@
           function send(data, quick) { return call("document", { image: { media_type: "image/jpeg", data: data }, context: { place: "" } }, quick); }
           return send(shot.data).catch(function (e) {
             if (!e || !e.network || !pics.shrink) throw e;
-            return retrySmaller(e, { file: it.f || it.file, kb: Math.round(String(shot.data).length / 1024), shrink: function (f, st) { return pics.shrink(f, st); }, send: send, say: say });
+            return retrySmaller(e, { file: it.f || it.file, kb: Math.round(String(shot.data).length / 1024), shrink: function (f, st) { return pics.shrink(f, st); }, send: send, say: say, probe: probe });
           });
         }).then(function (j) {
           if (typeof j.left === "number") left = j.left;

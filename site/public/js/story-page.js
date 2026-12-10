@@ -1055,6 +1055,11 @@
     files.forEach(function (x) { if (x.r) { var c = R.card(x.r, { given: given, surname: parsed && parsed.name ? String(parsed.name).split(" ").slice(-1)[0] : "", countries: storyCountries() }); if (c) box.append(c); } });
   }
   /* READ THE PICTURES: on the press, each is read as a document by Claude, and what it says about the people with the story's surnames is added to the story's words */
+  /* a picture read from a smaller copy, because the phone would not send the full-size one (story-read.js retrySmaller) */
+  function reducedNote() {
+    var r = files.filter(function (x) { return x.r && x.r.reduced; })[0];
+    return r ? " Your phone would not send the full-size picture, so Claude read a smaller copy (" + r.r.reduced.edge + " px wide). Small print can be misread: check the reading against the picture." : "";
+  }
   function readPics() {
     var btn = $("sp-read"); if (!files.length) return Promise.resolve(false);
     var allRead = false;
@@ -1068,7 +1073,7 @@
       text.value = (base + (blocks.length ? "\n\n" + blocks.join("\n\n") : "")).slice(0, 8000); grow();
       var nf = files.filter(function (x) { return x.r && !x.r.found; }).length;
       hold = { bad: !!res.failed, m: res.failed ? "Read " + res.got + " of " + files.length + ", then it stopped: " + (res.failed.message || "something went wrong.")
-        : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say about your family is now in your story above; what the picture is, and where to look, is in the card below it." + (nf ? " " + nf + " had nobody with a matching surname on it." : "") };
+        : "Read " + res.got + " picture" + (res.got === 1 ? "" : "s") + ". What they say about your family is now in your story above; what the picture is, and where to look, is in the card below it." + reducedNote() + (nf ? " " + nf + " had nobody with a matching surname on it." : "") };
       say(hold.m, hold.bad); allRead = !res.failed && files.every(function (x) { return x.r; });
       drawShots(); lastSig = ""; run(); drawCards(); setTimeout(drawCards, 1500);
     }).catch(function (e) { hold = { m: (e && e.message) || "The pictures could not be read.", bad: true }; say(hold.m, true); }).then(function () { btn.disabled = false; btn.textContent = btnWas; return allRead; });

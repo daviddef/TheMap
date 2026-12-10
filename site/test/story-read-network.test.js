@@ -19,7 +19,7 @@ test("a request with no answer is explained, with its size and time, and is not 
 });
 
 test("when the request fails, the bot-check token is renewed, so the next press can go", () => {
-  const call = src.slice(src.indexOf("function call(path, body)"), src.indexOf("function netError"));
+  const call = src.slice(src.indexOf("function call(path, body"), src.indexOf("function netError"));
   assert.match(call, /throw netError\(e, payload\.length, ms, reached\)/, "the fetch's own rejection is turned into the explained one, after a second try and a small test request");
   assert.match(call, /tries\+\+ === 0 && ms < 10000\) \{ nextToken\(\); return takeToken\(\)\.then\(attempt\)/, "a request that died at once is tried once more with a new token");
   assert.match(call, /function \(e\) \{ nextToken\(\); throw e; \}/, "and the failure path asks Turnstile for a new token");
@@ -31,4 +31,38 @@ test("the explained error says whether a small request to the same address got t
   assert.match(R.netError(new Error("x"), 420 * 1024, 0, true).message, /420 KB sent, 0 s; tried twice; a small request.*did get through/);
   assert.match(R.netError(new Error("x"), 1024, 0, false).message, /failed too/);
   assert.doesNotMatch(R.netError(new Error("x"), 1024, 0, null).message, /small request/);
+});
+
+/* The phone's second message said a small request got through and the 420 KB picture did not. The reader now sends smaller copies (1100 px, then 800 px) until one is answered. */
+const net = (R, kb) => R.netError(new TypeError("Load failed"), kb * 1024, 0, true);
+
+test("a dropped full-size picture is retried at 1100 px, then 800 px, and the reading says it came from a smaller copy", async () => {
+  const R = load(), steps = [], said = [];
+  const j = await R.retrySmaller(net(R, 420), { file: "f", kb: 420, say: (m) => said.push(m),
+    shrink: (f, st) => { steps.push(st.edge); return Promise.resolve({ data: "x".repeat(st.edge === 1100 ? 150 * 1024 : 60 * 1024) }); },
+    send: (data, quick) => quick === true && data.length < 100 * 1024 ? Promise.resolve({ result: { doc_type: "land register" } }) : Promise.reject(net(R, Math.round(data.length / 1024))) });
+  assert.deepEqual(steps, [1100, 800]);
+  assert.deepEqual(j.reduced, { edge: 800, kb: 60 });
+  assert.equal(said.length, 2); assert.match(said[0], /smaller copy \(1100 px\)/);
+});
+
+test("when every smaller copy is dropped too, the error says how small it went", async () => {
+  const R = load();
+  await assert.rejects(R.retrySmaller(net(R, 420), { file: "f", kb: 420, say() {}, shrink: () => Promise.resolve({ data: "x".repeat(40 * 1024) }), send: () => Promise.reject(net(R, 40)) }),
+    /Smaller copies, down to 40 KB, were dropped too/);
+});
+
+test("an answer that is an error (not a dropped request) is never retried with a smaller picture", async () => {
+  const R = load(); let shrunk = 0;
+  await assert.rejects(R.retrySmaller(new Error("Too many tries today."), { file: "f", kb: 420, say() {}, shrink: () => { shrunk++; return Promise.resolve({ data: "x" }); }, send: () => Promise.resolve({}) }), /Too many tries/);
+  assert.equal(shrunk, 0);
+});
+
+test("the pictures module can make a smaller copy, and the kept copy stays 1600 px at 0.85", () => {
+  const P = (() => { const m = { exports: {} }; new Function("module", fs.readFileSync(path.join(here, "../public/js/story-pics.js"), "utf8"))(m); return m.exports; })();
+  assert.deepEqual(P.dims(4000, 3000), { w: 1600, h: 1200 });
+  assert.deepEqual(P.dims(4000, 3000, 800), { w: 800, h: 600 });
+  const pics = fs.readFileSync(path.join(here, "../public/js/story-pics.js"), "utf8");
+  assert.match(pics, /opts\.q \|\| 0\.85/);
+  assert.match(fs.readFileSync(path.join(here, "../public/js/story-read.js"), "utf8"), /pics\.shrink\(f, st\)/);
 });

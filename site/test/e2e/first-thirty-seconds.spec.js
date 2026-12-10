@@ -131,7 +131,8 @@ test("second twenty: a name and a place, asked together", async ({ page }) => {
     /attested|No register here attests/i,
     { timeout: 25000 },
   );
-  await expect(page.locator(".at-sub")).toContainText(/read as the name/i, { timeout: 5000 });
+  /* the panel carries one .at-sub hint per section, so pick the one line that says how the typed words were read */
+  await expect(page.locator(".at-sub").filter({ hasText: /read as the name/i })).toHaveCount(1, { timeout: 5000 });
 });
 
 test("second twenty, early: a name and a place typed before the quiet places have landed is still answered", async ({ page }) => {
@@ -146,7 +147,8 @@ test("second twenty, early: a name and a place typed before the quiet places hav
     { timeout: 25000 },
   );
   await expect(page.locator(".at-body .at-h h3").first()).toHaveText(/Blažević|Blazevic/i, { timeout: 5000 });
-  await expect(page.locator(".at-sub")).toContainText(/read as the name/i, { timeout: 5000 });
+  /* the panel carries one .at-sub hint per section, so pick the one line that says how the typed words were read */
+  await expect(page.locator(".at-sub").filter({ hasText: /read as the name/i })).toHaveCount(1, { timeout: 5000 });
 });
 
 test("second twenty-five: the panel never answers the previous question", async ({ page }) => {

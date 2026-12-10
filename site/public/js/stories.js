@@ -12,7 +12,7 @@
    A classic script (loaded with one <script> tag, evaluated by the tests); this file reads and writes localStorage only when asked to. */
 (function (root) {
   "use strict";
-  var KEY = "ra-stories-v1", KINDS = ["story", "document", "photo", "note"];
+  var KEY = "ra-stories-v1", KINDS = ["story", "document", "photo", "note", "voice"];
   var NAME_MAX = 80, LABEL_MAX = 80, TEXT_MAX = 6000, PIECES_MAX = 60, STORIES_MAX = 60, DATA_MAX = 24000;
 
   function now() { return new Date().toISOString(); }
@@ -37,6 +37,9 @@
         if (!p || typeof p !== "object" || st.pgone[p.id]) return;
         st.pieces.push({ id: String(p.id || rid("p")).slice(0, 40), kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: str(p.added, 30) });
         if (typeof p.route === "boolean") st.pieces[st.pieces.length - 1].route = p.route;
+        /* A VOICE (story-voices.js): what a relative says of ONE person on the tree, in their own words, labelled with who says it. `about` is the person as the tree
+           names them, `by` the teller. It is family memory, never a record, and the Atlas does not read it as the family story (textOf leaves it out). */
+        if (st.pieces[st.pieces.length - 1].kind === "voice") { var vp = st.pieces[st.pieces.length - 1]; vp.about = str(p.about, LABEL_MAX).trim(); vp.by = str(p.by, LABEL_MAX).trim(); }
         /* a KEPT piece (David, 7 Dec 2026): what Claude read, or the words as they were before a tidy. `rec` means it is a record of how the story was made, not a
            second telling of it, so the Atlas does not read it again as the family's words; `data` is the same thing as the page can draw it again (JSON text). */
         if (p.rec === true) st.pieces[st.pieces.length - 1].rec = true;
@@ -79,7 +82,7 @@
   function routeOn(p) { return typeof p.route === "boolean" ? p.route : p.kind === "story"; }
   function textOf(story, routeOnly) {
     var ps = story && story.pieces || [];
-    ps = ps.filter(function (p) { return !p.rec; });     /* a kept record (the words before a tidy, a reading) is not read again as the family's own words */
+    ps = ps.filter(function (p) { return !p.rec && p.kind !== "voice"; });     /* a kept record (the words before a tidy, a reading) is not read again as the family's own words */
     if (routeOnly && ps.some(function (p) { return p.text && routeOn(p); })) ps = ps.filter(routeOn);
     return ps.map(function (p) { return p.text; }).filter(Boolean).join("\n\n");
   }
@@ -120,7 +123,7 @@
     api.update = function (id, fn) { var d = read(), s = d.stories[id]; if (!s) return false; fn(s); touch(s); d.stories[id] = s; return write(d); };
     api.addPiece = function (id, p) {
       var pid = rid("p");
-      return api.update(id, function (s) { var np = { id: pid, kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: now() }; if (p.rec === true) np.rec = true; if (typeof p.data === "string" && p.data) np.data = str(p.data, DATA_MAX); s.pieces.push(np); }) ? pid : null;
+      return api.update(id, function (s) { var np = { id: pid, kind: KINDS.indexOf(p.kind) > -1 ? p.kind : "note", label: str(p.label, LABEL_MAX), text: str(p.text, TEXT_MAX), added: now() }; if (np.kind === "voice") { np.about = str(p.about, LABEL_MAX).trim(); np.by = str(p.by, LABEL_MAX).trim(); } if (p.rec === true) np.rec = true; if (typeof p.data === "string" && p.data) np.data = str(p.data, DATA_MAX); s.pieces.push(np); }) ? pid : null;
     };
     api.editPiece = function (id, pid, p) { return api.update(id, function (s) { s.pieces.forEach(function (x) { if (x.id === pid) { if (p.label != null) x.label = str(p.label, LABEL_MAX); if (p.text != null) x.text = str(p.text, TEXT_MAX); if (typeof p.data === "string") { if (p.data) x.data = str(p.data, DATA_MAX); else delete x.data; } if (p.rec === true) x.rec = true; if (p.kind && KINDS.indexOf(p.kind) > -1) x.kind = p.kind; } }); }); };
     api.removePiece = function (id, pid) { return api.update(id, function (s) { s.pieces = s.pieces.filter(function (x) { return x.id !== pid; }); s.pgone[pid] = now(); }); };

@@ -85,7 +85,7 @@
   function packStory(story, pictures) {
     var pieces = ((story && story.pieces) || []).slice(0, MAX_PIECES).map(function (p) {
       var o = { id: p.id, kind: p.kind, label: p.label || "", text: p.text || "", added: p.added || "" };
-      if (p.rec) o.rec = true; if (p.data) o.data = p.data; return o;
+      if (p.rec) o.rec = true; if (p.data) o.data = p.data; if (p.kind === "voice") { o.about = p.about || ""; o.by = p.by || ""; } return o;
     });
     var out = { kind: FILE_KIND, v: 1, exported: new Date().toISOString().slice(0, 10),
       note: "A family story from Record Atlas. Open recordatlas.org/read/ and drop this file on the story box. Readings marked as Claude's are drafts to check, never findings.",
@@ -101,8 +101,8 @@
     o.story.pieces.slice(0, MAX_PIECES).forEach(function (p) {
       if (!p || typeof p !== "object" || !p.id) return;
       var id = String(p.id).slice(0, 40); if (ids[id]) return; ids[id] = 1;
-      var k = ["story", "document", "photo", "note"].indexOf(p.kind) > -1 ? p.kind : "note", q = { id: id, kind: k, label: clip(p.label, 80), text: clip(p.text, 6000), added: clip(p.added, 30) };
-      if (p.rec === true) q.rec = true; if (typeof p.data === "string" && p.data) q.data = clip(p.data, DATA_MAX);
+      var k = ["story", "document", "photo", "note", "voice"].indexOf(p.kind) > -1 ? p.kind : "note", q = { id: id, kind: k, label: clip(p.label, 80), text: clip(p.text, 6000), added: clip(p.added, 30) };
+      if (p.rec === true) q.rec = true; if (typeof p.data === "string" && p.data) q.data = clip(p.data, DATA_MAX); if (k === "voice") { q.about = clip(p.about, 80); q.by = clip(p.by, 80); }
       pieces.push(q);
     });
     var pics = [];

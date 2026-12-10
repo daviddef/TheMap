@@ -28,24 +28,41 @@
   }
 
   /* document 1 is the writer's words; documents 2.. are the pictures, in the order they were added */
-  function buildDocs(story, pictures) {
+  var MAX_VOICE_DOCS = 3, LABELS = null;
+  function buildDocs(story, pictures, voices) {
     var docs = [{
       doc: 1,
       doc_type: "The writer's own account of their family",
       what_it_is: "Written by the person asking, from family memory and what they were told. It is NOT a record: nothing in it is documented until a picture or a register says so. Treat what only this account says as told, not proven.",
       text: clip(story, MAX_STORY)
     }];
-    (pictures || []).slice(0, MAX_PICS).forEach(function (d, i) { docs.push(compact(Object.assign({ doc: i + 2 }, d || {}))); });
+    var vd = (voices || []).slice(0, MAX_VOICE_DOCS);
+    (pictures || []).slice(0, MAX_PICS - vd.length).forEach(function (d, i) { docs.push(compact(Object.assign({ doc: i + 2 }, d || {}))); });
+    /* VOICES (story-voices.js): one document for each person, every teller's own words under their name. Family memory, said so, never a record. */
+    vd.forEach(function (v) {
+      var names = []; (v.lines || []).forEach(function (l) { if (names.indexOf(l.by) < 0) names.push(l.by); });
+      docs.push({ doc: docs.length + 1, doc_type: "A relative's memory of " + v.about,
+        what_it_is: "Told by " + names.join(" and ") + " about " + v.about + ", from family memory. It is NOT a record. Where two tellers differ, say so; do not settle it: only a register can.",
+        text: (v.lines || []).map(function (l) { return l.by + ": " + clip(l.text, 1500); }).join("\n") });
+    });
     return docs;
   }
-  function question(nPics) {
+  /* «doc 4» for a voice reads as the memory of that person and who told it, not as a number */
+  function labelsOf(docs) { var m = {}; (docs || []).forEach(function (d) { if (/^A relative's memory of /.test(d.doc_type || "")) m[d.doc] = "the memory of " + String(d.doc_type).replace(/^A relative's memory of /, "") + " (" + String(d.what_it_is).replace(/^Told by (.*?) about .*$/, "$1") + ")"; }); return m; }
+  function titleOf(meta) {
+    var parts = ["your story"]; if (meta && meta.voices) parts.push("the voices"); if (meta && meta.pics) parts.push(meta.pics === 1 ? "the picture" : "the pictures");
+    var t = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function question(nPics, nVoices) {
+    if (nVoices) return "Read document 1 (the writer's own account)" + (nPics ? ", the " + (nPics === 1 ? "picture" : nPics + " pictures") : "") + " and the relatives' memories (documents that begin \"A relative's memory of\") as one storyline. Keep every teller's version under their name. Say where the tellers agree, where they differ (a year, a place, a name), and what only one of them says. Say who on a picture is who in a memory. Do not settle a difference: say which register could.";
     return "Read document 1 (the writer's own account) and the " + (nPics === 1 ? "picture" : nPics + " pictures") + " (the other documents) as one storyline. Who on the " + (nPics === 1 ? "picture" : "pictures") + " is who in the account; what the " + (nPics === 1 ? "picture confirms" : "pictures confirm") + "; where they disagree or leave a gap; what to search next.";
   }
   /* the tries it uses: two for each picture not yet read, two for putting them together */
   function tries(unread) { return (unread || 0) * 2 + 2; }
 
   /* «doc 1» is the story and «doc 3» is the second picture: say that, so nobody has to count */
-  function nameOf(n) { return n === 1 ? "your story" : "picture " + (n - 1); }
+  function nameOf(n) { return n === 1 ? "your story" : (LABELS && LABELS[n]) || "picture " + (n - 1); }
   function relabel(s) {
     return String(s == null ? "" : s).replace(/\bdoc(?:ument)?s?\s+(\d+(?:\s*(?:,|and|&|\+)\s*\d+)*)/gi, function (m, list) {
       var ns = list.match(/\d+/g).map(function (x) { return nameOf(Number(x)); });
@@ -66,12 +83,12 @@
   /* draw the finished reading into `box` (cleared first). cf is the case file the Worker returned (or {unparsed, draft}). */
   function draw(box, cf, meta) {
     if (!box || typeof document === "undefined") return;
-    box.textContent = ""; meta = meta || {};
+    box.textContent = ""; meta = meta || {}; LABELS = meta.labels || null;
     if (!cf) { box.hidden = true; return; }
     box.hidden = false;
-    var card = el("section", null, "st"); card.setAttribute("aria-label", "Your story and the pictures, read together");
-    card.append(el("h3", "Your story and " + (meta.pics === 1 ? "the picture" : "the pictures") + ", read together", "st-title"),
-      el("p", "A draft by Claude, to check against the pictures. It is a lead, never a finding.", "st-sub"));
+    var card = el("section", null, "st"); card.setAttribute("aria-label", titleOf(meta) + ", read together");
+    card.append(el("h3", titleOf(meta) + ", read together", "st-title"),
+      el("p", "A draft by Claude, to check against " + (meta.pics ? "the pictures" : "the registers") + ". It is a lead, never a finding.", "st-sub"));
     if (cf.unparsed) { card.append(el("p", sentence(cf.draft || ""))); box.append(card); return; }
     if (cf.headline) card.append(el("p", sentence(cf.headline), "st-head"));
 
@@ -107,7 +124,7 @@
     var gaps = (cf.conflicts || []).map(function (x) {
       var li = el("li"); li.append(el("b", sentence(x.issue || "").replace(/([^.:;!?])$/, "$1:")), document.createTextNode(" " + sentence(x.detail || "") + (x.how_to_settle ? " To settle it: " + relabel(x.how_to_settle) : ""))); return li;
     });
-    section(card, gaps.length ? "Where the story and the pictures do not agree, or leave a gap" : "", gaps.length ? list(gaps) : null);
+    section(card, gaps.length ? "Where the " + (meta.voices ? "story, the voices" + (meta.pics ? " and the pictures" : "") : "story and the pictures") + " do not agree, or leave a gap" : "", gaps.length ? list(gaps) : null);
 
     var names = (cf.names_and_places || []).map(function (x) {
       var li = el("li"); li.append(el("b", (x.as_written || []).map(relabel).join(" · ")), document.createTextNode(x.reading ? ": " + relabel(x.reading) : "")); if (x.why_it_varies) li.append(el("span", relabel(x.why_it_varies), "st-on")); return li;
@@ -125,15 +142,15 @@
 
     var notes = (cf.adds || []).concat(cf.cautions || []).map(sentence);
     if (notes.length) { var dn = el("details", null, "st-why"); dn.append(el("summary", "Notes and cautions"), list(notes)); card.append(dn); }
-    card.append(el("p", "Claude was given your words and the readings of the pictures, not the pictures themselves, and can be wrong. Nothing here is a finding.", "st-fine"));
+    card.append(el("p", "Claude was given your words" + (meta.voices ? ", the voices as they were written" : "") + (meta.pics ? " and the readings of the pictures, not the pictures themselves" : "") + ", and can be wrong. Nothing here is a finding.", "st-fine"));
     box.append(card);
   }
 
   /* the same reading as plain text, for a saved story's log and for a pack that is sent to someone: «doc 1» said as «your story», nothing left out that the card shows */
   function asText(cf, meta) {
     if (!cf) return "";
-    meta = meta || {};
-    var out = ["Your story and " + (meta.pics === 1 ? "the picture" : "the pictures") + ", read together. A draft by Claude, to check against the pictures. It is a lead, never a finding."];
+    meta = meta || {}; LABELS = meta.labels || null;
+    var out = [titleOf(meta) + ", read together. A draft by Claude, to check against " + (meta.pics || !meta.voices ? "the pictures" : "the registers") + ". It is a lead, never a finding."];
     if (cf.unparsed) { out.push(sentence(cf.draft || "")); return out.join("\n").trim(); }
     if (cf.headline) out.push("", sentence(cf.headline));
     (cf.groups || []).forEach(function (g) {
@@ -143,7 +160,7 @@
     });
     if ((cf.timeline || []).length) { out.push("", "The storyline, in order:"); cf.timeline.forEach(function (t) { out.push("  " + (t.date || "?") + " " + (t.event || "") + (t.place ? " (" + t.place + ")" : "") + (t.who ? ", " + t.who : "") + (t.status === "inferred" ? " [inferred]" : "") + (t.source ? " (" + relabel(t.source) + ")" : "")); }); }
     if ((cf.profile || []).length) { out.push("", "What they show about the family:"); cf.profile.forEach(function (f) { out.push("  " + sentence(f.fact || "") + (f.status === "inferred" ? " [inferred]" : "") + (f.evidence ? " (" + relabel(f.evidence) + ")" : "")); }); }
-    if ((cf.conflicts || []).length) { out.push("", "Where the story and the pictures do not agree, or leave a gap:"); cf.conflicts.forEach(function (x) { out.push("  " + sentence(x.issue || "") + ": " + sentence(x.detail || "") + (x.how_to_settle ? " To settle it: " + relabel(x.how_to_settle) : "")); }); }
+    if ((cf.conflicts || []).length) { out.push("", "Where the " + (meta.voices ? "story, the voices" + (meta.pics ? " and the pictures" : "") : "story and the pictures") + " do not agree, or leave a gap:"); cf.conflicts.forEach(function (x) { out.push("  " + sentence(x.issue || "") + ": " + sentence(x.detail || "") + (x.how_to_settle ? " To settle it: " + relabel(x.how_to_settle) : "")); }); }
     if ((cf.next_steps || []).length) { out.push("", "What to look for next:"); cf.next_steps.forEach(function (x) { out.push("  " + relabel(x.look_for || "") + (x.where ? ", " + relabel(x.where) : "") + (x.search_with ? ". Search with: " + relabel(x.search_with) : "") + (x.could_settle ? ". Could settle: " + relabel(x.could_settle) : "")); }); }
     var notes = (cf.adds || []).concat(cf.cautions || []).map(sentence); if (notes.length) { out.push("", "Notes and cautions:"); notes.forEach(function (x) { out.push("  " + x); }); }
     return out.join("\n").trim();
@@ -152,12 +169,13 @@
   /* the request, as the page makes it: documents = the pictures' readings (already read). Resolves to {cf, left}. */
   function run(opts) {
     var SR = root.raStoryRead; if (!SR || !SR.call) return Promise.reject(new Error("The reader did not load. Reload the page and try again."));
-    var docs = buildDocs(opts.story, opts.pictures);
-    if (docs.length < 2) return Promise.reject(new Error("There is no picture reading to put beside the story."));
-    return SR.call("casefile", { docs: docs, atlas: opts.atlas || "", question: question(docs.length - 1) }).then(function (j) { return { cf: j.result || null, left: j.left }; });
+    var docs = buildDocs(opts.story, opts.pictures, opts.voices);
+    if (docs.length < 2) return Promise.reject(new Error("There is no picture reading or voice to put beside the story."));
+    var labels = labelsOf(docs), nv = Object.keys(labels).length, np = docs.length - 1 - nv;
+    return SR.call("casefile", { docs: docs, atlas: opts.atlas || "", question: nv ? question(np, nv) : question(np) }).then(function (j) { return { cf: j.result || null, left: j.left, labels: labels, voices: nv, pics: np }; });
   }
 
-  var api = { buildDocs: buildDocs, question: question, tries: tries, relabel: relabel, sentence: sentence, draw: draw, asText: asText, run: run, MAX_PICS: MAX_PICS };
+  var api = { buildDocs: buildDocs, question: question, tries: tries, relabel: relabel, sentence: sentence, labelsOf: labelsOf, useLabels: function (m) { LABELS = m || null; }, titleOf: titleOf, draw: draw, asText: asText, run: run, MAX_PICS: MAX_PICS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryTogether = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

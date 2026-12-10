@@ -89,7 +89,28 @@
   var BLOCK_RE = /(?:^|\n\n)— Picture \d+ \([^\n]*\) —\n[^\n]*/g;
   function stripBlocks(t) { return String(t || "").replace(BLOCK_RE, "").replace(/\s+$/, ""); }
 
-  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks, netError: netError };
+  /* A phone that drops the full-size picture (420 KB sent, cut off at once, while a small request gets through) is sent smaller copies, one after the other, until one is
+     answered. The full-size copy stays the one that is kept; the reading says it came from a smaller one, because small print is read less well. o = {file, kb, shrink(file, step),
+     send(data, quick), say(msg)}; resolves to the reading with `reduced: {edge, kb}`, or rejects with the last error saying how small it went. */
+  var STEPS = [{ edge: 1100, q: 0.7 }, { edge: 800, q: 0.6 }];
+  function retrySmaller(e, o) {
+    var lastKB = o.kb;
+    return STEPS.reduce(function (p, st) {
+      return p.catch(function (err) {
+        if (!err || !err.network) throw err;
+        o.say("Your phone dropped the full-size picture. Trying a smaller copy (" + st.edge + " px)…");
+        return o.shrink(o.file, st).then(function (s) {
+          lastKB = Math.max(1, Math.round(String(s.data).length / 1024));
+          return o.send(s.data, true).then(function (j) { j.reduced = { edge: st.edge, kb: lastKB }; return j; });
+        });
+      });
+    }, Promise.reject(e)).catch(function (err) {
+      if (err && err.network) err.message += " Smaller copies, down to " + lastKB + " KB, were dropped too.";
+      throw err;
+    });
+  }
+
+  var api = { cleanPlace: cleanPlace, fold: fold, near: near, cleanName: cleanName, docText: docText, block: block, stripBlocks: stripBlocks, netError: netError, retrySmaller: retrySmaller, STEPS: STEPS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryRead = api;
   if (typeof document === "undefined") return;
@@ -124,7 +145,7 @@
     if (!raw || !raw.phrase || !window.raResearchSync) { aiId = false; return Promise.resolve(aiId); }
     return window.raResearchSync.deriveKeys(raw.phrase).then(function (k) { aiId = { id: k.aiId, token: k.aiToken }; return aiId; }).catch(function () { aiId = false; return aiId; });
   }
-  function call(path, body) {
+  function call(path, body, quick) {
     if (typeof root.__raAiStub === "function") return Promise.resolve(root.__raAiStub(path, body));       /* the tests stand in for the Worker */
     if (!root.__raAiAnyHost && !/(^|\.)recordatlas\.org$/.test(location.hostname)) return Promise.reject(new Error("Claude can only read pictures on recordatlas.org. This is a test copy of the site, so that button cannot work here."));
     return Promise.all([takeToken(), identity()]).then(function (v) {
@@ -141,6 +162,7 @@
         return send(tok).catch(function (e) {
           var ms = Date.now() - t0;
           if (tries++ === 0 && ms < 10000) { nextToken(); return takeToken().then(attempt); }
+          if (quick) throw netError(e, payload.length, ms, null);
           return reach().then(function (reached) { throw netError(e, payload.length, ms, reached); });
         });
       }
@@ -188,10 +210,14 @@
         say("Shrinking " + tag + "…");
         return (it.shot ? Promise.resolve(it.shot) : pics.shrink(it.f || it.file)).then(function (shot) {
           it.shot = shot; say("Reading " + tag + " field by field… this takes up to half a minute.");
-          return call("document", { image: { media_type: "image/jpeg", data: shot.data }, context: { place: "" } });
+          function send(data, quick) { return call("document", { image: { media_type: "image/jpeg", data: data }, context: { place: "" } }, quick); }
+          return send(shot.data).catch(function (e) {
+            if (!e || !e.network || !pics.shrink) throw e;
+            return retrySmaller(e, { file: it.f || it.file, kb: Math.round(String(shot.data).length / 1024), shrink: function (f, st) { return pics.shrink(f, st); }, send: send, say: say });
+          });
         }).then(function (j) {
           if (typeof j.left === "number") left = j.left;
-          var d = docText(j.result || {}, keys); d.doc = j.result || {}; d.kinds = DC ? DC.kindsFor(d.doc, TABLE) : []; d.eras = DC ? DC.erasFor(d.doc, TABLE) : []; it.r = d; got++;
+          var d = docText(j.result || {}, keys); d.doc = j.result || {}; d.reduced = j.reduced || null; d.kinds = DC ? DC.kindsFor(d.doc, TABLE) : []; d.eras = DC ? DC.erasFor(d.doc, TABLE) : []; it.r = d; got++;
         }).then(null, function (e) { failed = e; });
       });
     }, Promise.resolve()).then(function () { return { failed: failed, left: left, got: got }; });

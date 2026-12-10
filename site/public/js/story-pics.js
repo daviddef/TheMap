@@ -22,18 +22,20 @@
       });
     });
   }
-  function dims(w, h) { var k = Math.min(1, MAX_EDGE / Math.max(w, h, 1)); return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) }; }
+  function dims(w, h, edge) { var k = Math.min(1, (edge || MAX_EDGE) / Math.max(w, h, 1)); return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) }; }
   /* a picture file, shrunk: {blob, data} where data is the base64 a reading is sent as */
-  function shrink(f) {
+  /* opts {edge, q} make a smaller copy for a phone that would not send the full one; the default is the 1600 px kept copy */
+  function shrink(f, opts) {
+    opts = opts || {};
     return new Promise(function (ok, fail) {
       var img = new Image(), url = URL.createObjectURL(f);
       img.onload = function () {
-        var d = dims(img.naturalWidth, img.naturalHeight), cv = document.createElement("canvas");
+        var d = dims(img.naturalWidth, img.naturalHeight, opts.edge), cv = document.createElement("canvas");
         cv.width = d.w; cv.height = d.h; cv.getContext("2d").drawImage(img, 0, 0, d.w, d.h); URL.revokeObjectURL(url);
         cv.toBlob(function (b) {
           if (!b) { fail(new Error("That picture could not be shrunk.")); return; }
           var fr = new FileReader(); fr.onload = function () { ok({ blob: b, data: String(fr.result).split(",")[1] }); }; fr.onerror = function () { fail(new Error("That picture could not be read.")); }; fr.readAsDataURL(b);
-        }, "image/jpeg", 0.85);
+        }, "image/jpeg", opts.q || 0.85);
       };
       img.onerror = function () { URL.revokeObjectURL(url); fail(new Error("That picture could not be opened.")); };
       img.src = url;

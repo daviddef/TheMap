@@ -52,7 +52,7 @@ FAIL list is the same as on a clean main checkout (79 FAILs there too, all "site
   http (the catalogue requires https); neb.kg (National Electronic Library) showed a counter of 0 documents. The Open List (ru.openlist.wiki, already in the catalogue for
   RU UA GE BY) says it covers repression victims "in the USSR" but nothing I read names Kyrgyzstan, so no patch.
 - **KM Comoros.** Found: CNDRS Moroni, which houses the Archives Nationales (row; page names the archives only), CADN Moroni cooperation mission 1979-1998 (patch).
-- **KP North Korea.** Nothing established. nkinfo.unikorea.go.kg ... correction: nkinfo.unikorea.go.kr (Ministry of Unification, Seoul) answers 200 but its pages arrive
+- **KP North Korea.** Nothing established. nkinfo.unikorea.go.kr (Ministry of Unification, Seoul) answers 200 but its pages arrive
   empty to a non-JavaScript reader, so nothing is claimed. NARA's Korean War page lists US casualty and POW records, not North Korean records.
 - **LA Laos.** Found: Digital Library of Lao Manuscripts (row; texts, no person records), CADN Vientiane embassy 1982-1995, MAET 1949-1981, documentation 1907-1976 (patch).
   nationallibraryoflaos.org answered 200 with an empty page: nothing claimed.

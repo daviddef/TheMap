@@ -380,6 +380,59 @@ const FILES = [
         it and that name travels to the place page. These are index entries —
         a name, a date and a shelf reference — and never an image; whether a
         scan exists is that archive's business and this says nothing about it.</li>
+      <li><b>Licence Ouverte v2.0</b> — the Archives départementales des
+        Côtes-d'Armor's inventories of the registers they have online (parish
+        registers, civil registers, census lists): for each commune, the years
+        of each book, the kind of act, how many images it has and its
+        shelfmark, read from the three CSV files the département publishes on
+        data.gouv.fr. Free to reuse, including commercially, on condition that
+        the source is named, which every row does. Inventories only: no image
+        and no index. A commune with no row is not known to have no registers.</li>
+      <li><b>CC BY 4.0, attribution required (Italy)</b> — Istat's <em>Confini delle
+        unità amministrative a fini statistici</em> (generalised boundaries, 1 January 2026,
+        licensed under CC BY 4.0 on <a href="https://www.istat.it/note-legali/">istat.it/note-legali</a>),
+        from which the point for each of the 7,891 comuni in the contacts layer is
+        computed, joined to AgID's IndicePA (also CC BY 4.0) on the Istat code.
+        The centroid is a modification: it is the centre of the comune's boundary
+        (a few are off-centre in odd shapes), and not the position of the town hall. Source: Istat.</li>
+      <li><b>CC BY 4.0, attribution required (Spain, positions)</b> — the Instituto
+        Geográfico Nacional's NGMEP (Nomenclátor Geográfico de Municipios y Entidades de
+        Población), whose licence is CC BY 4.0 (Orden FOM/2807/2015). The point
+        for each Spanish town hall in the contacts layer is derivative work of it: the centre of the
+        municipality's capital entity, joined on the INE municipality code. Obra derivada de NGMEP CC-BY 4.0 ign.es.</li>
+      <li><b>Licence Ouverte 2.0 (Etalab), attribution required (France, contacts)</b> — the mairies,
+        archives départementales and departmental libraries in the contacts layer, from the Annuaire de
+        l'administration (Service-Public.gouv.fr / DILA, Base de données locales, Licence Ouverte 2.0), and
+        the archive services listed by FranceArchives (Ministère de la Culture, Service interministériel des
+        Archives de France).</li>
+      <li><b>CC0 1.0 (Germany, Netherlands, contacts)</b> — the address file of the Deutsche ISIL-Agentur
+        (Deutsche ISIL-Agentur und Sigelstelle, Staatsbibliothek zu Berlin; Deutsche Nationalbibliothek) and the
+        Register van Overheidsorganisaties (Logius), with positions from the BAG (Kadaster, via PDOK). Both
+        declare CC0 1.0; they are named here because the contacts layer rests on them.</li>
+      <li><b>Public Domain Mark 1.0 (Netherlands, archives)</b> — <em>Archieven in Nederland</em>, from the
+        Rijksdienst voor het Cultureel Erfgoed (Publiek domein).</li>
+      <li><b>opendata.swiss terms: free use, source must be named (Switzerland)</b> — the addresses of the
+        municipal administrations of the Kanton Basel-Landschaft, from data.bl.ch (opendata.swiss).</li>
+      <li><b>Public domain, U.S. Government work (United States)</b> — the Institute of Museum and Library
+        Services' Public Libraries Survey (17 U.S.C. 105), and the research facilities of the National Archives
+        and Records Administration, from the facility pages on archives.gov. The NARA positions come from the
+        U.S. Census Bureau Geocoder, interpolated along the street.</li>
+      <li><b>Open Government Licence - Canada</b> — Statistics Canada's Open Database of Cultural and Art
+        Facilities, version 1.0 (2020): the libraries, archives and museums in it. Contains information
+        licensed under the Open Government Licence - Canada.</li>
+      <li><b>Open Government Licence v3.0 (Northern Ireland, libraries)</b> — Libraries NI's library locations,
+        from OpenDataNI. Contains public sector information licensed under the Open Government Licence v3.0.</li>
+      <li><b>CC BY 4.0, attribution required (Queensland, Ireland)</b> — the Queensland public libraries
+        directory (State Library of Queensland, Public Libraries Connect), and the Heritage Council's
+        Museums, Collections and Archives for Ireland, a file of 2015 whose details may have changed since.</li>
+      <li><b>AGE conditions for the reuse of public-sector information (Spain, mailboxes)</b> —
+        the mailboxes of Spain's ayuntamientos in the contacts layer are from DIR3, the Directorio Común de
+        Unidades Orgánicas y Oficinas, which permits reuse for commercial and non-commercial
+        ends on condition that the origin is cited and the meaning is not distorted.
+        Origen de los datos: Agencia Estatal de Administración Digital del Ministerio para la
+        Transformación Digital y de la Función Pública. This atlas is not sponsored or endorsed by the
+        Agencia, and nothing here suggests it is. Mailboxes may be out of date; a
+        town hall with none listed is not known to have none.</li>
       <li><b>No licence stated</b> — the National Archives of Ireland's census
         coverage: which counties the 1901 and 1911 censuses cover and how many
         records each holds, read from its public catalogue API. Those are facts

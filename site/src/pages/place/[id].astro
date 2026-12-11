@@ -33,6 +33,7 @@ import Neighbourhood from "../../components/Neighbourhood.astro";
 import { placeDescription } from "../../lib/place-description.js";
 import ArchiveBooks from "../../components/ArchiveBooks.astro";
 import { areaForPlace, source as censusSource } from "../../lib/hr-surname-towns.js";
+import { heldByLines } from "../../lib/held-by.js";
 
 export async function getStaticPaths() {
   const full = (await import("../../data/places-full.json")).default;
@@ -228,6 +229,8 @@ const dek = placeDescription({ name: place.name, whereFull, older, volumes: volN
    them, and it already opens the per-place detail above. Carrying them in a
    shared import was what pushed the build out of memory. */
 const fs = det.fs || [];
+/* WHICH OFFICE HOLDS THE RECORDS: only where an official text names it for this place (data/jurisdictions, HR and SI so far). */
+const heldBy = heldByLines(det.held_by, (x) => u(x));
 const adm = place.admin || {};
 const RANKS = [
   [0, "Named for this place", null],
@@ -558,6 +561,25 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     </Fragment>
   )}
 
+  {/* WHICH OFFICE HOLDS THE RECORDS FOR THIS PLACE (data/jurisdictions via scripts/held_by.py -> `held_by` in the place's file). The sentence names the
+      source and the day it was read; it never says «nearest». The office's own row in the Atlas is linked only where the build joined it by provider id. */}
+  {heldBy.length > 0 && (
+    <section id="held-by">
+      <h2>Who holds the records</h2>
+      <p class="cap">Named by an official text for {place.name}; each line says which, and when it was read.</p>
+      <ul class="vols" style="margin-top:12px">
+        {heldBy.map((r) => (
+          <li>
+            Records for this place are held by <b>{r.about ? <a href={r.about}>{r.office}</a> : r.office}</b>
+            {" "}(stated by <a href={r.url} rel="noopener">{r.source}</a>, read {r.read}).
+            <br /><span class="who">{r.kind}{r.area && ` · ${r.area}`}{r.via && ` · through ${r.via}`}</span>
+            <br /><span class="who">{r.what}. {r.note}{r.contact && " Its contact details are held in the Atlas."}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   {/* SOURCES THAT COVER THIS PLACE ITSELF, above the country's list (data/source-coverage.json, written to `local` in the place's file). Brett Farley,
       2 Dec 2026: the page named the country's national archives and nothing of the registers transcribed for this very town. Each row names the
       page that shows what is held, so «held here» is never said without a page behind it. */}
@@ -714,6 +736,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   #contacts-near :global(summary) { cursor: pointer; font-family: var(--sans); font-size: 13px; margin-top: 8px; }
   .y { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-left: 8px; }
   .who { font-size: 11px; color: var(--ink-3); margin-left: 8px; }
+  #held-by .vols li { overflow-wrap: anywhere; }
+  #held-by .who { margin-left: 0; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; }
   /* The same vocabulary the map draws, from the same place — see the cost-ramp
      note in styles.css. These are fills beside their own label, so they need no

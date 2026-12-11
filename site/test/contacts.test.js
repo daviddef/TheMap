@@ -36,6 +36,37 @@ test("an OpenStreetMap answer becomes rows: organisations and their own mailboxe
   assert.equal(rows[1].operator, "Komunalac d.o.o.");
 });
 
+test("opening hours, fax, the operator's Wikidata number and an ISIL come from OpenStreetMap, kept where they may be, and a country is split by region", () => {
+  const out = py(`rows = {r["id"]: r for r in harvest_osm.rows_from({"elements": [
+  {"type": "node", "id": 7, "lat": 46.0, "lon": 14.5, "tags": {"amenity": "archive", "name": "Arhiv", "email": "info@arhiv.example", "fax": "+386 1 222 3334", "opening_hours": "Mo-Fr 08:00-15:00; PH off",
+   "operator": "Mestna občina Primjer", "operator:wikidata": "Q99", "ref:isil": "SI-AB1"}},
+  {"type": "node", "id": 8, "lat": 46.0, "lon": 14.5, "tags": {"amenity": "place_of_worship", "name": "Cerkev", "email": "zupnija@cerkev.example", "opening_hours": "Su 09:00-12:00", "operator:wikidata": "Q98"}},
+  {"type": "node", "id": 9, "lat": 46.0, "lon": 14.5, "tags": {"amenity": "library", "name": "Knjiznica", "website": "https://knjiznica.example", "opening_hours": "see http://x.example/@me"}}]}, "SI")}
+# a country asked region by region: the regions, then one answer for each, nothing written by harvest()
+calls = []
+def fake(text, timeout=0):
+    calls.append(text)
+    if "ISO3166-2" in text:
+        return {"elements": [{"type": "relation", "id": 11, "tags": {"ISO3166-2": "XX-A", "admin_level": "4", "name": "A"}},
+                             {"type": "relation", "id": 12, "tags": {"ISO3166-2": "XX-B", "admin_level": "4", "name": "B"}},
+                             {"type": "relation", "id": 13, "tags": {"ISO3166-2": "XX-B1", "admin_level": "6", "name": "B-one"}}]}
+    n = 100 if "3600000011" in text else 200
+    return {"elements": [{"type": "node", "id": n, "lat": 1.0, "lon": 2.0, "tags": {"amenity": "townhall", "name": "Hall", "email": "info@hall.example"}}]}
+harvest_osm.ask = fake; harvest_osm.say = lambda m: None
+got, n, how = harvest_osm.harvest("XX", "always")
+print(json.dumps({"rows": rows, "ids": sorted(r["id"] for r in got), "n": n, "how": how, "calls": len(calls), "bad": core.check()}))`);
+  assert.deepEqual(out.rows["osm:n7"].fax, ["+386 1 222 3334"]);
+  assert.equal(out.rows["osm:n7"].hours, "Mo-Fr 08:00-15:00; PH off");
+  assert.equal(out.rows["osm:n7"].operator_wd, "Q99");
+  assert.deepEqual(out.rows["osm:n7"].ids, ["isil:SI-AB1", "osm:n7"]);
+  assert.equal(out.rows["osm:n8"].hours, undefined, "hours are kept for the places a visitor goes to the desk of, not for every church");
+  assert.equal(out.rows["osm:n8"].operator_wd, undefined, "an operator's number without an operator that reads as an organisation is dropped");
+  assert.equal(out.rows["osm:n9"].hours, undefined, "text that is not opening hours is dropped");
+  assert.deepEqual(out.ids, ["osm:n100", "osm:n200"]);
+  assert.equal(out.how, "2 regions", "only the shallowest level of ISO3166-2 regions");
+  assert.equal(out.calls, 3);
+});
+
 test("the store is written the same way twice, and refuses a row an adapter could not have written", () => {
   const out = py(`import tempfile, os
 d = tempfile.mkdtemp()
@@ -307,4 +338,18 @@ test("a dot's panel shows the hours inside its paragraph, and the suggested offi
   assert.doesNotMatch(box.innerHTML, /<div/, "a block would close the paragraph it sits in");
   const area = [{ kind: "diocese", name: "D", rows: [{ ...SEE, hours: "Lun 9h-12h" }] }];
   assert.match(C.suggest(area, "diocese", SOURCES), /Opening hours \(as the source states them\):<\/span> Lun 9h-12h/);
+});
+
+test("a mailbox that reads as a person's is never stored, a desk's is: given names, titles, an initial; not «maire», a patron, a town", () => {
+  const cases = [["george@casinopc.org.au", "Casino Presbyterian Church", "Canterbury Street", true], ["frjohn@joy.example", "Joy Orthodox Church", "", true],
+    ["pastorsteve@woff.example", "Word of Faith Church", "", true], ["peter.watkins4224@pm.me", "Saints Cyril Orthodox Church", "", true],
+    ["karel.k@vp.pl", "Kościół pw. św. Michała", "", true], ["david@engage.example", "Engage Otago", "Saint David Street 26", true],
+    ["info@casinopc.org.au", "Casino Presbyterian Church", "", false], ["maire@commune.example", "Mairie", "", false], ["grace@gracechurch.org", "Grace Church", "", false],
+    ["martin.worb@kathbern.ch", "St. Martin", "3076 Worb", false], ["campbell_manager@sccl.org", "Campbell Express Library", "", false], ["ilia-f24@comune.example", "Comune di Ronchi", "", false],
+    ["biblioteca.solaro@csbno.net", "Biblioteca comunale di Solaro", "", false]];
+  const out = py("print(json.dumps([core.personal_mailbox(a, n, p) for a, n, p, _ in json.load(sys.stdin)]))", cases);
+  assert.deepEqual(out, cases.map((c) => c[3]), JSON.stringify(cases.filter((c, i) => c[3] !== out[i])));
+  const row = py("print(json.dumps(core.make_row(json.load(sys.stdin))))", { id: "osm:n9", kind: "church", name: "Casino Presbyterian Church", email: ["george@casinopc.org.au", "office@casinopc.org.au"],
+    web: ["https://www.warmshowers.org/user/129037", "https://casinopc.example/"] });
+  assert.deepEqual([row.email, row.web], [["office@casinopc.org.au"], ["https://casinopc.example/"]]);
 });

@@ -176,6 +176,51 @@ class Robots:
         return [t for t in AI_CRAWLERS if not self.allows("/", t)]
 
 
+# ------------------------------------------------------------------------------------------------------------ Wikidata: the official website (P856)
+WIKIDATA_ORIGIN = "https://www.wikidata.org"
+WIKIDATA_API = WIKIDATA_ORIGIN + "/w/api.php"
+
+
+def wikidata_official_sites(fetcher, qids, robots=None, batch=50, maxlag=5):
+    """{Q-id: [https official-website URLs]} for the entities asked for: Wikidata property P856, through the API's wbgetentities (never the
+    SPARQL service). The robots.txt of www.wikidata.org is read in code FIRST and the API path tested against it; where it disallows the
+    path (on 12 December 2026 it did: `Disallow: /w/` for every agent without a token of its own) this raises Declined and not one API
+    request is made. Batches of `batch` ids, `maxlag` sent, one request at a time; a maxlag answer is waited out, never worked round."""
+    reader = robots or Reader(fetcher)
+    rb = reader._robots(WIKIDATA_ORIGIN)
+    if isinstance(rb, Exception):
+        raise rb
+    probe = "/w/api.php?action=wbgetentities&format=json"
+    if not rb.allows(probe):
+        raise Declined(f"robots.txt of {WIKIDATA_ORIGIN} disallows /w/api.php for our reader")
+    out, ids = {}, sorted(set(qids))
+    for i in range(0, len(ids), batch):
+        query = urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(ids[i:i + batch]), "props": "claims", "format": "json",
+                                        "maxlag": maxlag, "formatversion": 2})
+        for attempt in range(4):
+            status, headers, body = fetcher.get(f"{WIKIDATA_API}?{query}", rb.delay())
+            doc = json.loads(body.decode("utf-8", "replace")) if status == 200 else {}
+            if (doc.get("error") or {}).get("code") == "maxlag":
+                fetcher.sleep(max(5, int(headers.get("retry-after", 5) or 5)))
+                continue
+            break
+        if status in (401, 403, 429):
+            raise Declined(f"HTTP {status} from the Wikidata API to an identified reader")
+        if status != 200 or "entities" not in doc:
+            raise NotEstablished(f"Wikidata API answered HTTP {status} for a batch")
+        for qid, ent in doc["entities"].items():
+            urls = []
+            for claim in (ent.get("claims") or {}).get("P856", []):
+                if claim.get("rank") == "deprecated":
+                    continue
+                v = ((claim.get("mainsnak") or {}).get("datavalue") or {}).get("value")
+                if isinstance(v, str) and v.startswith("https://") and v not in urls:
+                    urls.append(v)
+            if urls:
+                out[qid] = urls
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------- fetch
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k):

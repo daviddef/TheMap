@@ -22,6 +22,12 @@ and a one-word mailbox is kept only where it is a desk's name or the town's own 
 The register has only mailboxes; the units below the ayuntamiento (departments) and the Registro Civil / archive units of the Ministry of Justice
 list carry no address, telephone or position and are not read.
 
+DROP LIST. A mailbox whose host is a company that is plainly not a council's mail host is not kept: DIR3 lists info@pelayo.com for El Payo,
+and Pelayo is an insurer. COMMERCIAL_HOSTS (below) is the one place this is written: an explicit, short list judged by the host's name
+alone, each with its reason; the review is in data/_corpus24h/es-dir3-review.md. The adapter applies it on every run (mailboxes()), and
+`--filter-stored` applies it to the stored file without the network, giving the bytes a re-run would. Internet providers, provincial
+councils' hosts, savings banks that ran a mail programme for small councils (cajarural.com) and the town's own domains are NOT on it.
+
 POLITE. Two pages of administracionelectronica.gob.es and the workbook (3 s apart); api-features.ign.es: one metadata call, then the flagged
 entities only (about a dozen calls, 1.5 s apart). Neither site has a robots.txt rule against these paths (administracionelectronica.gob.es disallows
 only /resultado-de-busqueda and the language-prefixed paths; api-features.ign.es answers 404 for robots.txt).
@@ -60,6 +66,17 @@ CAPITAL_FLAGS = ("000100", "000110", "001100", "010100", "011100", "011110", "11
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 RELNS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 MIN_TOWN_HALLS = 8000
+# A host (or any subdomain of it) that is not a council's mail host. By the host's name alone; add a line only with its reason.
+COMMERCIAL_HOSTS = {
+    "pelayo.com": "an insurance company (DIR3 gives info@pelayo.com for El Payo, a town)",
+    "laley-actualidad.es": "a legal publisher (Wolters Kluwer, La Ley)",
+    "laley.net": "a legal publisher (Wolters Kluwer, La Ley)",
+    "aranzadi.es": "a legal publisher (Thomson Reuters Aranzadi); one mailbox is given for two towns",
+    "elconsultor.es": "a publisher of council manuals (El Consultor de los Ayuntamientos)",
+    "gemail.com": "a look-alike of gmail.com, not a mail provider a council is known to use",
+    "qmail.com": "a look-alike of gmail.com, not a mail provider a council is known to use",
+    "outlokk.com": "a look-alike of outlook.com, not a mail provider a council is known to use",
+}
 # Spanish places are filed with the article last: «Brull, El», «Castell de L'Areny».
 ARTICLE_LAST = re.compile(r"^(Ayuntamiento de) (.+), (El|La|Los|Las|L'|Els|Les|O|A|Os|As|Es|Sa|Ses|Lo|Los)$")
 # A mailbox of a single word is a desk's or the town's own; two or more words go through rules.why_not.
@@ -148,6 +165,15 @@ def names_town(token, town_words, squashed):
     return len(token) >= 5 and is_subsequence(token, squashed) and any(token[:3] == w[:3] for w in town_words)
 
 
+def commercial_host(address):
+    """The reason this mailbox's host is on COMMERCIAL_HOSTS, or None."""
+    host = address.rsplit("@", 1)[-1].strip().lower().rstrip(".")
+    for h, why in COMMERCIAL_HOSTS.items():
+        if host == h or host.endswith("." + h):
+            return why
+    return None
+
+
 def mailboxes(raw, name):
     """The mailboxes of a unit that may be kept, best desk first, at most three. The shared rules decide first; then a one-word mailbox must be a desk's or the
     town's own, and a desk word followed by the town («ayto-fuentesnava», «concello.pol») is kept where the rules would call it a person's."""
@@ -157,7 +183,7 @@ def mailboxes(raw, name):
     out = []
     for a in re.split(r"[,;\s]+", raw or ""):
         a = a.strip().strip("<>.")
-        if "@" not in a:
+        if "@" not in a or commercial_host(a):
             continue
         local = fold(a.split("@")[0])
         parts = [p for p in re.split(r"[._-]+", local) if p]
@@ -215,6 +241,24 @@ def rows_from(units, capitals):
     return list(rows.values()), counts
 
 
+def drop_commercial(rows):
+    """(rows, number of mailboxes dropped, number of rows dropped) after the drop list: a row left with no way to write is not kept. The stored
+    rows' other fields are untouched, so this is what a re-run's rows_from() gives for the same register."""
+    out, mailboxes_dropped, rows_dropped = [], 0, 0
+    for r in rows:
+        keep = [a for a in r.get("email", []) if not commercial_host(a)]
+        mailboxes_dropped += len(r.get("email", [])) - len(keep)
+        if len(keep) == len(r.get("email", [])):
+            out.append(r)
+            continue
+        row = core.make_row({**r, "email": keep})
+        if row:
+            out.append(row)
+        else:
+            rows_dropped += 1
+    return out, mailboxes_dropped, rows_dropped
+
+
 def check_legal(html):
     if LICENCE_SENTENCE not in " ".join(re.sub(r"<[^>]+>", " ", html).split()):
         raise RuntimeError("the AGE reuse conditions no longer say reuse is allowed for commercial and non-commercial ends")
@@ -249,7 +293,15 @@ def fetch_capitals():
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Harvest DIR3 ayuntamientos, placed by the IGN's municipal capitals.")
     ap.add_argument("--from-files", nargs=2, metavar=("UNITS_XLSX", "CAPITAL_ENTITIES_JSON"))
+    ap.add_argument("--filter-stored", action="store_true", help="apply COMMERCIAL_HOSTS to the stored file; no network, nothing else changes")
     args = ap.parse_args(argv)
+    if args.filter_stored:
+        path = os.path.join(core.STORE, "es-dir3", "ES.json.gz")
+        doc = core.read_file(path)
+        rows, n_mail, n_rows = drop_commercial(doc["rows"])
+        core.write_source("es-dir3", "ES", rows, doc["harvested"])
+        print(f"dropped {n_mail} mailboxes, {n_rows} rows; {len(rows)} rows kept")
+        return
     try:
         if args.from_files:
             units = xlsx_sheet(open(args.from_files[0], "rb").read(), "Unidades EELL")

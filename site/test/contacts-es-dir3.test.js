@@ -90,3 +90,33 @@ print(json.dumps({"ok": ok, "refused": refused}))`);
   assert.equal(out.ok, null);
   assert.equal(out.refused, true);
 });
+
+test("the drop list: a mailbox on a commercial host is not kept, whole host or subdomain; a row left with none is dropped; stored rows filter to what a re-run gives", () => {
+  const out = py(`name = "Ayuntamiento de El Payo"
+units = [
+ {"C_ID_UD_ORGANICA": "L01370992", "C_DNM_UD_ORGANICA": name, "C_ID_TIPO_ENT_PUBLICA": "AY", "C_ID_ESTADO": "V", "CONTACTOS": "info@pelayo.com"},
+ {"C_ID_UD_ORGANICA": "L01010014", "C_DNM_UD_ORGANICA": "Ayuntamiento de Alegría-Dulantzi", "C_ID_TIPO_ENT_PUBLICA": "AY", "C_ID_ESTADO": "V", "CONTACTOS": "info@mail.pelayo.com,secretaria@alegria.example"}]
+caps = {"37099": ["El Payo", 40.2, -6.7, "37099000101"], "01001": ["Alegría-Dulantzi", 42.84, -2.51, "01001000101"]}
+rows, _ = es.rows_from(units, caps)
+stored = [{"id": "a", "kind": "town-hall", "cc": "ES", "y": 1.0, "x": 2.0, "email": ["info@pelayo.com"]},
+          {"id": "b", "kind": "town-hall", "cc": "ES", "y": 1.0, "x": 2.0, "email": ["info@pelayo.com", "secretaria@x.example"]},
+          {"id": "c", "kind": "town-hall", "cc": "ES", "y": 1.0, "x": 2.0, "email": ["alcaldia@x.example"]}]
+kept, n_mail, n_rows = es.drop_commercial(stored)
+print(json.dumps({"ids": [r["id"] for r in rows], "mails": [r["email"] for r in rows], "reason": es.commercial_host("info@pelayo.com"),
+  "sub": es.commercial_host("a@MAIL.Pelayo.com"), "other": es.commercial_host("a@notpelayo.com"), "ayto": es.commercial_host("a@ayto.alava.net"),
+  "kept": [[r["id"], r["email"]] for r in kept], "n_mail": n_mail, "n_rows": n_rows}))`);
+  assert.deepEqual(out.ids, ["dir3:L01010014"], "El Payo's only mailbox is an insurer's, so it leaves no row");
+  assert.deepEqual(out.mails, [["secretaria@alegria.example"]]);
+  assert.match(out.reason, /insurance/);
+  assert.ok(out.sub, "a subdomain of a listed host is listed too");
+  assert.equal(out.other, null, "a different host that merely ends in the same letters is not");
+  assert.equal(out.ayto, null);
+  assert.deepEqual(out.kept, [["b", ["secretaria@x.example"]], ["c", ["alcaldia@x.example"]]]);
+  assert.deepEqual([out.n_mail, out.n_rows], [2, 1]);
+});
+
+test("the stored Spanish file carries no mailbox on a listed host, so the drop list and the data agree", () => {
+  const out = py(`d = core.read_file("data/contacts/es-dir3/ES.json.gz")
+print(json.dumps([a for r in d["rows"] for a in r.get("email", []) if es.commercial_host(a)]))`);
+  assert.deepEqual(out, []);
+});

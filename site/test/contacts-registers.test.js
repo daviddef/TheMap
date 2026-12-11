@@ -57,7 +57,7 @@ test("France, FranceArchives: a service becomes an archive row with its hours, a
   assert.equal(rows[1].hours, "Sur rendez-vous");
 });
 
-test("Italy, IndicePA: a comune gets its ordinary mailbox (never the PEC), the telephone of its own AOO, and the GeoNames point of its ISTAT code", () => {
+test("Italy, IndicePA: a comune gets its ordinary mailbox (never the PEC), the telephone of its own AOO, and the point of its ISTAT code", () => {
   const out = py(`ente = lambda code, name, cat, istat, **kw: dict({"Codice_IPA": code, "Denominazione_ente": name, "Codice_Categoria": cat, "Codice_comune_ISTAT": istat, "CAP": "15040", "Indirizzo": "Piazza Umberto I, 1",
   "Nome_responsabile": "Mario", "Cognome_responsabile": "Rossi", "Sito_istituzionale": "www.comune.example.it"}, **kw)
 enti = [ente("c_a", "Comune di Pietra Marazzi", "L6", "006123", Mail1="pietra@pec.example.it", Tipo_Mail1="Pec", Mail2="protocollo@comune.example.it", Tipo_Mail2="Altro", Mail3="mario.rossi@comune.example.it", Tipo_Mail3="Altro"),
@@ -82,6 +82,64 @@ print(json.dumps({"rows": sorted(rows, key=lambda r: r["id"]), "counts": dict(co
   assert.equal(uni.kind, "university");
   assert.equal(out.counts["only a PEC"], 1);
   assert.equal(out.counts["no position"], 1);
+});
+
+test("Italy, ISTAT boundaries: a comune's point is the centroid of its largest part (holes off), joined on the ISTAT code, from a shapefile read with the standard library", () => {
+  const out = py(`import io, math, struct, zipfile
+def shp(polys):
+    recs = b""
+    for i, rings in enumerate(polys, 1):
+        pts = [p for r in rings for p in r]
+        parts = []; n = 0
+        for r in rings: parts.append(n); n += len(r)
+        body = struct.pack("<i4d2i", 5, min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts), len(rings), len(pts)) + struct.pack(f"<{len(parts)}i", *parts) + b"".join(struct.pack("<2d", *p) for p in pts)
+        recs += struct.pack(">2i", i, len(body) // 2) + body
+    return b"\\0" * 100 + recs
+def dbf(rows):
+    fields = [("PRO_COM_T", 6), ("COMUNE", 30)]
+    head = struct.pack("<4xIHH", len(rows), 32 + 32 * len(fields) + 1, 1 + sum(s for _, s in fields)) + b"\\0" * 20
+    for name, size in fields: head += name.encode().ljust(11, b"\\0") + b"C" + b"\\0" * 4 + bytes([size]) + b"\\0" * 15
+    return head + b"\\r" + b"".join(b" " + c.encode().ljust(6) + n.encode("utf-8").ljust(30) for c, n in rows)
+cw = lambda x0, y0, x1, y1: [(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)]       # clockwise = outer ring
+ccw = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]      # counter-clockwise = hole
+L = [(500000, 5000000), (500000, 5003000), (501000, 5003000), (501000, 5001000), (503000, 5001000), (503000, 5000000), (500000, 5000000)]   # an L-shape, clockwise
+polys = [[cw(500000, 5000000, 502000, 5002000), cw(600000, 5000000, 600100, 5000100)],                                                     # a big part and a speck
+         [cw(500000, 5000000, 504000, 5004000), ccw(500500, 5000500, 501500, 5001500)],                                                # a square with a hole off its centre
+         [L]]
+z = io.BytesIO()
+with zipfile.ZipFile(z, "w") as f:
+    f.writestr("Com01012026_g/Com01012026_g_WGS84.shp", shp(polys))
+    f.writestr("Com01012026_g/Com01012026_g_WGS84.dbf", dbf([("001001", "Agliè"), ("001002", "Ring"), ("001003", "Ell")]))
+got = ipa.istat_comuni(z.getvalue())
+# the same point forward-projected by an independent series must come back
+def fwd(lat, lon):
+    a, f, k0 = 6378137.0, 1 / 298.257223563, 0.9996; n = f / (2 - f); A = a / (1 + n) * (1 + n**2 / 4 + n**4 / 64)
+    al = (n / 2 - 2 * n**2 / 3 + 5 * n**3 / 16 + 41 * n**4 / 180, 13 * n**2 / 48 - 3 * n**3 / 5 + 557 * n**4 / 1440, 61 * n**3 / 240 - 103 * n**4 / 140, 49561 * n**4 / 161280)
+    phi, lam = math.radians(lat), math.radians(lon - 9.0)
+    t = math.sinh(math.atanh(math.sin(phi)) - 2 * math.sqrt(n) / (1 + n) * math.atanh(2 * math.sqrt(n) / (1 + n) * math.sin(phi)))
+    xi, eta = math.atan2(t, math.cos(lam)), math.atanh(math.sin(lam) / math.sqrt(1 + t * t))
+    return (500000 + k0 * A * (eta + sum(c * math.cos(2 * j * xi) * math.sinh(2 * j * eta) for j, c in enumerate(al, 1))),
+            k0 * A * (xi + sum(c * math.sin(2 * j * xi) * math.cosh(2 * j * eta) for j, c in enumerate(al, 1))))
+back = [ipa.utm32n_to_lonlat(*fwd(la, lo)) for la, lo in ((45.07, 7.68), (41.89, 12.49), (37.5, 15.08), (46.5, 11.35))]
+print(json.dumps({"got": got, "back": back, "xy": [ipa.polygon_point(p) for p in polys]}))`);
+  assert.deepEqual(Object.keys(out.got).sort(), ["001001", "001002", "001003"], "joined on the code");
+  assert.equal(out.got["001001"][0], "Agliè", "names read as UTF-8");
+  assert.deepEqual(out.xy[0], [501000, 5001000, false], "the largest part only: the speck 100 km east does not pull the centre");
+  assert.equal(out.xy[1][2], false);
+  assert.ok(Math.abs(out.xy[1][0] - 502066.6667) < 1e-3 && Math.abs(out.xy[1][1] - 5002066.6667) < 1e-3, "a hole is taken off the area: the centroid moves away from it");
+  assert.equal(out.xy[2][2], true, "the centroid of an L lies in its notch: the point is moved into the L");
+  assert.ok(out.xy[2][0] <= 501000 || out.xy[2][1] <= 5001000);
+  [[45.07, 7.68], [41.89, 12.49], [37.5, 15.08], [46.5, 11.35]].forEach(([la, lo], i) => {
+    assert.ok(Math.abs(out.back[i][0] - la) < 1e-7 && Math.abs(out.back[i][1] - lo) < 1e-7, `UTM 32N back to latitude and longitude at ${la},${lo}`);
+  });
+});
+
+test("Italy, ISTAT boundaries: a centroid that falls outside a crescent-shaped comune is moved onto the comune", () => {
+  const out = py(`crescent = [(0, 0), (0, 10), (10, 10), (10, 9), (1, 9), (1, 1), (10, 1), (10, 0), (0, 0)]   # a C: its centroid is in the gap
+print(json.dumps(ipa.polygon_point([crescent])))`);
+  assert.equal(out[2], true);
+  assert.ok(out[0] > 0 && out[0] < 10 && out[1] > 0 && out[1] < 10);
+  assert.ok(out[0] < 1 || out[1] > 9 || out[1] < 1, "a point of the comune itself, not the gap");
 });
 
 test("the opening-times field: kept as the source words it, bounded, and it alone makes no row", () => {

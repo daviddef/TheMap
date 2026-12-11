@@ -69,3 +69,18 @@ branches, no PRs, no pushes to main. The coordinator merges into ONE or TWO PRs 
 - 11 Dec ~06:20: contacts-wikidata reported (largest single gain). POLICY FLAG to David: WDQS robots.txt disallows /sparql for everyone; brief rule 3 says stop when robots disallows. The project's own scripts (provider contacts, admin names, places, leaders, surnames...) have used WDQS for months; Wikimedia's docs invite programmatic WDQS use with a descriptive User-Agent. Not mine to override: data from WDQS (contacts-wikidata, names-given, names-places) stays OUT of the integration PR until David says yes. Alternative if no: Wikidata dumps (huge) or per-entity API (needs Q-id lists).
 - 11 Dec ~06:30: contacts-reg-anglo reported. Only contacts-osm still running. Quality flags to resolve at integration: TNA licence, WDQS robots (David), two robots /api/ slips (nothing stored).
 - 11 Dec ~06:40: wave 4 launched (integration, ES, jurisdictions). After integration reports: browser-check the hours CSS and the contacts panel, then open ONE PR for David. Waiting on David: (1) WDQS-sourced data yes/no; (2) lift Riksarkivet decline? (3) TNA licence. Own-site contact crawler (decision 1 of contacts-plan) NOT yet launched: do after integration. Weekly usage so far +7 points for 11 agents.
+
+## INTEGRATION (11 Dec, integration agent) on branch corpus-24h
+
+**Merged, in this order:** contacts-reg-south, contacts-hours-ui, contacts-reg-central, contacts-reg-anglo (without gb-tna-archives), volumes-inventories, sources-empty. contacts-osm had NOT pushed (no origin/corpus/contacts-osm; its worktree still had uncommitted work): not merged. When it lands, expect core.py conflicts (its own `hours` cleaner and `fax`; this branch already has the south `hours` and a `fax` line, see below).
+
+**HELD (not merged, pending David's decision on the Wikidata Query Service robots.txt `Disallow: /sparql`):**
+- origin/corpus/contacts-wikidata  commit 96efff49
+- origin/corpus/names-given        commit 6613ed6e
+- origin/corpus/names-places       commit 302d1db0
+
+**HELD (licence not established):** gb-tna-archives (from contacts-reg-anglo): the licence was read only from a site footer. Its adapter registration was removed from data/contacts/sources.json and its data file moved (not deleted) to data/_corpus24h/held/gb-tna-archives-GB.json.gz. Its harvest script and fixture test stay in the repository (code only, no data).
+
+**Conflict resolutions:** data/contacts/sources.json merged by key (every entry kept, valid JSON); core.py `hours` hunk merged cleanly (identical in south and anglo); a `fax` line (as the osm branch's) was added to core.make_row because central's DE/AT/CH rows (4,215) carry `fax` and core.check() would otherwise fail them; site/test/contacts-reg-central.test.js: "nach Vereinbarung" is now expected to be kept as hours (the shared core keeps appointment wording, as for "Sur rendez-vous"; the old test assumed a digit rule that only the osm branch had).
+
+**OPEN: unsurveyed-share ceiling.** After applying the sources-empty patches (scripts/apply-corpus24h-providers.py) and surveying what pages state (Durham Sudan Archive -> onsite, Defap library -> onsite), the share is 46 against a ceiling of 44 (129 unsurveyed of 2,813). Four more rows must be surveyed (unsurveyed <= 125) or David decides. The ceiling was NOT raised.

@@ -1,0 +1,712 @@
+[
+ [
+  {
+   "@id": "_:aDE_9001",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Marktplatz 1"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "12345"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Beispielstadt"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_9001",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "50.1"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.7"
+    }
+   ]
+  },
+  {
+   "@id": "_:tDE_90010",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Voice"
+   ],
+   "http://www.w3.org/1999/02/22-rdf-syntax-ns#value": [
+    {
+     "@value": "+49 6000 12 34-56 und -57"
+    }
+   ]
+  },
+  {
+   "@id": "_:fDE_90010",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Fax"
+   ],
+   "http://www.w3.org/1999/02/22-rdf-syntax-ns#value": [
+    {
+     "@value": "+49 6000 99"
+    }
+   ]
+  }
+ ],
+ [
+  {
+   "@id": "_:hDE_9001",
+   "@type": [
+    "http://schema.org/OpeningHoursSpecification"
+   ],
+   "http://www.w3.org/2000/01/rdf-schema#comment": [
+    {
+     "@value": "Di und Do 15.00-18.00"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9001",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9001"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Stadtbücherei Beispielstadt"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9001"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_9001"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:stadtbuecherei@beispielstadt.example"
+    },
+    {
+     "@id": "mailto:anna.musterfrau@beispielstadt.example"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#tel": [
+    {
+     "@id": "_:tDE_90010"
+    },
+    {
+     "@id": "_:fDE_90010"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/homepage": [
+    {
+     "@id": "http://www.beispielstadt.example/buecherei"
+    }
+   ],
+   "http://schema.org/openingHoursSpecification": [
+    {
+     "@id": "_:hDE_9001"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_9002",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Rathausgasse 2"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "12345"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Beispielstadt"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_9002",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "50.1005"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.7005"
+    }
+   ]
+  },
+  {
+   "@id": "_:tDE_90020",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Voice"
+   ],
+   "http://www.w3.org/1999/02/22-rdf-syntax-ns#value": [
+    {
+     "@value": "+49 6000 1234-0"
+    }
+   ]
+  },
+  {
+   "@id": "_:hDE_9002",
+   "@type": [
+    "http://schema.org/OpeningHoursSpecification"
+   ],
+   "http://www.w3.org/2000/01/rdf-schema#comment": [
+    {
+     "@value": "nach Vereinbarung"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9002",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9002"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Stadtarchiv Beispielstadt"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9002"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_9002"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:stadtarchiv@beispielstadt.example"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#tel": [
+    {
+     "@id": "_:tDE_90020"
+    }
+   ],
+   "http://schema.org/openingHoursSpecification": [
+    {
+     "@id": "_:hDE_9002"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_9003",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Dorfstr. 1"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "11111"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Altdorf"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_9003",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "50.2"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.2"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9003",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9003"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "früher: Heimatmuseum Altdorf"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9003"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_9003"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:info@altdorf.example"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_9004",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Weg 3"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "22222"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Ort"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9004",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9004"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Kunstsammlung ohne Position"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9004"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:info@ort.example"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_9005",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Weg 4"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "22222"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Ort"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_9005",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "50.3"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.3"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9005",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9005"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Institut für Irgendwas, Lehrstuhl"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9005"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_9005"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:info@ort.example"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_9006",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Weg 5"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "22222"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Ort"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_9006",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "10.0"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.3"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-9006",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-9006"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Bibliothek weit weg"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_9006"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_9006"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:info@ort.example"
+    }
+   ]
+  },
+  {
+   "@id": "_:aZDB_1_ABC",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Weg 6"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "22222"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Ort"
+    }
+   ]
+  },
+  {
+   "@id": "_:gZDB_1_ABC",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "50.4"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "8.4"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/ZDB-1-ABC",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)ZDB-1-ABC"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Bibliothek Produktpaket"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aZDB_1_ABC"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gZDB_1_ABC"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:info@ort.example"
+    }
+   ]
+  },
+  {
+   "@id": "_:aAT_9007",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Hauptplatz 5"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "4020"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Linz"
+    }
+   ]
+  },
+  {
+   "@id": "_:gAT_9007",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "48.3"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "14.3"
+    }
+   ]
+  },
+  {
+   "@id": "_:tAT_90070",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Voice"
+   ],
+   "http://www.w3.org/1999/02/22-rdf-syntax-ns#value": [
+    {
+     "@value": "+43 732 1111"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/AT-9007",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)AT-9007"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Museum Beispielberg"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aAT_9007"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gAT_9007"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#tel": [
+    {
+     "@id": "_:tAT_90070"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/homepage": [
+    {
+     "@id": "https://museum.example/"
+    }
+   ]
+  },
+  {
+   "@id": "_:aDE_MUS_9008",
+   "@type": [
+    "http://www.w3.org/2006/vcard/ns#Pref",
+    "http://www.w3.org/2006/vcard/ns#Address"
+   ],
+   "http://www.w3.org/2006/vcard/ns#street-address": [
+    {
+     "@value": "Hain 1"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#postal-code": [
+    {
+     "@value": "33333"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#locality": [
+    {
+     "@value": "Hain"
+    }
+   ]
+  },
+  {
+   "@id": "_:gDE_MUS_9008",
+   "@type": [
+    "http://www.w3.org/2003/01/geo/wgs84_pos#SpatialThing"
+   ],
+   "http://www.opengis.net/ont/geosparql#lat": [
+    {
+     "@value": "51.0"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#long": [
+    {
+     "@value": "9.0"
+    }
+   ]
+  },
+  {
+   "@id": "https://ld.zdb-services.de/resource/organisations/DE-MUS-9008",
+   "@type": [
+    "http://xmlns.com/foaf/0.1/Organization"
+   ],
+   "http://purl.org/dc/elements/1.1/identifier": [
+    {
+     "@value": "(ISIL)DE-MUS-9008"
+    }
+   ],
+   "http://xmlns.com/foaf/0.1/name": [
+    {
+     "@value": "Gedenkstätte Beispielhain"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#adr": [
+    {
+     "@id": "_:aDE_MUS_9008"
+    }
+   ],
+   "http://www.opengis.net/ont/geosparql#location": [
+    {
+     "@id": "_:gDE_MUS_9008"
+    }
+   ],
+   "http://www.w3.org/2006/vcard/ns#email": [
+    {
+     "@id": "mailto:gedenkstaette@hain.example"
+    }
+   ]
+  }
+ ]
+]

@@ -18,6 +18,7 @@ import dazd_places  # the Zadar archive's register books, joined to places
 import fs_book_places  # which place a book belongs on, where its pages settled it
 import volume_merge  # one book, one row, across the two FamilySearch walks
 import source_coverage  # sources that cover ONE place or district, not a country
+import held_by  # which office holds the records for a place (data/jurisdictions: HR, SI)
 import place_layers  # places drawn from an official list (Norway's municipalities, from Wikidata)
 KIND_BIT = record_kinds.BIT
 
@@ -1178,6 +1179,12 @@ def main():
         raise SystemExit(f"data/source-coverage.json names places the atlas does not have: {_missing}")
     _provmap = {q["id"]: q for q in json.load(open("data/providers.json"))["providers"]}
     cov_of = source_coverage.attach(_cov_rows, places, _provmap)
+    # WHICH OFFICE HOLDS THE RECORDS FOR A PLACE (data/jurisdictions/<CC>.json, scripts/held_by.py): `held_by` on the place's detail file, only where an
+    # official text names the office AND the place was joined to its area by country and administrative unit. A join naming a place the atlas does not
+    # have stops the build. Whether the office's own contact is already in the contacts layer is found by the provider id, never by name.
+    from contacts import build as _contacts_build
+    held_of = held_by.build(held_by.load_docs(), _have, held_by.load_links(),
+                            held_by.contact_ids([r for _, r in _contacts_build.all_rows()[1]]))
     index, nbytes, details = [], 0, []
     # NAMES BY DATE (data/place-names.json, written only through scripts/place_names.py): Salisbury 1890-1982 for Harare.
     # They are search terms (typing Fiume lands on Rijeka's dot) and ride in the detail file as `named`, so the panel can
@@ -1340,6 +1347,8 @@ def main():
             detail["aka"] = aka_of[p["id"]]
         if cov_of.get(p["id"]):
             detail["local"] = cov_of[p["id"]]
+        if held_of.get(p["id"]):
+            detail["held_by"] = held_of[p["id"]]
         if pnames.get(p["id"]):
             detail["named"] = [{k: v for k, v in (("n", n["name"]), ("f", n.get("from")), ("t", n.get("to")), ("k", n["kind"]), ("l", n.get("lang")),
                                                   ("s", n["sources"][0]["url"])) if v is not None} for n in pnames[p["id"]]]

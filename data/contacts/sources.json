@@ -17,7 +17,10 @@
    "url": "https://www.openstreetmap.org/copyright",
    "group": "odbl",
    "rank": 3,
-   "stored": true
+   "stored": true,
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "terms": "https://www.openstreetmap.org/copyright",
+   "note": "Read from OpenStreetMap through the Overpass API (scripts/contacts/harvest_osm.py): only objects tagged as a place of worship, burial ground, archive, library, museum, university or town hall AND carrying an e-mail, telephone, website or operator tag. Rows keep the OSM id and a link to the object; e-mails pass the role-mailbox rule, operators only where they read as an organisation. Share-alike: these rows stay in data/contacts/osm/ and public/contacts/odbl/."
   },
   "wikidata": {
    "title": "Wikidata",

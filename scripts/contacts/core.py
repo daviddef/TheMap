@@ -62,6 +62,16 @@ def clean_post(v):
     return t if 8 <= len(t) <= 200 and "http" not in t and "@" not in t else ""
 
 
+HOURS_KINDS = ("town-hall", "archive", "library", "museum", "university", "diocese", "society")
+HOURS = re.compile(r"[A-Za-z0-9 :;,.+\-–/()\[\]\"'<>=*|&]{3,200}")
+
+
+def clean_hours(v):
+    """OpenStreetMap's opening_hours text («Mo-Fr 09:00-16:00; PH off»), kept as written where it only has the characters that grammar has."""
+    t = " ".join(str(v or "").split())
+    return t if HOURS.fullmatch(t) and (any(c.isdigit() for c in t) or "appointment" in t.lower()) else ""
+
+
 def make_row(raw):
     """The row as it may be stored, or None where there is nothing to contact anybody with."""
     assert raw["kind"] in KINDS, raw["kind"]
@@ -83,6 +93,17 @@ def make_row(raw):
                        ("post", clean_post(raw.get("post"))), ("operator", operator)):
         if value:
             row[key] = value
+    # Beyond reaching the place: a fax number, the hours a reading room or office is open (kinds where visitors come in), the organisation's
+    # own Wikidata number (never put in `ids`, which would say the place IS that organisation).
+    fax = clean_tels(raw.get("fax") or [])
+    if fax:
+        row["fax"] = fax
+    hours = clean_hours(raw.get("hours")) if raw["kind"] in HOURS_KINDS else ""
+    if hours:
+        row["hours"] = hours
+    owd = str(raw.get("operator_wd") or "")
+    if operator and re.fullmatch(r"Q[1-9][0-9]{0,11}", owd):
+        row["operator_wd"] = owd
     form = str(raw.get("form") or "")
     if form.startswith("https://") and len(form) <= 200:
         row["form"] = form

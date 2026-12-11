@@ -232,3 +232,79 @@ test("the place page carries the section and the script, and no contacts of its 
   assert.match(page, /<section id="contacts-near" data-lat=\{place\.lat\} data-lon=\{place\.lon\}/);
   assert.match(page, /js\/contacts-near\.js/);
 });
+
+/* OPENING HOURS (reading rooms): carried by the build, shown under the ways to reach the place, word for word and as text. */
+const OPEN_ROW = { id: "francearchives:1", src: "wikidata", kind: "archive", name: "Archives de Rennes", y: 45.1, x: 17.2, ids: ["francearchives:1"], email: ["archives@rennes.example"],
+  post: "18 avenue Jules-Ferry, 35000 Rennes", hours: "Le lundi de 13h30 à 17h, du mardi au vendredi de 9h à 17h" };
+const APPT_ROW = { id: "francearchives:2", src: "wikidata", kind: "archive", name: "Archives d'Arras", y: 45.11, x: 17.2, ids: ["francearchives:2"], email: ["archives@arras.example"], hours: "Sur rendez-vous" };
+const MIXED_ROW = { id: "francearchives:3", src: "wikidata", kind: "archive", name: "Archives de Cher", y: 45.12, x: 17.2, ids: ["francearchives:3"], email: ["archives@cher.example"],
+  hours: "mar-ven 09:00-12:00 13:30-17:00 (sur rendez-vous le lundi)" };
+
+test("the build carries `hours` into the one-degree squares, in the group of its own licence, and into an area's office", () => {
+  const out = py(`import tempfile, os
+d = tempfile.mkdtemp()
+reg = core.sources()
+rows = [("francearchives", {"id": "francearchives:1", "kind": "archive", "y": 45.1, "x": 17.2, "email": ["archives@rennes.example"], "hours": "Sur rendez-vous"}),
+        ("osm", {"id": "osm:n1", "kind": "archive", "y": 45.2, "x": 17.2, "email": ["info@a.example"]})]
+index = build.write_cells(rows, reg, d)
+cells = {g: {f: json.load(open(os.path.join(d, g, f))) for f in os.listdir(os.path.join(d, g))} for g in ("open", "odbl")}
+a = {"id": "osm:r10", "kind": "town-hall", "name": "P", "box": [17, 45, 17.4, 45.4], "rings": [[[17, 45], [17.4, 45], [17.4, 45.4], [17, 45]]],
+     "rows": [{"id": "osm:n1", "kind": "town-hall", "y": 45.1, "x": 17.2, "email": ["info@p.example"], "hours": "lun-ven 9h-12h"}]}
+build.write_areas([("osm", a)], reg, d, index, set())
+print(json.dumps({"cells": cells, "area": json.load(open(os.path.join(d, "odbl/area/osm-r10.json")))["rows"][0],
+  "group": [reg["francearchives"]["group"], reg["osm"]["group"]]}))`);
+  assert.deepEqual(out.group, ["open", "odbl"]);
+  assert.equal(out.cells.open["45_17.json"].rows[0].hours, "Sur rendez-vous");
+  assert.equal(out.cells.odbl["45_17.json"].rows[0].hours, undefined, "the share-alike square does not take an open source's row, or its hours");
+  assert.equal(out.area.hours, "lun-ven 9h-12h");
+});
+
+test("the store keeps `hours` to one line of at most 300 characters, and a row with only hours is still not a contact", () => {
+  const out = py(`print(json.dumps([core.make_row({"id": "x:1", "kind": "archive", "email": ["archives@a.example"], "hours": "  Lundi\\n  9h-12h " + "x" * 400}),
+                  core.make_row({"id": "x:2", "kind": "archive", "hours": "Sur rendez-vous"})]))`);
+  assert.match(out[0].hours, /^Lundi 9h-12h x+$/);
+  assert.equal(out[0].hours.length, 300);
+  assert.equal(out[1], null);
+});
+
+test("an institution's opening hours are shown under how to reach it, labelled as the source's own words, with the source credit unchanged", () => {
+  const list = C.near(C.entities([OPEN_ROW], SOURCES), 45.1, 17.2, 20);
+  const html = C.section(list, SOURCES);
+  assert.match(html, /Opening hours \(as the source states them\):<\/span> Le lundi de 13h30 à 17h, du mardi au vendredi de 9h à 17h<\/div>/);
+  assert.ok(html.indexOf("mailto:archives@rennes.example") < html.indexOf("Opening hours"), "under the ways to reach it");
+  assert.ok(html.indexOf("Opening hours") < html.indexOf("Source: Wikidata"), "before the credit line, which is the same as ever");
+  assert.doesNotMatch(html, /By appointment/, "it gives times: no chip");
+  assert.doesNotMatch(C.section(C.near(C.entities([ROWS[1]], SOURCES), 45.1, 17.2, 20), SOURCES), /Opening hours/, "a row with none says nothing about hours");
+});
+
+test("«By appointment» is a chip only where the source says so and gives no times", () => {
+  const html = (r) => C.section(C.near(C.entities([r], SOURCES), 45.1, 17.2, 20), SOURCES);
+  assert.match(html(APPT_ROW), /Sur rendez-vous <span class="ra-appt">By appointment<\/span>/);
+  assert.doesNotMatch(html(MIXED_ROW), /By appointment/);
+  assert.match(html(MIXED_ROW), /sur rendez-vous le lundi/, "the words are there as written");
+  ["Termin nach Vereinbarung", "By appointment only", "su appuntamento", "Mit Termin", "per appuntamento"].forEach((t) => assert.equal(C.byAppointment(t), true, t));
+  ["Lundi 9h-12h", "Mon-Fri 9:00-17:00", "Termine und Fristen", "Closed on Sundays", "terminal"].forEach((t) => assert.equal(C.byAppointment(t), false, t));
+});
+
+test("hours are text: markup in one is shown, never made; the better source's hours come first and the same words are said once", () => {
+  const evil = { ...OPEN_ROW, hours: "<img src=x onerror=1> <script>alert(1)</script> 9h" };
+  const html = C.section(C.near(C.entities([evil], SOURCES), 45.1, 17.2, 20), SOURCES);
+  assert.ok(!/<img|<script/i.test(html), html);
+  assert.match(html, /&lt;img src=x onerror=1&gt;/);
+  const e = C.entities([{ ...OPEN_ROW, id: "w", src: "wikidata", ids: ["a", "b"], hours: "Mo 9h" }, { ...OPEN_ROW, id: "o", src: "osm", ids: ["b", "c"], hours: "MO 9H" },
+    { ...OPEN_ROW, id: "o2", src: "osm", ids: ["c"], hours: "Mo-Fr 9h-17h" }], SOURCES);
+  assert.equal(e.length, 1);
+  assert.deepEqual(e[0].hours.map((h) => [h.v, h.src]), [["MO 9H", "osm"], ["Mo-Fr 9h-17h", "osm"]], "the best source first, the same words once");
+  assert.match(C.hours(e[0]), /MO 9H/);
+});
+
+test("a dot's panel shows the hours inside its paragraph, and the suggested office shows its own", async () => {
+  const files = { "/contacts/index.json": { groups: { open: { "45_17": 1 } }, sources: SOURCES }, "/contacts/open/45_17.json": { rows: [OPEN_ROW, APPT_ROW] } };
+  const get = (u) => files[u] ? Promise.resolve(files[u]) : Promise.reject(new Error(u));
+  const box = {};
+  await C.fill(box, "/", 45.1, 17.2, "francearchives:2", get, "archive");
+  assert.match(box.innerHTML, /<b>Contact<\/b><br>.*<br><span class="ra-hours">.*Sur rendez-vous <span class="ra-appt">By appointment<\/span><\/span><br><small>Source: Wikidata/);
+  assert.doesNotMatch(box.innerHTML, /<div/, "a block would close the paragraph it sits in");
+  const area = [{ kind: "diocese", name: "D", rows: [{ ...SEE, hours: "Lun 9h-12h" }] }];
+  assert.match(C.suggest(area, "diocese", SOURCES), /Opening hours \(as the source states them\):<\/span> Lun 9h-12h/);
+});

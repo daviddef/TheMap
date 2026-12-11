@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.join(SITE, "..");
-const py = (code) => JSON.parse(execFileSync("python3", ["-c", `import csv, io, json, sys\nsys.path.insert(0, "scripts")\nfrom contacts import core, geo_grids, anglo_text, harvest_us_imls as us, harvest_ca_odcaf as ca, harvest_au_qld_libraries as qld, harvest_gb_ni_libraries as ni, harvest_ie_heritage_council as ie, harvest_gb_tna_archives as tna\nF = "site/test/fixtures/anglo/"\n${code}`],
+const py = (code) => JSON.parse(execFileSync("python3", ["-c", `import csv, io, json, sys\nsys.path.insert(0, "scripts")\nfrom contacts import core, geo_grids, anglo_text, harvest_us_imls as us, harvest_ca_odcaf as ca, harvest_au_qld_libraries as qld, harvest_gb_ni_libraries as ni, harvest_ie_heritage_council as ie, harvest_gb_tna_archives as tna, harvest_us_nara as nara\nF = "site/test/fixtures/anglo/"\n${code}`],
   { cwd: ROOT, encoding: "utf8" }));
 
 test("US Public Libraries Survey: buildings only, capitals read as names, territories filed under their own code", () => {
@@ -103,6 +103,21 @@ print(json.dumps(sorted([r for r in (tna.row_from(d, pos) for d in details) if r
   assert.equal(ro.url, "https://discovery.nationalarchives.gov.uk/details/a/A9001");
   assert.equal(uni.email, undefined, "j.smith@ names a person");
   assert.deepEqual(uni.tel, ["+44 131 555 0101"]);
+});
+
+test("NARA's own pages: research facilities only, address, telephone, role mailbox and research hours read from the page, and no position means no row", () => {
+  const out = py(`facs = nara.facilities(open(F + "us-nara-locations.html", encoding="utf-8").read())
+info = nara.read_page(open(F + "us-nara-page.html", encoding="utf-8").read())
+print(json.dumps({"facs": facs, "info": info, "row": nara.row_from(facs[0], info, (33.5, -84.3)), "none": nara.row_from(facs[0], info, None)}))`);
+  assert.equal(out.facs.length, 1, "a Federal Records Center is not a research room");
+  assert.equal(out.facs[0].url, "https://www.archives.gov/exampleton/");
+  assert.equal(out.info.tel, "+1 555 010 0199");
+  assert.equal(out.info.email, "exampleton.archives@nara.gov");
+  assert.equal(out.info.hours, "The research room is open by appointment only, Monday–Friday, 9 a.m. to 4 p.m.");
+  assert.equal(out.row.id, "us-nara:exampleton");
+  assert.equal(out.row.kind, "archive");
+  assert.deepEqual(out.row.email, ["exampleton.archives@nara.gov"]);
+  assert.equal(out.none, null);
 });
 
 test("a stored file of these sources is written the same way twice and passes the store's own check", () => {

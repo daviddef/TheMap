@@ -1,0 +1,75 @@
+---
+/* HOW THIS ATLAS IS KEPT. A plain account of the upkeep, for a visitor and for a reviewer who asks "is this site curated and maintained?".
+   AdSense's third answer (11 Dec 2026) listed three things a site must show: authentic information, ongoing curation and structural
+   maintenance, and genuine user interest. The first and third are earned elsewhere; this page is the evidence for the second, and it is
+   evidence a reader can check: every number below is counted from the site's own files when it is built (the dated change log, the
+   inventory, the corpus scoreboard), so it cannot drift from what the rest of the site says. Nothing here is a claim the data does not carry. */
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url.js";
+import { places, volumes, countries, archives } from "../lib/inventory.js";
+import whatsNew from "../data/whats-new.json";
+import { contactEmail, noteHref } from "../lib/contact.js";
+import fs from "node:fs";
+import path from "node:path";
+
+const n = (x) => Number(x).toLocaleString("en-GB");
+const REPO = (...parts) => {
+  const a = path.join(process.cwd(), ...parts);
+  return fs.existsSync(a) ? a : path.join(process.cwd(), "..", ...parts);
+};
+const state = JSON.parse(fs.readFileSync(REPO("data", "corpus-state.json"), "utf8"));
+
+const entries = whatsNew.entries || [];
+const dates = entries.map((e) => e.date).filter(Boolean).sort();
+const first = dates[0], last = dates[dates.length - 1];
+const days = new Set(dates).size;
+const by = (k) => entries.filter((e) => e.kind === k).length;
+const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+---
+<Base
+  title="How this atlas is kept"
+  eyebrow="Who looks after it, how it changes, and how a mistake gets fixed"
+  dek="A small, one-person project with a written trail: every change is dated, every number is counted from the files, and the data is checked before anything is published.">
+
+  <div class="prose how">
+    <h2>What is kept</h2>
+    <p>The atlas lists <b>{n(places)}</b> places in <b>{n(countries)}</b> countries and territories, <b>{n(volumes)}</b> register volumes and
+    <b>{n(archives.length)}</b> archives, libraries and sites that hold records, with {n(state.providers)} sources whose access (free, an account, a
+    subscription, or a visit in person) has been looked at one by one. It points to records; it holds no scans and no information about living
+    people. <a href={u("/corpus/")}>State of the corpus</a> shows what is covered and, as plainly, what is not.</p>
+
+    <h2>How it changes</h2>
+    <p>The site is rebuilt from its data files each time something is added or corrected, and every change a reader could notice is written
+    down, with its date, on <a href={u("/whats-new/")}>What's new</a>. That list now holds <b>{n(entries.length)}</b> entries over
+    <b>{n(days)}</b> separate days, from {fmt(first)} to {fmt(last)}: {n(by("new"))} new things, {n(by("better"))} improvements and
+    {n(by("fixed"))} fixes{by("research") ? <span>, and {n(by("research"))} pieces of research</span> : ""}. Fixes are listed beside the rest, not hidden.</p>
+
+    <h2>How it is checked</h2>
+    <ul>
+      <li>Every source row must say what a visitor pays to use it, and the page it was read from. A row that was never looked at is marked as such,
+      and the share of those is capped.</li>
+      <li>A data check and a test suite run before every publish. If either fails, nothing is published.</li>
+      <li>Only positive evidence is written down. A search that found nothing is recorded as a search that found nothing, never as a finding.</li>
+      <li>Contact details are taken only from an institution's own publication of itself or from open datasets, are limited to role addresses and
+      switchboard numbers, and are credited on <a href={u("/data/")}>Use the data</a>. No private person's address is kept.</li>
+      <li>Where a source's terms do not allow reuse, it is left out and the decision is recorded, rather than worked around.</li>
+    </ul>
+
+    <h2>How a mistake is fixed</h2>
+    <p>If an archive has moved, a phone number is wrong, or a register is listed under the wrong place, say so on
+    <a href={u("/add/")}>Add or correct a source</a>{noteHref ? <span>, or <a href={noteHref}>write to the person who runs the atlas</a></span> : ""}. A
+    correction goes into the data, the checks run again, and the change appears on What's new. There is no account to make and no queue to join.</p>
+
+    <h2>Who is behind it</h2>
+    <p>One person runs it, as a free tool for family historians. The map, the place and surname pages, the reading help and the contact registers
+    are made here from open data and from the archives' own catalogues; each page names where its facts come from. <a href={u("/start/#who")}>About and contact</a> says more, and
+    <a href={u("/support/")}>Help me keep this work alive</a> explains how it is paid for.</p>
+  </div>
+</Base>
+
+<style>
+  .how { max-width: 72ch; }
+  .how h2 { margin-top: 1.6em; }
+  .how ul { padding-left: 1.2em; }
+  .how li { margin: 0 0 .6em; }
+</style>

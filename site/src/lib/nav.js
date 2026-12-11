@@ -111,6 +111,7 @@ export const footLinks = [
   ["/how-to-search/", "How to search"],
   ["/start/#who", "About and contact"],
   ["/corpus/", "State of the corpus"],
+  ["/how-its-kept/", "How it is kept"],
   ["/data/", "Use the data"],
   ["/connect/", "Connect to the Atlas"],
   ["/privacy/", "Privacy"],

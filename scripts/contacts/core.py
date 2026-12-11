@@ -5,10 +5,12 @@ A ROW IS ONE SOURCE'S STATEMENT ABOUT ONE INSTITUTION OR PLACE. Two sources abou
 licence; they are joined in the browser, and in the coverage count, only where they share an exact identifier (`ids`). Nothing is matched
 on a name or on nearness.
 
-    {id, kind, name, y, x, cc, ids: ["wd:Q1", "provider:dapa"], email: [], tel: [], web: [], post, form, operator, hours, url}
+    {id, kind, name, y, x, cc, ids: ["wd:Q1", "provider:dapa"], email: [], tel: [], web: [], fax: [], post, form, operator, hours, url}
 
 `hours` is the opening or reading-room times exactly as the source words them (one line, 300 characters at most), for an archive, library or
 museum whose register states them. It is not one of REACH: times alone are not a way to write or ring.
+
+`fax` is a fax number as the source gives it, kept for the record; like `hours` it is not one of REACH.
 
 `url` is where the statement can be read. `operator` is the organisation a source says runs the place, never a person.
 NOTHING ABOUT A PERSON: role mailboxes only (scripts/provider_contact_rules.py)."""
@@ -86,6 +88,9 @@ def make_row(raw):
                        ("post", clean_post(raw.get("post"))), ("operator", operator)):
         if value:
             row[key] = value
+    fax = clean_tels(raw.get("fax") or [])
+    if fax:
+        row["fax"] = fax
     hours = " ".join(str(raw.get("hours") or "").split())
     if len(hours) >= 4:
         row["hours"] = hours[:300]

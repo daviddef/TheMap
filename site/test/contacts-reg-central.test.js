@@ -29,7 +29,7 @@ print(json.dumps({"rows": rows, "skipped": skipped}))`);
   assert.equal(lib.hours, "Di und Do 15.00-18.00");
   assert.deepEqual(lib.ids, ["isil:DE-9001"]);
   assert.equal(out.rows.DE[1].kind, "archive");
-  assert.equal(out.rows.DE[1].hours, undefined, "«nach Vereinbarung» has no digit, so it is not stored as opening hours");
+  assert.equal(out.rows.DE[1].hours, "nach Vereinbarung", "the shared core keeps appointment-only wording as the source gives it (as for «Sur rendez-vous»); the hours are never inferred");
   assert.equal(out.rows.DE[2].kind, "museum", "a Gedenkstätte is a memorial site");
   assert.equal(out.skipped.former, 1);
   assert.equal(out.skipped["no-position"], 1);

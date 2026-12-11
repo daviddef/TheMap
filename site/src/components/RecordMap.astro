@@ -388,9 +388,15 @@ try {
         It is driven off :has() on the body's hidden attribute, so there
         is no state to keep in sync; a browser without :has() simply keeps
         the stacked panel it has today. */}
-    <button class="ra-sheet-x" id="ra-sheet-x" type="button"
-            title="Close this result and go back to the map">
-      &#9662;&nbsp;<span data-i18n>Back to the map</span></button>
+    {/* THE SHEET PUTS ITSELF DOWN INSTEAD OF GOING. David, on a phone, after choosing Japan: «if I click back to the map I can't get back to the
+        overlay again. Can the overlay collapse to the footer so I can always get back to it for the search I selected». The button used to close
+        the result for good, so the only way back was to search again. Now it shrinks the sheet to a bar at the foot of the screen that names what
+        it holds; a tap on the bar opens it again, and the small cross beside it is the old close. */}
+    <button class="ra-sheet-x" id="ra-sheet-x" type="button" aria-expanded="true"
+            title="Put this result down to the bottom of the screen and go back to the map">
+      <span class="ra-sheet-c" aria-hidden="true">&#9662;</span>&nbsp;<span class="ra-sheet-l" data-i18n>Back to the map</span><span class="ra-sheet-t"></span><span class="ra-sheet-s" data-i18n>Show</span></button>
+    <button class="ra-sheet-d" id="ra-sheet-d" type="button" aria-label="Close this result"
+            title="Close this result">&#10005;</button>
     {/* SIX HUNDRED PIXELS EXPLAINING A SEARCH BOX. David, on the old version
         of this block: «there isnt much point wasting real estate on describing
         what you can search for, its a terrible real estate waste.» He was
@@ -8601,6 +8607,7 @@ window.addEventListener("load", async function () {
   function sugPick(i) {
     var row = sugRows[i];
     if (!row) return;
+    sheetShow();
     sugHide();
     /* A PICK ENDS THE SEARCH. On a touch screen the keyboard stayed up over the panel that had just opened; it goes away now. On a desktop the box keeps focus, as before. */
     setTimeout(function () { try { if (window.matchMedia && matchMedia("(pointer: coarse)").matches) qbox.blur(); } catch (e) { /* the box keeps focus */ } }, 0);
@@ -10707,8 +10714,40 @@ window.addEventListener("load", async function () {
     map.fitBounds(L.latLngBounds(HOME), { padding: [24, 24] });
   });
 
-  function closeSheet() { panel.hidden = true; empty.hidden = false; clearHood(); }
-  document.getElementById("ra-sheet-x").addEventListener("click", closeSheet);
+  /* THE PHONE SHEET HAS THREE STATES: open, put down to a bar (ra-min), and closed. "Back to the map" puts it down and remembers whose it is (minFor);
+     the bar opens it again. It comes up by itself when something else is opened (a different heading, or a tap on the map), when the reader starts
+     typing, and when a suggestion is picked, so a put-down result never hides the answer to the next question. Closed is the cross, as before. */
+  var sheetEl = panel.closest(".at-panel"), sheetBtn = document.getElementById("ra-sheet-x"), minFor = "", lastMapPress = 0;
+  function sheetHead() { var h = panel.querySelector(".at-h h3"); return h ? h.textContent.trim() : ""; }
+  function sheetShow() {
+    minFor = "";
+    if (sheetEl) sheetEl.classList.remove("ra-min");
+    sheetBtn.setAttribute("aria-expanded", "true");
+    sheetBtn.querySelector(".ra-sheet-c").textContent = "\u25BE";
+  }
+  function sheetPutDown() {
+    var t = sheetHead();
+    if (!t || !sheetEl) { closeSheet(); return; }
+    minFor = t;
+    sheetBtn.querySelector(".ra-sheet-t").textContent = t;
+    sheetBtn.querySelector(".ra-sheet-c").textContent = "\u25B4";
+    sheetBtn.setAttribute("aria-expanded", "false");
+    sheetEl.classList.add("ra-min");
+  }
+  function closeSheet() { sheetShow(); panel.hidden = true; empty.hidden = false; clearHood(); }
+  sheetBtn.addEventListener("click", function () {
+    if (sheetEl && sheetEl.classList.contains("ra-min")) sheetShow(); else sheetPutDown();
+  });
+  document.getElementById("ra-sheet-d").addEventListener("click", closeSheet);
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".at-map")) lastMapPress = Date.now();
+  }, true);
+  new MutationObserver(function () {
+    if (!sheetEl || !sheetEl.classList.contains("ra-min")) return;
+    if (panel.hidden || sheetHead() !== minFor || Date.now() - lastMapPress < 1500) sheetShow();
+  }).observe(panel, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  qbox.addEventListener("input", sheetShow);
+  qbox.addEventListener("focus", sheetShow);
 
   /* ---- A HANDLE ON THE MAP, ON PURPOSE -----------------------------------
      Everything above lives inside one closure, which is right for the page
@@ -12598,7 +12637,8 @@ window.addEventListener("load", async function () {
   }
 
   /* ---- the phone sheet --------------------------------------------------- */
-  .ra-sheet-x { display: none; }
+  .ra-sheet-x, .ra-sheet-d { display: none; }
+  .ra-sheet-t, .ra-sheet-s { display: none; }
   @media (max-width: 700px) {
     .at-panel:has(.at-body:not([hidden])) {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
@@ -12630,6 +12670,24 @@ window.addEventListener("load", async function () {
       font: 500 12px/1 var(--sans); color: var(--ink-3);
       background: var(--panel); border: 0;
       border-bottom: 1px solid var(--rule);
+    }
+    /* PUT DOWN: the sheet is one row at the foot of the screen, the name of what it holds on the left and "Show" on the right, with the cross beside it.
+       Everything else in the panel is hidden, not removed, so opening it again is instant and keeps the folds the reader had open. */
+    .at-panel.ra-min:has(.at-body:not([hidden])) {
+      display: flex; align-items: stretch; padding: 0; overflow: hidden; max-height: none; animation: none;
+    }
+    :global(.at-panel.ra-min:has(.at-body:not([hidden])) > :not(.ra-sheet-x):not(.ra-sheet-d)) { display: none !important; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-x {
+      display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; width: auto; margin: 0;
+      min-height: 48px; padding: 12px 8px 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      font-size: 15px; color: var(--ink); border-bottom: 0;
+    }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-l { display: none; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-t { display: block; flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-s { display: block; flex: none; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-d {
+      display: block; flex: none; width: 48px; border: 0; background: var(--panel); color: var(--ink-3);
+      font: 500 16px/1 var(--sans); cursor: pointer; padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     /* TYPING MUST NOT BE COVERED BY ITS OWN ANSWER. David, on a phone: «I'm trying to type and the overlay keeps popping over the typing area».
        The sheet is fixed to the bottom of the screen and sized for a screen with no keyboard; while the box has focus the keyboard takes half the

@@ -171,6 +171,7 @@ test("/data/ names the licence of every stored source in data/contacts/sources.j
     [/Open Government Licence - Canada/i, "Open Government Licence - Canada"],
     [/Open Government Licence v3\.0/i, "Open Government Licence v3.0"],
     [/AGE reuse conditions/i, "AGE conditions"],
+    [/^Facts published by the institution about itself/, "Facts published by the institution about itself"],
   ];
   const problems = [];
   for (const [id, s] of Object.entries(sources)) {

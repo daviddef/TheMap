@@ -5,7 +5,12 @@ A ROW IS ONE SOURCE'S STATEMENT ABOUT ONE INSTITUTION OR PLACE. Two sources abou
 licence; they are joined in the browser, and in the coverage count, only where they share an exact identifier (`ids`). Nothing is matched
 on a name or on nearness.
 
-    {id, kind, name, y, x, cc, ids: ["wd:Q1", "provider:dapa"], email: [], tel: [], web: [], post, form, operator, url}
+    {id, kind, name, y, x, cc, ids: ["wd:Q1", "provider:dapa"], email: [], tel: [], web: [], fax: [], post, form, operator, hours, url}
+
+`hours` is the opening or reading-room times exactly as the source words them (one line, 300 characters at most), for an archive, library or
+museum whose register states them. It is not one of REACH: times alone are not a way to write or ring.
+
+`fax` is a fax number as the source gives it, kept for the record; like `hours` it is not one of REACH.
 
 `url` is where the statement can be read. `operator` is the organisation a source says runs the place, never a person.
 NOTHING ABOUT A PERSON: role mailboxes only (scripts/provider_contact_rules.py)."""
@@ -62,21 +67,13 @@ def clean_post(v):
     return t if 8 <= len(t) <= 200 and "http" not in t and "@" not in t else ""
 
 
-HOURS_KINDS = ("town-hall", "archive", "library", "museum", "university", "diocese", "society")
-HOURS = re.compile(r"[A-Za-z0-9 :;,.+\-–/()\[\]\"'<>=*|&]{3,200}")
-
-
-def clean_hours(v):
-    """OpenStreetMap's opening_hours text («Mo-Fr 09:00-16:00; PH off»), kept as written where it only has the characters that grammar has."""
-    t = " ".join(str(v or "").split())
-    return t if HOURS.fullmatch(t) and (any(c.isdigit() for c in t) or "appointment" in t.lower()) else ""
-
-
 def make_row(raw):
     """The row as it may be stored, or None where there is nothing to contact anybody with."""
     assert raw["kind"] in KINDS, raw["kind"]
     name = " ".join(str(raw.get("name") or "").split())[:160]
-    operator = " ".join(str(raw.get("operator") or "").split())[:160]
+    operator = " ".join(str(raw.get("operator") or "").split())
+    if len(operator) > 120:   # a list of several bodies, sometimes with a named person in it: not one organisation
+        operator = ""
     if operator and not (ORGANISATION.search(operator) and (" " in operator or "." in operator)):
         operator = ""
     row = {"id": raw["id"], "kind": raw["kind"]}
@@ -93,14 +90,13 @@ def make_row(raw):
                        ("post", clean_post(raw.get("post"))), ("operator", operator)):
         if value:
             row[key] = value
-    # Beyond reaching the place: a fax number, the hours a reading room or office is open (kinds where visitors come in), the organisation's
-    # own Wikidata number (never put in `ids`, which would say the place IS that organisation).
     fax = clean_tels(raw.get("fax") or [])
     if fax:
         row["fax"] = fax
-    hours = clean_hours(raw.get("hours")) if raw["kind"] in HOURS_KINDS else ""
-    if hours:
-        row["hours"] = hours
+    hours = " ".join(str(raw.get("hours") or "").split())
+    if len(hours) >= 4:
+        row["hours"] = hours[:300]
+    # The Wikidata number of the organisation that runs the place: never put in `ids`, which would say the place IS that organisation.
     owd = str(raw.get("operator_wd") or "")
     if operator and re.fullmatch(r"Q[1-9][0-9]{0,11}", owd):
         row["operator_wd"] = owd

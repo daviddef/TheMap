@@ -323,7 +323,15 @@ test("on a phone, the answer is not below the fold", async ({ page }) => {
   /* Once the typing stops the answer is a sheet over the bottom of the map, with a way to put it down. */
   await page.locator("#ra-q").blur();
   await expect(page.locator("#ra-sheet-x")).toBeVisible();
+  /* "Back to the map" puts it down to a bar at the foot of the screen (it is not lost); the bar brings it back, and the cross closes it. */
   await page.locator("#ra-sheet-x").click();
+  await expect(page.locator(".at-panel")).toHaveClass(/ra-min/);
+  await expect(page.locator(".at-body")).toBeHidden();
+  await expect(page.locator("#ra-sheet-x")).toBeVisible();
+  await page.locator("#ra-sheet-x").click();
+  await expect(page.locator(".at-body")).toBeVisible();
+  await page.locator("#ra-sheet-x").click();
+  await page.locator("#ra-sheet-d").click();
   await expect(page.locator("#ra-empty")).not.toHaveAttribute("hidden", /.*/);
   await expect(page.locator(".at-body")).toBeHidden();
 });

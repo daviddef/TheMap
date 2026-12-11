@@ -39,11 +39,11 @@
     var by = {};
     rows.slice().sort(function (a, b) { return rank(a.src) - rank(b.src) || (a.id < b.id ? -1 : 1); }).forEach(function (r) {
       var k = find(idsOf(r)[0]);
-      var e = by[k] || (by[k] = { kind: r.kind, name: "", y: r.y, x: r.x, ids: [], srcs: [], url: r.url || "", email: [], tel: [], web: [], post: [], form: [], operator: [] });
+      var e = by[k] || (by[k] = { kind: r.kind, name: "", y: r.y, x: r.x, ids: [], srcs: [], url: r.url || "", email: [], tel: [], web: [], post: [], form: [], operator: [], hours: [] });
       if (!e.name && r.name) e.name = r.name;
       idsOf(r).forEach(function (i) { if (e.ids.indexOf(i) < 0) e.ids.push(i); });
       if (e.srcs.indexOf(r.src) < 0) e.srcs.push(r.src);
-      ["email", "tel", "web", "post", "form", "operator"].forEach(function (f) {
+      ["email", "tel", "web", "post", "form", "operator", "hours"].forEach(function (f) {
         [].concat(r[f] || []).forEach(function (v) {
           if (!e[f].some(function (h) { return same(f, h.v, v); })) e[f].push({ v: v, src: r.src });
         });
@@ -78,12 +78,25 @@
     if (e.operator.length) out.push("Run by " + esc(e.operator[0].v));
     return out.join(" · ");
   }
+  /* OPENING HOURS where a source gives them (a reading room, a search room), word for word as that source writes them, under the ways to reach
+     the place. Plain text, escaped like every other value. «By appointment» is said only where the source says so and gives no times: where
+     it gives times and an appointment for one day, the line says that itself and a chip would overstate it. The words are few on purpose. */
+  var APPOINTMENT = /rendez-vous|appointment|\btermin(?:vereinbarung)?\b|nach vereinbarung|su appuntamento|per appuntamento|previo appuntamento|cita previa/i;
+  var CLOCK = /\d{1,2}\s*(?::|h)\s*\d{0,2}|\d{1,2}\s*(?:am|pm)\b/i;
+  function byAppointment(text) { return APPOINTMENT.test(text) && !CLOCK.test(text); }
+  /* `inline`: inside a paragraph (the map's panel), where a block would close it. */
+  function hours(e, inline) {
+    if (!e.hours || !e.hours.length) return "";
+    var t = e.hours[0].v, tag = inline ? "span" : "div";
+    return (inline ? "<br>" : "") + "<" + tag + ' class="ra-hours"><span class="k">Opening hours (as the source states them):</span> ' + esc(t) +
+      (byAppointment(t) ? ' <span class="ra-appt">By appointment</span>' : "") + "</" + tag + ">";
+  }
   function credit(ids, sources) { return ids.map(function (s) { return (sources[s] || {}).title || s; }).join(", "); }
 
   function item(e, sources) {
     var name = e.name || (e.kind === "cemetery" ? "A burial ground" : "Unnamed");
     return "<li>" + (/^https?:\/\//.test(e.url) ? link(e.url, name) : esc(name)) + ' <span class="y">' + (Math.round(e.km * 10) / 10) + " km</span>" +
-      '<div>' + ways(e) + '</div><span class="who">Source: ' + esc(credit(e.srcs, sources)) + "</span></li>";
+      '<div>' + ways(e) + "</div>" + hours(e) + '<span class="who">Source: ' + esc(credit(e.srcs, sources)) + "</span></li>";
   }
 
   /* WHERE THERE IS NO CONTACT, WHO MIGHT KNOW. Only an office whose own area, as a source draws it, holds the spot; never the nearest one,
@@ -128,7 +141,7 @@
         esc(credit(offices[0].srcs, sources)) + " draws its boundary. " + ASK[kind][1] + " These are the office's details, not the " + ASK[kind][0] +
         "'s own.</p><ul class=\"vols\">" + offices.map(function (e) {
           return "<li>" + (/^https?:\/\//.test(e.url) ? link(e.url, e.name || ASK[kind][2]) : esc(e.name || ASK[kind][2])) + "<div>" + ways(e) +
-            '</div><span class="who">Source: ' + esc(credit(e.srcs, sources)) + "</span></li>";
+            "</div>" + hours(e) + '<span class="who">Source: ' + esc(credit(e.srcs, sources)) + "</span></li>";
         }).join("") + "</ul></div>";
     }).join("");
   }
@@ -183,7 +196,7 @@
     box.innerHTML = '<p class="at-sub">Looking for contacts…</p>';
     return load(base, lat, lon, 2, getter).then(function (r) {
       var e = r.list.filter(function (x) { return x.ids.indexOf(id) >= 0; })[0];
-      var own = e && ways(e) ? '<p class="at-sub"><b>Contact</b><br>' + ways(e) + "<br><small>Source: " + esc(credit(e.srcs, r.sources)) + ", unchecked unless Record Atlas</small></p>"
+      var own = e && ways(e) ? '<p class="at-sub"><b>Contact</b><br>' + ways(e) + hours(e, true) + "<br><small>Source: " + esc(credit(e.srcs, r.sources)) + ", unchecked unless Record Atlas</small></p>"
         : '<p class="at-sub">No contact held for this one yet.</p>';
       box.innerHTML = own;
       if (!FOR_KIND[kind] || (e && reach(e))) return;
@@ -210,7 +223,7 @@
     io.observe(el);
   }
 
-  var api = { filesFor: filesFor, entities: entities, near: near, ways: ways, section: section, load: load, covering: covering, suggest: suggest,
+  var api = { filesFor: filesFor, entities: entities, near: near, ways: ways, hours: hours, byAppointment: byAppointment, section: section, load: load, covering: covering, suggest: suggest,
     fill: fill, mount: mount };
   if (typeof module !== "undefined" && module && module.exports !== undefined) module.exports = api;
   else {

@@ -388,9 +388,15 @@ try {
         It is driven off :has() on the body's hidden attribute, so there
         is no state to keep in sync; a browser without :has() simply keeps
         the stacked panel it has today. */}
-    <button class="ra-sheet-x" id="ra-sheet-x" type="button"
-            title="Close this result and go back to the map">
-      &#9662;&nbsp;<span data-i18n>Back to the map</span></button>
+    {/* THE SHEET PUTS ITSELF DOWN INSTEAD OF GOING. David, on a phone, after choosing Japan: «if I click back to the map I can't get back to the
+        overlay again. Can the overlay collapse to the footer so I can always get back to it for the search I selected». The button used to close
+        the result for good, so the only way back was to search again. Now it shrinks the sheet to a bar at the foot of the screen that names what
+        it holds; a tap on the bar opens it again, and the small cross beside it is the old close. */}
+    <button class="ra-sheet-x" id="ra-sheet-x" type="button" aria-expanded="true"
+            title="Put this result down to the bottom of the screen and go back to the map">
+      <span class="ra-sheet-c" aria-hidden="true">&#9662;</span>&nbsp;<span class="ra-sheet-l" data-i18n>Back to the map</span><span class="ra-sheet-t"></span><span class="ra-sheet-s" data-i18n>Show</span></button>
+    <button class="ra-sheet-d" id="ra-sheet-d" type="button" aria-label="Close this result"
+            title="Close this result">&#10005;</button>
     {/* SIX HUNDRED PIXELS EXPLAINING A SEARCH BOX. David, on the old version
         of this block: «there isnt much point wasting real estate on describing
         what you can search for, its a terrible real estate waste.» He was
@@ -8453,7 +8459,22 @@ window.addEventListener("load", async function () {
     if (cc.length && cc.length <= 8 && p.countries.indexOf("*") < 0)
       showCountries(cc.map(function (k) { return { cc: k, how: "register" }; }), function () { return mine !== searchTok; });
   }
-  var sugNames = null, sugGaz = null;
+  var sugNames = null, sugGaz = null, sugCtry = null;
+
+  /* COUNTRIES ARE OFFERED IN THE DROPDOWN, FIRST. David typed «Japan» and the list offered Japan (Texas), Japanci, Japanese Village One and Japantown, with
+     no Japan: the country opened on Enter (an exact name is handled by the search itself) but could not be PICKED, so the list said the map had never
+     heard of it. A country whose name is the typed term, or starts with it, goes above the places; at most three, an exact name first. */
+  function sugCountries(f) {
+    var out = [];
+    for (var i = 0; i < cpts.length; i++) {
+      var c = cpts[i], n = fold(c.n), tier = null;
+      if (n === f || String(c.cc).toLowerCase() === f) tier = 0;
+      else if (n.indexOf(f) === 0) tier = 1;
+      if (tier !== null) out.push([tier, n, c]);
+    }
+    out.sort(function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
+    return out.slice(0, 3).map(function (x) { return x[2]; });
+  }
 
   function sugPlaces(f) {
     var out = [];
@@ -8490,9 +8511,18 @@ window.addEventListener("load", async function () {
     var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(String(n));
     return m && m[1] && fold(m[1]) === fold(m[2]) ? m[1] : String(n);
   }
-  function sugRender(places, names, gaz, srcs) {
+  function sugRender(places, names, gaz, srcs, ctry) {
     sugRows = [];
     var h = [];
+    if (ctry && ctry.length) {
+      h.push('<p class="ra-sug-h">' + esc(T("Countries")) + "</p>");
+      ctry.forEach(function (c) {
+        var i = sugRows.length; sugRows.push({ kind: "country", c: c });
+        h.push('<button type="button" role="option" aria-selected="false" class="ra-sug-r" data-i="' + i + '">' +
+               '<span class="ra-sug-n">' + esc(c.n) + "</span>" +
+               '<span class="ra-sug-m">' + esc(T("country")) + "</span></button>");
+      });
+    }
     if (places.length || (gaz && gaz.length)) {
       h.push('<p class="ra-sug-h">' + esc(T("Places")) + "</p>");
       places.forEach(function (p) {
@@ -8577,6 +8607,7 @@ window.addEventListener("load", async function () {
   function sugPick(i) {
     var row = sugRows[i];
     if (!row) return;
+    sheetShow();
     sugHide();
     /* A PICK ENDS THE SEARCH. On a touch screen the keyboard stayed up over the panel that had just opened; it goes away now. On a desktop the box keeps focus, as before. */
     setTimeout(function () { try { if (window.matchMedia && matchMedia("(pointer: coarse)").matches) qbox.blur(); } catch (e) { /* the box keeps focus */ } }, 0);
@@ -8590,6 +8621,17 @@ window.addEventListener("load", async function () {
       setQ("q", row.g[0]);
       clearTimeout(qbox._t);
       apply();
+      return;
+    }
+    if (row.kind === "country") {
+      var cc0 = row.c;
+      qbox.value = cc0.n;
+      setQ("q", cc0.n);
+      clearTimeout(qbox._t);
+      retireVisit(); if (gmark) { map.removeLayer(gmark); gmark = null; }
+      ctryLayer.clearLayers(); communeLayer.clearLayers(); litCC = null;
+      openCountry(cc0);
+      showCountries([{ cc: cc0.cc, how: "register" }], function () { return false; });
       return;
     }
     if (row.kind === "source") {
@@ -8619,10 +8661,16 @@ window.addEventListener("load", async function () {
     var f = fold(term);
     sugTerm = term;
     if (f.length < 2 || !idx.places) { sugHide(); return; }
-    sugNames = null; sugGaz = null;
+    sugNames = null; sugGaz = null; sugCtry = sugCountries(f);
     var places = sugPlaces(f);
     var srcs = sugSources(f);
-    sugRender(places, null, null, srcs);
+    sugRender(places, null, null, srcs, sugCtry);
+    /* The country list is a fetch too: a first keystroke before it lands is redrawn when it does. */
+    if (!cpts.length) cptsReady.then(function () {
+      if (sugTerm !== term) return;
+      sugCtry = sugCountries(f);
+      if (sugCtry.length) sugRender(places, sugNames, sugGaz, srcs, sugCtry);
+    }).catch(function () {});
     /* DEDUPED AGAINST WHAT IS ALREADY ON THE LIST, by name and country. Many
        gazetteer rows ARE drawn places; offering «Senj» twice, once with its
        volumes and once saying it has none, would be the panel arguing with
@@ -8643,7 +8691,7 @@ window.addEventListener("load", async function () {
         gazSeen[k] = 1;
         return true;
       }).slice(0, SUG_GAZ);
-      if (gkeep.length) { sugGaz = gkeep; sugRender(places, sugNames, gkeep, srcs); }
+      if (gkeep.length) { sugGaz = gkeep; sugRender(places, sugNames, gkeep, srcs, sugCtry); }
     }).catch(function () {});
     /* The surname shard is a fetch, so the list appears on places first and
        grows a «Names» section when it lands — rather than the whole dropdown
@@ -8664,7 +8712,7 @@ window.addEventListener("load", async function () {
          names wiping out the gazetteer or the other way about, depending on
          which file was quicker. */
       sugNames = keep;
-      if (keep.length) sugRender(places, keep, sugGaz, srcs);
+      if (keep.length) sugRender(places, keep, sugGaz, srcs, sugCtry);
     }).catch(function () {});
   }
 
@@ -10666,8 +10714,40 @@ window.addEventListener("load", async function () {
     map.fitBounds(L.latLngBounds(HOME), { padding: [24, 24] });
   });
 
-  function closeSheet() { panel.hidden = true; empty.hidden = false; clearHood(); }
-  document.getElementById("ra-sheet-x").addEventListener("click", closeSheet);
+  /* THE PHONE SHEET HAS THREE STATES: open, put down to a bar (ra-min), and closed. "Back to the map" puts it down and remembers whose it is (minFor);
+     the bar opens it again. It comes up by itself when something else is opened (a different heading, or a tap on the map), when the reader starts
+     typing, and when a suggestion is picked, so a put-down result never hides the answer to the next question. Closed is the cross, as before. */
+  var sheetEl = panel.closest(".at-panel"), sheetBtn = document.getElementById("ra-sheet-x"), minFor = "", lastMapPress = 0;
+  function sheetHead() { var h = panel.querySelector(".at-h h3"); return h ? h.textContent.trim() : ""; }
+  function sheetShow() {
+    minFor = "";
+    if (sheetEl) sheetEl.classList.remove("ra-min");
+    sheetBtn.setAttribute("aria-expanded", "true");
+    sheetBtn.querySelector(".ra-sheet-c").textContent = "\u25BE";
+  }
+  function sheetPutDown() {
+    var t = sheetHead();
+    if (!t || !sheetEl) { closeSheet(); return; }
+    minFor = t;
+    sheetBtn.querySelector(".ra-sheet-t").textContent = t;
+    sheetBtn.querySelector(".ra-sheet-c").textContent = "\u25B4";
+    sheetBtn.setAttribute("aria-expanded", "false");
+    sheetEl.classList.add("ra-min");
+  }
+  function closeSheet() { sheetShow(); panel.hidden = true; empty.hidden = false; clearHood(); }
+  sheetBtn.addEventListener("click", function () {
+    if (sheetEl && sheetEl.classList.contains("ra-min")) sheetShow(); else sheetPutDown();
+  });
+  document.getElementById("ra-sheet-d").addEventListener("click", closeSheet);
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest(".at-map")) lastMapPress = Date.now();
+  }, true);
+  new MutationObserver(function () {
+    if (!sheetEl || !sheetEl.classList.contains("ra-min")) return;
+    if (panel.hidden || sheetHead() !== minFor || Date.now() - lastMapPress < 1500) sheetShow();
+  }).observe(panel, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  qbox.addEventListener("input", sheetShow);
+  qbox.addEventListener("focus", sheetShow);
 
   /* ---- A HANDLE ON THE MAP, ON PURPOSE -----------------------------------
      Everything above lives inside one closure, which is right for the page
@@ -11534,6 +11614,8 @@ window.addEventListener("load", async function () {
   /* the office suggested where a dot has no contact of its own (public/js/contacts-near.js) */
   :global(.ra-contacts .ra-suggest) { font: 400 12px/1.5 var(--sans); overflow-wrap: anywhere; }
   :global(.ra-contacts .ra-suggest ul) { list-style: none; padding: 0; margin: 4px 0 0; }
+  :global(.ra-contacts .ra-hours .k) { color: var(--ink-3); }
+  :global(.ra-contacts .ra-appt) { display: inline-block; font-size: 10.5px; line-height: 1.5; padding: 0 7px; border: 1px solid var(--rule); border-radius: 999px; white-space: nowrap; }
   :global(.ra-contacts .ra-suggest .who) { display: block; font-size: 11px; color: var(--ink-3); }
   :global(.ra-mortpill) { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border: 0; border-radius: 999px;
     background: #111; color: #fff; font: 600 11px/1.6 var(--mono); letter-spacing: .01em; cursor: pointer; white-space: nowrap; }
@@ -12555,7 +12637,8 @@ window.addEventListener("load", async function () {
   }
 
   /* ---- the phone sheet --------------------------------------------------- */
-  .ra-sheet-x { display: none; }
+  .ra-sheet-x, .ra-sheet-d { display: none; }
+  .ra-sheet-t, .ra-sheet-s { display: none; }
   @media (max-width: 700px) {
     .at-panel:has(.at-body:not([hidden])) {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
@@ -12587,6 +12670,24 @@ window.addEventListener("load", async function () {
       font: 500 12px/1 var(--sans); color: var(--ink-3);
       background: var(--panel); border: 0;
       border-bottom: 1px solid var(--rule);
+    }
+    /* PUT DOWN: the sheet is one row at the foot of the screen, the name of what it holds on the left and "Show" on the right, with the cross beside it.
+       Everything else in the panel is hidden, not removed, so opening it again is instant and keeps the folds the reader had open. */
+    .at-panel.ra-min:has(.at-body:not([hidden])) {
+      display: flex; align-items: stretch; padding: 0; overflow: hidden; max-height: none; animation: none;
+    }
+    :global(.at-panel.ra-min:has(.at-body:not([hidden])) > :not(.ra-sheet-x):not(.ra-sheet-d)) { display: none !important; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-x {
+      display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; width: auto; margin: 0;
+      min-height: 48px; padding: 12px 8px 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      font-size: 15px; color: var(--ink); border-bottom: 0;
+    }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-l { display: none; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-t { display: block; flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-s { display: block; flex: none; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+    .at-panel.ra-min:has(.at-body:not([hidden])) .ra-sheet-d {
+      display: block; flex: none; width: 48px; border: 0; background: var(--panel); color: var(--ink-3);
+      font: 500 16px/1 var(--sans); cursor: pointer; padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     /* TYPING MUST NOT BE COVERED BY ITS OWN ANSWER. David, on a phone: «I'm trying to type and the overlay keeps popping over the typing area».
        The sheet is fixed to the bottom of the screen and sized for a screen with no keyboard; while the box has focus the keyboard takes half the

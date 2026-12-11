@@ -133,6 +133,17 @@ def ask(text, timeout=330):
 ISIL = re.compile(r"[A-Z]{1,4}-[A-Za-z0-9:/\-]{1,30}")
 
 
+# Opening hours are kept for the places a visitor goes to the desk of, and only as OpenStreetMap's opening_hours text (its own small alphabet).
+HOURS_KINDS = ("town-hall", "archive", "library", "museum", "university", "diocese", "society")
+HOURS = re.compile(r"[A-Za-z0-9 :;,.+\-–/()\[\]\"'<>=*|&]{3,200}")
+
+
+def hours_of(kind, value):
+    t = " ".join(str(value or "").split())
+    ok = kind in HOURS_KINDS and HOURS.fullmatch(t) and (any(c.isdigit() for c in t) or "appointment" in t.lower())
+    return t if ok else ""
+
+
 def kind_of(tags):
     if tags.get("amenity") == "grave_yard" or tags.get("landuse") == "cemetery":
         return "cemetery"
@@ -169,7 +180,7 @@ def row_from(element, cc):
     return core.make_row({"id": f"osm:{oid}", "kind": kind, "name": tags.get("name"), "y": at["lat"], "x": at["lon"], "cc": cc, "ids": ids,
                           "email": both("email"), "tel": both("phone"), "web": both("website"), "post": address(tags),
                           "operator": tags.get("operator"), "operator_wd": tags.get("operator:wikidata"),
-                          "fax": both("fax"), "hours": tags.get("opening_hours"), "url": f"https://www.openstreetmap.org/{element['type']}/{element['id']}"})
+                          "fax": both("fax"), "hours": hours_of(kind, tags.get("opening_hours")), "url": f"https://www.openstreetmap.org/{element['type']}/{element['id']}"})
 
 
 def rows_from(answer, cc):

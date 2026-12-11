@@ -49,7 +49,7 @@ test("resetSearch is not mistaken for typing and gives the caret back", () => {
 test("starting a story closes the place card the first words opened, and the save panel is plain", () => {
   const fn = src.slice(src.indexOf("function resetSearch()"), src.indexOf("function read()"));
   assert.match(fn, /#ra-body \.at-h h3/, "the place card heading is compared with what was typed");
-  assert.match(fn, /ra-sheet-x/, "the map's own close button closes it");
+  assert.match(fn, /ra-sheet-d/, "the map's own close button (the cross, not the put-down bar) closes it");
   const sd = readFileSync(new URL("../src/components/StoryDrawer.astro", import.meta.url), "utf8");
   assert.match(sd, /<a href=\{u\("\/my-research\/#story"\)\}>My research<\/a>/, "the saved stories are a link");
   assert.doesNotMatch(sd, /Roots &amp; Routes/, "the tree page is called the Tree Canvas");

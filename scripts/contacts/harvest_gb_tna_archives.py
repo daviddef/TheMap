@@ -25,6 +25,8 @@ E-mail: only a mailbox whose name says it is a desk (anglo_text.desk_emails), th
     python3 scripts/contacts/harvest_gb_tna_archives.py --from-cache ~/some/folder --geo-cache ~/some/pc.json     # no network for Discovery
 """
 import argparse
+import gzip
+import html
 import json
 import os
 import re
@@ -50,14 +52,17 @@ def get(url, data=None):
     if gap < PAUSE:
         time.sleep(PAUSE - gap)
     _last[0] = time.time()
-    headers = {"User-Agent": UA, "Accept": "application/json"}
+    headers = {"User-Agent": UA, "Accept": "application/json", "Accept-Encoding": "gzip"}   # a repository answer is up to 1 MB of registry records
     if data is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, headers=headers, data=data)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=90) as fh:
-                return json.loads(fh.read().decode("utf-8"))
+                body = fh.read()
+                if fh.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+                return json.loads(body.decode("utf-8"))
         except ValueError:
             raise RuntimeError(f"not JSON from {url}: Discovery may be asking us to stop")   # a challenge page is a stop
         except Exception as e:
@@ -111,6 +116,15 @@ def kind_of(name):
     return "archive"
 
 
+def plain(text, join=" "):
+    """Discovery keeps the editors' mark-up (<br />, <a href>): keep the words only, a line break becoming `join`."""
+    t = re.sub(r"<br\s*/?>", "\x00", text or "", flags=re.I)
+    t = re.sub(r"<[^>]+>", "", t)
+    t = html.unescape(t)
+    parts = [" ".join(p.split()).strip(" ,") for p in t.split("\x00")]
+    return join.join(p for p in parts if p)
+
+
 def row_from(d, pos):
     c, a = d.get("contactDetails") or {}, d.get("accessInformation") or {}
     cc = CC.get(c.get("addressCountry"))
@@ -118,13 +132,13 @@ def row_from(d, pos):
     if not cc or pc not in pos:
         return None
     y, x = pos[pc]
-    name = " ".join((d.get("title") or "").split())
-    post = ", ".join(p for p in (c.get("addressLine1"), c.get("addressLine2"), c.get("addressTown"), pc) if p)
-    hours = (a.get("openingHours") or "").strip()
+    name = plain(d.get("title"))
+    post = ", ".join(p for p in (plain(c.get("addressLine1"), ", "), plain(c.get("addressLine2"), ", "), plain(c.get("addressTown"), ", "), pc) if p)
+    hours = plain(a.get("openingHours"))
     if hours and a.get("appointment"):
-        hours += f"; {a['appointment'].strip()}"
+        hours += f"; {plain(a['appointment'])}"
     elif a.get("appointment"):
-        hours = a["appointment"].strip() if len(a["appointment"].strip()) > 6 else ""
+        hours = plain(a["appointment"]) if len(plain(a["appointment"])) > 6 else ""
     web = c.get("url") or ""
     return core.make_row({"id": f"gb-tna-archives:{d['id']}", "kind": kind_of(name), "name": name, "y": y, "x": x, "cc": cc, "ids": [f"gb-tna-archives:{d['id']}"],
                           "email": desk_emails([c.get("email") or ""]), "tel": [tel(c.get("telephone"))], "web": [web], "post": post, "hours": hours,

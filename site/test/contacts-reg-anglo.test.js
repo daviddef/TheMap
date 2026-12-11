@@ -131,3 +131,9 @@ print(json.dumps({"same": a == open(p, "rb").read(), "problems": core.check(d)})
   assert.equal(out.same, true);
   assert.deepEqual(out.problems, []);
 });
+
+test("TNA Discovery: the editors' line breaks and links become plain words", () => {
+  const out = py(`print(json.dumps([tna.plain("Library <br /><br />Royal Welsh College<br />Castle Grounds", ", "), tna.plain('See <a href="https://x.example/h" target="_blank">website</a> &amp; ask')]))`);
+  assert.equal(out[0], "Library, Royal Welsh College, Castle Grounds");
+  assert.equal(out[1], "See website & ask");
+});

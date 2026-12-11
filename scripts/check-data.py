@@ -1531,6 +1531,25 @@ def source_coverage_gate():
             err(f"source-coverage.json: {e}")
 
 
+def held_by_gate():
+    """data/jurisdictions: the lines `held_by` puts on place pages. Every line names its office, its https source and the day it was read, never
+    says «nearest», and every explicit link to a providers.json row points at a row that exists (rules in scripts/held_by.py)."""
+    try:
+        import held_by as hb
+        places = json.load(open("data/places.json"))["places"]
+        by_id = {p["id"]: p for p in places}
+        provs = {p["id"] for p in json.load(open("data/providers.json"))["providers"]}
+        links = hb.load_links()
+        got = hb.build(hb.load_docs(), set(by_id), links)
+    except FileNotFoundError:
+        return
+    except (Exception, SystemExit) as e:
+        err(f"cannot check data/jurisdictions: {e}")
+        return
+    for m in hb.problems(None, got, by_id, provs, links):
+        err(m)
+
+
 def place_names_gate():
     """data/place-names.json: what a place was called, by date. The rules live in scripts/place_names.py, so the tool a
     session writes with and the gate that stops the build cannot disagree: every name has a dated or lead status, an https
@@ -1757,6 +1776,7 @@ def main():
     name_bearers_gate()
     place_names_gate()
     source_coverage_gate()
+    held_by_gate()
     place_layers_gate()
     place_timezones_gate()
     flag_paths_gate()
@@ -2170,6 +2190,19 @@ def main():
                 open("data/region-settlements.json"))["settlements"]))
         except OSError:
             pass
+        # WHICH OFFICE HOLDS THE RECORDS (data/jurisdictions, scripts/held_by.py): places that gain a `held_by` line, by country. A join that
+        # quietly stops joining would leave the files intact and the place pages bare.
+        try:
+            import held_by as _hb
+            _by = {p["id"]: p for p in pl}
+            _hn = _hb.place_counts(_hb.build(_hb.load_docs(), set(_by), _hb.load_links()), _by)
+            count("heldByPlacesHR", _hn.get("HR", {}).get("places", 0))
+            count("heldByPlacesSI", _hn.get("SI", {}).get("places", 0))
+            count("heldByArchivePlacesSI", _hn.get("SI", {}).get("archive", 0))
+            count("heldByCoverRowsHR", sum(1 for s_ in _hb.load_docs()["HR"]["sets"] for o_ in s_["offices"]
+                                          for c_ in o_["covers"] if c_.get("places")))
+        except (OSError, KeyError, SystemExit) as e:
+            err(f"cannot count the held_by joins: {e}")
         # A floor nobody measures is a floor nobody is standing on.
         for k in F:
             if k not in got:

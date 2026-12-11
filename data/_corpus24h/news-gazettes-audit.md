@@ -602,3 +602,7 @@ Named examples:
 
 Read but not added because the page states no cost (a silent page is not a finding): Iris Oifigiúil, Statstidende (Denmark), Magyar Közlöny, Monitorul Oficial, Narodne novine, Latvijas Vēstnesis, Kanpō, Hong Kong Government Gazette, Victoria Government Gazette, Queensland Government Gazettes, Canada Gazette (JS only), GPW South Africa, most Polish dLibra libraries, Dutch regional newspaper archives, and every Advantage Preservation / historyarchives.online local-library archive (the network's own site, Community History Archives, says free; the individual sites say nothing, so only the network is a row).
 
+
+## Integration note (11 December 2026)
+
+Two rows above were left out of providers.json at integration: `gb-teesdale-mercury-archive` and `ie-galway-advertiser-archive`. Both sites answer on plain http only (https fails the certificate or the connection), and `scripts/check-data.py` refuses a provider url that is not https. They are not declined for any other reason and can be added when the sites serve https.

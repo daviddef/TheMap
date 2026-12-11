@@ -1,0 +1,4065 @@
+{
+ "country": "PL",
+ "generated_by": "scripts/jurisdictions.py pl",
+ "join": {
+  "atlas_places_reached": 4,
+  "cover_rows_at_municipal_level": 465,
+  "read": "2026-12-11",
+  "rows_joined_to_atlas_places": 4,
+  "rows_with_a_name_unique_in_the_gazetteer": 255,
+  "rule": "country + administrative unit (see join_all in scripts/jurisdictions.py); no join by name alone"
+ },
+ "read": "2026-12-11",
+ "sets": [
+  {
+   "id": "pl-state-archives-territory",
+   "kind": "archive-competence",
+   "limits": "This is the legal rule for which state archive takes over records of bodies in an area (the 2019 consolidated text, Annex 5, with the 2023 Gdańsk-Malbork merger applied). It is not an inventory of what each archive holds, and records created before 1945 in the former eastern territories are with the Archiwum Główne Akt Dawnych (§ 14 of the same regulation). Boundary changes of gminas after the text's date are not applied.",
+   "offices": [
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Kraków",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Nowy Sącz",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Tarnów",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Gorlice",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Jordanów",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bocheński",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "brzeski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "dąbrowski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "krakowski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "limanowski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "myślenicki",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nowosądecki",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nowotarski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "tarnowski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "tatrzański",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wielicki",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Alwernia",
+       "within": "powiat chrzanowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gołcza",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Trzyciąż",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Koniusza",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowe Brzesko",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Proszowice",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radziemice",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bystra-Sidzina",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jordanów",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bobowa",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gorlice",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łużna",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Moszczenica",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ropa",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sękowa",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Uście Gorlickie",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "dębicki",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radomyśl Wielki",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wadowice Górne",
+       "within": "powiat mielecki, województwo podkarpackie"
+      }
+     ],
+     "id": "pl-krakow",
+     "kind": "state archive",
+     "name": "Archiwum Narodowe w Krakowie",
+     "seat": "Kraków",
+     "source_text": [
+      "województwo małopolskie: miasta na prawach powiatu: Kraków, Nowy Sącz i Tarnów | miasto Gorlice w powiecie gorlickim | miasto Jordanów w powiecie suskim | powiaty: bocheński, brzeski, dąbrowski, krakowski, limanowski, myślenicki, nowosądecki, nowotarski, tarnowski, tatrzański i wielicki | gmina Alwernia w powiecie chrzanowskim | gmina Gołcza w powiecie miechowskim | gmina Trzyciąż w powiecie olkuskim | gminy: Koniusza, Nowe Brzesko, Proszowice i Radziemice w powiecie proszowickim | gminy: Bystra-Sidzina i Jordanów w powiecie suskim | gminy: Bobowa, Gorlice, Łużna, Moszczenica, Ropa, Sękowa i Uście Gorlickie w powiecie gorlickim",
+      "województwo podkarpackie: powiat dębicki | gminy: Radomyśl Wielki i Wadowice Górne w powiecie mieleckim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "powiat",
+       "name": "białostocki",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bielski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "grajewski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "hajnowski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kolneński",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "łomżyński",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "moniecki",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "siemiatycki",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sokólski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wysokomazowiecki",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "zambrowski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Andrzejewo",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nur",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szulborze Wielkie",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zaręby Kościelne",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Boguty - Pianki",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      }
+     ],
+     "id": "pl-bialystok",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Białymstoku",
+     "seat": "Białystok",
+     "source_text": [
+      "województwo podlaskie: powiaty: białostocki, bielski, grajewski, hajnowski, kolneński, łomżyński, moniecki, siemiatycki, sokólski, wysokomazowiecki i zambrowski",
+      "województwo mazowieckie: gminy: Andrzejewo, Nur, Szulborze Wielkie, Zaręby Kościelne i Boguty - Pianki w powiecie ostrowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Bydgoszcz",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bydgoski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "inowrocławski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "mogileński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nakielski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sępoleński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "świecki",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "tucholski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "żniński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "town",
+       "name": "Chojnice",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Brusy",
+       "within": "powiat chojnicki, województwo pomorskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chojnice",
+       "within": "powiat chojnicki, województwo pomorskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czersk",
+       "within": "powiat chojnicki, województwo pomorskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Trzemeszno",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      }
+     ],
+     "id": "pl-bydgoszcz",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Bydgoszczy",
+     "seat": "Bydgoszcz",
+     "source_text": [
+      "województwo kujawsko-pomorskie: miasto na prawach powiatu Bydgoszcz | powiaty: bydgoski, inowrocławski, mogileński, nakielski, sępoleński, świecki, tucholski i żniński",
+      "województwo pomorskie: miasto Chojnice | gminy: Brusy, Chojnice i Czersk w powiecie chojnickim",
+      "województwo wielkopolskie: gmina Trzemeszno w powiecie gnieźnieńskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Częstochowa",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "częstochowski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kłobucki",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lubliniecki",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "myszkowski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Kalety",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Irządze",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kroczyce",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szczekociny",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Włodowice",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowa Brzeźnica",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pajęczno",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Strzelce Wielkie",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gidle",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Żytno",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dobrodzień",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gorzów Śląski",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Olesno",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Praszka",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radłów",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rudniki",
+       "within": "powiat oleski, województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Moskorzew",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radków",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Secemin",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      }
+     ],
+     "id": "pl-czestochowa",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Częstochowie",
+     "seat": "Częstochowa",
+     "source_text": [
+      "województwo śląskie: miasto na prawach powiatu Częstochowa | powiaty: częstochowski, kłobucki, lubliniecki i myszkowski | miasto Kalety w powiecie tarnogórskim | gminy: Irządze, Kroczyce, Szczekociny i Włodowice w powiecie zawierciańskim",
+      "województwo łódzkie: gminy: Nowa Brzeźnica, Pajęczno i Strzelce Wielkie w powiecie pajęczańskim | gminy: Gidle i Żytno w powiecie radomszczańskim",
+      "województwo opolskie: gminy: Dobrodzień, Gorzów Śląski, Olesno, Praszka, Radłów i Rudniki w powiecie oleskim",
+      "województwo świętokrzyskie: gminy: Moskorzew, Radków i Secemin w powiecie włoszczowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "powiat",
+       "name": "gdański",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kartuski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kościerski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kwidzyński",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "malborski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nowodworski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pucki",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "starogardzki",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sztumski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "tczewski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wejherowski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Gdańsk",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Gdynia",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Sopot",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "braniewski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "elbląski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Elbląg",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kisielice",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Susz",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Orneta",
+       "within": "powiat lidzbarski, województwo warmińsko-mazurskie"
+      }
+     ],
+     "id": "pl-gdansk",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Gdańsku",
+     "note": "The archives in Gdańsk and Malbork became one on 1 March 2024 (Dz.U. 2023 poz. 2470). The 2019 annex still lists them as two (Gdańsk, no. 5; Malbork, no. 4); this row is the territory the 2023 regulation states for the merged archive.",
+     "seat": "Gdańsk",
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2023/2470/text.html",
+     "valid_from": "2024-03-01"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Gorzów Wielkopolski",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gorzowski",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "międzyrzecki",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "strzelecko-drezdenecki",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Górzyca",
+       "within": "powiat słubicki, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ośno Lubuskie",
+       "within": "powiat słubicki, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rzepin",
+       "within": "powiat słubicki, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Słubice",
+       "within": "powiat słubicki, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lubniewice",
+       "within": "powiat sulęciński, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krzeszyce",
+       "within": "powiat sulęciński, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Słońsk",
+       "within": "powiat sulęciński, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sulęcin",
+       "within": "powiat sulęciński, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Międzychód",
+       "within": "powiat międzychodzki, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Miedzichowo",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      }
+     ],
+     "id": "pl-gorzow-wielkopolski",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Gorzowie Wielkopolskim",
+     "seat": "Gorzów Wielkopolski",
+     "source_text": [
+      "województwo lubuskie: miasto na prawach powiatu Gorzów Wielkopolski | powiaty: gorzowski, międzyrzecki i strzelecko--drezdenecki | gminy: Górzyca, Ośno Lubuskie, Rzepin i Słubice w powiecie słubickim | gminy: Lubniewice, Krzeszyce, Słońsk i Sulęcin w powiecie sulęcińskim",
+      "województwo wielkopolskie: gmina Międzychód w powiecie międzychodzkim | gmina Miedzichowo w powiecie nowotomyskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Kalisz",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Sulmierzyce",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "jarociński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kaliski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kępiński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ostrowski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ostrzeszowski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pleszewski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Koźmin Wielkopolski",
+       "within": "powiat krotoszyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krotoszyn",
+       "within": "powiat krotoszyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rozdrażew",
+       "within": "powiat krotoszyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zduny",
+       "within": "powiat krotoszyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dziadowa Kłoda",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Międzybórz",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Syców",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bolesławiec",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czastary",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Galewice",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łubnice",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sokolniki",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wieruszów",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      }
+     ],
+     "id": "pl-kalisz",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Kaliszu",
+     "seat": "Kalisz",
+     "source_text": [
+      "województwo wielkopolskie: miasto na prawach powiatu Kalisz | miasto Sulmierzyce | powiaty: jarociński, kaliski, kępiński, ostrowski, ostrzeszowski i pleszewski | gminy Koźmin Wielkopolski, Krotoszyn, Rozdrażew i Zduny w powiecie krotoszyńskim",
+      "województwo dolnośląskie: gminy Dziadowa Kłoda, Międzybórz i Syców w powiecie oleśnickim,",
+      "województwo łódzkie: gminy: Bolesławiec, Czastary, Galewice, Łubnice, Sokolniki i Wieruszów w powiecie wieruszowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Bielsko-Biała",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Bytom",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Chorzów",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Dąbrowa Górnicza",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Gliwice",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Jastrzębie Zdrój",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Jaworzno",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Katowice",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Mysłowice",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Piekary Śląskie",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Ruda Śląska",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Rybnik",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Siemianowice Śląskie",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Sosnowiec",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Świętochłowice",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Tychy",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Zabrze",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Żory",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Miasteczko Śląskie",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Radzionków",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Tarnowskie Góry",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krupski Młyn",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ożarowice",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Świerklaniec",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Tworóg",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zbrosławice",
+       "within": "powiat tarnogórski, województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Poręba",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Zawiercie",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "będziński",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bielski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bieruńsko-lędziński",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "cieszyński",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gliwicki",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "mikołowski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pszczyński",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "raciborski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "rybnicki",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wodzisławski",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "żywiecki",
+       "within": "województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łazy",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ogrodzieniec",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pilica",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Żarnowiec",
+       "within": "powiat zawierciański, województwo śląskie"
+      },
+      {
+       "level": "town",
+       "name": "Bukowno",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Sucha Beskidzka",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "oświęcimski",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wadowicki",
+       "within": "województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Babice",
+       "within": "powiat chrzanowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chrzanów",
+       "within": "powiat chrzanowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Libiąż",
+       "within": "powiat chrzanowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Trzebinia",
+       "within": "powiat chrzanowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bolesław",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Klucze",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Olkusz",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wolbrom",
+       "within": "powiat olkuski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Budzów",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Maków Podhalański",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Stryszawa",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zawoja",
+       "within": "powiat suski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zembrzyce",
+       "within": "powiat suski, województwo małopolskie"
+      }
+     ],
+     "id": "pl-katowice",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Katowicach",
+     "seat": "Katowice",
+     "source_text": [
+      "województwo śląskie: miasta na prawach powiatu: Bielsko-Biała, Bytom, Chorzów, Dąbrowa Górnicza, Gliwice, Jastrzębie Zdrój, Jaworzno, Katowice, Mysłowice, Piekary Śląskie, Ruda Śląska, Rybnik, Siemianowice Śląskie, Sosnowiec, Świętochłowice, Tychy, Zabrze i Żory | miasta: Miasteczko Śląskie, Radzionków i Tarnowskie Góry oraz gminy: Krupski Młyn, Ożarowice, Świerklaniec, Tworóg i Zbrosławice w powiecie tarnogórskim | miasta: Poręba i Zawiercie w powiecie zawierciańskim | powiaty: będziński, bielski, bieruńsko-lędziński, cieszyński, gliwicki, mikołowski, pszczyński, raciborski, rybnicki, wodzisławski i żywiecki | gminy: Łazy, Ogrodzieniec, Pilica i Żarnowiec w powiecie zawierciańskim",
+      "województwo małopolskie: miasto: Bukowno w powiecie olkuskim | miasto: Sucha Beskidzka w powiecie suskim | powiaty: oświęcimski i wadowicki | gminy: Babice, Chrzanów, Libiąż i Trzebinia w powiecie chrzanowskim | gminy: Bolesław, Klucze, Olkusz i Wolbrom w powiecie olkuskim | gminy: Budzów, Maków Podhalański, Stryszawa, Zawoja i Zembrzyce w powiecie suskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Kielce",
+       "places": [
+        "kielce"
+       ],
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "buski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "jędrzejowski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kazimierski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kielecki",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "opatowski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ostrowiecki",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pińczowski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sandomierski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "skarżyski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "starachowicki",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "staszowski",
+       "within": "województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Końskie",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radoszyce",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ruda Maleniecka",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Słupia (Konecka)",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Smyków",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Stąporków",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krasocin",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Włoszczowa",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      },
+      {
+       "level": "powiat",
+       "name": "janowski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Annopol",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gościeradów",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szastarka",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Trzydnik Duży",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Charsznica",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kozłów",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Książ Wielki",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Miechów",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Racławice",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Słaboszów",
+       "within": "powiat miechowski, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Koszyce",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pałecznica",
+       "within": "powiat proszowicki, województwo małopolskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Tarnobrzeg",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "niżański",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "stalowowolski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "tarnobrzeski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Majdan Królewski",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Padew Narodowa",
+       "within": "powiat mielecki, województwo podkarpackie"
+      }
+     ],
+     "id": "pl-kielce",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Kielcach",
+     "seat": "Kielce",
+     "source_text": [
+      "województwo świętokrzyskie: miasto na prawach powiatu Kielce | powiaty: buski, jędrzejowski, kazimierski, kielecki, opatowski, ostrowiecki, pińczowski, sandomierski, skarżyski, starachowicki i staszowski | gminy: Końskie, Radoszyce, Ruda Maleniecka, Słupia (Konecka), Smyków i Stąporków w powiecie koneckim | gminy: Krasocin i Włoszczowa w powiecie włoszczowskim",
+      "województwo lubelskie: powiat janowski | gminy: Annopol, Gościeradów, Szastarka i Trzydnik Duży w powiecie kraśnickim",
+      "województwo małopolskie: gminy: Charsznica, Kozłów, Książ Wielki, Miechów, Racławice i Słaboszów w powiecie miechowskim | gminy: Koszyce i Pałecznica w powiecie proszowickim",
+      "województwo podkarpackie: miasto na prawach powiatu Tarnobrzeg | powiaty: niżański, stalowowolski i tarnobrzeski | gmina Majdan Królewski w powiecie kolbuszowskim | gmina Padew Narodowa w powiecie mieleckim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Koszalin",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "białogardzki",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "drawski",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kołobrzeski",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "koszaliński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sławieński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "szczecinecki",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "świdwiński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Słupsk",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bytowski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "człuchowski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lęborski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "słupski",
+       "within": "województwo pomorskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Konarzyny",
+       "within": "powiat chojnicki, województwo pomorskie"
+      }
+     ],
+     "id": "pl-koszalin",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Koszalinie",
+     "seat": "Koszalin",
+     "source_text": [
+      "województwo zachodniopomorskie: miasto na prawach powiatu Koszalin | powiaty: białogardzki, drawski, kołobrzeski, koszaliński, sławieński, szczecinecki i świdwiński",
+      "województwo pomorskie: miasto na prawach powiatu Słupsk | powiaty: bytowski, człuchowski, lęborski i słupski | gmina Konarzyny w powiecie chojnickim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Leszno",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Kościan",
+       "within": "powiat kościański, województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "leszczyński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gostyński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "rawicki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kościan",
+       "within": "powiat kościański, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krzywiń",
+       "within": "powiat kościański, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Śmigiel",
+       "within": "powiat kościański, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kobylin",
+       "within": "powiat krotoszyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Przemęt",
+       "within": "powiat wolsztyński, województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "górowski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szlichtyngowa",
+       "within": "powiat wschowski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wschowa",
+       "within": "powiat wschowski, województwo lubuskie"
+      }
+     ],
+     "id": "pl-leszno",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Lesznie",
+     "seat": "Leszno",
+     "source_text": [
+      "województwo wielkopolskie: miasto na prawach powiatu Leszno | miasto Kościan w powiecie kościańskim | powiaty: leszczyński, gostyński, rawicki | gminy: Kościan, Krzywiń i Śmigiel w powiecie kościańskim | gmina Kobylin w powiecie krotoszyńskim | gmina Przemęt w powiecie wolsztyńskim",
+      "województwo dolnośląskie: powiat górowski",
+      "województwo lubuskie: gminy: Szlichtyngowa i Wschowa w powiecie wschowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Biała Podlaska",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Chełm",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Lublin",
+       "places": [
+        "lublin"
+       ],
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "town",
+       "name": "Krasnystaw",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "town",
+       "name": "Kraśnik",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "town",
+       "name": "Dęblin",
+       "within": "powiat rycki, województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bialski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "chełmski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lubartowski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "łęczyński",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "opolski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "parczewski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "puławski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "radzyński",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "świdnicki",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "włodawski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Fajsławice",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krasnystaw",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kraśniczyn",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łopiennik Górny",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rejowiec",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Siennica Różana",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dzierzkowice",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kraśnik",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Urzędów",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wilkołaz",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zakrzówek",
+       "within": "powiat kraśnicki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bełżyce",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Borzechów",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bychawa",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Garbów",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Głusk",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jabłonna",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jastków",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Konopnica",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krzczonów",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Niedrzwica Duża",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Niemce",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Strzyżewice",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wojciechów",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wólka",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowodwór",
+       "within": "powiat rycki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ryki",
+       "within": "powiat rycki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Stężyca",
+       "within": "powiat rycki, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ułęż",
+       "within": "powiat rycki, województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "łosicki",
+       "within": "województwo mazowieckie"
+      }
+     ],
+     "id": "pl-lublin",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Lublinie",
+     "seat": "Lublin",
+     "source_text": [
+      "województwo lubelskie: miasta na prawach powiatu: Biała Podlaska, Chełm i Lublin | miasto Krasnystaw w powiecie krasnostawskim | miasto Kraśnik w powiecie kraśnickim | miasto Dęblin w powiecie ryckim | powiaty: bialski, chełmski, lubartowski, łęczyński, opolski, parczewski, puławski, radzyński, świdnicki i włodawski | gminy: Fajsławice, Krasnystaw, Kraśniczyn, Łopiennik Górny, Rejowiec i Siennica Różana w powiecie krasnostawskim | gminy: Dzierzkowice, Kraśnik, Urzędów, Wilkołaz i Zakrzówek w powiecie kraśnickim | gminy: Bełżyce, Borzechów, Bychawa, Garbów, Głusk, Jabłonna, Jastków, Konopnica, Krzczonów, Niedrzwica Duża, Niemce, Strzyżewice, Wojciechów i Wólka w powiecie lubelskim | gminy: Nowodwór, Ryki, Stężyca i Ułęż w powiecie ryckim",
+      "województwo mazowieckie: powiat łosicki"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Olsztyn",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "town",
+       "name": "Iława",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "town",
+       "name": "Lubawa",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "town",
+       "name": "Lidzbark Warmiński",
+       "within": "powiat lidzbarski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "town",
+       "name": "Mrągowo",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bartoszycki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kętrzyński",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nidzicki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "olsztyński",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ostródzki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Iława",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lubawa",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zalewo",
+       "within": "powiat iławski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kiwity",
+       "within": "powiat lidzbarski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lidzbark Warmiński",
+       "within": "powiat lidzbarski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lubomino",
+       "within": "powiat lidzbarski, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dźwierzuty",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jedwabno",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pasym",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szczytno",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Świętajno",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wielbark",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      }
+     ],
+     "id": "pl-olsztyn",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Olsztynie",
+     "seat": "Olsztyn",
+     "source_text": [
+      "województwo warmińsko-mazurskie: miasto na prawach powiatu Olsztyn | miasta Iława i Lubawa w powiecie iławskim | miasto Lidzbark Warmiński w powiecie lidzbarskim | miasto Mrągowo w powiecie szczycieńskim | powiaty: bartoszycki, kętrzyński, nidzicki, olsztyński i ostródzki | gminy: Iława, Lubawa i Zalewo w powiecie iławskim | gminy: Kiwity, Lidzbark Warmiński i Lubomino w powiecie lidzbarskim | gminy: Dźwierzuty, Jedwabno, Pasym, Szczytno, Świętajno i Wielbark w powiecie szczycieńskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Opole",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "brzeski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "głubczycki",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kędzierzyńsko-kozielski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kluczborski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "krapkowicki",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "namysłowski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nyski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "opolski",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "prudnicki",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "strzelecki",
+       "within": "województwo opolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zębowice",
+       "within": "powiat oleski, województwo opolskie"
+      }
+     ],
+     "id": "pl-opole",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Opolu",
+     "seat": "Opole",
+     "source_text": [
+      "województwo opolskie: miasto na prawach powiatu Opole | powiaty: brzeski, głubczycki, kędzierzyńsko--kozielski, kluczborski, krapkowicki, namysłowski, nyski, opolski, prudnicki i strzelecki | gmina Zębowice w powiecie oleskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Piotrków Trybunalski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "town",
+       "name": "Bełchatów",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "town",
+       "name": "Radomsko",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "piotrkowski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "tomaszowski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bełchatów",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Drużbice",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kleszczów",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kluki",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Szczerców",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zelów",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Koluszki",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Tuszyn",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Białaczów",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mniszków",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Opoczno",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Paradyż",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Poświętne",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sławno",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Żarnów",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dłutów",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rząśnia",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sulmierzyce",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dobryszyce",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gomunice",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kamieńsk",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kobiele Wielkie",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kodrąb",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lgota Wielka",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ładzice",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Masłowice",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Przedbórz",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radomsko",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wielgomłyny",
+       "within": "powiat radomszczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Fałków",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kluczewsko",
+       "within": "powiat włoszczowski, województwo świętokrzyskie"
+      }
+     ],
+     "id": "pl-piotrkow-trybunalski",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Piotrkowie Trybunalskim",
+     "seat": "Piotrków Trybunalski",
+     "source_text": [
+      "województwo łódzkie: miasto na prawach powiatu Piotrków Trybunalski | miasto Bełchatów w powiecie bełchatowskim | miasto Radomsko w powiecie radomszczańskim | powiaty: piotrkowski i tomaszowski | gminy: Bełchatów, Drużbice, Kleszczów, Kluki, Szczerców i Zelów w powiecie bełchatowskim | gminy: Koluszki i Tuszyn w powiecie łódzkim wschodnim | gminy: Białaczów, Mniszków, Opoczno, Paradyż, Poświętne, Sławno i Żarnów w powiecie opoczyńskim | gmina Dłutów w powiecie pabianickim | gminy: Rząśnia i Sulmierzyce w powiecie pajęczańskim | gminy: Dobryszyce, Gomunice, Kamieńsk, Kobiele Wielkie, Kodrąb, Lgota Wielka, Ładzice, Masłowice, Przedbórz, Radomsko i Wielgomłyny w powiecie radomszczańskim",
+      "województwo świętokrzyskie: gmina Fałków w powiecie koneckim | gmina Kluczewsko w powiecie włoszczowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Konin",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Poznań",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "town",
+       "name": "Gniezno",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "chodzieski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "czarnkowsko-trzcianecki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "grodziski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kolski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "koniński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "obornicki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pilski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "poznański",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "słupecki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "szamotulski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "śremski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "średzki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "turecki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wągrowiecki",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wrzesiński",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "powiat",
+       "name": "złotowski",
+       "within": "województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czerniejewo",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gniezno",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kiszkowo",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kłecko",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łubowo",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mieleszyn",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Niechanowo",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Witkowo",
+       "within": "powiat gnieźnieński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czempiń",
+       "within": "powiat kościański, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chrzypsko Wielkie",
+       "within": "powiat międzychodzki, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kwilcz",
+       "within": "powiat międzychodzki, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sieraków",
+       "within": "powiat międzychodzki, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kuślin",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lwówek",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowy Tomyśl",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Opalenica",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Uniejów",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Grabów",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Świnice Warckie",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "wałecki",
+       "within": "województwo zachodniopomorskie"
+      }
+     ],
+     "id": "pl-poznan",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Poznaniu",
+     "seat": "Poznań",
+     "source_text": [
+      "województwo wielkopolskie: miasta na prawach powiatu: Konin i Poznań | miasto Gniezno w powiecie gnieźnieńskim | powiaty: chodzieski, czarnkowsko-trzcianecki, grodziski, kolski, koniński, obornicki, pilski, poznański, słupecki, szamotulski, śremski, średzki, turecki, wągrowiecki, wrzesiński i złotowski | gminy: Czerniejewo, Gniezno, Kiszkowo, Kłecko, Łubowo, Mieleszyn, Niechanowo i Witkowo w powiecie gnieźnieńskim | gmina Czempiń w powiecie kościańskim | gminy: Chrzypsko Wielkie, Kwilcz i Sieraków w powiecie międzychodzkim | gminy: Kuślin, Lwówek, Nowy Tomyśl i Opalenica w powiecie nowotomyskim",
+      "województwo łódzkie: gmina Uniejów w powiecie poddębickim | gminy: Grabów i Świnice Warckie w powiecie łęczyckim",
+      "województwo zachodniopomorskie: powiat wałecki"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Przemyśl",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "jarosławski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "lubaczowski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "przemyski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "przeworski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dynów",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      }
+     ],
+     "id": "pl-przemysl",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Przemyślu",
+     "seat": "Przemyśl",
+     "source_text": [
+      "województwo podkarpackie: miasto na prawach powiatu Przemyśl | powiaty: jarosławski, lubaczowski, przemyski i przeworski | gmina Dynów w powiecie rzeszowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Płock",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "gostyniński",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "płocki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "sierpecki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czerwińsk n. Wisłą",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Iłów",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Łęczyca",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "kutnowski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Daszyna",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Góra Św. Małgorzaty",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łęczyca",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Piątek",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Witonia",
+       "within": "powiat łęczycki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kiernozia",
+       "within": "powiat łowicki, województwo łódzkie"
+      }
+     ],
+     "id": "pl-plock",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Płocku",
+     "seat": "Płock",
+     "source_text": [
+      "województwo mazowieckie: miasto na prawach powiatu Płock | powiaty: gostyniński, płocki i sierpecki | gmina Czerwińsk n. Wisłą w powiecie płońskim | gmina Iłów w powiecie sochaczewskim",
+      "województwo łódzkie: miasto Łęczyca w powiecie łęczyckim | powiat kutnowski | gminy: Daszyna, Góra Św. Małgorzaty, Łęczyca, Piątek i Witonia w powiecie łęczyckim | gmina Kiernozia w powiecie łowickim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Radom",
+       "places": [
+        "radom"
+       ],
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "białobrzeski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "kozienicki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "lipski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "przysuski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "szydłowiecki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "radomski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "zwoleński",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Belsk Duży",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Błędów",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chynów",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Goszczyn",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Grójec",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jasieniec",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mogielnica",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowe Miasto n. Pilicą",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pniewy",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Warka",
+       "within": "powiat grójecki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Drzewica",
+       "within": "powiat opoczyński, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gowarczów",
+       "within": "powiat konecki, województwo świętokrzyskie"
+      }
+     ],
+     "id": "pl-radom",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Radomiu",
+     "seat": "Radom",
+     "source_text": [
+      "województwo mazowieckie: miasto na prawach powiatu Radom | powiaty białobrzeski, kozienicki, lipski, przysuski, szydłowiecki, radomski i zwoleński | gminy: Belsk Duży, Błędów, Chynów, Goszczyn, Grójec, Jasieniec, Mogielnica, Nowe Miasto n. Pilicą, Pniewy i Warka w powiecie grójeckim",
+      "województwo łódzkie: gmina Drzewica w powiecie opoczyńskim",
+      "województwo świętokrzyskie: gmina Gowarczów w powiecie koneckim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Rzeszów",
+       "places": [
+        "rzeszow"
+       ],
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Krosno",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "town",
+       "name": "Mielec",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "bieszczadzki",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "brzozowski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "jasielski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "krośnieński",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "leski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "leżajski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "łańcucki",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "ropczycko-sędziszowski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "sanocki",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "powiat",
+       "name": "strzyżowski",
+       "within": "województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Cmolas",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kolbuszowa",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Niwiska",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Raniżów",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dzikowiec",
+       "within": "powiat kolbuszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Borowa",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Czermin",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gawłuszowice",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mielec",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Przecław",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Tuszów Narodowy",
+       "within": "powiat mielecki, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Błażowa",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Boguchwała",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chmielnik",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Głogów Małopolski",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Hyżne",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kamień",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Krasne",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lubenia",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sokołów Małopolski",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Świlcza",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Trzebownisko",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Tyczyn",
+       "within": "powiat rzeszowski, województwo podkarpackie"
+      },
+      {
+       "level": "gmina",
+       "name": "Biecz",
+       "within": "powiat gorlicki, województwo małopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lipinki",
+       "within": "powiat gorlicki, województwo małopolskie"
+      }
+     ],
+     "id": "pl-rzeszow",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Rzeszowie",
+     "seat": "Rzeszów",
+     "source_text": [
+      "województwo podkarpackie: miasta na prawach powiatu: Rzeszów i Krosno | miasto Mielec w powiecie mieleckim | powiaty: bieszczadzki, brzozowski, jasielski, krośnieński, leski, leżajski, łańcucki, ropczycko--sędziszowski, sanocki i strzyżowski | gminy: Cmolas, Kolbuszowa, Niwiska, Raniżów i Dzikowiec w powiecie kolbuszowskim | gminy: Borowa, Czermin, Gawłuszowice, Mielec, Przecław i Tuszów Narodowy w powiecie mieleckim | gminy: Błażowa, Boguchwała, Chmielnik, Głogów Małopolski, Hyżne, Kamień, Krasne, Lubenia, Sokołów Małopolski, Świlcza, Trzebownisko i Tyczyn w powiecie rzeszowskim",
+      "województwo małopolskie: gminy: Biecz i Lipinki w powiecie gorlickim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Siedlce",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Mińsk Mazowiecki",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "garwoliński",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "siedlecki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "sokołowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "węgrowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Cegłów",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dębe Wielkie",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dobre",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jakubów",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kałuszyn",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Latowicz",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mińsk Mazowiecki",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mrozy",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Siennica",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Stanisławów",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kołbiel",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Osieck",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sobienie Jeziory",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Jadów",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Poświętne",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Strachówka",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "łukowski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kłoczew",
+       "within": "powiat rycki, województwo lubelskie"
+      }
+     ],
+     "id": "pl-siedlce",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Siedlcach",
+     "seat": "Siedlce",
+     "source_text": [
+      "województwo mazowieckie: miasto na prawach powiatu Siedlce | miasto Mińsk Mazowiecki w powiecie mińskim, | powiaty: garwoliński, siedlecki, sokołowski i węgrowski | gminy: Cegłów, Dębe Wielkie, Dobre, Jakubów, Kałuszyn, Latowicz, Mińsk Mazowiecki, Mrozy, Siennica i Stanisławów w powiecie mińskim | gminy: Kołbiel, Osieck i Sobienie Jeziory w powiecie otwockim | gminy: Jadów, Poświętne i Strachówka w powiecie wołomińskim",
+      "województwo lubelskie: powiat łukowski | gmina Kłoczew w powiecie ryckim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Suwałki",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "augustowski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "sejneński",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "suwalski",
+       "within": "województwo podlaskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ełcki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "giżycki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gołdapski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "olecki",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "piski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "powiat",
+       "name": "węgorzewski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Mikołajki",
+       "within": "powiat mrągowski, województwo warmińsko-mazurskie"
+      }
+     ],
+     "id": "pl-suwalki",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Suwałkach",
+     "seat": "Suwałki",
+     "source_text": [
+      "województwo podlaskie: miasto na prawach powiatu Suwałki | powiaty: augustowski, sejneński i suwalski",
+      "województwo warmińsko-mazurskie: powiaty: ełcki, giżycki, gołdapski, olecki, piski i węgorzewski | gmina Mikołajki w powiecie mrągowskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Szczecin",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Świnoujście",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "town",
+       "name": "Stargard Szczeciński",
+       "note": "The annex's footnote: from 1 January 2016 this gmina of town status is named Stargard.",
+       "within": "powiat stargardzki, województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "choszczeński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "goleniowski",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gryficki",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "gryfiński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kamieński",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "łobeski",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "myśliborski",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "policki",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "pyrzycki",
+       "within": "województwo zachodniopomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "stargardzki",
+       "within": "województwo zachodniopomorskie"
+      }
+     ],
+     "id": "pl-szczecin",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Szczecinie",
+     "seat": "Szczecin",
+     "source_text": [
+      "województwo zachodniopomorskie: miasta na prawach powiatu: Szczecin i Świnoujście | miasto Stargard Szczeciński w powiecie stargardzkim * | powiaty: choszczeński, goleniowski, gryficki, gryfiński, kamieński, łobeski, myśliborski, policki, pyrzycki i stargardzki"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Grudziądz",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Toruń",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Włocławek",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "aleksandrowski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "brodnicki",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "chełmiński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "golubsko-dobrzyński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "grudziądzki",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lipnowski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "radziejowski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "rypiński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "toruński",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wąbrzeski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "włocławski",
+       "within": "województwo kujawsko-pomorskie"
+      },
+      {
+       "level": "powiat",
+       "name": "nowomiejski",
+       "within": "województwo warmińsko-mazurskie"
+      }
+     ],
+     "id": "pl-torun",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Toruniu",
+     "seat": "Toruń",
+     "source_text": [
+      "województwo kujawsko-pomorskie: miasta na prawach powiatu: Grudziądz, Toruń i Włocławek | powiaty: aleksandrowski, brodnicki, chełmiński, golubsko-dobrzyński, grudziądzki, lipnowski, radziejowski, rypiński, toruński, wąbrzeski i włocławski",
+      "województwo warmińsko-mazurskie: powiat nowomiejski"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "capital city",
+       "name": "Warszawa",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Ostrołęka",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Sulejówek",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Ostrów Mazowiecka",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Józefów",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Otwock",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Płońsk",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Raciąż",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Sochaczew",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Kobyłka",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Marki",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Ząbki",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "town",
+       "name": "Zielonka",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "ciechanowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "grodziski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "legionowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "makowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "mławski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "nowodworski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "ostrołęcki",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "piaseczyński",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "pruszkowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "przasnyski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "pułtuski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "warszawski zachodni",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "wyszkowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "żuromiński",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "powiat",
+       "name": "żyrardowski",
+       "within": "województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Halinów",
+       "within": "powiat miński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Brok",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Małkinia Górna",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ostrów Mazowiecka",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Stary Lubotyń",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wąsewo",
+       "within": "powiat ostrowski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Celestynów",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Karczew",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wiązowna",
+       "within": "powiat otwocki, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Baboszewo",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dzierzążnia",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Joniec",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Naruszewo",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowe Miasto",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Płońsk",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Raciąż",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sochocin",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Załuski",
+       "within": "powiat płoński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Brochów",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Młodzieszyn",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowa Sucha",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rybno",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sochaczew",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Teresin",
+       "within": "powiat sochaczewski, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dąbrówka",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Klembów",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Radzymin",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Tłuszcz",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wołomin",
+       "within": "powiat wołomiński, województwo mazowieckie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Skierniewice",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "town",
+       "name": "Łowicz",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bielawy",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Chąśno",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Domaniewice",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kocierzew Południowy",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łowicz",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Łyszkowice",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nieborów",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zduny",
+       "within": "powiat łowicki, województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "brzeziński",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "rawski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "skierniewicki",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "działdowski",
+       "within": "województwo warmińsko-mazurskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rozogi",
+       "within": "powiat szczycieński, województwo warmińsko-mazurskie"
+      }
+     ],
+     "id": "pl-warszawa",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Warszawie",
+     "seat": "Warszawa",
+     "source_text": [
+      "województwo mazowieckie: miasto stołeczne Warszawa | miasto na prawach powiatu Ostrołęka | miasto Sulejówek w powiecie mińskim | miasto Ostrów Mazowiecka w powiecie ostrowskim | miasta: Józefów i Otwock w powiecie otwockim | miasta: Płońsk i Raciąż w powiecie płońskim | miasto Sochaczew w powiecie sochaczewskim | miasta: Kobyłka, Marki, Ząbki i Zielonka w powiecie wołomińskim | powiaty: ciechanowski, grodziski, legionowski, makowski, mławski, nowodworski, ostrołęcki, piaseczyński, pruszkowski, przasnyski, pułtuski, warszawski zachodni, wyszkowski, żuromiński i żyrardowski | gmina Halinów w powiecie mińskim | gminy: Brok, Małkinia Górna, Ostrów Mazowiecka, Stary Lubotyń i Wąsewo w powiecie ostrowskim | gminy: Celestynów, Karczew i Wiązowna w powiecie otwockim | gminy: Baboszewo, Dzierzążnia, Joniec, Naruszewo, Nowe Miasto, Płońsk, Raciąż, Sochocin i Załuski w powiecie płońskim | gminy: Brochów, Młodzieszyn, Nowa Sucha, Rybno, Sochaczew i Teresin w powiecie sochaczewskim | gminy: Dąbrówka, Klembów, Radzymin, Tłuszcz i Wołomin w powiecie wołomińskim",
+      "województwo łódzkie: miasto na prawach powiatu Skierniewice | miasto Łowicz w powiecie łowickim | gminy: Bielawy, Chąśno, Domaniewice, Kocierzew Południowy, Łowicz, Łyszkowice, Nieborów i Zduny w powiecie łowickim | powiaty: brzeziński, rawski i skierniewicki",
+      "województwo warmińsko-mazurskie: powiat działdowski | gmina Rozogi w powiecie szczycieńskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Zamość",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "biłgorajski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "hrubieszowski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "tomaszowski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "powiat",
+       "name": "zamojski",
+       "within": "województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Gorzków",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Izbica",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rudnik",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Żółkiewka",
+       "within": "powiat krasnostawski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wysokie",
+       "within": "powiat lubelski, województwo lubelskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zakrzew",
+       "within": "powiat lubelski, województwo lubelskie"
+      }
+     ],
+     "id": "pl-zamosc",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Zamościu",
+     "seat": "Zamość",
+     "source_text": [
+      "województwo lubelskie: miasto na prawach powiatu Zamość | powiaty: biłgorajski, hrubieszowski, tomaszowski i zamojski | gminy: Gorzków, Izbica, Rudnik i Żółkiewka w powiecie krasnostawskim | gminy: Wysokie i Zakrzew w powiecie lubelskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Zielona Góra",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "town",
+       "name": "Nowa Sól",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "krośnieński",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "świebodziński",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "zielonogórski",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "żagański",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "powiat",
+       "name": "żarski",
+       "within": "województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bytom Odrzański",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kolsko",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kożuchów",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowa Sól",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowe Miasteczko",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Otyń",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Siedlisko",
+       "within": "powiat nowosolski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Sława",
+       "within": "powiat wschowski, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Cybinka",
+       "within": "powiat słubicki, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Torzym",
+       "within": "powiat sulęciński, województwo lubuskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zbąszyń",
+       "within": "powiat nowotomyski, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Siedlec",
+       "within": "powiat wolsztyński, województwo wielkopolskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wolsztyn",
+       "within": "powiat wolsztyński, województwo wielkopolskie"
+      }
+     ],
+     "id": "pl-zielona-gora",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Zielonej Górze",
+     "seat": "Zielona Góra",
+     "source_text": [
+      "województwo lubuskie: miasto na prawach powiatu Zielona Góra | miasto Nowa Sól w powiecie nowosolskim | powiaty: krośnieński, świebodziński, zielonogórski, żagański i żarski | gminy: Bytom Odrzański, Kolsko, Kożuchów, Nowa Sól, Nowe Miasteczko, Otyń i Siedlisko w powiecie nowosolskim | gmina Sława w powiecie wschowskim | gmina Cybinka w powiecie słubickim | gmina Torzym w powiecie sulęcińskim",
+      "województwo wielkopolskie: gmina Zbąszyń w powiecie nowotomyskim | gminy: Siedlec i Wolsztyn w powiecie wolsztyńskim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Łódź",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "town",
+       "name": "Konstantynów Łódzki",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "town",
+       "name": "Pabianice",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "łaski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "sieradzki",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "wieluński",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "zduńskowolski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "powiat",
+       "name": "zgierski",
+       "within": "województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rusiec",
+       "within": "powiat bełchatowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Działoszyn",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Kiełczygłów",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Siemkowice",
+       "within": "powiat pajęczański, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dalików",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Poddębice",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pęczniew",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Wartkowice",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Zadzim",
+       "within": "powiat poddębicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lututów",
+       "within": "powiat wieruszowski, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Andrespol",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Brójce",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Nowosolna",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Rzgów",
+       "within": "powiat łódzki wschodni, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dobroń",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Ksawerów",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Lutomiersk",
+       "within": "powiat pabianicki, województwo łódzkie"
+      },
+      {
+       "level": "gmina",
+       "name": "Pabianice",
+       "within": "powiat pabianicki, województwo łódzkie"
+      }
+     ],
+     "id": "pl-lodz",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe w Łodzi",
+     "seat": "Łódź",
+     "source_text": [
+      "województwo łódzkie: miasto na prawach powiatu Łódź | miasta: Konstantynów Łódzki i Pabianice w powiecie pabianickim | powiaty: łaski, sieradzki, wieluński, zduńskowolski i zgierski | gmina Rusiec w powiecie bełchatowskim | gminy: Działoszyn, Kiełczygłów i Siemkowice w powiecie pajęczańskim | gminy: Dalików, Poddębice, Pęczniew, Wartkowice i Zadzim w powiecie poddębickim | gmina Lututów w powiecie wieruszowskim | gminy: Andrespol, Brójce, Nowosolna i Rzgów w powiecie łódzkim wschodnim | gminy: Dobroń, Ksawerów, Lutomiersk i Pabianice w powiecie pabianickim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    },
+    {
+     "covers": [
+      {
+       "level": "city with powiat rights",
+       "name": "Jelenia Góra",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Legnica",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Wałbrzych",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "city with powiat rights",
+       "name": "Wrocław",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "town",
+       "name": "Oleśnica",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "bolesławiecki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "dzierżoniowski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "głogowski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "jaworski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "jeleniogórski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kamiennogórski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "kłodzki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "legnicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lubański",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lubiński",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "lwówecki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "milicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "oławski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "polkowicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "strzeliński",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "średzki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "świdnicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "trzebnicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wałbrzyski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wołowski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "wrocławski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "ząbkowicki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "zgorzelecki",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "powiat",
+       "name": "złotoryjski",
+       "within": "województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Bierutów",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Dobroszyce",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Oleśnica",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      },
+      {
+       "level": "gmina",
+       "name": "Twardogóra",
+       "within": "powiat oleśnicki, województwo dolnośląskie"
+      }
+     ],
+     "id": "pl-wroclaw",
+     "kind": "state archive",
+     "name": "Archiwum Państwowe we Wrocławiu",
+     "seat": "Wrocław",
+     "source_text": [
+      "województwo dolnośląskie: miasta na prawach powiatu: Jelenia Góra, Legnica, Wałbrzych i Wrocław | miasto Oleśnica w powiecie oleśnickim | powiaty: bolesławiecki, dzierżoniowski, głogowski, jaworski, jeleniogórski, kamiennogórski, kłodzki, legnicki, lubański, lubiński, lwówecki, milicki, oławski, polkowicki, strzeliński, średzki, świdnicki, trzebnicki, wałbrzyski, wołowski, wrocławski, ząbkowicki, zgorzelecki i złotoryjski | gminy: Bierutów, Dobroszyce, Oleśnica i Twardogóra w powiecie oleśnickim"
+     ],
+     "source_url": "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html"
+    }
+   ],
+   "source": {
+    "api_status": "status «obowiązujący» on api.sejm.gov.pl/eli/acts/DU/2019/246 and DU/2023/2470, read 2026-12-11",
+    "licence": "Official legal text: not protected by copyright in Poland (Prawo autorskie, art. 4 pkt 2: akty normatywne i ich urzędowe projekty). The Sejm ELI API is open.",
+    "robots": "api.sejm.gov.pl/robots.txt: User-agent * Allow /",
+    "title": "Rozporządzenie Ministra Kultury i Dziedzictwa Narodowego z dnia 20 października 2015 r. w sprawie klasyfikowania i kwalifikowania dokumentacji, przekazywania materiałów archiwalnych do archiwów państwowych i brakowania dokumentacji niearchiwalnej, tekst jednolity (Obwieszczenie z 17 stycznia 2019, Dz.U. 2019 poz. 246), Załącznik nr 5; Rozporządzenie z 10 listopada 2023 (Dz.U. 2023 poz. 2470) § 3",
+    "urls": [
+     "https://api.sejm.gov.pl/eli/acts/DU/2019/246/text.html",
+     "https://api.sejm.gov.pl/eli/acts/DU/2023/2470/text.html"
+    ]
+   },
+   "statement": "The state archive named is competent, for the powiaty and gminy listed, to take over archival materials and to consent to the disposal of non-archival records of the bodies and units in that area.",
+   "statement_original": "Właściwość archiwów państwowych niemających charakteru centralnego w sprawach przejmowania materiałów archiwalnych oraz brakowania dokumentacji niearchiwalnej"
+  }
+ ]
+}

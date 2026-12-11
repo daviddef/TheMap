@@ -107,7 +107,7 @@ add(id="fr-appl-pere-lachaise", name="APPL, Amis et Passionnés du Père Lachais
 
 # ------------------------------------------------------------------ national indexes, war graves and memorial registers
 add(id="fr-matchid-deces", name="matchID, moteur de recherche des décès (INSEE death files)", url="https://deces.matchid.io/", kind="index", access="index", countries=["FR"],
-    what="A free search engine over the French INSEE file of deceased persons (published by INSEE; the page gives the span 1970 to the present). It returns an index of deaths (name, dates and places), not images of records; INSEE's file does not hold persons still living.",
+    what="A free search engine over the French INSEE file of deceased persons (published by INSEE; the page gives the span 1970 to the present). It returns an index of deaths (name, dates and places), not images of records; the file lists deaths only.",
     quote="Moteur de recherche gratuit des décès en France, basé sur la source des fichiers des personnes décédées INSEE", qsrc="https://deces.matchid.io/", note="Cost stated on the page: the search engine is free.")
 add(id="gb-iwm-war-memorials-register", name="IWM War Memorials Register", url="https://memorials.iwm.org.uk/", kind="memorial", access="free", countries=["GB"],
     what="The Imperial War Museums' register of war memorials in the UK and the people they commemorate, searchable by memorial and by name. I opened the home page only.",

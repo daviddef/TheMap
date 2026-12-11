@@ -20,7 +20,7 @@ DE = [
 ]
 for suf, name, url, paper, at in DE:
     ROWS.append(dict(id="de-trauer-" + suf, name=name, url=url, kind="commercial", access="free", countries=["DE"],
-        what=f"The online death-notice (Traueranzeigen) portal for {paper}, one of a family of newspaper portals that share a layout: death, thank-you and anniversary notices printed in the paper, condolence entries, and a regional directory of undertakers and stonemasons. I opened the home page only; I did not run a search or open a notice, so how far back notices stay online is not established." + LIV,
+        what=f"The online death-notice (Traueranzeigen) portal for {paper}, one of a family of newspaper portals that share a layout: death notices and expressions of condolence from the paper's region, with memorial pages. I opened the home page only; I did not run a search or open a notice, so how far back notices stay online is not established." + LIV,
         quote=Q_DE, qsrc=url, note=NOTE_OPEN, at=at))
 ROWS.append(dict(id="de-trauer-bnn", name="Badens Gedenkportal, Traueranzeigen (Badische Neueste Nachrichten)", url="https://trauer.bnn.de/", kind="commercial", access="free", countries=["DE"],
     what="The memorial portal of the Badische Neueste Nachrichten (Karlsruhe and Baden): death notices and individual memorial pages. I opened the home page only; I did not search or open a notice." + LIV,

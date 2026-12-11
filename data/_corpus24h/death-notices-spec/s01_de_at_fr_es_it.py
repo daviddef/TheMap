@@ -34,11 +34,12 @@ DE = [
 for suf, name, url, paper, cc, at in DE:
     ROWS.append(dict(
         id=("at-" if cc == "AT" else "de-") + "trauer-" + suf, name=name, url=url, kind="commercial", access="free", countries=[cc],
-        what=f"The online death-notice (Traueranzeigen) portal for {paper}, one of a family of newspaper portals that share a layout: death, thank-you and anniversary notices printed in the paper, condolence entries, and a regional directory of undertakers and stonemasons. I opened the home page only; I did not run a search or open a notice, so how far back notices stay online is not established." + LIV,
+        what=f"The online death-notice (Traueranzeigen) portal for {paper}, one of a family of newspaper portals that share a layout: death notices and expressions of condolence from the paper's region, with memorial pages. I opened the home page only; I did not run a search or open a notice, so how far back notices stay online is not established." + LIV,
         quote=Q_DE, qsrc=url, note=NOTE_OPEN, at=at))
 
 for r in ROWS:
     if r["id"] == "de-trauer-suedkurier":
+        r["what"] = "The online death-notice portal of the SÜDKURIER (Konstanz, Lake Constance, the High Rhine and the Black Forest): death notices, obituaries (Nachrufe) and thank-you notices, which the page puts at over 50,000, with memorial pages. I opened the home page only; I did not search or open a notice." + LIV
         r["quote"] = "Finden Sie tagesaktuell über 50.000 Traueranzeigen, Nachrufe und Danksagungen aus dem Kreis Konstanz, Bodenseekreis, Linzgau, Schwarzwald und vom Hochrhein."
 
 # ---- France: regional-newspaper carnet / avis-de-décès portals
@@ -62,7 +63,7 @@ FR = [
 for suf, name, url, paper, q, at, explicit in FR:
     ROWS.append(dict(
         id="fr-carnet-" + suf, name=name, url=url, kind="commercial", access="free", countries=["FR"],
-        what=f"The newspaper's online death-notice portal (avis de décès, avis d'obsèques, condolences) for {paper}. Search is by the name of the deceased or a nearby commune. I opened the home page only; I did not run a search or open a notice, so how far back the archive runs is not established." + LIV,
+        what=f"The newspaper's online death-notice portal (avis de décès, nécrologies) for {paper}. I opened the home page only; I did not run a search or open a notice, so how far back the archive runs is not established." + LIV,
         quote=q, qsrc=url, note=explicit or NOTE_OPEN, at=at))
 
 # ---- Spain: esquelas sections of regional dailies

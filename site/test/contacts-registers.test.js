@@ -151,3 +151,35 @@ print(json.dumps({"a": a, "b": b, "c": len(c["hours"])}))`);
   assert.equal(out.b, null, "opening times are not a way to write or ring");
   assert.equal(out.c, 300);
 });
+
+/* /data/ MUST NAME EVERY LICENCE THE CONTACTS LAYER SERVES. A register whose licence is not on the page leaves a reuser unable to
+   tell what they are taking on. Each licence in data/contacts/sources.json (every source that is stored) is matched here to the
+   phrase /data/ uses for it; a licence this table does not know fails too, so a new kind of licence is a deliberate edit, in both
+   places, and never a silent omission. */
+test("/data/ names the licence of every stored source in data/contacts/sources.json", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sources = JSON.parse(readFileSync(path.join(ROOT, "data", "contacts", "sources.json"), "utf8")).sources;
+  const page = readFileSync(path.join(ROOT, "site", "src", "pages", "data.astro"), "utf8");
+  const KNOWN = [
+    [/ODbL/i, "ODbL 1.0"],
+    [/\bCC0\b/, "CC0 1.0"],
+    [/\bCC BY 4\.0\b/, "CC BY 4.0"],
+    [/Licence Ouverte/i, "Licence Ouverte 2.0"],
+    [/Public Domain Mark/i, "Public Domain Mark 1.0"],
+    [/^Public domain/i, "Public domain, U.S. Government work"],
+    [/opendata\.swiss/i, "opendata.swiss terms"],
+    [/Open Government Licence - Canada/i, "Open Government Licence - Canada"],
+    [/Open Government Licence v3\.0/i, "Open Government Licence v3.0"],
+    [/AGE reuse conditions/i, "AGE conditions"],
+  ];
+  const problems = [];
+  for (const [id, s] of Object.entries(sources)) {
+    if (s.stored === false) continue;
+    const lic = String(s.licence || "");
+    const hits = KNOWN.filter(([re]) => re.test(lic));
+    if (!lic) problems.push(`${id}: no licence declared`);
+    else if (!hits.length) problems.push(`${id}: licence "${lic}" is not one this test knows; add it to /data/ and to KNOWN`);
+    for (const [, phrase] of hits) if (!page.includes(phrase)) problems.push(`${id}: licence "${lic}" is not named on /data/ (expected the words "${phrase}")`);
+  }
+  assert.deepEqual(problems, []);
+});

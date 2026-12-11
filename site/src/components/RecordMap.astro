@@ -8453,7 +8453,22 @@ window.addEventListener("load", async function () {
     if (cc.length && cc.length <= 8 && p.countries.indexOf("*") < 0)
       showCountries(cc.map(function (k) { return { cc: k, how: "register" }; }), function () { return mine !== searchTok; });
   }
-  var sugNames = null, sugGaz = null;
+  var sugNames = null, sugGaz = null, sugCtry = null;
+
+  /* COUNTRIES ARE OFFERED IN THE DROPDOWN, FIRST. David typed «Japan» and the list offered Japan (Texas), Japanci, Japanese Village One and Japantown, with
+     no Japan: the country opened on Enter (an exact name is handled by the search itself) but could not be PICKED, so the list said the map had never
+     heard of it. A country whose name is the typed term, or starts with it, goes above the places; at most three, an exact name first. */
+  function sugCountries(f) {
+    var out = [];
+    for (var i = 0; i < cpts.length; i++) {
+      var c = cpts[i], n = fold(c.n), tier = null;
+      if (n === f || String(c.cc).toLowerCase() === f) tier = 0;
+      else if (n.indexOf(f) === 0) tier = 1;
+      if (tier !== null) out.push([tier, n, c]);
+    }
+    out.sort(function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
+    return out.slice(0, 3).map(function (x) { return x[2]; });
+  }
 
   function sugPlaces(f) {
     var out = [];
@@ -8490,9 +8505,18 @@ window.addEventListener("load", async function () {
     var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(String(n));
     return m && m[1] && fold(m[1]) === fold(m[2]) ? m[1] : String(n);
   }
-  function sugRender(places, names, gaz, srcs) {
+  function sugRender(places, names, gaz, srcs, ctry) {
     sugRows = [];
     var h = [];
+    if (ctry && ctry.length) {
+      h.push('<p class="ra-sug-h">' + esc(T("Countries")) + "</p>");
+      ctry.forEach(function (c) {
+        var i = sugRows.length; sugRows.push({ kind: "country", c: c });
+        h.push('<button type="button" role="option" aria-selected="false" class="ra-sug-r" data-i="' + i + '">' +
+               '<span class="ra-sug-n">' + esc(c.n) + "</span>" +
+               '<span class="ra-sug-m">' + esc(T("country")) + "</span></button>");
+      });
+    }
     if (places.length || (gaz && gaz.length)) {
       h.push('<p class="ra-sug-h">' + esc(T("Places")) + "</p>");
       places.forEach(function (p) {
@@ -8592,6 +8616,17 @@ window.addEventListener("load", async function () {
       apply();
       return;
     }
+    if (row.kind === "country") {
+      var cc0 = row.c;
+      qbox.value = cc0.n;
+      setQ("q", cc0.n);
+      clearTimeout(qbox._t);
+      retireVisit(); if (gmark) { map.removeLayer(gmark); gmark = null; }
+      ctryLayer.clearLayers(); communeLayer.clearLayers(); litCC = null;
+      openCountry(cc0);
+      showCountries([{ cc: cc0.cc, how: "register" }], function () { return false; });
+      return;
+    }
     if (row.kind === "source") {
       qbox.value = row.p.name;
       setQ("q", row.p.name);
@@ -8619,10 +8654,16 @@ window.addEventListener("load", async function () {
     var f = fold(term);
     sugTerm = term;
     if (f.length < 2 || !idx.places) { sugHide(); return; }
-    sugNames = null; sugGaz = null;
+    sugNames = null; sugGaz = null; sugCtry = sugCountries(f);
     var places = sugPlaces(f);
     var srcs = sugSources(f);
-    sugRender(places, null, null, srcs);
+    sugRender(places, null, null, srcs, sugCtry);
+    /* The country list is a fetch too: a first keystroke before it lands is redrawn when it does. */
+    if (!cpts.length) cptsReady.then(function () {
+      if (sugTerm !== term) return;
+      sugCtry = sugCountries(f);
+      if (sugCtry.length) sugRender(places, sugNames, sugGaz, srcs, sugCtry);
+    }).catch(function () {});
     /* DEDUPED AGAINST WHAT IS ALREADY ON THE LIST, by name and country. Many
        gazetteer rows ARE drawn places; offering «Senj» twice, once with its
        volumes and once saying it has none, would be the panel arguing with
@@ -8643,7 +8684,7 @@ window.addEventListener("load", async function () {
         gazSeen[k] = 1;
         return true;
       }).slice(0, SUG_GAZ);
-      if (gkeep.length) { sugGaz = gkeep; sugRender(places, sugNames, gkeep, srcs); }
+      if (gkeep.length) { sugGaz = gkeep; sugRender(places, sugNames, gkeep, srcs, sugCtry); }
     }).catch(function () {});
     /* The surname shard is a fetch, so the list appears on places first and
        grows a «Names» section when it lands — rather than the whole dropdown
@@ -8664,7 +8705,7 @@ window.addEventListener("load", async function () {
          names wiping out the gazetteer or the other way about, depending on
          which file was quicker. */
       sugNames = keep;
-      if (keep.length) sugRender(places, keep, sugGaz, srcs);
+      if (keep.length) sugRender(places, keep, sugGaz, srcs, sugCtry);
     }).catch(function () {});
   }
 

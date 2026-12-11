@@ -40,6 +40,63 @@ ORGANISATION = re.compile(
     re.I)
 
 
+# A personal mailbox that passes provider_contact_rules (which drops the two-part «given.surname» but keeps a bare local part): a given name on
+# its own at a church's or a museum's domain («george@», «stefan@»), «pastorruben@», «peter.watkins4224@», «karel.k@». Read against the Atlas's own
+# given-name catalogue; a word of the place's own name or address («martin.worb@» for St Martin in Worb) or an office word saves the address.
+# Where the two cannot be told apart the address is dropped: a lost contact costs less than a person in the catalogue.
+TITLES = ("pastor", "rev", "revd", "reverend", "fr", "father", "padre", "pfarrer", "pater", "vicar", "deacon", "elder", "bishop", "imam", "rabbi")
+PERSONAL_HOSTS = re.compile(r"warmshowers\.org/|couchsurfing\.com/|linkedin\.com/in/", re.I)
+# Office words the catalogue also holds as given names, or that the shared office list lacks (the Irish «Máire» is the French «maire»: the mayor).
+OFFICE_EXTRA = frozenset("manager maire mairie ville stadt sancho commune comune municipal conseil accueil ouvidoria prefeito contato".split())
+_GIVEN = []
+
+
+def given_names():
+    """Every form in data/given-name-families.json, folded, four letters or more."""
+    if not _GIVEN:
+        with io.open(os.path.join(ROOT, "data", "given-name-families.json"), encoding="utf-8") as fh:
+            forms = set()
+            for fam in json.load(fh)["families"]:
+                forms.add(rules._fold(fam["name"]))
+                forms.update(rules._fold(m["form"]) for m in fam["members"])
+        _GIVEN.append(frozenset(f for f in forms if len(f) >= 4 and f.isalpha() and f not in OFFICE_EXTRA))
+    return _GIVEN[0]
+
+
+def personal_mailbox(address, name_words, place_words=""):
+    """True where the mailbox reads as a person's. `name_words`: the place's name and operator, which say what its own mailbox may be called
+    («grace@» at Grace Church). `place_words`: its address, whose town or street may end a mailbox («martin.worb@»); a street named for a person
+    does not make «david@» a desk, so the address is read only for the part after the first."""
+    local, host = address.lower().split("@")
+    given = given_names()
+
+    def words(text):
+        return {w for w in re.split(r"[^a-z]+", rules._fold(text)) if len(w) >= 3}
+    named = words(name_words)
+    later = named | words(place_words) | words(host)
+    raw_parts = [p for p in re.split(r"[._-]+", rules._fold(local)) if p]
+    if any(re.fullmatch(r"[a-z][0-9]{1,3}", p) for p in raw_parts):   # «ilia-f24»: a form number, not an initial
+        return False
+    parts = [p for p in (re.sub(r"[0-9]+$", "", p) for p in raw_parts) if p]
+    if not parts:
+        return False
+
+    def role(p):
+        return p in rules.OFFICE_WORDS or p in OFFICE_EXTRA or p in rules.FILLER or p.startswith(rules.ROLE_STEMS)
+
+    def own(p, pool):
+        return role(p) or p in pool or (len(p) >= 4 and any(w.startswith(p) for w in pool if len(w) > len(p)))
+    if len(parts) == 1:
+        p = parts[0]
+        m = re.fullmatch("(" + "|".join(TITLES) + ")([a-z]{3,})", p)
+        if m and m.group(2) in given and not own(m.group(2), named):
+            return True
+        return p in given and not own(p, named)
+    if parts[0] in TITLES:
+        return not any(own(p, later) for p in parts[1:])
+    return parts[0] in given and not any(own(p, later) for p in parts[1:])
+
+
 def clean_tels(values):
     out = []
     for v in values:
@@ -57,7 +114,7 @@ def clean_webs(values):
             w = w.strip()
             if w.lower().startswith("www."):
                 w = "https://" + w
-            if re.fullmatch(r"https?://[^\s<>\"'@]{3,200}\.[^\s<>\"']{2,200}", w) and len(w) <= 200 and w not in out:
+            if re.fullmatch(r"https?://[^\s<>\"'@]{3,200}\.[^\s<>\"']{2,200}", w) and len(w) <= 200 and w not in out and not PERSONAL_HOSTS.search(w):
                 out.append(w)
     return out[:2]
 
@@ -85,9 +142,10 @@ def make_row(raw):
         row["cc"] = raw["cc"]
     if raw.get("ids"):
         row["ids"] = sorted(set(raw["ids"]))
-    emails = rules.emails_in(raw.get("email") or [], f"{name} {operator}")[:3]
+    post = clean_post(raw.get("post"))
+    emails = [e for e in rules.emails_in(raw.get("email") or [], f"{name} {operator}") if not personal_mailbox(e, f"{name} {operator}", post)][:3]
     for key, value in (("email", emails), ("tel", clean_tels(raw.get("tel") or [])), ("web", clean_webs(raw.get("web") or [])),
-                       ("post", clean_post(raw.get("post"))), ("operator", operator)):
+                       ("post", post), ("operator", operator)):
         if value:
             row[key] = value
     fax = clean_tels(raw.get("fax") or [])

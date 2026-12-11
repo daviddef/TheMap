@@ -339,3 +339,17 @@ test("a dot's panel shows the hours inside its paragraph, and the suggested offi
   const area = [{ kind: "diocese", name: "D", rows: [{ ...SEE, hours: "Lun 9h-12h" }] }];
   assert.match(C.suggest(area, "diocese", SOURCES), /Opening hours \(as the source states them\):<\/span> Lun 9h-12h/);
 });
+
+test("a mailbox that reads as a person's is never stored, a desk's is: given names, titles, an initial; not «maire», a patron, a town", () => {
+  const cases = [["george@casinopc.org.au", "Casino Presbyterian Church", "Canterbury Street", true], ["frjohn@joy.example", "Joy Orthodox Church", "", true],
+    ["pastorsteve@woff.example", "Word of Faith Church", "", true], ["peter.watkins4224@pm.me", "Saints Cyril Orthodox Church", "", true],
+    ["karel.k@vp.pl", "Kościół pw. św. Michała", "", true], ["david@engage.example", "Engage Otago", "Saint David Street 26", true],
+    ["info@casinopc.org.au", "Casino Presbyterian Church", "", false], ["maire@commune.example", "Mairie", "", false], ["grace@gracechurch.org", "Grace Church", "", false],
+    ["martin.worb@kathbern.ch", "St. Martin", "3076 Worb", false], ["campbell_manager@sccl.org", "Campbell Express Library", "", false], ["ilia-f24@comune.example", "Comune di Ronchi", "", false],
+    ["biblioteca.solaro@csbno.net", "Biblioteca comunale di Solaro", "", false]];
+  const out = py("print(json.dumps([core.personal_mailbox(a, n, p) for a, n, p, _ in json.load(sys.stdin)]))", cases);
+  assert.deepEqual(out, cases.map((c) => c[3]), JSON.stringify(cases.filter((c, i) => c[3] !== out[i])));
+  const row = py("print(json.dumps(core.make_row(json.load(sys.stdin))))", { id: "osm:n9", kind: "church", name: "Casino Presbyterian Church", email: ["george@casinopc.org.au", "office@casinopc.org.au"],
+    web: ["https://www.warmshowers.org/user/129037", "https://casinopc.example/"] });
+  assert.deepEqual([row.email, row.web], [["office@casinopc.org.au"], ["https://casinopc.example/"]]);
+});

@@ -184,3 +184,14 @@ test("/data/ names the licence of every stored source in data/contacts/sources.j
   }
   assert.deepEqual(problems, []);
 });
+
+/* Wikidata's contacts are served from contacts/open/ next to the registers; /data/ must say in so many words that they are
+   Wikidata facts under CC0 1.0, and this fails the moment the line goes, whatever other CC0 text the page still carries. */
+test("/data/ carries the CC0 line for the Wikidata contacts", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sources = JSON.parse(readFileSync(path.join(ROOT, "data", "contacts", "sources.json"), "utf8")).sources;
+  assert.equal(sources.wikidata.stored, true, "wikidata is a stored contacts source");
+  assert.match(sources.wikidata.licence, /CC0/);
+  const page = readFileSync(path.join(ROOT, "site", "src", "pages", "data.astro"), "utf8");
+  assert.match(page.replace(/\s+/g, " "), /contacts from Wikidata[^]*?Wikidata facts, CC0 1\.0/);
+});

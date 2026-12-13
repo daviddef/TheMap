@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import socket
 import sys
 import time
@@ -37,7 +38,7 @@ from contacts import core  # noqa: E402
 MIRRORS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
            "https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter"]
 UA = "RecordAtlas/1.0 (+https://recordatlas.org; building a free map of where family-history records are kept)"
-PAUSE = 15         # seconds between two queries, whichever server
+PAUSE = 60         # seconds between two queries, whichever server (15 and then 30 drew 429s from overpass.openstreetmap.fr after about ten queries in a quarter of an hour)
 COOLDOWN = 1800
 TAGS = "^(contact:)?(email|phone|website)$|^operator(:wikidata)?$"
 FILTER = """  nwr%(where)s["amenity"~"^(place_of_worship|grave_yard|archive|library|townhall|university)$"][~"%(tags)s"~"."]%(box)s;
@@ -122,6 +123,10 @@ def wait_for_slot(mirror):
         time.sleep(pause)
 
 
+def _deadline(signum, frame):
+    raise TimeoutError("no complete answer within the deadline")
+
+
 def say(msg):
     line = time.strftime("%H:%M:%S ") + msg
     print(line, flush=True)
@@ -146,12 +151,19 @@ def ask(text, timeout=330):
         if wait > 0:
             time.sleep(wait)
         wait_for_slot(mirror)
+        say(f"  asking {mirror.split('/')[2]} (query {state['queries'] + 1})")
         state["queries"] += 1
         body = urllib.parse.urlencode({"data": text}).encode()
         try:
             req = urllib.request.Request(mirror, data=body, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=timeout) as fh:
-                raw = fh.read()
+            # A socket timeout counts only silence between bytes; a server that trickles could hold us for ever, so the whole answer has a deadline.
+            signal.signal(signal.SIGALRM, _deadline)
+            signal.alarm(timeout + 60)
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as fh:
+                    raw = fh.read()
+            finally:
+                signal.alarm(0)
             state["last"] = time.time()
             answer = json.loads(raw)   # an HTML error page (a mirror whose database is gone) raises here
             if "remark" in answer:
@@ -320,7 +332,13 @@ def harvest(cc, split="auto", cache=None):
     if split != "always":
         try:
             answer = ask(query_text(COUNTRY_AREA % OSM_CODE.get(cc, cc)))
-            return rows_from(answer, cc), len(answer.get("elements", [])), "whole"
+            how = "whole"
+            if not answer.get("elements"):
+                # A territory (Macau, Saint-Barthélemy) whose relation carries its ISO 3166-1 code at another admin_level than 2: ask by the code alone.
+                # Rows another country's file already holds are left to it when the country is written.
+                answer = ask(query_text('area["ISO3166-1"="%s"]' % OSM_CODE.get(cc, cc)))
+                how = "whole, by code alone"
+            return rows_from(answer, cc), len(answer.get("elements", [])), how
         except Failed as f:
             if split == "never":
                 raise

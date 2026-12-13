@@ -85,7 +85,7 @@ branches, no PRs, no pushes to main. The coordinator merges into ONE or TWO PRs 
 - origin/corpus/names-given        commit 6613ed6e
 - origin/corpus/names-places       commit 302d1db0
 
-**HELD (licence not established):** gb-tna-archives (from contacts-reg-anglo): the licence was read only from a site footer. Its adapter registration was removed from data/contacts/sources.json and its data file moved (not deleted) to data/_corpus24h/held/gb-tna-archives-GB.json.gz. Its harvest script and fixture test stay in the repository (code only, no data).
+**HELD (licence not established):** gb-tna-archives (from contacts-reg-anglo): the licence was read only from a site footer. Its adapter registration was removed from data/contacts/sources.json and its data file was moved to data/_corpus24h/held/ and, on 13 Dec 2026, taken out of the repository altogether (still in git history) until The National Archives confirm in writing that storing and republishing it is allowed; see data/_declined.json id tna-discovery. Its harvest script and fixture test stay in the repository (code only, no data).
 
 **Conflict resolutions:** data/contacts/sources.json merged by key (every entry kept, valid JSON); core.py `hours` hunk merged cleanly (identical in south and anglo); a `fax` line (as the osm branch's) was added to core.make_row because central's DE/AT/CH rows (4,215) carry `fax` and core.check() would otherwise fail them; site/test/contacts-reg-central.test.js: "nach Vereinbarung" is now expected to be kept as hours (the shared core keeps appointment wording, as for "Sur rendez-vous"; the old test assumed a digit rule that only the osm branch had).
 

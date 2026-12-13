@@ -1,4 +1,4 @@
-/* WHO TO CONTACT, ROUND A PLACE OR FOR ONE DOT ON THE MAP. Reads the one-degree squares scripts/contacts/build.py writes under contacts/,
+/* WHO TO CONTACT, ROUND A PLACE OR FOR ONE DOT ON THE MAP. Reads the one-degree squares (cut into quarters where dense) scripts/contacts/build.py writes under contacts/,
    only those the ground touches, and only when the reader gets that far down the page. Rows from different sources are joined where they
    share an exact identifier and never on a name or on nearness; every value says which source gave it. A classic script: pages load it with
    a plain tag (data-base on the section), the tests load it as a module. */
@@ -17,15 +17,26 @@
     return 2 * 6371 * Math.asin(Math.sqrt(x));
   }
 
-  /* The files to fetch: every square the circle's bounding box touches that the index lists, with all its parts. */
+  /* The files to fetch: every square the circle's bounding box touches that the index lists, with all its parts. A square the build cut into
+     quarters (index.splits) is walked down: only the quarters the box touches are read. A quarter is named by its square, a dot and a digit
+     (0 south-west, 1 south-east, 2 north-west, 3 north-east), as scripts/contacts/build.py writes them. */
   function filesFor(lat, lon, radius, index) {
     var dy = radius / 111, dx = radius / (111 * Math.max(0.1, Math.cos(lat * Math.PI / 180))), out = [];
+    var south = lat - dy, north = lat + dy, west = lon - dx, east = lon + dx;
     Object.keys(index.groups).forEach(function (g) {
-      for (var y = Math.floor(lat - dy); y <= Math.floor(lat + dy); y++)
-        for (var x = Math.floor(lon - dx); x <= Math.floor(lon + dx); x++) {
-          var key = y + "_" + x, n = index.groups[g][key] || 0;
-          for (var i = 0; i < n; i++) out.push(g + "/" + key + (i ? "-" + i : "") + ".json");
+      var cut = {};
+      ((index.splits || {})[g] || []).forEach(function (s) { cut[s] = 1; });
+      function visit(stem, s, w, size) {
+        if (s > north || s + size <= south || w > east || w + size <= west) return;
+        if (cut[stem]) {
+          var h = size / 2;
+          for (var q = 0; q < 4; q++) visit(stem + "." + q, s + h * (q >> 1), w + h * (q & 1), h);
+          return;
         }
+        for (var i = 0, n = index.groups[g][stem] || 0; i < n; i++) out.push(g + "/" + stem + (i ? "-" + i : "") + ".json");
+      }
+      for (var y = Math.floor(south); y <= Math.floor(north); y++)
+        for (var x = Math.floor(west); x <= Math.floor(east); x++) visit(y + "_" + x, y, x, 1);
     });
     return out;
   }

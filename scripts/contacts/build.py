@@ -2,7 +2,8 @@
 """What the site serves from the contact store.
 
 site/public/contacts/<group>/<lat>_<lon>.json   the rows in each one-degree square, `open` and share-alike `odbl` kept apart
-                                                (a dense square continues in -1, -2 ...)
+                                                (a dense square is cut into quarters, each named
+                                                by a dot and a digit: 37_-78.2.1.json; only the finest tile continues in -1, -2 ...)
 site/public/contacts/index.json                 which squares exist, how many parts each has, and the sources to credit
 site/public/contacts/<group>/areas/<lat>_<lon>.json  the boundaries reaching into a square: [[id, w, s, e, n], ...]
 site/public/contacts/<group>/area/<id>.json     one boundary and the office to suggest inside it (scripts/contacts/areas.py)
@@ -22,7 +23,8 @@ from contacts import areas, core  # noqa: E402
 
 ROOT = core.ROOT
 OUT = os.path.join(ROOT, "site", "public", "contacts")
-LIMIT = 80 * 1024   # the most one file may weigh
+LIMIT = 80 * 1024   # the most one file may weigh; the build refuses to write one over it and never drops a row to fit
+MAX_DEPTH = 6       # a square of a degree is cut at most six times (about 1.7 km a side); a tile still too dense continues in parts
 KIND_OF_PROVIDER = {"national-archive": "archive", "regional-archive": "archive", "diocesan": "diocese", "library": "library",
                     "national-library": "library", "volunteer": "society", "memorial": "museum"}
 
@@ -94,15 +96,52 @@ def all_rows():
     return providers, rows
 
 
+def encode(row):
+    return json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+FRAME = len(b'{"rows":[]}')   # the bytes a file spends on its frame; a row costs its own bytes and one comma
+
+
+def pack(encoded):
+    """Files of at most LIMIT bytes holding every row, in order: rows are packed one after the other and a new file begins when the next
+    would not fit. A single row too big for a file is an error, never a dropped row."""
+    bodies, cur, size = [], [], FRAME
+    for e in encoded:
+        if FRAME + len(e) > LIMIT:
+            raise ValueError(f"one contact row is {len(e):,} bytes, over the {LIMIT:,} a file may weigh")
+        if cur and size + len(e) + 1 > LIMIT:
+            bodies.append(b'{"rows":[' + b",".join(cur) + b"]}")
+            cur, size = [], FRAME
+        size += len(e) + (1 if cur else 0)
+        cur.append(e)
+    if cur:
+        bodies.append(b'{"rows":[' + b",".join(cur) + b"]}")
+    return bodies
+
+
 def parts_of(rows):
-    n = 1
-    while True:
-        step = math.ceil(len(rows) / n)
-        bodies = [json.dumps({"rows": rows[i:i + step]}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-                  for i in range(0, len(rows), step)]
-        if all(len(b) <= LIMIT for b in bodies):
-            return bodies
-        n += 1
+    return pack([encode(r) for r in rows])
+
+
+def tile(pairs, stem, south, west, size, depth, leaves, splits):
+    """The files for the rows of one tile. A tile whose rows fit one file is one file. A denser one is cut into four quarters (the squares
+    of a degree become half-degrees, quarter-degrees ...), each the same again, so that a dense town is many small files near it and not a
+    long run of parts every place in the square must read. Below MAX_DEPTH the tile is too small to cut again and continues in parts.
+    A quarter is named by the tile's stem, a dot and a digit: 0 south-west, 1 south-east, 2 north-west, 3 north-east."""
+    one = pack([e for _, e in pairs])
+    if len(one) == 1 or depth >= MAX_DEPTH:
+        leaves[stem] = one
+        return
+    splits.add(stem)
+    half = size / 2
+    quarters = {}
+    for pair in pairs:
+        row = pair[0]
+        q = 2 * (row["y"] >= south + half) + (row["x"] >= west + half)
+        quarters.setdefault(q, []).append(pair)
+    for q, inside in sorted(quarters.items()):
+        tile(inside, f"{stem}.{q}", south + half * (q >> 1), west + half * (q & 1), half, depth + 1, leaves, splits)
 
 
 def write_cells(rows, registry, out):
@@ -115,17 +154,26 @@ def write_cells(rows, registry, out):
             groups[registry[source]["group"]].setdefault(key, []).append({**row, "src": source})
     index = {"v": 1, "sources": {k: {f: s[f] for f in ("title", "licence", "attribution", "url", "rank")} for k, s in registry.items()},
              "groups": {}}
+    cut = {}
     for group, cells in groups.items():
         os.makedirs(os.path.join(out, group))
-        parts = {}
+        parts, splits = {}, set()
         for key, cell in cells.items():
             cell.sort(key=lambda r: r["id"])
-            bodies = parts_of(cell)
-            for i, body in enumerate(bodies):
-                with open(os.path.join(out, group, f"{key}-{i}.json" if i else f"{key}.json"), "wb") as fh:
-                    fh.write(body)
-            parts[key] = len(bodies)
+            y, x = key.split("_")
+            leaves = {}
+            tile([(r, encode(r)) for r in cell], key, int(y), int(x), 1, 0, leaves, splits)
+            for stem, bodies in leaves.items():
+                for i, body in enumerate(bodies):
+                    assert len(body) <= LIMIT, f"{group}/{stem}: {len(body)} bytes"
+                    with open(os.path.join(out, group, f"{stem}-{i}.json" if i else f"{stem}.json"), "wb") as fh:
+                        fh.write(body)
+                parts[stem] = len(bodies)
         index["groups"][group] = dict(sorted(parts.items()))
+        if splits:
+            cut[group] = sorted(splits)
+    if cut:
+        index["splits"] = cut   # the squares cut into quarters: a reader walks down from the square to the files (contacts-near.js filesFor)
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
     return index

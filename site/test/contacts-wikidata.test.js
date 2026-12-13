@@ -94,3 +94,54 @@ print(json.dumps({"kept": sorted(kept), "left": left}))`);
   assert.deepEqual(out.kept, ["Q1", "Q3", "Q5", "Q6", "Q8"]);
   assert.equal(out.left, 3, "Spain's church with a website, the one with no country, and the museum with only an address");
 });
+
+/* THE STORED WIKIDATA ROWS FIT THE CELL LIMIT. Every row held in data/contacts/wikidata/ is run through the real cell writer (build.write_cells) into a
+   temporary folder: no file may weigh more than build.LIMIT (81,920 bytes), and every row must be in exactly one file, so nothing is dropped to fit. */
+test("all stored Wikidata rows build into cells at or under the limit, with no row dropped", () => {
+  const out = JSON.parse(execFileSync("python3", ["-c", `
+import json, os, sys, tempfile
+sys.path.insert(0, "scripts")
+from contacts import core, build
+reg = core.sources()
+rows = [(s, r) for s, p in core.stored_files() if s == "wikidata" for r in core.read_file(p)["rows"]]
+d = tempfile.mkdtemp()
+build.write_cells(rows, reg, d)
+n_placed = sum(1 for _, r in rows if "y" in r)
+seen = {}
+big = []
+for g in os.listdir(d):
+    gd = os.path.join(d, g)
+    if not os.path.isdir(gd) or g != "open": continue
+    for f in os.listdir(gd):
+        p = os.path.join(gd, f)
+        if not f.endswith(".json") or not os.path.isfile(p): continue
+        if os.path.getsize(p) > build.LIMIT: big.append(f)
+        for r in json.load(open(p))["rows"]: seen[r["id"]] = seen.get(r["id"], 0) + 1
+print(json.dumps({"rows": len(rows), "placed": n_placed, "stored": len(seen), "twice": sum(1 for v in seen.values() if v > 1), "big": big, "limit": build.LIMIT}))
+`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 }));
+  assert.equal(out.limit, 81920);
+  assert.deepEqual(out.big, [], "no cell over the limit");
+  assert.ok(out.rows > 200000, "the whole set is read");
+  assert.equal(out.stored, out.placed, "every placed row is in a cell");
+  assert.equal(out.twice, 0);
+});
+
+/* NOTHING ABOUT A PERSON. Every stored Wikidata address is read again by core.personal_mailbox() with the given-name catalogue as it stands now (the
+   harvest ran against a smaller one; scripts/contacts/rescrub.py drops what a larger one flags). None may read as a person's. */
+test("no stored Wikidata e-mail address reads as a person's", () => {
+  const out = JSON.parse(execFileSync("python3", ["-c", `
+import json, sys
+sys.path.insert(0, "scripts")
+from contacts import core
+bad, n = [], 0
+for s, p in core.stored_files():
+    if s != "wikidata": continue
+    for r in core.read_file(p)["rows"]:
+        for e in r.get("email", []):
+            n += 1
+            if core.personal_mailbox(e, f"{r.get('name', '')} {r.get('operator', '')}", r.get("post", "")): bad.append([r["id"], e])
+print(json.dumps({"n": n, "bad": bad}))
+`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 }));
+  assert.ok(out.n > 60000, "the addresses are read");
+  assert.deepEqual(out.bad, []);
+});

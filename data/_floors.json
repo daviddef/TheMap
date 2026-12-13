@@ -49,6 +49,13 @@
   ],
   "ceilingsRaised": [
     {
+      "when": "2026-12-13",
+      "measures": [
+        "givenNameFormsLeadOnly 4983 -> 7075"
+      ],
+      "why": "2,092 forms from Wikidata (CC0; P460 same-name clusters anchored to a catalogue name), added with 237 new given-name families in the pull request that ships the corpus/names-given harvest. Each is a lead: sourced, not yet seen by an archive on a record, and labelled so in the catalogue; none is presented as attested. New additions, not a closed gap reopened. Proposed in the pull request that adds them: merging it is the decision."
+    },
+    {
       "when": "2026-12-08",
       "measures": [
         "givenNameFamiliesTwoFormsOrFewer 650 -> 652"
@@ -89,7 +96,7 @@
     "countriesWithThreeOrFewer": 135,
     "unplacedNames": 6867,
     "unplacedVolumes": 35344,
-    "givenNameFormsLeadOnly": 4983,
+    "givenNameFormsLeadOnly": 7075,
     "givenNameFamiliesTwoFormsOrFewer": 652,
     "providersUnsurveyedTenthsPct": 44
   }

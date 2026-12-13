@@ -20,21 +20,25 @@ import argparse
 import json
 import os
 import re
+import signal
 import socket
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from contacts import core  # noqa: E402
 
 # Tried in this order; one that errors is left alone for COOLDOWN seconds. overpass-api.de is the project's own server and slow; overpass.openstreetmap.fr is the French community's public one.
+# A host whose robots.txt disallows the interpreter path for us is never asked (robots_allows(), read once per host before the first request):
+# on 13 December 2026 overpass-api.de answered `User-agent: *  Disallow: /api/`, so it is in the list but is skipped.
 MIRRORS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
            "https://overpass-api.de/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter"]
 UA = "RecordAtlas/1.0 (+https://recordatlas.org; building a free map of where family-history records are kept)"
-PAUSE = 15         # seconds between two queries, whichever server
+PAUSE = 60         # seconds between two queries, whichever server (15 and then 30 drew 429s from overpass.openstreetmap.fr after about ten queries in a quarter of an hour)
 COOLDOWN = 1800
 TAGS = "^(contact:)?(email|phone|website)$|^operator(:wikidata)?$"
 FILTER = """  nwr%(where)s["amenity"~"^(place_of_worship|grave_yard|archive|library|townhall|university)$"][~"%(tags)s"~"."]%(box)s;
@@ -47,6 +51,8 @@ QUERY = """[out:json][timeout:300];
 );
 out center tags;"""
 COUNTRY_AREA = 'area["ISO3166-1"="%s"]["admin_level"="2"]'
+# The Atlas's own code for a place where it is not the ISO 3166-1 one OpenStreetMap tags (Taiwan is CN-TW here).
+OSM_CODE = {"CN-TW": "TW"}
 REGIONS = """[out:json][timeout:120];
 rel["ISO3166-2"~"^%s-"]["boundary"="administrative"];
 out tags;"""
@@ -64,7 +70,61 @@ class Unavailable(Exception):
     """No server answered after the retries. Splitting would only mean asking more times, so nothing splits on this."""
 
 
-state = {"queries": 0, "last": 0.0, "bad": {}, "log": None, "rate_limited": 0}
+state = {"queries": 0, "last": 0.0, "bad": {}, "log": None, "rate_limited": 0, "robots": {}, "fails": {}}
+
+
+def robots_allows(url):
+    """True only where the host's robots.txt, read once in code before the first request to that host, lets our User-Agent fetch `url`.
+    No robots.txt (404) means allowed; a robots.txt that cannot be read (403, 5xx, no answer) means we do not ask."""
+    parts = urllib.parse.urlsplit(url)
+    host = parts.scheme + "://" + parts.netloc
+    if host not in state["robots"]:
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            req = urllib.request.Request(host + "/robots.txt", headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as fh:
+                rp.parse(fh.read().decode("utf-8", "replace").splitlines())
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500 and e.code not in (401, 403, 429):
+                rp.parse([])            # no robots.txt: everything is allowed
+            else:
+                rp = None               # cannot establish the rules: do not ask
+        except Exception:
+            rp = None
+        state["robots"][host] = rp
+        say(f"robots.txt of {host}: " + ("unreadable, so not used" if rp is None else "read"))
+    rp = state["robots"][host]
+    ok = bool(rp) and rp.can_fetch(UA, url)
+    if rp is not None and not ok:
+        say(f"robots.txt of {host} disallows {parts.path} for us; the host is not used")
+    return ok
+
+
+def wait_for_slot(mirror):
+    """Read the server's own status page (where robots allow and it answers) and wait until a query slot is free."""
+    status = mirror.rsplit("/", 1)[0] + "/status"
+    if not robots_allows(status):
+        return
+    for _ in range(30):
+        try:
+            req = urllib.request.Request(status, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as fh:
+                text = fh.read().decode("utf-8", "replace")
+        except Exception:
+            return   # no status page: the PAUSE between queries is all we have
+        m = re.search(r"(\d+) slots? available now", text)
+        if m and int(m.group(1)) > 0:
+            return
+        after = re.search(r"Slot available after: [^,]*, in (\d+) seconds", text)
+        if not after and not re.search(r"Rate limit: [1-9]", text):
+            return   # no rate limit announced, or a page we do not read: nothing to wait for
+        pause = min(int(after.group(1)) + 1, 120) if after else 30
+        say(f"  {mirror}: no free slot; waiting {pause}s")
+        time.sleep(pause)
+
+
+def _deadline(signum, frame):
+    raise TimeoutError("no complete answer within the deadline")
 
 
 def say(msg):
@@ -84,17 +144,26 @@ def ask(text, timeout=330):
     """The answer to one Overpass query. One request at a time, PAUSE seconds after the last, backing off; a mirror only after an error."""
     delay = 20
     for attempt in range(6):
-        live = [m for m in MIRRORS if state["bad"].get(m, 0) < time.time()] or MIRRORS[-1:]
-        mirror = live[0]
+        mirror = next((m for m in MIRRORS if state["bad"].get(m, 0) < time.time() and robots_allows(m)), None)
+        if not mirror:
+            raise Unavailable("no mirror is both reachable and allowed by its robots.txt")
         wait = state["last"] + PAUSE - time.time()
         if wait > 0:
             time.sleep(wait)
+        wait_for_slot(mirror)
+        say(f"  asking {mirror.split('/')[2]} (query {state['queries'] + 1})")
         state["queries"] += 1
         body = urllib.parse.urlencode({"data": text}).encode()
         try:
             req = urllib.request.Request(mirror, data=body, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=timeout) as fh:
-                raw = fh.read()
+            # A socket timeout counts only silence between bytes; a server that trickles could hold us for ever, so the whole answer has a deadline.
+            signal.signal(signal.SIGALRM, _deadline)
+            signal.alarm(timeout + 60)
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as fh:
+                    raw = fh.read()
+            finally:
+                signal.alarm(0)
             state["last"] = time.time()
             answer = json.loads(raw)   # an HTML error page (a mirror whose database is gone) raises here
             if "remark" in answer:
@@ -119,12 +188,16 @@ def ask(text, timeout=330):
                 time.sleep(pause)
                 continue
             say(f"  {mirror}: HTTP {e.code} (attempt {attempt + 1})")
+            if e.code in (502, 503) and e.headers.get("Retry-After", "").isdigit():
+                time.sleep(min(int(e.headers["Retry-After"]), 300))
             if e.code == 504:   # the server took it and gave up: a heavy query, the caller's to split
                 raise Failed("HTTP 504")
         except Exception as e:
             state["last"] = time.time()
             say(f"  {mirror}: {type(e).__name__} {str(e)[:100]} (attempt {attempt + 1})")
-            state["bad"][mirror] = time.time() + COOLDOWN
+            state["fails"][mirror] = state["fails"].get(mirror, 0) + 1
+            # A host that answers with something other than Overpass JSON twice is left alone for the rest of the run, not asked again every half hour.
+            state["bad"][mirror] = time.time() + (COOLDOWN if state["fails"][mirror] < 2 else 10 ** 10)
         time.sleep(delay)
         delay = min(delay * 2, 240)
     raise Unavailable("no answer after 6 tries")
@@ -203,14 +276,22 @@ def regions_of(cc):
     """[(relation id, ISO3166-2 code, name)] of the country's first-level divisions: the ISO3166-2 relations at the shallowest admin_level
     (or at the levels LEVELS names for the country)."""
     found = []
-    for el in ask(REGIONS % cc).get("elements", []):
+    for el in ask(REGIONS % OSM_CODE.get(cc, cc)).get("elements", []):
         t = el.get("tags") or {}
         level = t.get("admin_level", "")
-        if el.get("type") == "relation" and level.isdigit() and t.get("ISO3166-2", "").startswith(cc + "-"):
+        if el.get("type") == "relation" and level.isdigit() and t.get("ISO3166-2", "").startswith(OSM_CODE.get(cc, cc) + "-"):
             found.append((int(level), el["id"], t["ISO3166-2"], t.get("name", "")))
     if not found:
         return []
-    top = LEVELS.get(cc) or (min(f[0] for f in found),)
+    shallow = min(f[0] for f in found)
+    if cc not in LEVELS:
+        # France's mistake, caught before it is made: where the country's divisions sit at more than one admin level up to 4, the
+        # shallowest alone would be the overseas part only. The run stops on the country until LEVELS says which levels are the first-level regions.
+        near = sorted({f[0] for f in found if f[0] <= 4})
+        if len(near) > 1:
+            raise Failed(f"{cc}: ISO3166-2 regions at admin levels {near} ({', '.join(str(lv) + ':' + str(sum(f[0] == lv for f in found)) for lv in near)}): "
+                         "set LEVELS for it before it is split")
+    top = LEVELS.get(cc) or (shallow,)
     return sorted((i, code, name) for level, i, code, name in found if level in top)
 
 
@@ -250,8 +331,14 @@ def harvest(cc, split="auto", cache=None):
     """Every row of a country, or an exception: nothing partial comes back. Returns (rows, number of elements, how it was asked)."""
     if split != "always":
         try:
-            answer = ask(query_text(COUNTRY_AREA % cc))
-            return rows_from(answer, cc), len(answer.get("elements", [])), "whole"
+            answer = ask(query_text(COUNTRY_AREA % OSM_CODE.get(cc, cc)))
+            how = "whole"
+            if not answer.get("elements"):
+                # A territory (Macau, Saint-Barthélemy) whose relation carries its ISO 3166-1 code at another admin_level than 2: ask by the code alone.
+                # Rows another country's file already holds are left to it when the country is written.
+                answer = ask(query_text('area["ISO3166-1"="%s"]' % OSM_CODE.get(cc, cc)))
+                how = "whole, by code alone"
+            return rows_from(answer, cc), len(answer.get("elements", [])), how
         except Failed as f:
             if split == "never":
                 raise
@@ -281,6 +368,32 @@ def harvest(cc, split="auto", cache=None):
     return list(rows.values()), n, f"{len(regions)} regions"
 
 
+def held_elsewhere(cc):
+    """OSM ids already stored in the files of other countries (an overseas territory sits inside its sovereign's area as well as in its own)."""
+    base = os.path.join(core.STORE, "osm")
+    held = {}
+    for f in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        if f.endswith(".json.gz") and not f.startswith(".") and f[:-8] != cc:
+            for r in core.read_file(os.path.join(base, f))["rows"]:
+                held[r["id"]] = f[:-8]
+    return held
+
+
+def record(run_file, cc, entry):
+    """One line per country in the run file: what was asked, what came back, and where a stop happened."""
+    if not run_file:
+        return
+    doc = {}
+    if os.path.exists(run_file):
+        with open(run_file, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    doc[cc] = entry
+    with open(run_file + ".tmp", "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        fh.write("\n")
+    os.replace(run_file + ".tmp", run_file)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Harvest contacts from OpenStreetMap, a country at a time.")
     ap.add_argument("countries", nargs="+", help="two-letter country codes")
@@ -288,10 +401,12 @@ def main(argv=None):
     ap.add_argument("--split", choices=("auto", "always", "never"), default="auto", help="how to ask for a country too big for one query")
     ap.add_argument("--cache", help="a folder (outside the repository) holding finished regions, so a stopped run resumes")
     ap.add_argument("--log", help="append progress to this file")
+    ap.add_argument("--run-file", help="a JSON file recording, per country, what was written, or why not and where it stopped")
     args = ap.parse_args(argv)
     state["log"] = args.log
-    failed = []
+    failed, stops = [], 0
     for cc in (c.upper() for c in args.countries):
+        queries_before = state["queries"]
         try:
             if args.from_json:
                 with open(args.from_json, encoding="utf-8") as fh:
@@ -299,19 +414,40 @@ def main(argv=None):
                 rows, n, how = rows_from(answer, cc), len(answer.get("elements", [])), "saved"
             else:
                 rows, n, how = harvest(cc, args.split, args.cache)
+            stops = 0
         except Stop as e:
-            say(f"STOP: {e}")
-            sys.exit(f"stopped: {e}")
+            # A server keeps refusing: this country ends here (its finished regions stay in the cache). A second country in a row stops the run.
+            say(f"STOP {cc}: {e}")
+            record(args.run_file, cc, {"status": "stopped", "why": str(e), "when": time.strftime("%Y-%m-%d %H:%M"), "queries": state["queries"] - queries_before})
+            failed.append(cc)
+            stops += 1
+            if stops >= 2:
+                say("two countries in a row stopped by the server: the run ends here")
+                break
+            state["rate_limited"] = 0
+            time.sleep(900)
+            continue
         except Exception as e:
             say(f"{cc}: not harvested ({e})")
+            record(args.run_file, cc, {"status": "failed", "why": str(e)[:300], "when": time.strftime("%Y-%m-%d %H:%M"), "queries": state["queries"] - queries_before})
             failed.append(cc)
             continue
         if not rows:
             say(f"{cc}: the answer held no rows, so nothing is written")
-            failed.append(cc)
+            record(args.run_file, cc, {"status": "no rows", "elements": n, "how": how, "when": time.strftime("%Y-%m-%d %H:%M"), "queries": state["queries"] - queries_before})
+            continue   # an answer with nothing in it is a finding about the answer, not a failure
+        held = held_elsewhere(cc)
+        dup = sum(r["id"] in held for r in rows)
+        rows = [r for r in rows if r["id"] not in held]
+        if not rows:
+            say(f"{cc}: every row is already stored under another country; nothing is written")
+            record(args.run_file, cc, {"status": "all held elsewhere", "elements": n, "how": how, "when": time.strftime("%Y-%m-%d %H:%M")})
             continue
         path = core.write_source("osm", cc, rows, time.strftime("%Y-%m-%d"))
-        say(f"{cc}: {n:,} elements ({how}), {core.read_file(path)['counts']}, {os.path.getsize(path):,} bytes; {state['queries']} queries so far")
+        counts = core.read_file(path)["counts"]
+        say(f"{cc}: {n:,} elements ({how}), {counts}, {os.path.getsize(path):,} bytes; {dup} left to the country that holds them; {state['queries']} queries so far")
+        record(args.run_file, cc, {"status": "written", "elements": n, "how": how, "rows": counts["rows"], "held_elsewhere": dup, "bytes": os.path.getsize(path),
+                                   "when": time.strftime("%Y-%m-%d %H:%M"), "queries": state["queries"] - queries_before})
     if failed:
         sys.exit("not harvested: " + " ".join(failed))
 

@@ -67,6 +67,40 @@ print(json.dumps({"rows": rows, "ids": sorted(r["id"] for r in got), "n": n, "ho
   assert.equal(out.calls, 3);
 });
 
+test("the Overpass client reads robots.txt in code, waits for a free slot, and refuses regions at two admin levels it was not told about", () => {
+  const out = py(`import io, time, urllib.error, urllib.request
+harvest_osm.say = lambda m: None
+pages = {"https://b.example/api/status": ["Rate limit: 2\\nSlot available after: 2026-12-13T04:50:51Z, in 7 seconds.\\n", "Rate limit: 2\\n2 slots available now.\\n"], "https://a.example/robots.txt": "User-agent: *\\nDisallow: /api/\\n", "https://b.example/robots.txt": None, "https://c.example/robots.txt": 403}
+def fake(req, timeout=0):
+    body = pages[req.full_url]
+    if isinstance(body, list):
+        body = body.pop(0)
+    if body is None:
+        raise urllib.error.HTTPError(req.full_url, 404, "no", {}, None)
+    if isinstance(body, int):
+        raise urllib.error.HTTPError(req.full_url, body, "no", {}, None)
+    return io.BytesIO(body.encode())
+urllib.request.urlopen = fake
+ok = [harvest_osm.robots_allows(u) for u in ("https://a.example/api/interpreter", "https://b.example/api/interpreter", "https://c.example/api/interpreter")]
+slept = []
+time.sleep = slept.append
+harvest_osm.wait_for_slot("https://b.example/api/interpreter")
+def regions(text, timeout=0):
+    return {"elements": [{"type": "relation", "id": 1, "tags": {"ISO3166-2": "ZZ-A", "admin_level": "3", "name": "A"}},
+                         {"type": "relation", "id": 2, "tags": {"ISO3166-2": "ZZ-B", "admin_level": "4", "name": "B"}}]}
+harvest_osm.ask = regions
+try:
+    harvest_osm.regions_of("ZZ"); refused = False
+except harvest_osm.Failed as e:
+    refused = "LEVELS" in str(e)
+harvest_osm.LEVELS["ZZ"] = (3, 4)
+print(json.dumps({"ok": ok, "refused": refused, "slept": slept, "told": [c for _, c, _ in harvest_osm.regions_of("ZZ")]}))`);
+  assert.deepEqual(out.ok, [false, true, false], "a disallowed path, no robots.txt, and a robots.txt that cannot be read (not asked)");
+  assert.deepEqual(out.slept, [8], "the status page said a slot is free in 7 s: wait that long, then ask again and find one");
+  assert.equal(out.refused, true);
+  assert.deepEqual(out.told, ["ZZ-A", "ZZ-B"]);
+});
+
 test("the store is written the same way twice, and refuses a row an adapter could not have written", () => {
   const out = py(`import tempfile, os
 d = tempfile.mkdtemp()

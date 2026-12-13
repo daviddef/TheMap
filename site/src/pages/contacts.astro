@@ -18,7 +18,10 @@ const share = (c) => {
   const pc = 100 * c.reach / c.known;
   return pc > 0 && pc < 0.1 ? "under 0.1%" : `${pc.toFixed(pc < 10 && pc > 0 ? 1 : 0)}%`;
 };
-const countries = new Intl.DisplayNames(["en"], { type: "region" });
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
+/* The Atlas writes Taiwan as CN-TW, which is not a region code Intl knows; it throws, and that stopped a whole deploy (13 Dec 2026). */
+const SAY_CC = { "CN-TW": "Taiwan" };
+const countries = { of: (cc) => SAY_CC[cc] || regions.of(cc) };
 ---
 <Base title="Who to contact: how complete it is" description="How many archives, parishes, burial grounds, libraries and town halls Record Atlas knows, and how many of them it can tell you how to reach.">
   <p class="cap">Each place page lists the contacts held within 20 km. This is how far that goes today. «Can be written to or rung» means an e-mail, telephone,

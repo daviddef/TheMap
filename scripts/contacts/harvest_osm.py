@@ -273,9 +273,9 @@ def regions_of(cc):
         return []
     shallow = min(f[0] for f in found)
     if cc not in LEVELS:
-        # France's mistake, caught before it is made: where the country's divisions sit at more than one of the first three levels, the
+        # France's mistake, caught before it is made: where the country's divisions sit at more than one admin level up to 4, the
         # shallowest alone would be the overseas part only. The run stops on the country until LEVELS says which levels are the first-level regions.
-        near = sorted({f[0] for f in found if f[0] <= shallow + 2})
+        near = sorted({f[0] for f in found if f[0] <= 4})
         if len(near) > 1:
             raise Failed(f"{cc}: ISO3166-2 regions at admin levels {near} ({', '.join(str(lv) + ':' + str(sum(f[0] == lv for f in found)) for lv in near)}): "
                          "set LEVELS for it before it is split")

@@ -589,14 +589,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
         var open = drawer.hasAttribute("hidden");
         if (open) { drawer.removeAttribute("hidden"); } else { drawer.setAttribute("hidden", ""); }
         burger.setAttribute("aria-expanded", open ? "true" : "false");
-        /* THE ORANGE DOT COULD NOT BE REMOVED. David, on his phone: «why can't I remove them». It cleared only by opening /whats-new/, and nothing
-           in the menu said so. Opening the menu now counts as having looked: the dot leaves the burger at once and the day is marked seen (the same
-           ra-news-seen key the What's new page writes), so it stays gone on the next page. The dot on the What's new row stays until the page loads
-           again, so the row that is new can still be found in the menu you just opened. */
-        if (open && burger.classList.contains("fresh")) {
-          burger.classList.remove("fresh");
-          try { var tn = document.querySelector("nav.topnav"); localStorage.setItem("ra-news-seen", (tn && tn.getAttribute("data-latest")) || ""); } catch (e) { /* storage blocked */ }
-        }
+        if (open && burger.classList.contains("fresh")) { burger.classList.remove("fresh"); try { localStorage.setItem("ra-news-seen", document.querySelector("nav.topnav").getAttribute("data-latest")); } catch (e) {} }
       });
     }
     var slot = document.getElementById("ra-drawer-lines"), grp = document.querySelector(".ra-grp"), mq = window.matchMedia ? window.matchMedia("(max-width:1180px)") : null;

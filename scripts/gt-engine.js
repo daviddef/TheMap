@@ -786,6 +786,10 @@ function runSearch(){
   let rest=raw;
   if(rng){ y0=+rng[1]; y1=+rng[2]; if(y0>y1){ const t=y0; y0=y1; y1=t; } rest=rest.replace(rng[0],' '); }
   else { const ys=[...rest.matchAll(/\b(1[0-9]{3}|20[0-9]{2})\b/g)]; if(ys.length){ y0=y1=+ys[0][1]; rest=rest.replace(ys[0][0],' '); } }
+  // a half-typed year while you are still typing: "19" is the 1900s, "192" is the 1920s, a lone digit is ignored
+  if(y0==null){ const pm=rest.match(/(?:^|\s)(\d{2,3})(?=\s|$)/); if(pm){ const span=pm[1].length===2?100:10; y0=+pm[1]*span; y1=y0+span-1; rest=rest.replace(pm[0],' '); } }
+  rest=rest.replace(/(?:^|\s)\d(?=\s|$)/g,' ');
+  const lab=y0===y1?String(y0):y0+'–'+y1;
   const v=norm(rest.trim());
   if(v.length<2 && y0==null) return;
   const words=v.split(/\s+/).filter(Boolean), compact=v.replace(/[^a-z0-9]/g,'');
@@ -796,8 +800,8 @@ function runSearch(){
     let rel=0, tag='';
     if(y0!=null){
       const d=p.d==null?NOW:p.d;
-      if(y0===y1){ if(p.b===y0){ rel=0; tag='born '+y0; } else if(d===y0){ rel=1; tag='died '+y0; } else if(p.b<=y0&&y0<=d){ rel=2; tag='alive in '+y0; } else return; }
-      else { if(p.b>=y0&&p.b<=y1){ rel=0; tag='born in range'; } else if(d>=y0&&d<=y1){ rel=1; tag='died in range'; } else if(p.b<=y1&&d>=y0){ rel=2; tag='alive in range'; } else return; }
+      if(y0===y1){ if(p.b===y0){ rel=0; tag='born '+lab; } else if(d===y0){ rel=1; tag='died '+lab; } else if(p.b<=y0&&y0<=d){ rel=2; tag='alive in '+lab; } else return; }
+      else { if(p.b>=y0&&p.b<=y1){ rel=0; tag='born '+lab; } else if(d>=y0&&d<=y1){ rel=1; tag='died '+lab; } else if(p.b<=y1&&d>=y0){ rel=2; tag='alive in '+lab; } else return; }
     }
     hits.push({p,rel,tag});
   });
@@ -805,7 +809,7 @@ function runSearch(){
   hits.slice(0,6).forEach(({p,tag})=>{ const b=document.createElement('button'); const s=document.createElement('span'); s.textContent=p.name; const m=document.createElement('small');
     m.textContent=p.b+'–'+p.d+(p.place?' · '+p.place:'')+(tag?' · '+tag:''); b.appendChild(s); b.appendChild(m); b.onclick=()=>{ goPerson(p); qEl.blur(); resEl.textContent=''; qEl.value=''; }; resEl.appendChild(b); });
   const d=document.createElement('div'); d.className='more';
-  d.textContent=hits.length?(hits.length>6?(hits.length-6)+' more: add more of the name, or a year':''):(y0!=null?'No one matching that name in '+(y0===y1?y0:y0+'–'+y1)+' here':'No one by that name here');
+  d.textContent=hits.length?(hits.length>6?(hits.length-6)+' more: add more of the name, or a year':''):(y0!=null?'No one matching that name in '+lab+' here':'No one by that name here');
   if(d.textContent) resEl.appendChild(d);
 }
 qEl.addEventListener('input',runSearch);

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Turn a family archive's tree.json (the Roots & Routes data: dead people only,
-living people already withheld by the archive) into the small JSON the Gravity
+living people already withheld by the archive) into the small JSON the Orbit
 Tree page reads. Nothing is added: a marriage year that is derived from the first
 child's birth is flagged as such (yEst), and a cause of death is never guessed.
 
-    python3 scripts/gravity_tree_data.py TREE.json OUT.json [--title T --sub S]
+    python3 scripts/orbit_data.py TREE.json OUT.json [--title T --sub S]
 """
 import json, sys, collections, argparse
 
@@ -13,7 +13,7 @@ PALETTE = [[94,200,216],[240,168,96],[224,112,176],[154,140,255],[120,220,140],[
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src'); ap.add_argument('out')
-    ap.add_argument('--title', default='Gravity Tree'); ap.add_argument('--sub', default='')
+    ap.add_argument('--title', default='Orbit'); ap.add_argument('--sub', default='')
     ap.add_argument('--host', default='')
     ap.add_argument('--atlas', default='', help='the archive roots page atlas-data.json (places, flags, regions)')
     ap.add_argument('--flag-eras', default='', help='the archive flag-eras.json (polity and dates for each flag)')

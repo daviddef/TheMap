@@ -78,7 +78,7 @@ function sampleData(){
   ['m22','marko4','jo',1990,'Sydney'],['m23','vesna','damir',1972,'Senj'],
   ];
   return {
-    title:'Gravity Tree', sub:'a sample family, invented · prototype', host:'', lines:null,
+    title:'Orbit', sub:'a sample family, invented · prototype', host:'', lines:null,
     persons:RAW_P.map(([id,name,sex,b,d,ev,pm,fl])=>({id,name,sex,b,d,ev,pm,eB:fl.includes('e'),eD:fl.includes('E'),
       cause:fl.includes('w')?'war':fl.includes('p')?'plague':'natural',living:fl.includes('L'),place:'',href:'',note:'',line:0})),
     marriages:RAW_M.map(([id,a,b,year,place])=>({id,a,b,year,yEst:false,place,hue:PLACE_RGB[place]})),
@@ -637,7 +637,7 @@ function followCam(dt,tau){
 const slider=$('slider'), yearEl=$('year'), tickEl=$('ticker'), statsEl=$('stats'), eraEl=$('era');
 slider.min=YMIN; slider.max=YMAX; slider.step=.1; slider.value=YMIN;
 $('bands').innerHTML=ERAS.filter(e=>e.b>=YMIN&&e.a<=YMAX).map(e=>'<i class="'+e.k+'" title="'+e.n+'" style="left:'+((Math.max(e.a,YMIN)-YMIN)/(YMAX-YMIN)*100).toFixed(2)+'%;width:'+((Math.min(e.b+1,YMAX)-Math.max(e.a,YMIN))/(YMAX-YMIN)*100).toFixed(2)+'%"></i>').join('');
-document.querySelector('.brand').firstChild.textContent=DATA.title||'Gravity Tree';
+document.querySelector('.brand').firstChild.textContent=DATA.title||'Orbit';
 $('sub').textContent=DATA.sub||'';
 $('go').textContent='Begin in '+YMIN;
 if(REAL){

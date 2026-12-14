@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Assemble the Gravity Tree page from its template and engine.
+"""Assemble the Orbit page from its template and engine.
 
-    python3 scripts/build_gravity_tree.py OUT.html                # the invented sample family
-    python3 scripts/build_gravity_tree.py OUT.html DATA.json      # a real archive (see gravity_tree_data.py)
+    python3 scripts/build_orbit.py OUT.html                # the invented sample family
+    python3 scripts/build_orbit.py OUT.html DATA.json      # a real archive (see orbit_data.py)
 """
 import json, sys, pathlib
 here = pathlib.Path(__file__).parent

@@ -19,6 +19,42 @@ def main():
     t = json.load(open(a.src, encoding='utf-8'))
     P = {p['id']: p for p in t['people']}
 
+    # The archive keeps one row per RECORD, so one person can appear twice (De Franceschi / Defranceschi,
+    # same parents, same birth year). Show them once: same parents + same name (case, spaces and sch/ch~sk/k
+    # folded) + same birth year. Only people with a known parent are merged. The archive is not changed.
+    import re, unicodedata
+    def fold(n):
+        n = unicodedata.normalize('NFD', n); n = ''.join(c for c in n if not unicodedata.combining(c)).lower()
+        return re.sub(r'[^a-z0-9]', '', n.replace('sch', 'sk').replace('ch', 'k').replace('ck', 'k'))
+    canon = {i: i for i in P}
+    for _ in range(6):
+        groups = collections.defaultdict(list)
+        for i, p in P.items():
+            f, m = canon.get(p['father']) if p['father'] in P else None, canon.get(p['mother']) if p['mother'] in P else None
+            if f or m:
+                groups[(f, m, fold(p['given'] + p['sur']), p['by'])].append(i)
+        changed = False
+        for ids in groups.values():
+            if len(ids) > 1:
+                keep = max(ids, key=lambda i: (len(P[i].get('srcs') or []), -len(i)))
+                for i in ids:
+                    if canon[i] != keep: canon[i] = keep; changed = True
+        # point everything that was merged into a merged person at the survivor
+        for i in list(canon):
+            while canon[canon[i]] != canon[i]: canon[i] = canon[canon[i]]
+        if not changed: break
+    merged_n = collections.Counter(canon.values())
+    for i, c in canon.items():
+        if i != c:
+            P[c]['srcs'] = list(P[c].get('srcs') or []) + list(P[i].get('srcs') or [])
+    for i in [i for i, c in canon.items() if i != c]: del P[i]
+    for p in P.values():
+        p['father'] = canon.get(p['father']) if p['father'] in canon else None
+        p['mother'] = canon.get(p['mother']) if p['mother'] in canon else None
+        p['spouse'] = sorted({canon[x] for x in p['spouse'] if x in canon and canon[x] != p['id']})
+        p['_rec'] = merged_n[p['id']]
+    print('merged duplicate records:', sum(1 for i, c in canon.items() if i != c), 'into', sum(1 for c in set(canon.values()) if merged_n[c] > 1), 'people')
+
     pairs = collections.OrderedDict()
     for p in P.values():
         f, m = p['father'], p['mother']
@@ -65,7 +101,7 @@ def main():
         persons.append({'id': p['id'], 'name': (p['given'] + ' ' + p['sur']).strip(), 'sex': p['sex'], 'b': p['by'], 'd': d,
                         'ev': min(7, 1 + len(p.get('srcs') or [])), 'pm': pm.get(p['id']),
                         'eB': bool(p['bye']), 'eD': eD, 'place': p['bp'] or '', 'line': p['line'],
-                        'href': p['page'], 'note': p.get('note') or '', 'occ': p.get('occ') or ''})
+                        'rec': p.get('_rec', 1), 'href': p['page'], 'note': p.get('note') or '', 'occ': p.get('occ') or ''})
     out = {'title': a.title, 'sub': a.sub, 'host': a.host, 'persons': persons, 'marriages': marriages,
            'lines': [{'name': l['sur'], 'rgb': PALETTE[i % len(PALETTE)]} for i, l in enumerate(t['lines'])]}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

@@ -274,7 +274,7 @@ const DATA = window.GT_DATA || sampleData();
 const people=new Map(), marrs=[], marrById=new Map();
 DATA.persons.forEach(r=>people.set(r.id,{id:r.id,name:r.name,sex:r.sex,b:r.b,d:r.d,ev:r.ev,pmId:r.pm||null,
   estB:!!r.eB,estD:!!r.eD,cause:r.cause||'unknown',living:!!r.living,place:r.place||'',href:r.href||'',note:r.note||'',
-  line:r.line||0,marriages:[],seed:hash(r.id)}));
+  line:r.line||0,rec:r.rec||1,marriages:[],seed:hash(r.id)}));
 DATA.marriages.forEach(r=>{
   const a=people.get(r.a), b=r.b?people.get(r.b):null;
   const m={id:r.id,a,b,year:r.year,yEst:!!r.yEst,place:r.place||'',hue:r.hue||[200,200,200],kids:[],nodes:[]};
@@ -866,6 +866,7 @@ function showCard(p){
   if(p.living) add('Private.','Living people are shown in the sky but never named.');
   if(p.note&&!p.living){ const e=document.createElement('p'); e.style.fontStyle='italic'; e.textContent=p.note; cardEl.appendChild(e); }
   if(p.place) add('Born in',p.place+(p.estB?' (date about)':''));
+  if(p.rec>1) add('Seen '+p.rec+' times.','The archive holds '+p.rec+' records that look like this one person (same parents, name and birth year), shown here as one star.');
   const rec=REAL?p.ev-1:p.ev, word=p.ev<=1?'a faint cloud, one trace':p.ev<=3?'a few records':p.ev<=5?'well documented':'densely documented';
   const el=document.createElement('p'); el.appendChild(document.createTextNode((REAL?'Sources on file: ':'Records: ')+rec+' — '+word));
   const mt=document.createElement('span'); mt.className='meter'; const mi=document.createElement('i'); mi.style.width=clamp(p.ev/7,.08,1)*100+'%'; mt.appendChild(mi); el.appendChild(mt); cardEl.appendChild(el);

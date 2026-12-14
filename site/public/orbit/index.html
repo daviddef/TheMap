@@ -119,10 +119,10 @@
   #card .flrow{display:flex;gap:9px;align-items:center;margin-top:7px;color:var(--dim);font-size:12.5px}
   #card .flrow b{color:var(--ink);font-weight:500}
   #card .flrow svg{flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
-  #card h3 a.ext,#card .nav a.ext{color:var(--gold);text-decoration:none;margin-left:6px;font-size:13px}
+  #card h3 a.ext,#card .nav a.ext{white-space:nowrap;padding:0 10px;color:var(--gold);text-decoration:none;margin-left:6px;font-size:13px}
   #card .nav .rel{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
   #card .nav .rel button{border:0;border-radius:0;min-height:34px}
-  #card .nav .rel a.ext{display:grid;place-items:center;min-width:34px;margin:0;border-left:1px solid var(--line)}
+  #card .nav .rel a.ext{display:grid;place-items:center;min-width:34px;font-size:12px;margin:0;border-left:1px solid var(--line)}
   #res .r{display:flex;gap:6px;align-items:stretch}
   #res .r button{flex:1;min-width:0}
   #res .r a.ext{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:10px;color:var(--gold);text-decoration:none}
@@ -472,7 +472,7 @@ events.sort((a,b)=>a.y-b.y);
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 let W=0,Hh=0,dpr=1;
 const cam={x:0,y:0,z:.5}, vp={cx:0,cy:0,w:0,h:0};
-let Y=YMIN, playing=false, speedIx=1, auto=true, sel=null, follow=false, intro=true, tw=null, mode='story', blast=null;
+let tourTok=0; let Y=YMIN, playing=false, speedIx=1, auto=true, sel=null, follow=false, intro=true, tw=null, mode='story', blast=null;
 const YF=1e4; // 'all time': everyone in their last place
 const isEx=()=>mode==='explore';
 const SPEEDS=[.5,1,2,4];
@@ -911,12 +911,14 @@ function showCard(p){
   }
   if(isEx()){
     const nav=document.createElement('div'); nav.className='nav';
-    const chip=(lab,q)=>{ if(!q||q.living) return; const w=document.createElement('span'); w.className='rel'; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.title='Fly to them in the sky'; b.onclick=()=>goPerson(q); w.appendChild(b); const a=extLink(q); if(a) w.appendChild(a); nav.appendChild(w); };
-    if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); }
+    const chip=(lab,q)=>{ if(!q||q.living) return; const w=document.createElement('span'); w.className='rel'; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.title='Focus the sky on them and their family'; b.onclick=()=>goPerson(q); w.appendChild(b); const a=extLink(q,'page ↗'); if(a) w.appendChild(a); nav.appendChild(w); };
+    if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); p.pm.kids.filter(k=>k!==p).forEach(k=>chip('sibling',k)); }
+    else if(!p.living){ const n=document.createElement('p'); n.style.cssText='font-size:12px;color:var(--faint);margin:0 0 6px;width:100%'; n.textContent='No parents are recorded for this person yet, so there is no household above them.'; nav.appendChild(n); }
     p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
     if(nav.children.length) cardEl.appendChild(nav);
     const tl=document.createElement('div'); tl.className='nav'; const tb=document.createElement('button'); tb.className='tl'; tb.textContent='▶ Show on the timeline';
-    tb.onclick=()=>showOnTimeline(p); tl.appendChild(tb); cardEl.appendChild(tl);
+    tb.onclick=()=>showOnTimeline(p); tl.appendChild(tb);
+    const pb=document.createElement('button'); pb.className='tl'; pb.textContent='◎ Follow their path'; pb.onclick=()=>tracePath(p,pb); tl.appendChild(pb); cardEl.appendChild(tl);
   }
   const hint=document.createElement('p'); hint.textContent=isEx()?'Blast ↓ lights every descendant, generation by generation. Blast ↑ lights the line of ancestors.':'Bright stars were alive in the years this person lived: the people who could have met them.'; hint.style.fontSize='11.5px'; hint.style.color='var(--faint)'; cardEl.appendChild(hint);
   layoutCard();
@@ -935,7 +937,24 @@ function select(p){
   if(!p){ cardEl.hidden=true; follow=false; $('follow').classList.remove('on'); return; }
   showCard(p);
 }
-function goPerson(p){ select(p); auto=false; tw=null; follow=true; $('follow').classList.add('on'); $('fit').classList.remove('on'); }
+function closeFamily(p){ const s=new Set([p]); if(p.pm){ if(p.pm.a) s.add(p.pm.a); if(p.pm.b) s.add(p.pm.b); p.pm.kids.forEach(k=>s.add(k)); }
+  p.marriages.forEach(m=>{ s.add(m.a===p?m.b:m.a); m.kids.forEach(k=>s.add(k)); }); s.delete(null); s.delete(undefined); return [...s]; }
+function goPerson(p){ tourTok++; select(p);
+  if(isEx()){ const it=closeFamily(p).map(q=>{ const o=posAt(q,YF,0); return {x:o.x,y:o.y,r:70}; }); tw=fitTo(bounds(it)); auto=false; follow=false; $('follow').classList.remove('on'); $('fit').classList.remove('on'); return; }
+  auto=false; tw=null; follow=true; $('follow').classList.add('on'); $('fit').classList.remove('on'); }
+// travel along a person's trajectory: the household they were born into, their own star, each household they made, their children
+function tracePath(p,btn){ const tok=++tourTok; const stops=[];
+  if(p.pm&&p.pm.H) stops.push({t:'Born into: the household of their parents',x:p.pm.H.x,y:p.pm.H.y,z:1});
+  const o=posAt(p,YF,0); stops.push({t:'Their own star',x:o.x,y:o.y,z:1.3});
+  p.marriages.forEach(m=>{ if(m.H) stops.push({t:'Their household'+(m.year?', by '+m.year:'')+(m.place?' · '+m.place:''),x:m.H.x,y:m.H.y,z:1}); });
+  const last=p.marriages.length&&p.marriages[p.marriages.length-1].kids.slice(-1)[0]; if(last){ const q=posAt(last,YF,0); stops.push({t:'Their youngest child: '+nm0(last),x:q.x,y:q.y,z:1.3}); }
+  const lab=btn&&btn.textContent; let i=0;
+  const step=()=>{ if(tok!==tourTok||sel!==p){ if(btn&&document.body.contains(btn)) btn.textContent=lab; return; }
+    if(i>=stops.length){ if(btn&&document.body.contains(btn)) btn.textContent=lab; return; }
+    const s=stops[i++]; auto=false; follow=false; $('follow').classList.remove('on'); $('fit').classList.remove('on'); tw={x:s.x,y:s.y,z:s.z};
+    if(btn&&document.body.contains(btn)) btn.textContent='◎ '+s.t; setTimeout(step,2800); };
+  step(); }
+const nm0=q=>q.living?'a living person':q.name;
 
 const ptrs=new Map(); let pinch=null, moved=false, tapStart=null;
 cv.addEventListener('pointerdown',e=>{
@@ -948,10 +967,10 @@ cv.addEventListener('pointermove',e=>{
   const dx=e.clientX-o.x, dy=e.clientY-o.y; o.x=e.clientX; o.y=e.clientY;
   if(ptrs.size===1){
     if(!moved&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>7) moved=true;
-    if(moved){ auto=false; follow=false; tw=null; $('fit').classList.remove('on'); $('follow').classList.remove('on'); cam.x-=dx/cam.z; cam.y-=dy/cam.z; }
+    if(moved){ auto=false; follow=false; tw=null; tourTok++; $('fit').classList.remove('on'); $('follow').classList.remove('on'); cam.x-=dx/cam.z; cam.y-=dy/cam.z; }
   } else if(ptrs.size===2&&pinch){
     const [a,b]=[...ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
-    auto=false; follow=false; tw=null; $('fit').classList.remove('on');
+    auto=false; follow=false; tw=null; tourTok++; $('fit').classList.remove('on');
     zoomAt((a.x+b.x)/2,(a.y+b.y)/2,clamp(pinch.z*d/pinch.d,.012,6));
   }
 });
@@ -962,7 +981,7 @@ function up(e){
 }
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 function zoomAt(px,py,z){ const wx=cam.x+(px-vp.cx)/cam.z, wy=cam.y+(py-vp.cy)/cam.z; cam.z=z; cam.x=wx-(px-vp.cx)/cam.z; cam.y=wy-(py-vp.cy)/cam.z; }
-cv.addEventListener('wheel',e=>{ e.preventDefault(); auto=false; tw=null; $('fit').classList.remove('on'); zoomAt(e.clientX,e.clientY,clamp(cam.z*Math.exp(-e.deltaY*.0015),.012,6)); },{passive:false});
+cv.addEventListener('wheel',e=>{ e.preventDefault(); auto=false; tw=null; tourTok++; $('fit').classList.remove('on'); zoomAt(e.clientX,e.clientY,clamp(cam.z*Math.exp(-e.deltaY*.0015),.012,6)); },{passive:false});
 
 function pick(x,y){
   let best=null,bd=1e9;

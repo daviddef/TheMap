@@ -1,0 +1,88 @@
+/* Orbit's data builder (public/orbit/orbit-data.js): the Tree Canvas's loaded tree in, the sky's data out. Every person here is invented. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const pub = p => path.join(here, "..", "public", p);
+// the module imports the model by the page's absolute path; point it at the file for the test
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "orbit-data-"));
+const src = fs.readFileSync(pub("orbit/orbit-data.js"), "utf8").replace("'/tree-canvas/compass-model.js'", JSON.stringify(pathToFileURL(pub("tree-canvas/compass-model.js")).href));
+fs.writeFileSync(path.join(tmp, "orbit-data.mjs"), src);
+const { buildOrbitData, ORBIT_MAX_PEOPLE } = await import(pathToFileURL(path.join(tmp, "orbit-data.mjs")).href);
+
+const P = (id, given, sur, by, dy, o = {}) => ({ id, given, sur, by, dy, sex: "m", ...o });
+const tree = () => ({ meta: { title: "Quillon family", site: "https://family.example.org" }, people: [
+  P("a", "Marko", "Quillon", 1800, 1870, { spouse: ["b"], page: "/p/a/" }),
+  P("b", "Ana", "Quillon", 1805, 1880, { sex: "f", spouse: ["a"] }),
+  P("c", "Ivan", "Defranceschi", 1830, 1900, { father: "a", mother: "b", bp: "Rijeka" }),
+  P("c2", "Ivan", "De Franceski", 1830, 1900, { father: "a", mother: "b", bp: "Rijeka" }),     // the same man recorded twice (De Franceski / Defranceschi), same parents and year
+  P("d", "Iva", "Quillon", 1832, 1901, { sex: "f", father: "a" }),                     // a child known by her father alone
+  P("e", "Petar", "Quillon", 1960, null),                                              // may be alive: left out
+  P("f", "Nobody", "Quillon", null, 1900),                                             // no birth year: left out
+  P("g", "Lone", "Star", 1700, 1760),
+] });
+
+test("living people and people with no birth year are left out", () => {
+  const { data, stats } = buildOrbitData(tree(), null, { now: 2026 });
+  assert.ok(!data.persons.some(p => p.id === "e" || p.id === "f"));
+  assert.equal(stats.living, 1); assert.equal(stats.undated, 1);
+});
+
+test("one person recorded twice is one star, and says so", () => {
+  const { data, stats } = buildOrbitData(tree(), null, { now: 2026 });
+  const ivans = data.persons.filter(p => p.name.startsWith("Ivan"));
+  assert.equal(ivans.length, 1); assert.equal(ivans[0].rec, 2); assert.equal(stats.merged, 1);
+});
+
+test("a household's year is worked out from the first child and is flagged as an estimate", () => {
+  const { data } = buildOrbitData(tree(), null, { now: 2026 });
+  const m = data.marriages.find(x => x.a === "a");
+  assert.equal(m.year, 1829); assert.equal(m.yEst, true); assert.equal(m.b, "b");
+  assert.equal(data.persons.find(p => p.id === "d").pm, m.id, "a child with only her father recorded joins his one full household");
+});
+
+test("every link points at someone who is in the sky", () => {
+  const { data } = buildOrbitData(tree(), null, { now: 2026 });
+  const ids = new Set(data.persons.map(p => p.id)), ms = new Set(data.marriages.map(m => m.id));
+  for (const m of data.marriages) { assert.ok(ids.has(m.a)); assert.ok(!m.b || ids.has(m.b)); }
+  for (const p of data.persons) assert.ok(!p.pm || ms.has(p.pm));
+});
+
+test("a missing death is estimated and flagged, never invented as fact", () => {
+  const t = tree(); t.people.push(P("h", "Old", "Quillon", 1850, null, { father: "a", mother: "b" }));
+  const { data } = buildOrbitData(t, null, { now: 2026 });
+  const h = data.persons.find(p => p.id === "h"); assert.equal(h.d, 1930); assert.equal(h.eD, true);
+});
+
+test("a page link is kept only when the file says which https site it is on", () => {
+  assert.equal(buildOrbitData(tree(), null, { now: 2026 }).data.host, "https://family.example.org");
+  assert.equal(buildOrbitData(tree(), null, { now: 2026 }).data.persons.find(p => p.id === "a").href, "/p/a/");
+  const t = tree(); t.meta.site = "http://insecure.example"; const d = buildOrbitData(t, null, { now: 2026 }).data;
+  assert.equal(d.host, ""); assert.equal(d.persons.find(p => p.id === "a").href, "");
+});
+
+test("flags come from the Atlas by the place text and the year", () => {
+  const atlas = { fid: ["old-flags--era-1", "new-flags--era-2"], places: [{ n: "Rijeka", lat: 45.3, lon: 14.4, cn: "HR", fl: [[1700, 0], [1850, 1]] }] };
+  const fe = { eras: [{ slug: "old-flags", id: "era-1", polity: "Old realm", dates: "1700 – 1850" }, { slug: "new-flags", id: "era-2", polity: "New realm", dates: "1850 – present" }] };
+  const { data } = buildOrbitData(tree(), atlas, { now: 2026, flagEras: fe });
+  const c = data.persons.find(p => p.id === "c");
+  assert.equal(c.fb, "old-flags--era-1"); assert.equal(c.fd, "new-flags--era-2");
+  assert.equal(data.flags["old-flags--era-1"].pol, "Old realm");
+  assert.equal(data.persons.find(p => p.id === "g").fb, undefined, "a place the Atlas cannot place gets no flag");
+});
+
+test("a very large file is cut to its biggest families and says how many were left out", () => {
+  const t = { meta: {}, people: [] };
+  for (let g = 0; g < 4; g++) { // four families of ORBIT_MAX_PEOPLE / 3 each
+    const n = Math.floor(ORBIT_MAX_PEOPLE / 3);
+    t.people.push(P("r" + g, "Root", "F" + g, 1700, 1760));
+    for (let i = 0; i < n; i++) t.people.push(P("k" + g + "_" + i, "Kid" + i, "F" + g, 1730 + (i % 20), 1800, { father: "r" + g }));
+  }
+  const { data, stats } = buildOrbitData(t, null, { now: 2026 });
+  assert.ok(data.persons.length <= ORBIT_MAX_PEOPLE); assert.ok(stats.cut > 0); assert.equal(data.persons.length + stats.cut, 4 * (Math.floor(ORBIT_MAX_PEOPLE / 3) + 1));
+  const ids = new Set(data.persons.map(p => p.id)); assert.ok(data.marriages.every(m => ids.has(m.a)));
+});

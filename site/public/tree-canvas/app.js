@@ -18,6 +18,7 @@ import { createWorkspace } from '/tree-canvas/fixlist-view.js';   // the full Fi
 import { rowEl, mk as fxMk } from '/tree-canvas/fixlist-rows.js';   // the Fix list's row, drawn here and, for one person, in the canvas's side panel
 import { personIndex } from '/tree-canvas/fixlist.js';
 import { createSwitcher } from '/tree-canvas/switcher.js';
+import { createOrbit } from '/orbit/orbit-view.js';   // Orbit: your family as a sky (a workspace over the canvas, beside Compass)
 import { createCompass } from '/tree-canvas/compass-view.js';   // Compass: your family on the map through time (a workspace over the canvas, like the Fix list)
 import { buildOrphans } from '/roots/js/orphans.js';   // the Orphans tab: who is in no tree, by birthplace, with the Atlas's collections
 
@@ -390,7 +391,7 @@ addEventListener('message', e => {
   if (d.tcYourFile) { openYF(); return; }   // the canvas menu's "Your file"
   if (d.tcFixList !== undefined) { const q = d.tcFixList && typeof d.tcFixList === 'object' ? d.tcFixList : {}; openFX(q.person != null ? { id: String(q.person).slice(0, 120), name: String(q.name || '').slice(0, 200) } : null); return; }   // the Fix button, or "Open the full Fix list"
   if (d.tcFixCompare !== undefined) { cmpFix = d.tcFixCompare && typeof d.tcFixCompare === 'object' ? d.tcFixCompare : null; fixRefresh(false); return; }   // what the Compare view found, in memory only
-  if (d.tcCompass !== undefined) { clearTimeout(askT); askT = 0; const quiet = swQuiet; swQuiet = false; const q = d.tcCompass && typeof d.tcCompass === 'object' ? d.tcCompass : {}; openCP(q.person != null ? { person: String(q.person).slice(0, 120), a: Number.isInteger(q.a) && q.a >= 0 && q.a < 20 ? q.a : undefined } : null, { quiet }); return; }   // the switcher's Compass (it asked the canvas for the selected person first), or the canvas's own button; the selected person, if one, is where it starts
+  if (d.tcCompass !== undefined) { clearTimeout(askT); askT = 0; const quiet = swQuiet, to = swTo; swQuiet = false; swTo = null; const q = d.tcCompass && typeof d.tcCompass === 'object' ? d.tcCompass : {}; if (to === 'orbit') { openOR(q.person != null ? String(q.person).slice(0, 120) : null); return; } openCP(q.person != null ? { person: String(q.person).slice(0, 120), a: Number.isInteger(q.a) && q.a >= 0 && q.a < 20 ? q.a : undefined } : null, { quiet }); return; }   // the switcher's Compass (it asked the canvas for the selected person first), or the canvas's own button; the selected person, if one, is where it starts
   if (d.tcSettings) { openSG(); return; }   // the canvas menu's "Settings"
   if (d.tcRestored) { onRestored(d.tcRestored); return; }
   if (d.tcHome) { flushWork(); $('#cv').hidden = true; showStart(); return; }   // the canvas's TREE CANVAS title: back to the opening screen (the canvas keeps its own state)
@@ -958,6 +959,7 @@ const cpw = createCompass({
 let cpFrom = null, cpWas = null;
 function openCP(want, opts) {
   if (!window.RR) return;
+  if (!$('#or').hidden) closeOR();   // Orbit and Compass are never open together
   if (!$('#cp').hidden) { cpw.open(want || null, opts); return; }   // already open: there is nothing to put away or draw again
   const f = $('#cp'); cpFrom = document.activeElement;
   cpWas = { cv: $('#cv').inert, yf: $('#yf').inert, start: $('#start').inert, fx: $('#fx').inert };
@@ -969,7 +971,22 @@ function closeCP(quiet) {
   cpw.close(); const w = cpWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
   if (!quiet) { const c = $('#cv'); if (c && !c.hidden) { try { c.focus(); } catch (e) { /* no focus to give */ } } else if (cpFrom && cpFrom.isConnected) { try { cpFrom.focus(); } catch (e) { /* ok */ } } }
 }
+/* ---- Orbit: your family as a sky. A page over the canvas like Compass: it reads the SAME loaded file, builds its sky once per file (orbit-data.js) and shows it in a sandboxed frame (orbit-view.js). ---- */
+const orb = createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR() });
+let orWas = null;
+function openOR(focusId) {
+  if (!window.RR) return;
+  if (!$('#cp').hidden) closeCP(true);
+  if ($('#or').hidden) { orWas = { cv: $('#cv').inert, yf: $('#yf').inert, start: $('#start').inert, fx: $('#fx').inert }; $('#cv').inert = $('#yf').inert = $('#start').inert = $('#fx').inert = true; }
+  orb.open(focusId || null); swSync();
+}
+function closeOR() {
+  if ($('#or').hidden) return;
+  orb.close(); const w = orWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
+  if (typeof swSync === 'function') swSync();
+}
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#or').hidden && $('#sg').hidden) { e.preventDefault(); closeOR(); return; }
   if (e.key === 'Escape' && !$('#cp').hidden && $('#sg').hidden) { e.preventDefault(); closeCP(); return; }
   if (!$('#cp').hidden) cpw.onKey(e);
 });
@@ -977,13 +994,19 @@ $('#yfCompass').onclick = () => { closeYF(true); openCP(null); };
 
 /* ---- the switcher: Canvas, Compass, Atlas. Canvas and Compass are both kept alive (the canvas's iframe is only made inert under Compass, and Compass's map is only hidden), so a hop draws nothing again; the
    Atlas is another page, opened in a new tab by default so this one, with the tree in memory, stays as it is. ---- */
-let askT = 0, swQuiet = false;
+let askT = 0, swQuiet = false, swTo = null;   // swTo: 'orbit' when the switcher's Orbit asked the canvas for the selected person
 const sw = createSwitcher({
   root: $('#sw'),
-  canvas: () => { if (!$('#cp').hidden) closeCP(true); },   // focus stays on the button that was pressed
+  canvas: () => { if (!$('#cp').hidden) closeCP(true); closeOR(); },   // focus stays on the button that was pressed
+  orbit: () => {
+    if (!$('#or').hidden || !window.RR) return;
+    swQuiet = true; swTo = 'orbit'; clearTimeout(askT);
+    askT = setTimeout(() => { askT = 0; swQuiet = false; swTo = null; openOR(null); }, 450);   // the canvas answers at once with the selected person; an older canvas does not, and Orbit opens without one
+    toCanvas({ tcAskCompass: true });
+  },
   compass: () => {
     if (!$('#cp').hidden || !window.RR) return;
-    swQuiet = true; clearTimeout(askT);
+    swTo = null; swQuiet = true; clearTimeout(askT);
     askT = setTimeout(() => { askT = 0; swQuiet = false; openCP(null, { quiet: true }); }, 450);   // the canvas answers at once with the selected person; an older canvas does not, and Compass opens without one
     toCanvas({ tcAskCompass: true });
   },
@@ -991,7 +1014,7 @@ const sw = createSwitcher({
 function swSync() {
   const open = id => { const n = $(id); return !!n && !n.hidden; }, cv = $('#cv');
   sw.show(!!window.RR && !!cv && !cv.hidden && !open('#start') && !open('#yf') && !open('#sg') && !open('#fx'));
-  sw.mark(open('#cp') ? 'compass' : 'canvas');
+  sw.mark(open('#or') ? 'orbit' : open('#cp') ? 'compass' : 'canvas');
   atlasTarget();
 }
 /* THE ATLAS LINK OPENS IN THIS TAB WHEN THE TREE IS KEPT (so Back, and the Atlas's own Canvas button, bring it straight back), and in a new tab when it is not (the invented family, "Keep the last

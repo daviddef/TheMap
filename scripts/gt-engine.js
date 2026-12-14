@@ -690,6 +690,12 @@ function showCard(p){
   const d=document.createElement('div'); d.className='dates'; d.textContent=lifeText(p)+(p.d!=null?' · aged '+(p.d-p.b):''); cardEl.appendChild(d);
   const add=(label,txt)=>{ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; e.appendChild(b); e.appendChild(document.createTextNode(txt)); cardEl.appendChild(e); };
   const nm=q=>q.living?'a living person':q.name;
+  const addP=(label,parts)=>{ const el=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; el.appendChild(b);
+    parts.forEach(x=>{ if(typeof x==='string'){ el.appendChild(document.createTextNode(x)); return; }
+      if(!x||x.living){ el.appendChild(document.createTextNode('a living person')); return; }
+      const l=document.createElement('button'); l.className='lnk'; l.textContent=x.name; l.title='Focus on '+x.name; l.onclick=()=>goPerson(x); el.appendChild(l); });
+    cardEl.appendChild(el); };
+  const navSlot=document.createElement('div'); cardEl.appendChild(navSlot);
   if(p.living) add('Private.','Living people are shown in the sky but never named.');
   if(p.fb&&FL[p.fb]){
     const row=(fid,lead,yr,pol)=>{ const r=document.createElement('div'); r.className='flrow'; const f=flagEl(fid,36); if(f) r.appendChild(f);
@@ -704,8 +710,8 @@ function showCard(p){
   const rec=REAL?p.ev-1:p.ev, word=p.ev<=1?'a faint cloud, one trace':p.ev<=3?'a few records':p.ev<=5?'well documented':'densely documented';
   const el=document.createElement('p'); el.appendChild(document.createTextNode((REAL?'Sources on file: ':'Records: ')+rec+' — '+word));
   const mt=document.createElement('span'); mt.className='meter'; const mi=document.createElement('i'); mi.style.width=clamp(p.ev/7,.08,1)*100+'%'; mt.appendChild(mi); el.appendChild(mt); cardEl.appendChild(el);
-  if(p.pm) add('Child of',p.pm.b?nm(p.pm.a)+' & '+nm(p.pm.b):nm(p.pm.a));
-  p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; add(REAL?'Household':'Married',(sp?nm(sp)+', ':'')+(REAL?'by ':'')+m.year+(m.place?', '+m.place:'')+(m.kids.length?' · '+m.kids.length+' child'+(m.kids.length>1?'ren':''):'')); });
+  if(p.pm) addP('Child of',p.pm.b?[p.pm.a,' & ',p.pm.b]:[p.pm.a]);
+  p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; addP(REAL?'Household':'Married',[].concat(sp?[sp,', ']:[],[(REAL?'by ':'')+m.year+(m.place?', '+m.place:'')+(m.kids.length?' · '+m.kids.length+' child'+(m.kids.length>1?'ren':''):'')])); });
   const cs=p.cause==='war'?'Died in war':p.cause==='plague'?'Died in a plague year':null; if(p.d!=null&&cs) add(cs+'.','');
   if(REAL){
     if(p.gal.dust) add('Lone star.','No parent, child or spouse is recorded for this person yet, so no galaxy holds them. A new record could tie them in.');
@@ -718,7 +724,7 @@ function showCard(p){
     if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); p.pm.kids.filter(k=>k!==p).forEach(k=>chip('sibling',k)); }
     else if(!p.living){ const n=document.createElement('p'); n.style.cssText='font-size:12px;color:var(--faint);margin:0 0 6px;width:100%'; n.textContent='No parents are recorded for this person yet, so there is no household above them.'; nav.appendChild(n); }
     p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
-    if(nav.children.length) cardEl.appendChild(nav);
+    if(nav.children.length) navSlot.appendChild(nav);
     const tl=document.createElement('div'); tl.className='nav'; const tb=document.createElement('button'); tb.className='tl'; tb.textContent='▶ Show on the timeline';
     tb.onclick=()=>showOnTimeline(p); tl.appendChild(tb);
     const pb=document.createElement('button'); pb.className='tl'; pb.textContent='◎ Follow their path'; pb.onclick=()=>tracePath(p,pb); tl.appendChild(pb); cardEl.appendChild(tl);

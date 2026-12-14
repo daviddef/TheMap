@@ -87,11 +87,21 @@ function sampleData(){
 const REAL = !!window.GT_DATA;
 const DATA = window.GT_DATA || sampleData();
 
+const FL=DATA.flags||{};
+function flagEl(fid,w){
+  const f=FL[fid]; if(!f) return null;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox',f.vb); s.setAttribute('width',w); s.setAttribute('height',Math.round(w*2/3)); s.setAttribute('role','img');
+  s.setAttribute('aria-label',f.pol||'flag'); s.innerHTML=f.svg; return s;
+}
+const pageUrl=p=>(REAL&&DATA.host&&p.href)?DATA.host+p.href:null;
+function extLink(p,text){ const u=pageUrl(p); if(!u||p.living) return null; const a=document.createElement('a'); a.className='ext'; a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=text||'↗'; a.title='Open '+p.name+' in the archive'; a.setAttribute('aria-label','Open '+p.name+' in the archive'); return a; }
+
 /* ───────────────────────── build the universe ───────────────────────── */
 const people=new Map(), marrs=[], marrById=new Map();
 DATA.persons.forEach(r=>people.set(r.id,{id:r.id,name:r.name,sex:r.sex,b:r.b,d:r.d,ev:r.ev,pmId:r.pm||null,
   estB:!!r.eB,estD:!!r.eD,cause:r.cause||'unknown',living:!!r.living,place:r.place||'',href:r.href||'',note:r.note||'',
-  line:r.line||0,rec:r.rec||1,marriages:[],seed:hash(r.id)}));
+  line:r.line||0,rec:r.rec||1,fb:r.fb||null,fd:r.fd||null,pb:r.pb||'',pd:r.pd||'',marriages:[],seed:hash(r.id)}));
 DATA.marriages.forEach(r=>{
   const a=people.get(r.a), b=r.b?people.get(r.b):null;
   const m={id:r.id,a,b,year:r.year,yEst:!!r.yEst,place:r.place||'',hue:r.hue||[200,200,200],kids:[],nodes:[]};
@@ -676,11 +686,18 @@ function lifeText(p){ return p.living?'born '+p.b+' · living':(p.estB?'about ':
 function showCard(p){
   cardEl.hidden=false; cardEl.textContent='';
   const x=document.createElement('button'); x.className='x'; x.textContent='×'; x.setAttribute('aria-label','Close'); x.onclick=()=>select(null); cardEl.appendChild(x);
-  const h=document.createElement('h3'); h.textContent=p.living?'A living person':p.name; cardEl.appendChild(h);
+  const h=document.createElement('h3'); h.textContent=p.living?'A living person':p.name; const hl=extLink(p); if(hl) h.appendChild(hl); cardEl.appendChild(h);
   const d=document.createElement('div'); d.className='dates'; d.textContent=lifeText(p)+(p.d!=null?' · aged '+(p.d-p.b):''); cardEl.appendChild(d);
   const add=(label,txt)=>{ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; e.appendChild(b); e.appendChild(document.createTextNode(txt)); cardEl.appendChild(e); };
   const nm=q=>q.living?'a living person':q.name;
   if(p.living) add('Private.','Living people are shown in the sky but never named.');
+  if(p.fb&&FL[p.fb]){
+    const row=(fid,lead,yr,pol)=>{ const r=document.createElement('div'); r.className='flrow'; const f=flagEl(fid,36); if(f) r.appendChild(f);
+      const tx=document.createElement('span'); const b=document.createElement('b'); b.textContent=lead+' '+yr; tx.appendChild(b); tx.appendChild(document.createTextNode(' · '+(pol||(FL[fid].pol+(FL[fid].dates?' ('+FL[fid].dates+')':''))))); r.appendChild(tx); cardEl.appendChild(r); };
+    row(p.fb,'Born',p.b,p.pb);
+    if(p.fd&&FL[p.fd]) row(p.fd,'Died',p.d,p.pd);
+    const fn=document.createElement('p'); fn.style.fontSize='11px'; fn.style.color='var(--faint)'; fn.textContent='Flag and region: the Record Atlas, matched on the place and the year.'; cardEl.appendChild(fn);
+  }
   if(p.note&&!p.living){ const e=document.createElement('p'); e.style.fontStyle='italic'; e.textContent=p.note; cardEl.appendChild(e); }
   if(p.place) add('Born in',p.place+(p.estB?' (date about)':''));
   if(p.rec>1) add('Seen '+p.rec+' times.','The archive holds '+p.rec+' records that look like this one person (same parents, name and birth year), shown here as one star.');
@@ -697,7 +714,7 @@ function showCard(p){
   }
   if(isEx()){
     const nav=document.createElement('div'); nav.className='nav';
-    const chip=(lab,q)=>{ if(!q||q.living) return; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.onclick=()=>goPerson(q); nav.appendChild(b); };
+    const chip=(lab,q)=>{ if(!q||q.living) return; const w=document.createElement('span'); w.className='rel'; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.title='Fly to them in the sky'; b.onclick=()=>goPerson(q); w.appendChild(b); const a=extLink(q); if(a) w.appendChild(a); nav.appendChild(w); };
     if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); }
     p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
     if(nav.children.length) cardEl.appendChild(nav);
@@ -806,14 +823,14 @@ function runSearch(){
     hits.push({p,rel,tag});
   });
   hits.sort((a,b)=>a.rel-b.rel||a.p.name.localeCompare(b.p.name,'en')||a.p.b-b.p.b);
-  hits.slice(0,6).forEach(({p,tag})=>{ const b=document.createElement('button'); const s=document.createElement('span'); s.textContent=p.name; const m=document.createElement('small');
-    m.textContent=p.b+'–'+p.d+(p.place?' · '+p.place:'')+(tag?' · '+tag:''); b.appendChild(s); b.appendChild(m); b.onclick=()=>{ goPerson(p); qEl.blur(); resEl.textContent=''; qEl.value=''; }; resEl.appendChild(b); });
+  hits.slice(0,6).forEach(({p,tag})=>{ const row=document.createElement('div'); row.className='r'; const b=document.createElement('button'); const s=document.createElement('span'); const fl=p.fb?flagEl(p.fb,24):null; if(fl) s.appendChild(fl); s.appendChild(document.createTextNode(p.name)); const m=document.createElement('small');
+    m.textContent=p.b+'–'+p.d+(p.place?' · '+p.place:'')+(tag?' · '+tag:''); b.appendChild(s); b.appendChild(m); b.onclick=()=>{ goPerson(p); qEl.blur(); resEl.textContent=''; qEl.value=''; }; row.appendChild(b); const ex=extLink(p); if(ex) row.appendChild(ex); resEl.appendChild(row); });
   const d=document.createElement('div'); d.className='more';
   d.textContent=hits.length?(hits.length>6?(hits.length-6)+' more: add more of the name, or a year':''):(y0!=null?'No one matching that name in '+lab+' here':'No one by that name here');
   if(d.textContent) resEl.appendChild(d);
 }
 qEl.addEventListener('input',runSearch);
-qEl.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=resEl.querySelector('button'); if(b) b.click(); } });
+qEl.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=resEl.querySelector('.r button'); if(b) b.click(); } });
 
 /* keep the bars on the screen the person actually sees: browser pinch-zoom and the on-screen keyboard move the visual viewport */
 (function(){
@@ -858,5 +875,9 @@ function loop(t){
 }
 resize(); $('intro').hidden=false; select(null);
 requestAnimationFrame(loop);
+// a link such as ...#ivan-defranceschi-1862 opens the sky on that person (ids are the archive's person slugs)
+function openFromHash(){ try{ const id=decodeURIComponent((location.hash||'').slice(1)); if(!id) return; const p=people.get(id); if(!p||p.living) return;
+  $('intro').hidden=true; intro=false; if(mode!=='explore') setMode('explore'); goPerson(p); }catch(_){} }
+window.addEventListener('hashchange',openFromHash); setTimeout(openFromHash,60);
 window.__gt={setMode,startBlast,goPerson,bench:n=>{const t=performance.now();for(let i=0;i<n;i++)draw(performance.now());return (performance.now()-t)/n;},set:y=>{Y=y;},play:v=>setPlaying(v),people,marrs,galaxies,dust,cam,fitAll,flyTo,get Y(){return Y;}};
 })();

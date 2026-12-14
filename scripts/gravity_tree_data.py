@@ -15,6 +15,8 @@ def main():
     ap.add_argument('src'); ap.add_argument('out')
     ap.add_argument('--title', default='Gravity Tree'); ap.add_argument('--sub', default='')
     ap.add_argument('--host', default='')
+    ap.add_argument('--atlas', default='', help='the archive roots page atlas-data.json (places, flags, regions)')
+    ap.add_argument('--flag-eras', default='', help='the archive flag-eras.json (polity and dates for each flag)')
     a = ap.parse_args()
     t = json.load(open(a.src, encoding='utf-8'))
     P = {p['id']: p for p in t['people']}
@@ -102,7 +104,47 @@ def main():
                         'ev': min(7, 1 + len(p.get('srcs') or [])), 'pm': pm.get(p['id']),
                         'eB': bool(p['bye']), 'eD': eD, 'place': p['bp'] or '', 'line': p['line'],
                         'rec': p.get('_rec', 1), 'href': p['page'], 'note': p.get('note') or '', 'occ': p.get('occ') or ''})
-    out = {'title': a.title, 'sub': a.sub, 'host': a.host, 'persons': persons, 'marriages': marriages,
+    # Record Atlas flags and region names by place and year, the same rule the Roots & Routes page uses
+    flags = {}
+    if a.atlas:
+        at = json.load(open(a.atlas, encoding='utf-8'))
+        fe = json.load(open(a.flag_eras, encoding='utf-8')) if a.flag_eras else {}
+        byname = {}
+        for pl in at['places']:
+            byname[pl['n']] = pl
+            if pl.get('mp'): byname[pl['mp']] = pl
+        def flag_at(pl, year):
+            L = pl['fl']
+            if not L: return None
+            k = L[0][1]
+            for fr, ix in L:
+                if fr <= year: k = ix
+                else: break
+            return k
+        def polity_at(pl, year):
+            reg = pl.get('reg')
+            if not reg or reg not in at['regions']: return ''
+            es = at['regions'][reg]['eras']
+            for e in es:
+                if e[0] <= year < e[1]: return e[3]
+            return es[-1][3] if year >= es[-1][1] else ''
+        by_id = {p['id']: p for p in t['people']}
+        for q in persons:
+            src = P[q['id']]
+            pb = byname.get(src['bp'] or ''); pd = byname.get(src['dp'] or '') or pb
+            if pb:
+                ix = flag_at(pb, src['by'])
+                if ix is not None: q['fb'] = at['fid'][ix]; flags.setdefault(at['fid'][ix], ix)
+                q['pb'] = polity_at(pb, src['by'])
+            if pd and q['d'] is not None:
+                ix = flag_at(pd, q['d'])
+                if ix is not None and at['fid'][ix] != q.get('fb'):
+                    q['fd'] = at['fid'][ix]; flags.setdefault(at['fid'][ix], ix)
+                    q['pd'] = polity_at(pd, q['d'])
+        flags = {fid: {'vb': at['flags'][ix][0], 'svg': at['flags'][ix][1],
+                       'pol': (fe.get(fid) or {}).get('polity', ''), 'dates': (fe.get(fid) or {}).get('dates', '')}
+                 for fid, ix in flags.items()}
+    out = {'flags': flags, 'title': a.title, 'sub': a.sub, 'host': a.host, 'persons': persons, 'marriages': marriages,
            'lines': [{'name': l['sur'], 'rgb': PALETTE[i % len(PALETTE)]} for i, l in enumerate(t['lines'])]}
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('persons', len(persons), 'marriages', len(marriages), 'with-no-death-recorded', nulld,

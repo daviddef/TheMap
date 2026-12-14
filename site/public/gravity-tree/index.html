@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04060d">
+<title>Gravity Tree (prototype)</title>
+<style>
+  :root{
+    --bg:#04060d; --ink:#dfe7f7; --dim:#8d9ab5; --faint:#5b6782;
+    --gold:#ffd27a; --line:rgba(255,255,255,.09); --panel:rgba(8,12,24,.84);
+    --war:#ff6a50; --plague:#6fdc8c;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overscroll-behavior:none;-webkit-text-size-adjust:100%}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .glass{background:var(--panel);border:1px solid var(--line);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+  #top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+  #top>*{pointer-events:auto}
+  .brand{font-weight:650;letter-spacing:.02em;font-size:15px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;letter-spacing:0}
+  #stats{margin-top:4px;color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums}
+  #stats b{color:var(--ink);font-weight:600}
+  #help{width:38px;height:38px;border-radius:50%;font-weight:650;font-size:16px;color:var(--gold)}
+
+  #era{position:fixed;left:50%;transform:translateX(-50%);top:max(76px,calc(env(safe-area-inset-top,0px) + 72px));
+    padding:5px 14px;border-radius:999px;font-size:12px;letter-spacing:.04em;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+  #era.on{opacity:1}
+
+  #panel{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;
+    padding:10px max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  #ticker{min-height:56px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+  #ticker div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+  #ticker .y{color:var(--gold);font-variant-numeric:tabular-nums;margin-right:6px}
+  .row{display:flex;align-items:center;gap:10px}
+  #play{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#1a1405;display:grid;place-items:center;flex:none}
+  #play svg{width:20px;height:20px;fill:currentColor}
+  #year{min-width:64px;text-align:right;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .trackwrap{position:relative;flex:1;min-width:0;height:46px}
+  #bands{position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+  #bands i{position:absolute;top:0;bottom:0;opacity:.8}
+  #bands i.war{background:var(--war)} #bands i.plague{background:var(--plague)}
+  #slider{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+  #slider::-webkit-slider-runnable-track{background:transparent;height:46px}
+  #slider::-moz-range-track{background:transparent;height:46px}
+  #slider::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:30px;margin-top:8px;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
+  #slider::-moz-range-thumb{width:6px;height:30px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
+  .tools{display:flex;gap:8px;margin-top:4px;align-items:center}
+  .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:13px}
+  .chip.on{background:rgba(255,210,122,.16);border-color:rgba(255,210,122,.5);color:var(--gold)}
+  .tools .sp{flex:1}
+  .tools .hint{color:var(--faint);font-size:11px}
+
+  #card{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+    border-radius:16px;padding:12px 14px;max-width:460px;font-size:13px}
+  #card h3{margin:0 0 2px;font-size:16px}
+  #card .dates{color:var(--gold);font-variant-numeric:tabular-nums}
+  #card p{margin:6px 0 0;color:var(--dim)}
+  #card p b{color:var(--ink);font-weight:500}
+  #card .x{position:absolute;right:6px;top:4px;width:36px;height:36px;font-size:20px;color:var(--dim)}
+  #card .meter{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:6px;overflow:hidden}
+  #card .meter i{display:block;height:100%;background:linear-gradient(90deg,#7fa8ff,#ffd27a)}
+
+  #intro{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,5,12,.78);
+    padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  #intro[hidden]{display:none}
+  #intro .box{max-width:430px;max-height:100%;overflow:auto;border-radius:20px;padding:22px 20px}
+  #intro h1{margin:0 0 4px;font-size:22px;letter-spacing:.01em}
+  #intro .sub{color:var(--dim);margin:0 0 14px}
+  #intro ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:13.5px}
+  #intro li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+  #intro li i{width:18px;height:18px;border-radius:50%;margin-top:2px;display:block}
+  #intro .go{width:100%;min-height:48px;border-radius:14px;background:var(--gold);color:#1a1405;font-weight:650;font-size:15px}
+  #intro .fine{margin:12px 0 0;color:var(--faint);font-size:11.5px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top">
+  <div>
+    <div class="brand">Gravity Tree<small>a sample family, invented · prototype</small></div>
+    <div id="stats"></div>
+  </div>
+  <button id="help" class="glass" aria-label="How to read the sky">?</button>
+</div>
+<div id="era" class="glass"></div>
+
+<div id="card" class="glass" hidden></div>
+
+<div id="panel" class="glass">
+  <div id="ticker" aria-live="polite"></div>
+  <div class="row">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 4.5v15l13-7.5z"/></svg></button>
+    <div class="trackwrap"><div id="bands"></div><input id="slider" type="range" aria-label="Year"></div>
+    <div id="year">1745</div>
+  </div>
+  <div class="tools">
+    <button id="speed" class="chip">1×</button>
+    <button id="fit" class="chip on">Auto-frame</button>
+    <button id="follow" class="chip" disabled>Follow</button>
+    <span class="sp"></span>
+    <span class="hint">tap a star</span>
+  </div>
+</div>
+
+<div id="intro" hidden>
+  <div class="box glass">
+    <h1>The family sky</h1>
+    <p class="sub">Every person is a star. Watch an invented family from 1745 to today.</p>
+    <ul>
+      <li><i style="background:radial-gradient(#fff,#8fb6ff 60%,transparent 72%)"></i><span><b>Birth</b> is a flash in the dark. Young stars burn blue, adults gold, the old swell and turn red.</span></li>
+      <li><i style="background:radial-gradient(#ffe9a8,#ffb455 55%,transparent 72%)"></i><span><b>Marriage</b>: two stars find each other across the dark and lock into a pair. Children orbit the pair.</span></li>
+      <li><i style="background:radial-gradient(circle,transparent 52%,#ff6a50 56%,transparent 70%)"></i><span><b>Death</b> is a ring of light that spreads for years. Red is war, green is plague, white is a quiet end. The star stays on as a faint ember that still holds its family together.</span></li>
+      <li><i style="background:radial-gradient(rgba(180,200,255,.55),transparent 70%)"></i><span><b>Size is evidence.</b> A person known from many records is a dense star. Someone known from a single line is a faint cloud. A shimmer means a date is only estimated.</span></li>
+      <li><i style="background:radial-gradient(#d9b9ff,#8a5cff 50%,transparent 72%)"></i><span><b>Colour of the haze</b> is the place the family lives. Watch a branch leave one colour for another.</span></li>
+    </ul>
+    <button class="go" id="go">Begin in 1745</button>
+    <p class="fine">Drag to pan, pinch to zoom, tap a star to see who it is and who could have met them. Living people are shown but never named.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ───────────────────────── data: an invented family ───────────────────────── */
+const NOW = 2026, YMIN = 1745, YMAX = NOW;
+// flags: e = birth estimated, E = death estimated, w = died in war, p = died in a plague, L = living
+// [id, name, sex, born, died, records, parents' marriage, flags]
+const RAW_P = [
+  ['marko','Marko Kovač','m',1748,1811,3,null,'e'],
+  ['ana','Ana Horvat','f',1751,1823,2,null,''],
+  ['ivan','Ivan Kovač','m',1774,1840,5,'m1',''],
+  ['katarina','Katarina Kovač','f',1777,1779,2,'m1',''],
+  ['petar','Petar Kovač','m',1780,1813,3,'m1','w'],
+  ['marija','Marija Kovač','f',1783,1859,4,'m1',''],
+  ['jakov','Jakov Kovač','m',1787,1854,2,'m1','p'],
+  ['lucija','Lucija Bakar','f',1779,1850,3,null,''],
+  ['giovanni','Giovanni Rossi','m',1780,1849,3,null,''],
+  ['eva','Eva Brkić','f',1790,1860,1,null,'e'],
+  ['josip','Josip Kovač','m',1800,1871,6,'m2',''],
+  ['ana2','Ana Kovač','f',1803,1831,2,'m2',''],
+  ['franjo','Franjo Kovač','m',1806,1882,4,'m2',''],
+  ['tereza','Tereza Kovač','f',1810,1845,1,'m2','eE'],
+  ['antonio','Antonio Rossi','m',1807,1880,4,'m3',''],
+  ['maria2','Maria Rossi','f',1811,1860,3,'m3',''],
+  ['luka','Luka Kovač','m',1817,1854,2,'m4','p'],
+  ['franciska','Franciska Ban','f',1805,1880,4,null,''],
+  ['dora','Dora Lukić','f',1810,1890,2,null,''],
+  ['giulia','Giulia Marin','f',1810,1888,3,null,''],
+  ['marko2','Marko Kovač','m',1826,1899,5,'m5',''],
+  ['ivana','Ivana Kovač','f',1829,1830,1,'m5',''],
+  ['stjepan','Stjepan Kovač','m',1832,1914,5,'m5',''],
+  ['rosa','Rosa Kovač','f',1835,1918,3,'m5','p'],
+  ['nikola','Nikola Kovač','m',1831,1870,2,'m6',''],
+  ['ivka','Ivka Kovač','f',1834,1905,3,'m6',''],
+  ['carlo','Carlo Rossi','m',1834,1915,4,'m7',''],
+  ['elena','Elena Rossi','f',1838,1900,3,'m7',''],
+  ['ana_v','Ana Vidić','f',1830,1895,3,null,''],
+  ['mara','Mara Kos','f',1836,1868,2,null,''],
+  ['dragica','Dragica Šimić','f',1845,1925,3,null,''],
+  ['luisa','Luisa Verdi','f',1838,1910,3,null,''],
+  ['josip2','Josip Kovač','m',1852,1916,5,'m8',''],
+  ['katica','Katica Kovač','f',1855,1930,4,'m8',''],
+  ['ante','Ante Kovač','m',1858,1883,2,'m8','E'],
+  ['frane','Frane Kovač','m',1861,1918,4,'m8','p'],
+  ['petar2','Petar Kovač','m',1858,1915,3,'m9',''],
+  ['luka2','Luka Kovač','m',1862,1950,5,'m9',''],
+  ['ivan2','Ivan Kovač','m',1872,1943,4,'m10',''],
+  ['zora','Zora Kovač','f',1875,1960,2,'m10',''],
+  ['giuseppe','Giuseppe Rossi','m',1862,1917,3,'m11','w'],
+  ['angela','Angela Rossi','f',1866,1944,3,'m11',''],
+  ['klara','Klara Pavić','f',1856,1930,4,null,''],
+  ['nada','Nada Mikić','f',1868,1955,3,null,''],
+  ['emma','Emma Bianchi','f',1865,1940,3,null,''],
+  ['marko3','Marko Kovač','m',1880,1916,5,'m12','w'],
+  ['ana3','Ana Kovač','f',1883,1971,4,'m12',''],
+  ['josip3','Josip Kovač','m',1886,1966,6,'m12',''],
+  ['vera','Vera Kovač','f',1890,1918,3,'m12','p'],
+  ['ivo','Ivo Kovač','m',1892,1917,3,'m13','w'],
+  ['marta','Marta Kovač','f',1895,1980,4,'m13',''],
+  ['stipe','Stipe Kovač','m',1898,1991,5,'m13',''],
+  ['mario','Mario Rossi','m',1890,1944,3,'m14','w'],
+  ['lina','Lina Rossi','f',1893,1975,3,'m14',''],
+  ['ruza','Ruža Babić','f',1892,1975,4,null,''],
+  ['olga','Olga Perić','f',1903,1980,3,null,''],
+  ['rita','Rita Conti','f',1895,1975,3,null,''],
+  ['ante2','Ante Kovač','m',1914,1943,4,'m15','w'],
+  ['mira','Mira Kovač','f',1918,2005,5,'m15',''],
+  ['tomo','Tomo Kovač','m',1922,1999,6,'m15',''],
+  ['jelena','Jelena Kovač','f',1927,2015,3,'m16',''],
+  ['davor','Davor Kovač','m',1931,2019,4,'m16',''],
+  ['paolo','Paolo Rossi','m',1921,1990,3,'m17',''],
+  ['sofia','Sofia Rossi','f',1925,2010,2,'m17',''],
+  ['helen','Helen Walsh','f',1928,2010,4,null,''],
+  ['ivana_n','Ivana Novak','f',1936,2021,3,null,''],
+  ['zvonko','Zvonko Horvat','m',1915,1990,3,null,''],
+  ['peter','Peter Kovač','m',1953,null,5,'m18','L'],
+  ['anne','Anne Kovač','f',1956,null,4,'m18','L'],
+  ['marko4','Marko Kovač','m',1960,null,3,'m19','L'],
+  ['tanja','Tanja Kovač','f',1963,null,3,'m19','L'],
+  ['vesna','Vesna Horvat','f',1948,null,3,'m20','L'],
+  ['luka3','Luka Horvat','m',1952,null,3,'m20','L'],
+  ['kate','Kate Brown','f',1955,null,3,null,'L'],
+  ['jo','Jo Smith','f',1962,null,2,null,'L'],
+  ['damir','Damir Jurić','m',1946,null,2,null,'L'],
+  ['sam','Sam Kovač','m',1983,null,2,'m21','L'],
+  ['lily','Lily Kovač','f',1986,null,2,'m21','L'],
+  ['ben','Ben Kovač','m',1992,null,1,'m22','L'],
+  ['mia','Mia Kovač','f',1995,null,1,'m22','L'],
+  ['ivan3','Ivan Jurić','m',1975,null,2,'m23','L'],
+];
+// [id, partner A, partner B, year, place]
+const RAW_M = [
+  ['m1','marko','ana',1772,'Senj'],
+  ['m2','ivan','lucija',1798,'Senj'],
+  ['m3','marija','giovanni',1806,'Trieste'],
+  ['m4','jakov','eva',1815,'Senj'],
+  ['m5','josip','franciska',1825,'Senj'],
+  ['m6','franjo','dora',1830,'Senj'],
+  ['m7','antonio','giulia',1832,'Trieste'],
+  ['m8','marko2','ana_v',1850,'Senj'],
+  ['m9','stjepan','mara',1856,'Senj'],
+  ['m10','stjepan','dragica',1870,'Senj'],
+  ['m11','carlo','luisa',1860,'Trieste'],
+  ['m12','josip2','klara',1878,'Senj'],
+  ['m13','luka2','nada',1890,'Senj'],
+  ['m14','giuseppe','emma',1888,'Trieste'],
+  ['m15','josip3','ruza',1912,'Senj'],
+  ['m16','stipe','olga',1925,'Senj'],
+  ['m17','mario','rita',1919,'Trieste'],
+  ['m18','tomo','helen',1951,'Adelaide'],
+  ['m19','davor','ivana_n',1958,'Sydney'],
+  ['m20','mira','zvonko',1946,'Senj'],
+  ['m21','peter','kate',1980,'Adelaide'],
+  ['m22','marko4','jo',1990,'Sydney'],
+  ['m23','vesna','damir',1972,'Senj'],
+];
+const ERAS = [
+  {n:'Napoleonic Wars',a:1803,b:1815,k:'war'},
+  {n:'Cholera',a:1854,b:1855,k:'plague'},
+  {n:'The Great War',a:1914,b:1918,k:'war'},
+  {n:'Influenza pandemic',a:1918,b:1920,k:'plague'},
+  {n:'Second World War',a:1939,b:1945,k:'war'},
+];
+const PLACE_RGB = {Senj:[94,200,216], Trieste:[240,168,96], Adelaide:[224,112,176], Sydney:[154,140,255]};
+
+/* ───────────────────────── build the universe ───────────────────────── */
+const TAU = Math.PI*2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ((h>>>0)%100000)/100000;}
+
+const people = new Map(), marrs = [], marrById = new Map();
+RAW_P.forEach(([id,name,sex,b,d,ev,pm,fl])=>{
+  fl = fl||'';
+  people.set(id,{id,name,sex,b,d,ev,pmId:pm,living:fl.includes('L'),estB:fl.includes('e'),estD:fl.includes('E'),
+    cause:fl.includes('w')?'war':fl.includes('p')?'plague':'natural',marriages:[],seed:hash(id),kids:[]});
+});
+RAW_M.forEach(([id,a,b,year,place])=>{
+  const m={id,a:people.get(a),b:people.get(b),year,place,kids:[],nodes:[],hue:PLACE_RGB[place]||[200,200,200]};
+  m.prim = m.a.pmId ? m.a : (m.b.pmId ? m.b : m.a);
+  m.other = m.prim===m.a ? m.b : m.a;
+  marrs.push(m); marrById.set(id,m);
+  m.a.marriages.push(m); m.b.marriages.push(m);
+});
+people.forEach(p=>{
+  p.marriages.sort((x,y)=>x.year-y.year);
+  if(p.pmId){ p.pm=marrById.get(p.pmId); p.pm.kids.push(p); }
+});
+marrs.forEach(m=>{
+  m.kids.sort((x,y)=>x.b-y.b);
+  m.kids.forEach((k,i)=>{ k.orbitR = 70 + (m.kids.length>6?22:28)*i; });
+  m.maxR = m.kids.length ? 70 + (m.kids.length>6?22:28)*(m.kids.length-1) : 40;
+  m.parentM = m.prim.pmId ? marrById.get(m.prim.pmId) : null;
+});
+marrs.forEach(m=>{ if(m.parentM) m.parentM.nodes.push(m); });
+marrs.forEach(m=>m.nodes.sort((x,y)=>x.year-y.year));
+const root = marrs.find(m=>!m.parentM);
+
+// radial layout: each family line gets its own wedge of the sky
+const GAP = 640;
+function weight(m){ let w=0; m.nodes.forEach(c=>w+=weight(c)); return m._w=Math.max(1,w); }
+function place(m,a0,a1,depth){
+  m.angle=(a0+a1)/2; m.depth=depth;
+  const R=depth*GAP; m.H={x:Math.cos(m.angle)*R,y:Math.sin(m.angle)*R};
+  let total=0; m.nodes.forEach(c=>total+=c._w);
+  let a=a0; m.nodes.forEach(c=>{const span=(a1-a0)*c._w/total; place(c,a,a+span,depth+1); a+=span;});
+}
+weight(root); place(root,-Math.PI*0.9,-Math.PI*0.9+TAU,0);
+
+// where someone who marries in drifts before they meet their partner
+function outsiderCenter(p,m){
+  const side = (m.prim===p) ? 1 : (p===m.a ? 1 : -1);
+  const ang = m.angle + (m===root ? side*0.95 : (hash(p.id)-.5)*1.1);
+  const dist = 360 + 90*hash(p.id+'d');
+  return {x:m.H.x+Math.cos(ang)*dist, y:m.H.y+Math.sin(ang)*dist};
+}
+
+// a person's path through time: orbit the parents, then fly to the new pair at each marriage
+function buildPhases(p){
+  const ph=[]; let c, r;
+  if(p.pm){ c=p.pm.H; r=p.orbitR; } else { c=outsiderCenter(p,p.marriages[0]); r=9; }
+  ph.push({kind:'orbit',cx:c.x,cy:c.y,r,w:0.9*Math.pow(70/r,1.5),p0:TAU*p.seed});
+  let prev=c;
+  p.marriages.forEach(m=>{
+    const other = m.a===p?m.b:m.a;
+    const dist=Math.hypot(m.H.x-prev.x,m.H.y-prev.y);
+    const T=clamp(dist/70,4,10);
+    ph.push({kind:'bin',m,start:m.year,T,dist,mine:1+p.ev,theirs:1+other.ev,flip:(m.prim===p?0:Math.PI),p0:TAU*hash(m.id)});
+    prev=m.H;
+  });
+  p.ph=ph;
+}
+people.forEach(buildPhases);
+
+function phasePos(ph,tau){
+  if(ph.kind==='orbit'){ const t=ph.w*tau+ph.p0; return {x:ph.cx+ph.r*Math.cos(t),y:ph.cy+ph.r*Math.sin(t)}; }
+  const t=1.25*tau+ph.flip+ph.p0, r=38*ph.theirs/(ph.mine+ph.theirs);
+  return {x:ph.m.H.x+r*Math.cos(t),y:ph.m.H.y+r*Math.sin(t)};
+}
+function posAt(p,Y,tau){
+  const ph=p.ph; let q=phasePos(ph[0],tau);
+  for(let i=1;i<ph.length;i++){
+    const s=smooth((Y-(ph[i].start-ph[i].T))/ph[i].T);
+    if(s<=0) break;
+    const n=phasePos(ph[i],tau); q={x:lerp(q.x,n.x,s),y:lerp(q.y,n.y,s)};
+  }
+  return q;
+}
+function transitAt(p,Y){ // the flight in progress at year Y, if any
+  for(let i=1;i<p.ph.length;i++){ const s=(Y-(p.ph[i].start-p.ph[i].T))/p.ph[i].T; if(s>0&&s<1) return {i,s}; }
+  return null;
+}
+
+/* ───────────────────────── events for the ticker ───────────────────────── */
+const events=[];
+const first = p=>p.name.split(' ')[0];
+const eraAt = (y,k)=>ERAS.find(e=>e.k===k && y>=e.a && y<=e.b+1);
+people.forEach(p=>{
+  if(p.living) return;
+  events.push({y:p.b,t:p.name+' is born'+(p.estB?' (about)':'')});
+  if(p.d!=null){
+    const age=p.d-p.b; let why='';
+    if(p.cause==='war'){const e=eraAt(p.d,'war'); why=' — lost in '+(e?e.n:'a war');}
+    if(p.cause==='plague'){const e=eraAt(p.d,'plague'); why=' — taken by '+(e?e.n.toLowerCase():'plague');}
+    events.push({y:p.d,t:p.name+' dies aged '+age+why});
+  }
+});
+marrs.forEach(m=>{
+  const A=m.prim, B=m.other;
+  if(A.living||B.living) return;
+  const from = m.parentM ? m.parentM.place : null;
+  let t;
+  if(!m.parentM) t=A.name+' and '+B.name+' marry in '+m.place+' — the first pair of stars';
+  else if(from && from!==m.place) t=first(A)+' leaves '+from+' for '+m.place+' and marries '+B.name;
+  else t=A.name+' and '+B.name+' marry in '+m.place;
+  events.push({y:m.year,t});
+});
+events.sort((a,b)=>a.y-b.y);
+
+/* ───────────────────────── canvas, camera, state ───────────────────────── */
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let W=0,Hh=0,dpr=1;
+const cam={x:0,y:0,z:.5}, vp={cx:0,cy:0,w:0,h:0};
+let Y=YMIN, playing=false, speedIx=1, auto=true, sel=null, follow=false, intro=true;
+const SPEEDS=[.5,1,2,4], YPS=6;
+const $=id=>document.getElementById(id);
+const panel=$('panel'), cardEl=$('card');
+
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; Hh=window.innerHeight;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(Hh*dpr);
+  const topH = 96, botH = panel.getBoundingClientRect().height + 6;
+  vp.w=W; vp.h=Math.max(120,Hh-topH-botH); vp.cx=W/2; vp.cy=topH+vp.h/2;
+  layoutCard();
+}
+window.addEventListener('resize',resize);
+
+const sx=x=>vp.cx+(x-cam.x)*cam.z, sy=y=>vp.cy+(y-cam.y)*cam.z;
+const kScale=()=>clamp(Math.pow(cam.z,.55),.5,2.4);
+
+/* background stars (screen space, gentle parallax) */
+const BG=[]; for(let i=0;i<240;i++) BG.push({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,a:Math.random()*.5+.15,s:Math.random()*TAU,d:Math.random()*.9+.1});
+
+/* ───────────────────────── drawing ───────────────────────── */
+function ageColor(a){
+  const S=[[0,[150,195,255]],[14,[200,225,255]],[25,[255,248,225]],[50,[255,224,150]],[68,[255,178,96]],[82,[255,116,72]]];
+  if(a<=S[0][0]) return S[0][1]; if(a>=S[S.length-1][0]) return S[S.length-1][1];
+  for(let i=1;i<S.length;i++) if(a<=S[i][0]){const t=(a-S[i-1][0])/(S[i][0]-S[i-1][0]);const u=S[i-1][1],v=S[i][1];return [lerp(u[0],v[0],t),lerp(u[1],v[1],t),lerp(u[2],v[2],t)];}
+}
+const rgba=(c,a)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a.toFixed(3)+')';
+function glow(x,y,r,c,a){
+  if(r<.5||a<=.002) return;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgba(c,a)); g.addColorStop(.4,rgba(c,a*.35)); g.addColorStop(1,rgba(c,0));
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+}
+const CAUSE_RGB={war:[255,106,80],plague:[111,220,140],natural:[225,235,255]};
+
+function eraTint(){
+  let best=null,al=0;
+  ERAS.forEach(e=>{
+    const fa=clamp((Y-(e.a-1))/1.5,0,1), fb=clamp(((e.b+1)-Y)/1.5,0,1), a=Math.min(fa,fb);
+    if(a>al){al=a;best=e;}
+  });
+  return best?{e:best,a:al}:null;
+}
+
+function draw(t){
+  const tau=t/1000, k=kScale();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#04060d'; ctx.fillRect(0,0,W,Hh);
+
+  // far stars
+  for(const s of BG){
+    const x=((s.x*W - cam.x*cam.z*.04*s.d)%W+W)%W, y=((s.y*Hh - cam.y*cam.z*.04*s.d)%Hh+Hh)%Hh;
+    const a=s.a*(.7+.3*Math.sin(tau*(.4+s.d)+s.s));
+    ctx.fillStyle='rgba(200,215,255,'+a.toFixed(3)+')'; ctx.fillRect(x,y,s.r,s.r);
+  }
+  // sky takes the colour of the age (war red, plague green)
+  const et=eraTint();
+  if(et){ const c=et.e.k==='war'?[255,60,40]:[60,200,110]; ctx.fillStyle=rgba(c,.09*et.a); ctx.fillRect(0,0,W,Hh); }
+
+  ctx.globalCompositeOperation='lighter';
+
+  // systems: haze in the colour of the place, faint orbit rings
+  marrs.forEach(m=>{
+    const u=smooth((Y-(m.year-4))/5); if(u<=0) return;
+    const x=sx(m.H.x), y=sy(m.H.y), R=(m.maxR+70)*cam.z;
+    if(x<-R||x>W+R||y<-R||y>Hh+R) return;
+    glow(x,y,R*1.15,m.hue,.2*u);
+    ctx.lineWidth=1; ctx.strokeStyle='rgba(180,200,255,'+(.06*u).toFixed(3)+')';
+    m.kids.forEach(kid=>{ if(kid.b<=Y){ ctx.beginPath(); ctx.arc(x,y,kid.orbitR*cam.z,0,TAU); ctx.stroke(); } });
+  });
+
+  // positions of everyone who exists right now
+  const P=[]; // {p,x,y,age,alive,dead,dim}
+  const selSpan = sel ? [sel.b, sel.d==null?NOW:sel.d] : null;
+  people.forEach(p=>{
+    if(Y<p.b-1.6) return;
+    const q=posAt(p,Y,tau);
+    const dEff=p.d==null?NOW+1:p.d;
+    const dim = selSpan ? !(p.b<=selSpan[1] && dEff>=selSpan[0]) : false;
+    P.push({p,x:sx(q.x),y:sy(q.y),wx:q.x,wy:q.y,age:Y-p.b,alive:Y>=p.b&&(p.d==null||Y<p.d),dead:p.d!=null&&Y>=p.d,dim});
+  });
+  const byId=new Map(P.map(o=>[o.p.id,o]));
+
+  // pair bridges
+  marrs.forEach(m=>{
+    if(Y<m.year-.5) return;
+    const A=byId.get(m.a.id), B=byId.get(m.b.id); if(!A||!B) return;
+    const both=A.alive&&B.alive;
+    const bothGone = A.dead && B.dead;
+    const al=(both?.34:bothGone?.07:.15)*(.8+.2*Math.sin(tau*2+m.year));
+    ctx.strokeStyle=rgba([255,214,150],al); ctx.lineWidth=Math.max(1,1.6*k*.8);
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+  });
+
+  // comet trails while someone is flying between systems
+  P.forEach(o=>{
+    const tr=transitAt(o.p,Y); if(!tr||o.p.ph[tr.i].dist<220) return;
+    const T=o.p.ph[tr.i].T, c=ageColor(o.age);
+    ctx.lineCap='round';
+    let prev={x:o.x,y:o.y};
+    for(let j=1;j<=12;j++){
+      const q=posAt(o.p,Y-j*T*.05,tau), nx=sx(q.x), ny=sy(q.y);
+      ctx.strokeStyle=rgba(c,.55*(1-j/13)); ctx.lineWidth=Math.max(1,(3.2-j*.22)*k);
+      ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(nx,ny); ctx.stroke(); prev={x:nx,y:ny};
+    }
+  });
+
+  // selected person's threads
+  if(sel){
+    const S=byId.get(sel.id);
+    if(S){
+      const link=(o,col,dash)=>{ if(!o) return; ctx.setLineDash(dash); ctx.strokeStyle=col; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.moveTo(S.x,S.y); ctx.lineTo(o.x,o.y); ctx.stroke(); ctx.setLineDash([]); };
+      if(sel.pm){ link(byId.get(sel.pm.a.id),'rgba(140,190,255,.5)',[4,5]); link(byId.get(sel.pm.b.id),'rgba(140,190,255,.5)',[4,5]); }
+      sel.marriages.forEach(m=>{ const sp=m.a===sel?m.b:m.a; link(byId.get(sp.id),'rgba(255,214,150,.7)',[]); m.kids.forEach(kd=>link(byId.get(kd.id),'rgba(255,214,150,.35)',[2,5])); });
+    }
+  }
+
+  // the stars themselves: oldest first so the young sit on top
+  P.sort((u,v)=>u.p.b-v.p.b);
+  P.forEach(o=>drawStar(o,tau,k));
+
+  // light echoes of deaths and flashes of births
+  P.forEach(o=>{
+    const p=o.p, dim=o.dim?.3:1;
+    if(p.d!=null){
+      const e=Y-p.d;
+      if(e>=0&&e<18){
+        const c=CAUSE_RGB[p.cause], f=1-e/18, big=p.cause==='natural'?1:1.6;
+        const r=(8+e*(p.cause==='natural'?9:13))*k*big;
+        ctx.lineWidth=(p.cause==='natural'?1.5:2.6)*k*.8; ctx.strokeStyle=rgba(c,.75*f*f*dim);
+        ctx.beginPath(); ctx.arc(o.x,o.y,r,0,TAU); ctx.stroke();
+        if(p.cause!=='natural'){ ctx.strokeStyle=rgba(c,.35*f*f*dim); ctx.beginPath(); ctx.arc(o.x,o.y,r*.62,0,TAU); ctx.stroke(); }
+        if(e<1.4) glow(o.x,o.y,(26+e*10)*k*big,c,.9*(1-e/1.4)*dim);
+      }
+    }
+    const be=Y-p.b;
+    if(be>=0&&be<2){ const f=1-be/2; glow(o.x,o.y,(10+be*16)*k,[190,220,255],.85*f*dim);
+      ctx.strokeStyle=rgba([210,230,255],.6*f*dim); ctx.lineWidth=1; const L=(7+be*12)*k;
+      ctx.beginPath(); ctx.moveTo(o.x-L,o.y); ctx.lineTo(o.x+L,o.y); ctx.moveTo(o.x,o.y-L); ctx.lineTo(o.x,o.y+L); ctx.stroke(); }
+  });
+
+  ctx.globalCompositeOperation='source-over';
+
+  // labels
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  if(cam.z>.2){
+    marrs.forEach(m=>{
+      const u=smooth((Y-(m.year-4))/5); if(u<=0) return;
+      const x=sx(m.H.x), y=sy(m.H.y+m.maxR+46);
+      if(x<-80||x>W+80||y<-20||y>Hh+20) return;
+      ctx.font='600 '+clamp(11*Math.pow(cam.z,.3),9,13).toFixed(1)+'px -apple-system,Segoe UI,Roboto,sans-serif';
+      ctx.fillStyle=rgba(m.hue,.65*u); ctx.fillText(m.place.toUpperCase()+' · '+m.year,x,y);
+    });
+  }
+  P.forEach(o=>{
+    const p=o.p, isSel=sel&&sel.id===p.id;
+    if(!isSel && cam.z<.55) return;
+    if(Y<p.b) return;
+    ctx.font=(isSel?'600 ':'400 ')+'11px -apple-system,Segoe UI,Roboto,sans-serif';
+    const R=starRadius(o,k);
+    const nm = p.living ? 'living' : (cam.z>1?p.name:first(p));
+    ctx.fillStyle = isSel?'rgba(255,240,200,.98)':(o.dim?'rgba(190,205,235,.18)':(o.dead?'rgba(170,185,215,.4)':'rgba(215,226,250,.72)'));
+    ctx.fillText(nm,o.x,o.y+R+5);
+  });
+  if(sel){ const S=byId.get(sel.id); if(S){ const R=starRadius(S,k)+10; ctx.strokeStyle='rgba(255,230,160,.9)'; ctx.lineWidth=1.4;
+    ctx.setLineDash([3,4]); ctx.beginPath(); ctx.arc(S.x,S.y,R,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
+  frameHit=P;
+}
+let frameHit=[];
+
+function starRadius(o,k){
+  const p=o.p, age=Math.max(0,o.age);
+  if(o.dead||age<0) return 3*k;
+  const base=2.2+1.25*Math.sqrt(p.ev);
+  const grow=.3+.7*smooth(age/20);
+  const elder=age>70?1+(Math.min(age,92)-70)/22*.75:1;
+  return base*grow*elder*k;
+}
+
+function drawStar(o,tau,k){
+  const p=o.p, dim=o.dim?.28:1;
+  if(Y<p.b){ // a nebula gathering before the birth
+    const u=(Y-(p.b-1.6))/1.6; glow(o.x,o.y,(6+u*8)*k,[160,190,255],.28*u*dim); return;
+  }
+  if(o.dead){
+    const fade=smooth((Y-p.d)/6);
+    const c=[150,170,205], R=starRadius(o,k);
+    // the remnant keeps its pull: a faint ember
+    glow(o.x,o.y,R*5,c,.26*dim*fade+.05);
+    ctx.fillStyle=rgba(c,(.32+.38*fade)*dim); ctx.beginPath(); ctx.arc(o.x,o.y,R*.8,0,TAU); ctx.fill();
+    if(Y-p.d<2.2){ // last light as the star goes
+      const f=1-(Y-p.d)/2.2; glow(o.x,o.y,18*k,ageColor(p.d-p.b),.6*f*dim);
+    }
+    return;
+  }
+  const age=o.age, col=ageColor(age), R=starRadius(o,k);
+  let a=dim;
+  if(p.estB||p.estD) a*=.72+.28*Math.sin(tau*8+p.seed*40);   // shimmer: an estimated date
+  const dense=clamp(.18+p.ev*.16,.25,1);                      // records make a star dense
+  const cloud=p.ev<=1;
+  glow(o.x,o.y,R*(cloud?7:4.6),col,(cloud?.16:.3)*a);
+  if(cloud){ glow(o.x,o.y,R*2.8,col,.35*a); }
+  else{
+    const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,R);
+    g.addColorStop(0,'rgba(255,255,255,'+(.95*dense*a).toFixed(3)+')'); g.addColorStop(.55,rgba(col,.95*dense*a)); g.addColorStop(1,rgba(col,.0));
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,R*1.25,0,TAU); ctx.fill();
+  }
+  if(p.estB||p.estD){ ctx.strokeStyle=rgba(col,.35*a); ctx.setLineDash([2,3]); ctx.lineWidth=1; ctx.beginPath(); ctx.arc(o.x,o.y,R*2+3,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if(age>76){ glow(o.x,o.y,R*3.2,[255,90,60],.12*a); }          // red giant
+}
+
+/* ───────────────────────── camera ───────────────────────── */
+function autoFrame(dt){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;
+  marrs.forEach(m=>{ if(m.year-5<=Y){ n++; const r=m.maxR+110; x0=Math.min(x0,m.H.x-r);x1=Math.max(x1,m.H.x+r);y0=Math.min(y0,m.H.y-r);y1=Math.max(y1,m.H.y+r);} });
+  if(!n){ x0=-260;x1=260;y0=-260;y1=260; }
+  const bw=Math.max(520,x1-x0), bh=Math.max(520,y1-y0);
+  const tz=clamp(Math.min(vp.w/bw,vp.h/bh),.03,1.4);
+  const tx=(x0+x1)/2, ty=(y0+y1)/2, f=1-Math.exp(-dt*2.4);
+  cam.x+=(tx-cam.x)*f; cam.y+=(ty-cam.y)*f; cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(tz),f));
+}
+function followCam(dt,tau){
+  const p=sel; if(!p) return; const q=posAt(p,Y,tau), f=1-Math.exp(-dt*5);
+  cam.x+=(q.x-cam.x)*f; cam.y+=(q.y-cam.y)*f; cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(Math.max(cam.z,.9)),f));
+}
+
+/* ───────────────────────── interface ───────────────────────── */
+const slider=$('slider'), yearEl=$('year'), tickEl=$('ticker'), statsEl=$('stats'), eraEl=$('era');
+slider.min=YMIN; slider.max=YMAX; slider.step=.1; slider.value=YMIN;
+$('bands').innerHTML=ERAS.map(e=>'<i class="'+e.k+'" title="'+e.n+'" style="left:'+((e.a-YMIN)/(YMAX-YMIN)*100).toFixed(2)+'%;width:'+((e.b+1-e.a)/(YMAX-YMIN)*100).toFixed(2)+'%"></i>').join('');
+
+const PLAY='M7 4.5v15l13-7.5z', PAUSE='M6 4.5h4v15H6zM14 4.5h4v15h-4z';
+function setPlaying(v){ playing=v; $('playPath').setAttribute('d',v?PAUSE:PLAY); $('play').setAttribute('aria-label',v?'Pause':'Play'); }
+$('play').onclick=()=>{ if(!playing&&Y>=YMAX-.05) Y=YMIN; setPlaying(!playing); };
+$('speed').onclick=()=>{ speedIx=(speedIx+1)%SPEEDS.length; $('speed').textContent=SPEEDS[speedIx]+'×'; };
+$('fit').onclick=()=>{ auto=true; follow=false; $('follow').classList.remove('on'); $('fit').classList.add('on'); };
+$('follow').onclick=()=>{ if(!sel) return; follow=!follow; if(follow) auto=false; $('follow').classList.toggle('on',follow); $('fit').classList.toggle('on',auto); };
+slider.addEventListener('input',()=>{ Y=parseFloat(slider.value); });
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'){ e.preventDefault(); $('play').click(); }
+  if(e.code==='ArrowRight') Y=Math.min(YMAX,Y+(e.shiftKey?10:1));
+  if(e.code==='ArrowLeft') Y=Math.max(YMIN,Y-(e.shiftKey?10:1));
+});
+$('help').onclick=()=>{ $('intro').hidden=false; setPlaying(false); $('go').textContent='Back to the sky'; };
+$('go').onclick=()=>{ $('intro').hidden=true; if(intro){ intro=false; setPlaying(true); } };
+
+function layoutCard(){
+  const r=panel.getBoundingClientRect(); cardEl.style.bottom=(r.height+8)+'px';
+}
+function lifeText(p){
+  if(p.living) return 'born '+p.b+' · living';
+  return (p.estB?'about ':'')+p.b+' – '+(p.estD?'about ':'')+p.d;
+}
+function showCard(p){
+  cardEl.hidden=false; cardEl.textContent='';
+  const x=document.createElement('button'); x.className='x'; x.textContent='×'; x.setAttribute('aria-label','Close'); x.onclick=()=>select(null); cardEl.appendChild(x);
+  const h=document.createElement('h3'); h.textContent=p.living?'A living person':p.name; cardEl.appendChild(h);
+  const d=document.createElement('div'); d.className='dates'; d.textContent=lifeText(p)+(p.d!=null?' · aged '+(p.d-p.b):''); cardEl.appendChild(d);
+  const add=(label,txt)=>{ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; e.appendChild(b); e.appendChild(document.createTextNode(txt)); cardEl.appendChild(e); };
+  const nm=q=>q.living?'a living person':q.name;
+  if(p.living){ add('Private.','Living people are shown in the sky but never named.'); }
+  const ev=p.ev, word=ev<=1?'a faint cloud, one trace':ev<=3?'a few records':ev<=5?'well documented':'densely documented';
+  const el=document.createElement('p'); el.appendChild(document.createTextNode('Records: '+ev+' — '+word)); const mt=document.createElement('span'); mt.className='meter'; const mi=document.createElement('i'); mi.style.width=clamp(ev/7,.08,1)*100+'%'; mt.appendChild(mi); el.appendChild(mt); cardEl.appendChild(el);
+  if(p.pm) add('Child of',nm(p.pm.a)+' & '+nm(p.pm.b));
+  p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; add('Married',nm(sp)+', '+m.year+', '+m.place+(m.kids.length?' · '+m.kids.length+' child'+(m.kids.length>1?'ren':''):'')); });
+  const cs=p.cause==='war'?'Died in war':p.cause==='plague'?'Died in a plague year':null; if(p.d!=null&&cs) add(cs+'.','');
+  const hint=document.createElement('p'); hint.textContent='Bright stars were alive in the years this person lived: the people who could have met them.'; hint.style.fontSize='11.5px'; hint.style.color='var(--faint)'; cardEl.appendChild(hint);
+  layoutCard();
+}
+function select(p){
+  sel=p; $('follow').disabled=!p;
+  if(!p){ cardEl.hidden=true; follow=false; $('follow').classList.remove('on'); return; }
+  showCard(p);
+}
+
+/* pointer: pan, pinch, tap */
+const ptrs=new Map(); let pinch=null, moved=false, tapStart=null;
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){ moved=false; tapStart={x:e.clientX,y:e.clientY,t:performance.now()}; }
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z}; moved=true; }
+});
+cv.addEventListener('pointermove',e=>{
+  const o=ptrs.get(e.pointerId); if(!o) return;
+  const dx=e.clientX-o.x, dy=e.clientY-o.y; o.x=e.clientX; o.y=e.clientY;
+  if(ptrs.size===1){
+    if(!moved && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>7) moved=true;
+    if(moved){ auto=false; follow=false; $('fit').classList.remove('on'); $('follow').classList.remove('on'); cam.x-=dx/cam.z; cam.y-=dy/cam.z; }
+  } else if(ptrs.size===2&&pinch){
+    const [a,b]=[...ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    auto=false; follow=false; $('fit').classList.remove('on');
+    zoomAt(mx,my,clamp(pinch.z*d/pinch.d,.03,6));
+  }
+});
+function up(e){
+  const had=ptrs.delete(e.pointerId);
+  if(had && ptrs.size===0){ if(!moved && tapStart) pick(e.clientX,e.clientY); pinch=null; }
+  if(ptrs.size<2) pinch=null;
+}
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+function zoomAt(px,py,z){ const wx=cam.x+(px-vp.cx)/cam.z, wy=cam.y+(py-vp.cy)/cam.z; cam.z=z; cam.x=wx-(px-vp.cx)/cam.z; cam.y=wy-(py-vp.cy)/cam.z; }
+cv.addEventListener('wheel',e=>{ e.preventDefault(); auto=false; $('fit').classList.remove('on'); zoomAt(e.clientX,e.clientY,clamp(cam.z*Math.exp(-e.deltaY*.0015),.03,6)); },{passive:false});
+
+function pick(x,y){
+  let best=null,bd=1e9;
+  frameHit.forEach(o=>{ if(Y<o.p.b) return; const d=Math.hypot(o.x-x,o.y-y); if(d<bd){bd=d;best=o;} });
+  if(best && bd<30) select(best.p); else select(null);
+}
+
+/* ───────────────────────── loop ───────────────────────── */
+let last=performance.now(), lastYear=-1, lastStats='';
+function loop(t){
+  const dt=Math.min(.1,(t-last)/1000); last=t;
+  if(playing&&!intro){ Y+=dt*YPS*SPEEDS[speedIx]; if(Y>=YMAX){ Y=YMAX; setPlaying(false); } }
+  const tau=t/1000;
+  if(follow&&sel) followCam(dt,tau); else if(auto) autoFrame(dt);
+  draw(t);
+  const yi=Math.floor(Y);
+  if(yi!==lastYear){
+    lastYear=yi; yearEl.textContent=yi;
+    const recent=events.filter(e=>e.y<=Y&&e.y>Y-7).slice(-3).reverse();
+    tickEl.textContent='';
+    recent.forEach((e,i)=>{ const d=document.createElement('div'); d.style.opacity=1-i*.3; const y=document.createElement('span'); y.className='y'; y.textContent=Math.floor(e.y); d.appendChild(y); d.appendChild(document.createTextNode(e.t)); tickEl.appendChild(d); });
+    let shining=0,gone=0; people.forEach(p=>{ if(Y>=p.b){ if(p.d!=null&&Y>=p.d) gone++; else shining++; } });
+    statsEl.innerHTML='<b>'+shining+'</b> shining · <b>'+gone+'</b> remembered';
+    const era=ERAS.find(e=>Y>=e.a&&Y<e.b+1);
+    if(era){ eraEl.textContent=era.n+' · '+era.a+'–'+era.b; eraEl.style.color=era.k==='war'?'#ff9a85':'#8fe6a6'; eraEl.classList.add('on'); } else eraEl.classList.remove('on');
+  }
+  if(document.activeElement!==slider || true) slider.value=Y;
+  requestAnimationFrame(loop);
+}
+resize(); $('intro').hidden=false; select(null);
+requestAnimationFrame(loop);
+
+// handy for testing from the console
+window.__gt={set:y=>{Y=y;},play:v=>setPlaying(v),people,marrs,cam};
+})();
+</script>
+</body>
+</html>

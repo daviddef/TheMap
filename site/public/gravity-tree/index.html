@@ -107,6 +107,7 @@
   #res .more{color:var(--faint);font-size:11.5px;padding:2px 4px}
   #card .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #card .nav button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
+  #card .nav button.tl{border-color:rgba(255,210,122,.55);color:var(--gold);margin-top:2px}
   #card .nav button b{color:var(--faint);font-weight:500;margin-right:4px}
 
   html,body{touch-action:pan-x pan-y}
@@ -884,9 +885,18 @@ function showCard(p){
     if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); }
     p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
     if(nav.children.length) cardEl.appendChild(nav);
+    const tl=document.createElement('div'); tl.className='nav'; const tb=document.createElement('button'); tb.className='tl'; tb.textContent='▶ Show on the timeline';
+    tb.onclick=()=>showOnTimeline(p); tl.appendChild(tb); cardEl.appendChild(tl);
   }
   const hint=document.createElement('p'); hint.textContent=isEx()?'Blast ↓ lights every descendant, generation by generation. Blast ↑ lights the line of ancestors.':'Bright stars were alive in the years this person lived: the people who could have met them.'; hint.style.fontSize='11.5px'; hint.style.color='var(--faint)'; cardEl.appendChild(hint);
   layoutCard();
+}
+// jump to Story mode at this person's birth, follow them, and play their life
+function showOnTimeline(p){
+  const keep=p; setMode('story'); select(keep);
+  Y=clamp(keep.b-2,YMIN,YMAX); lastYear=-1;
+  auto=false; tw=null; follow=true; $('follow').classList.add('on'); $('fit').classList.remove('on');
+  cam.z=Math.max(cam.z,.9); setPlaying(true);
 }
 function select(p){
   sel=p; $('follow').disabled=!p;

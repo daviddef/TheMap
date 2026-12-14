@@ -224,7 +224,7 @@ function posAt(p,Y,tau){
   }
   return q;
 }
-function curMarriage(p){ let c=null; for(const m of p.marriages){ if(m.year-.5<=Y) c=m; else break; } return c; }
+function curMarriage(p,yy){ yy=yy==null?Y:yy; let c=null; for(const m of p.marriages){ if(m.year-.5<=yy) c=m; else break; } return c; }
 function transitAt(p,Y){
   for(let i=1;i<p.ph.length;i++){ const s=(Y-(p.ph[i].start-p.ph[i].T))/p.ph[i].T; if(s>0&&s<1) return {i,s}; }
   return null;
@@ -265,7 +265,9 @@ events.sort((a,b)=>a.y-b.y);
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 let W=0,Hh=0,dpr=1;
 const cam={x:0,y:0,z:.5}, vp={cx:0,cy:0,w:0,h:0};
-let Y=YMIN, playing=false, speedIx=1, auto=true, sel=null, follow=false, intro=true, tw=null;
+let Y=YMIN, playing=false, speedIx=1, auto=true, sel=null, follow=false, intro=true, tw=null, mode='story', blast=null;
+const YF=1e4; // 'all time': everyone in their last place
+const isEx=()=>mode==='explore';
 const SPEEDS=[.5,1,2,4];
 const $=id=>document.getElementById(id);
 const panel=$('panel'), cardEl=$('card');
@@ -485,6 +487,122 @@ function drawStar(o,tau,k){
   if(age>76) glow(o.x,o.y,R*3.2,[255,90,60],.12*a);
 }
 
+/* ───────────────────────── explore: everyone at once, no clock ───────────────────────── */
+const lineRgb=p=>{ if(REAL&&DATA.lines&&DATA.lines[p.line]) return DATA.lines[p.line].rgb; const m=p.marriages[0]||p.pm; return m?m.hue:[255,224,150]; };
+function drawExplore(t){
+  const tau=t/1000, k=kScale(), z=cam.z;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#04060d'; ctx.fillRect(0,0,W,Hh);
+  for(const s of BG){
+    const x=((s.x*W-cam.x*z*.04*s.d)%W+W)%W, y=((s.y*Hh-cam.y*z*.04*s.d)%Hh+Hh)%Hh;
+    ctx.fillStyle='rgba(200,215,255,'+(s.a*(.7+.3*Math.sin(tau*(.4+s.d)+s.s))).toFixed(3)+')'; ctx.fillRect(x,y,s.r,s.r);
+  }
+  ctx.globalCompositeOperation='lighter';
+  galaxies.forEach(g=>{
+    g.cnt=g.n; const x=sx(g.x), y=sy(g.y), sr=g.R*z;
+    if(x<-sr||x>W+sr||y<-sr||y>Hh+sr) return;
+    const far=1-smooth((sr-260)/420); if(far<=.01) return;
+    glow(x,y,sr*1.05,g.rgb,.34*far); glow(x,y,sr*.42,g.rgb,.28*far);
+  });
+  // the tree: a thread from each pair to the pair its member came from
+  ctx.lineWidth=1; ctx.strokeStyle='rgba(150,175,230,.17)'; ctx.beginPath();
+  marrs.forEach(m=>{ if(!m.parentM) return;
+    const x0=sx(m.parentM.H.x), y0=sy(m.parentM.H.y), x1=sx(m.H.x), y1=sy(m.H.y);
+    if((x0<-50&&x1<-50)||(x0>W+50&&x1>W+50)||(y0<-50&&y1<-50)||(y0>Hh+50&&y1>Hh+50)) return;
+    ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); });
+  ctx.stroke();
+  marrs.forEach(m=>{
+    const R=(m.maxR+70)*z, x=sx(m.H.x), y=sy(m.H.y);
+    if(R<5||x<-R||x>W+R||y<-R||y>Hh+R) return;
+    glow(x,y,R*1.15,m.hue,.2);
+    if(R>14){ ctx.lineWidth=1; ctx.strokeStyle='rgba(180,200,255,.06)';
+      m.kids.forEach(kid=>{ if(!kid.marriages.length){ ctx.beginPath(); ctx.arc(x,y,kid.orbitR*z,0,TAU); ctx.stroke(); } }); }
+  });
+  const P=[];
+  people.forEach(p=>{ const q=posAt(p,YF,tau), x=sx(q.x), y=sy(q.y);
+    P.push({p,x,y,wx:q.x,wy:q.y,vis:x>-90&&x<W+90&&y>-90&&y<Hh+90,age:30,alive:true,dead:false,dim:blast?!blast.set.has(p.id):false}); });
+  const byId=new Map(P.map(o=>[o.p.id,o]));
+  marrs.forEach(m=>{
+    if(!m.b) return; const A=byId.get(m.a.id), B=byId.get(m.b.id); if(!A.vis&&!B.vis) return;
+    const cur=(curMarriage(m.a,YF)===m&&curMarriage(m.b,YF)===m);
+    ctx.strokeStyle=rgba([255,214,150],(cur?.34:.1)*(blast&&!(blast.set.has(m.a.id)&&blast.set.has(m.b.id))?.4:1)); ctx.lineWidth=Math.max(1,1.3*k);
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+  });
+  if(sel){ const S=byId.get(sel.id); if(S){
+    const link=(o,col,dash)=>{ if(!o) return; ctx.setLineDash(dash); ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(S.x,S.y); ctx.lineTo(o.x,o.y); ctx.stroke(); ctx.setLineDash([]); };
+    if(sel.pm){ link(byId.get(sel.pm.a.id),'rgba(140,190,255,.6)',[4,5]); if(sel.pm.b) link(byId.get(sel.pm.b.id),'rgba(140,190,255,.6)',[4,5]); }
+    sel.marriages.forEach(m=>{ const sp=m.a===sel?m.b:m.a; if(sp) link(byId.get(sp.id),'rgba(255,214,150,.8)',[]); m.kids.forEach(kd=>link(byId.get(kd.id),'rgba(255,214,150,.45)',[2,5])); }); } }
+  // the people
+  P.forEach(o=>{
+    if(!o.vis) return;
+    const p=o.p, c=lineRgb(p), R=(2.2+1.15*Math.sqrt(p.ev))*k*(p.gal.dust?.8:1);
+    let a=o.dim?.2:1; if(p.estB||p.estD) a*=.8+.2*Math.sin(tau*8+p.seed*40);
+    if(R<2.6){ ctx.fillStyle=rgba(c,.9*a); ctx.beginPath(); ctx.arc(o.x,o.y,Math.max(.9,R*.7),0,TAU); ctx.fill(); return; }
+    glow(o.x,o.y,R*4.2,c,.3*a);
+    const g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,R);
+    g.addColorStop(0,'rgba(255,255,255,'+(.95*a).toFixed(3)+')'); g.addColorStop(.55,rgba(c,.95*a)); g.addColorStop(1,rgba(c,0));
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(o.x,o.y,R*1.25,0,TAU); ctx.fill();
+  });
+  // blast: a shock wave out of the chosen star, then each generation lights in turn
+  if(blast){
+    const el=(t-blast.t0)/1000, O=byId.get(blast.id), dirc=blast.dir==='down'?[255,225,150]:[150,200,255];
+    if(O&&el<1.8){ ctx.strokeStyle=rgba(dirc,.75*(1-el/1.8)); ctx.lineWidth=3*k; ctx.beginPath(); ctx.arc(O.x,O.y,el*650*Math.max(.4,Math.min(1.5,z*8)),0,TAU); ctx.stroke(); glow(O.x,O.y,70*k,dirc,.9*Math.max(0,1-el/.8)); }
+    blast.levels.forEach((lv,i)=>{ const e=el-i*.55; if(e<0) return;
+      lv.forEach(({p,from})=>{ const o=byId.get(p.id), f=byId.get(from.id); if(!o) return;
+        if(f&&(o.vis||f.vis)){ ctx.strokeStyle=rgba(dirc,.5); ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(o.x,o.y); ctx.stroke(); }
+        if(!o.vis) return; glow(o.x,o.y,(16+Math.max(0,1-e/1.2)*30)*k,dirc,.6);
+        if(e<1.2){ ctx.strokeStyle=rgba(dirc,.8*(1-e/1.2)); ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(o.x,o.y,(6+e*42)*k,0,TAU); ctx.stroke(); } }); });
+    const reveal=Math.min(blast.levels.length-1,Math.floor(el/.55));
+    if(reveal>blast.shown&&reveal>=0){ blast.shown=reveal; const it=[];
+      blast.levels.forEach((lv,i)=>{ if(i<=reveal) lv.forEach(({p})=>{ const q=posAt(p,YF,tau); it.push({x:q.x,y:q.y,r:110}); }); });
+      const q0=posAt(sel,YF,tau); it.push({x:q0.x,y:q0.y,r:110});
+      const f=fitTo(bounds(it)); flyTo(f.x,f.y,Math.min(f.z,1.1)); }
+  }
+  ctx.globalCompositeOperation='source-over';
+  // names
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  galaxies.forEach(g=>{
+    const x=sx(g.x), y=sy(g.y), sr=g.R*z, far=1-smooth((sr-260)/420);
+    if(far<=.02||sr<40||x<-200||x>W+200||y<-100||y>Hh+100) return;
+    const fs=clamp(11+sr*.03,11,17);
+    ctx.font='650 '+fs.toFixed(1)+'px -apple-system,Segoe UI,Roboto,sans-serif'; ctx.fillStyle=rgba([235,242,255],.92*far); ctx.fillText(g.place,x,y-fs*.6);
+    ctx.font='400 '+(fs*.78).toFixed(1)+'px -apple-system,Segoe UI,Roboto,sans-serif'; ctx.fillStyle=rgba([170,185,215],.8*far); ctx.fillText(g.n+' people',x,y+fs*.55);
+  });
+  if(REAL&&dust.n&&z<.12){ const x=sx(0), y=sy(-(rMax+1350)); if(y>-40&&y<Hh+40){
+    ctx.font='650 14px -apple-system,Segoe UI,Roboto,sans-serif'; ctx.fillStyle='rgba(200,210,235,.8)'; ctx.fillText('LONE STARS',x,y);
+    ctx.font='400 11px -apple-system,Segoe UI,Roboto,sans-serif'; ctx.fillStyle='rgba(160,175,205,.75)'; ctx.fillText(dust.n+' people no record connects to a relative yet',x,y+17); } }
+  P.forEach(o=>{
+    const p=o.p, isSel=sel&&sel.id===p.id, inBlast=blast&&blast.set.has(p.id);
+    if(!o.vis||(!isSel&&!(z>.55)&&!(inBlast&&z>.2))) return;
+    if(o.dim&&!isSel) return;
+    ctx.font=(isSel?'600 ':'400 ')+'11px -apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.fillStyle=isSel?'rgba(255,240,200,.98)':'rgba(215,226,250,.78)';
+    ctx.fillText(z>1?p.name:first(p),o.x,o.y+(2.2+1.15*Math.sqrt(p.ev))*k+5);
+  });
+  if(sel){ const S=byId.get(sel.id); if(S){ ctx.strokeStyle='rgba(255,230,160,.9)'; ctx.lineWidth=1.4; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.arc(S.x,S.y,(2.2+1.15*Math.sqrt(sel.ev))*k+10,0,TAU); ctx.stroke(); ctx.setLineDash([]); } }
+  frameHit=P;
+}
+function startBlast(dir){
+  if(!sel) return;
+  const seen=new Set([sel.id]), levels=[]; let front=[{p:sel}];
+  while(front.length&&levels.length<16){
+    const next=[];
+    front.forEach(({p})=>{
+      const rel = dir==='down' ? p.marriages.flatMap(m=>m.kids) : (p.pm?[p.pm.a,p.pm.b].filter(Boolean):[]);
+      rel.forEach(q=>{ if(!seen.has(q.id)){ seen.add(q.id); next.push({p:q,from:p}); } });
+    });
+    if(dir==='down') next.slice().forEach(({p:q})=>{ q.marriages.forEach(m=>{ const sp=m.a===q?m.b:m.a; if(sp&&!seen.has(sp.id)){ seen.add(sp.id); next.push({p:sp,from:q}); } }); });
+    if(next.length) levels.push(next); front=next.filter(x=>dir==='down'?true:true);
+    if(dir==='down') front=next.filter(({p})=>p.marriages.some(m=>m.kids.length)||false);
+  }
+  const n=seen.size-1;
+  blast={id:sel.id,dir,t0:performance.now(),levels,set:seen,shown:-1};
+  const e=$('era'); e.textContent=(dir==='down'?'Blast ↓ descendants':'Blast ↑ ancestors')+' · '+n+' '+(n===1?'person':'people')+' in '+levels.length+' generation'+(levels.length===1?'':'s')+(dir==='down'?' (and their partners)':'');
+  e.style.color=dir==='down'?'#ffe0a0':'#a6ccff'; e.classList.add('on');
+  if(!levels.length){ e.textContent=(dir==='down'?'No descendants':'No parents')+' recorded for '+(sel.living?'this person':first(sel)); }
+}
+function clearBlast(){ blast=null; $('era').classList.remove('on'); }
+
 /* ───────────────────────── camera ───────────────────────── */
 function bounds(items,pad){ // items: [{x,y,r}]
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; items.forEach(i=>{ x0=Math.min(x0,i.x-i.r);x1=Math.max(x1,i.x+i.r);y0=Math.min(y0,i.y-i.r);y1=Math.max(y1,i.y+i.r); });
@@ -501,7 +619,7 @@ function autoFrame(dt){
 function fitAll(){ const it=galaxies.map(g=>({x:g.x,y:g.y,r:g.R})); if(dust.n) it.push({x:0,y:0,r:dust.R}); return fitTo(bounds(it)); }
 function flyTo(x,y,z){ tw={x,y,z}; auto=false; follow=false; $('fit').classList.remove('on'); $('follow').classList.remove('on'); }
 function followCam(dt,tau){
-  if(!sel) return; const q=posAt(sel,Y,tau), f=1-Math.exp(-dt*5);
+  if(!sel) return; const q=posAt(sel,isEx()?YF:Y,tau), f=1-Math.exp(-dt*5);
   cam.x+=(q.x-cam.x)*f; cam.y+=(q.y-cam.y)*f; cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(Math.max(cam.z,.9)),f));
 }
 
@@ -575,14 +693,24 @@ function showCard(p){
     else add('Galaxy:',p.gal.place+' · '+p.gal.b0+'–'+p.gal.b1+' · '+p.gal.n+' people');
     if(p.href&&DATA.host){ const e=document.createElement('p'); const a=document.createElement('a'); a.href=DATA.host+p.href; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Open their page in the archive ↗'; a.style.color='var(--gold)'; e.appendChild(a); cardEl.appendChild(e); }
   }
-  const hint=document.createElement('p'); hint.textContent='Bright stars were alive in the years this person lived: the people who could have met them.'; hint.style.fontSize='11.5px'; hint.style.color='var(--faint)'; cardEl.appendChild(hint);
+  if(isEx()){
+    const nav=document.createElement('div'); nav.className='nav';
+    const chip=(lab,q)=>{ if(!q||q.living) return; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.onclick=()=>goPerson(q); nav.appendChild(b); };
+    if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); }
+    p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
+    if(nav.children.length) cardEl.appendChild(nav);
+  }
+  const hint=document.createElement('p'); hint.textContent=isEx()?'Blast ↓ lights every descendant, generation by generation. Blast ↑ lights the line of ancestors.':'Bright stars were alive in the years this person lived: the people who could have met them.'; hint.style.fontSize='11.5px'; hint.style.color='var(--faint)'; cardEl.appendChild(hint);
   layoutCard();
 }
 function select(p){
   sel=p; $('follow').disabled=!p;
+  if(blast&&(!p||p.id!==blast.id)) clearBlast();
+  const ex=isEx(); $('bdown').hidden=!(ex&&p); $('bup').hidden=!(ex&&p);
   if(!p){ cardEl.hidden=true; follow=false; $('follow').classList.remove('on'); return; }
   showCard(p);
 }
+function goPerson(p){ select(p); auto=false; tw=null; follow=true; $('follow').classList.add('on'); $('fit').classList.remove('on'); }
 
 const ptrs=new Map(); let pinch=null, moved=false, tapStart=null;
 cv.addEventListener('pointerdown',e=>{
@@ -613,13 +741,42 @@ cv.addEventListener('wheel',e=>{ e.preventDefault(); auto=false; tw=null; $('fit
 
 function pick(x,y){
   let best=null,bd=1e9;
-  frameHit.forEach(o=>{ if(!o.vis||Y<o.p.b) return; const d=Math.hypot(o.x-x,o.y-y); if(d<bd){bd=d;best=o;} });
-  if(best&&bd<30){ select(best.p); return; }
+  frameHit.forEach(o=>{ if(!o.vis||(!isEx()&&Y<o.p.b)) return; const d=Math.hypot(o.x-x,o.y-y); if(d<bd){bd=d;best=o;} });
+  if(best&&bd<30){ select(best.p); if(isEx()&&cam.z<.35){ const q=posAt(best.p,YF,performance.now()/1000); flyTo(q.x,q.y,.6); } return; }
   // zoomed far out: a tap on a galaxy flies into it
   const g=galaxies.find(g=>g.cnt&&Math.hypot(sx(g.x)-x,sy(g.y)-y)<Math.max(26,g.R*cam.z*.7)&&g.R*cam.z<420);
   if(g){ flyTo(g.x,g.y,clamp(Math.min(vp.w,vp.h)/(2.2*g.R),.03,1.2)); return; }
   select(null);
 }
+
+function setMode(m){
+  mode=m; clearBlast(); const ex=m==='explore';
+  document.body.classList.toggle('ex',ex); setPlaying(false); tw=null;
+  $('modebtn').textContent=ex?'Story':'Explore'; $('hint').textContent=ex?'tap a star or search':'tap a star';
+  $('whole').hidden=!(ex||REAL); $('bdown').hidden=!(ex&&sel); $('bup').hidden=!(ex&&sel);
+  if(ex){ auto=false; follow=false; $('follow').classList.remove('on'); $('fit').classList.remove('on');
+    statsEl.innerHTML='<b>'+people.size.toLocaleString()+'</b> people'+(galaxies.length>1?' · <b>'+galaxies.length+'</b> galaxies':'')+(dust.n?' · <b>'+dust.n+'</b> lone stars':'');
+    $('era').classList.remove('on'); resize(); const f=fitAll(); flyTo(f.x,f.y,f.z);
+  } else { auto=true; $('fit').classList.add('on'); lastYear=-1; resize(); }
+  if(sel) showCard(sel);
+}
+$('modebtn').onclick=()=>setMode(isEx()?'story':'explore');
+$('goex').onclick=()=>{ $('intro').hidden=true; intro=false; setMode('explore'); };
+$('bdown').onclick=()=>startBlast('down'); $('bup').onclick=()=>startBlast('up');
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+people.forEach(p=>{ p._s=norm(p.name+' '+p.place); });
+const qEl=$('q'), resEl=$('res');
+function runSearch(){
+  const v=norm(qEl.value.trim()); resEl.textContent=''; if(v.length<2) return;
+  const words=v.split(/\s+/); const hits=[];
+  people.forEach(p=>{ if(!p.living&&words.every(w=>p._s.includes(w))) hits.push(p); });
+  hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||a.b-b.b);
+  hits.slice(0,6).forEach(p=>{ const b=document.createElement('button'); const s=document.createElement('span'); s.textContent=p.name; const m=document.createElement('small');
+    m.textContent=p.b+'–'+p.d+(p.place?' · '+p.place:''); b.appendChild(s); b.appendChild(m); b.onclick=()=>{ goPerson(p); qEl.blur(); resEl.textContent=''; qEl.value=''; }; resEl.appendChild(b); });
+  const d=document.createElement('div'); d.className='more'; d.textContent=hits.length?(hits.length>6?(hits.length-6)+' more: type more of the name':''):'No one by that name here'; if(d.textContent) resEl.appendChild(d);
+}
+qEl.addEventListener('input',runSearch);
+qEl.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=resEl.querySelector('button'); if(b) b.click(); } });
 
 /* ───────────────────────── loop ───────────────────────── */
 let last=performance.now(), lastYear=-1;
@@ -630,6 +787,7 @@ function loop(t){
   if(tw){ const f=1-Math.exp(-dt*3.2); cam.x+=(tw.x-cam.x)*f; cam.y+=(tw.y-cam.y)*f; cam.z=Math.exp(lerp(Math.log(cam.z),Math.log(tw.z),f));
     if(Math.hypot(tw.x-cam.x,tw.y-cam.y)*cam.z<2&&Math.abs(Math.log(tw.z/cam.z))<.02) tw=null; }
   else if(follow&&sel) followCam(dt,tau); else if(auto) autoFrame(dt);
+  if(isEx()){ drawExplore(t); requestAnimationFrame(loop); return; }
   draw(t);
   const yi=Math.floor(Y);
   if(yi!==lastYear){
@@ -648,5 +806,5 @@ function loop(t){
 }
 resize(); $('intro').hidden=false; select(null);
 requestAnimationFrame(loop);
-window.__gt={bench:n=>{const t=performance.now();for(let i=0;i<n;i++)draw(performance.now());return (performance.now()-t)/n;},set:y=>{Y=y;},play:v=>setPlaying(v),people,marrs,galaxies,dust,cam,fitAll,flyTo,get Y(){return Y;}};
+window.__gt={setMode,startBlast,goPerson,bench:n=>{const t=performance.now();for(let i=0;i<n;i++)draw(performance.now());return (performance.now()-t)/n;},set:y=>{Y=y;},play:v=>setPlaying(v),people,marrs,galaxies,dust,cam,fitAll,flyTo,get Y(){return Y;}};
 })();

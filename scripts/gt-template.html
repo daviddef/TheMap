@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#04060d">
 <title>Gravity Tree (prototype)</title>
@@ -108,6 +108,12 @@
   #card .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #card .nav button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
   #card .nav button b{color:var(--faint);font-weight:500;margin-right:4px}
+
+  html,body{touch-action:pan-x pan-y}
+  /* bars stay glued to the visible screen even if the browser zooms or the keyboard opens (see visualViewport in the script) */
+  #panel,#card{transform-origin:0 100%;transform:translate(var(--vx,0px),var(--vyb,0px)) scale(var(--vs,1))}
+  #top{transform-origin:0 0;transform:translate(var(--vx,0px),var(--vyt,0px)) scale(var(--vs,1))}
+  #era{transform-origin:0 0;transform:translate(var(--vx,0px),var(--vyt,0px)) scale(var(--vs,1)) translateX(-50%)}
 </style>
 </head>
 <body>

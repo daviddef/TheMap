@@ -649,6 +649,7 @@ $('fit').onclick=()=>{ auto=true; follow=false; tw=null; $('follow').classList.r
 $('follow').onclick=()=>{ if(!sel) return; follow=!follow; if(follow){ auto=false; tw=null; } $('follow').classList.toggle('on',follow); $('fit').classList.toggle('on',auto); };
 slider.addEventListener('input',()=>{ Y=parseFloat(slider.value); });
 window.addEventListener('keydown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('input,textarea')) return;
   if(e.code==='Space'){ e.preventDefault(); $('play').click(); }
   if(e.code==='ArrowRight') Y=Math.min(YMAX,Y+(e.shiftKey?10:1));
   if(e.code==='ArrowLeft') Y=Math.max(YMIN,Y-(e.shiftKey?10:1));
@@ -763,13 +764,15 @@ function setMode(m){
 $('modebtn').onclick=()=>setMode(isEx()?'story':'explore');
 $('goex').onclick=()=>{ $('intro').hidden=true; intro=false; setMode('explore'); };
 $('bdown').onclick=()=>startBlast('down'); $('bup').onclick=()=>startBlast('up');
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-people.forEach(p=>{ p._s=norm(p.name+' '+p.place); });
+// search folds accents, case and the sch/ch ~ sk/k spellings (Defranceschi = Defranceski), and ignores spaces in a particle (De Franceschi)
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/sch/g,'sk').replace(/ch/g,'k').replace(/ck/g,'k');
+people.forEach(p=>{ p._s=norm(p.name+' '+p.place); p._c=p._s.replace(/[^a-z0-9]/g,''); });
 const qEl=$('q'), resEl=$('res');
 function runSearch(){
   const v=norm(qEl.value.trim()); resEl.textContent=''; if(v.length<2) return;
   const words=v.split(/\s+/); const hits=[];
-  people.forEach(p=>{ if(!p.living&&words.every(w=>p._s.includes(w))) hits.push(p); });
+  const compact=v.replace(/[^a-z0-9]/g,'');
+  people.forEach(p=>{ if(!p.living&&(words.every(w=>p._s.includes(w))||(compact.length>=4&&p._c.includes(compact)))) hits.push(p); });
   hits.sort((a,b)=>a.name.localeCompare(b.name,'en')||a.b-b.b);
   hits.slice(0,6).forEach(p=>{ const b=document.createElement('button'); const s=document.createElement('span'); s.textContent=p.name; const m=document.createElement('small');
     m.textContent=p.b+'–'+p.d+(p.place?' · '+p.place:''); b.appendChild(s); b.appendChild(m); b.onclick=()=>{ goPerson(p); qEl.blur(); resEl.textContent=''; qEl.value=''; }; resEl.appendChild(b); });
@@ -777,6 +780,21 @@ function runSearch(){
 }
 qEl.addEventListener('input',runSearch);
 qEl.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=resEl.querySelector('button'); if(b) b.click(); } });
+
+/* keep the bars on the screen the person actually sees: browser pinch-zoom and the on-screen keyboard move the visual viewport */
+(function(){
+  const vv=window.visualViewport, root=document.documentElement;
+  function pin(){
+    if(!vv) return;
+    const lh=root.clientHeight;
+    root.style.setProperty('--vs',(1/Math.max(.2,vv.scale)).toFixed(4));
+    root.style.setProperty('--vx',vv.offsetLeft+'px');
+    root.style.setProperty('--vyt',vv.offsetTop+'px');
+    root.style.setProperty('--vyb',(vv.offsetTop+vv.height-lh)+'px');
+  }
+  if(vv){ vv.addEventListener('resize',pin); vv.addEventListener('scroll',pin); pin(); }
+  ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,ev=>ev.preventDefault()));
+})();
 
 /* ───────────────────────── loop ───────────────────────── */
 let last=performance.now(), lastYear=-1;

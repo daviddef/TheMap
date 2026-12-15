@@ -113,3 +113,17 @@ test("the sample is wired to a 'Use your own tree' button that asks the canvas f
     assert.match(page, /location\.href='\/tree-canvas\/'/, "on the sample page itself it opens the canvas");
   }
 });
+
+/* THE GALAXIES PANEL WAS DRAWN BELOW THE SCREEN (live, 15 Dec 2026, the Defranceski archive: 136 galaxies). #glist and #intro centre a box whose height is a percentage; in an auto-sized
+   grid row that is circular, the row grew to the content (3,414px) and the 760px panel was centred far below the fold. Local tests had 57 galaxies and missed it. */
+test("the full-screen panels sit in one row the height of the screen, so a long list cannot push the panel off it", () => {
+  const read = p => fs.readFileSync(path.join(here, "..", p), "utf8");
+  for (const f of ["public/orbit/shell.html", "public/orbit/index.html"]) {
+    const page = read(f);
+    for (const id of ["intro", "glist"]) {
+      const rule = new RegExp("#" + id + "\\{[^}]*\\}").exec(page);
+      assert.ok(rule, f + " #" + id);
+      assert.match(rule[0], /display:grid;grid-template-rows:minmax\(0,1fr\);place-items:center/, f + " #" + id + ": " + rule[0].slice(0, 120));
+    }
+  }
+});

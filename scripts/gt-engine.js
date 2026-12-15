@@ -640,6 +640,8 @@ slider.min=YMIN; slider.max=YMAX; slider.step=.1; slider.value=YMIN;
 $('bands').innerHTML=ERAS.filter(e=>e.b>=YMIN&&e.a<=YMAX).map(e=>'<i class="'+e.k+'" title="'+e.n+'" style="left:'+((Math.max(e.a,YMIN)-YMIN)/(YMAX-YMIN)*100).toFixed(2)+'%;width:'+((Math.min(e.b+1,YMAX)-Math.max(e.a,YMIN))/(YMAX-YMIN)*100).toFixed(2)+'%"></i>').join('');
 document.querySelector('.brand').firstChild.textContent=DATA.title||'Orbit';
 $('sub').textContent=DATA.sub||'';
+/* THE INVENTED FAMILY SAYS SO, AND OFFERS THE WAY OUT. Opened from the Atlas's Orbit button with no tree kept, the canvas shows its sample; on a tablet there is no tooltip to tell you. Inside the canvas the button asks it to go back to its opening screen (choose a file or an archive); on the standalone sample page it opens the canvas. */
+if(DATA.example||!REAL){ for(const own of [$('own'),$('own2')]){ own.hidden=false; own.onclick=()=>{ if(parent!==window) parent.postMessage({orbitOwn:true},'*'); else location.href='/tree-canvas/'; }; } }   // two buttons: the intro covers the header, and a first visit sees the intro first
 $('go').textContent='Begin in '+YMIN;
 if(REAL){
   const n=people.size;

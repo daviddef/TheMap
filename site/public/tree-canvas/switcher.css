@@ -46,3 +46,8 @@
 @media (min-width: 761px) { #sw { top: 8px; left: 200px; } #sw .sw-i { width: 34px; height: 34px; } #sw .sw-b { padding-right: 4px; } }
 @media (min-width: 1000px) { #sw .sw-b { padding-right: 14px; } }
 @media (max-width: 760px) { #sw { padding: 4px; border-radius: 28px; } #sw .sw-b { padding-right: 0; } #sw .sw-i { width: 36px; height: 36px; } }
+/* THE WAY BACK TO THE ARCHIVE: when an archive opened the canvas, a fifth pill in the archive's own colour (set by app.js) takes the visitor home. Hidden for a file or the invented family. */
+#sw .sw-home { --c: var(--sw-ink); margin-top: 6px; }
+#sw .sw-home[hidden] { display: none; }
+#sw .sw-home .sw-i { font: 900 18px/1 Nunito, system-ui, sans-serif; }
+@media (min-width: 761px) { #sw .sw-home { margin-top: 0; margin-left: 6px; } }

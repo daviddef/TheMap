@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { versionIntegration } from './build-version.mjs';
 
 /* GitHub Pages project site. When recordatlas.org is bought and pointed here,
    set base to '/' and site to 'https://recordatlas.org' — nothing else moves,
@@ -6,6 +7,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://recordatlas.org',
   build: { format: 'directory' },
+
+  /* WRITES /version.json AT THE END OF EVERY BUILD, for the "new version available" note (public/js/update-notice.js). See build-version.mjs. */
+  integrations: [versionIntegration()],
 
   /* SCOPE STYLES WITH A CLASS, NOT A LONG ATTRIBUTE ON EVERY ELEMENT.
      Astro's default writes `data-astro-cid-v66fqpgh` onto each element a

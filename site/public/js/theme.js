@@ -136,3 +136,12 @@ function make(cls) { var b = document.createElement("button"); b.type = "button"
   window.addEventListener("storage", function (e) { if (e.key === KEY) { apply(); paint(); } });
   if (mq && mq.addEventListener) mq.addEventListener("change", paint);
 })();
+
+/* THE "NEW VERSION AVAILABLE" NOTE rides in with this script on every page that has the menu (the Tree Canvas page, which has no menu, loads it itself).
+   Loaded last and deferred, so it never touches the page's first paint. What it does, and why: js/update-notice.js. */
+(function () {
+  try {
+    if (window.RAUpdate || window.top !== window.self) return;
+    var s = document.createElement("script"); s.src = "/js/update-notice.js"; s.defer = true; document.head.appendChild(s);
+  } catch (e) { /* the note is a convenience; the page does not need it */ }
+})();

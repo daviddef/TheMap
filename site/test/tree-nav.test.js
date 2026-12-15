@@ -18,7 +18,7 @@ test("the Atlas bar has a Compass icon that reopens the kept tree", () => {
 
 test("the canvas page reopens the newest kept file for ?resume=1 and lands on Compass for to=compass", () => {
   const a = read("public/tree-canvas/app.js");
-  assert.match(a, /get\('resume'\)/); assert.match(a, /get\('to'\) === 'compass'/); assert.match(a, /get\('demo'\) === 'compass'/);
+  assert.match(a, /get\('resume'\)/); assert.match(a, /\['compass', 'orbit', 'fix'\]\.includes\(new URLSearchParams\(location\.search\)\.get\('to'\)\)/); assert.match(a, /\['compass', 'orbit'\]\.includes\(new URLSearchParams\(location\.search\)\.get\('demo'\)\)/);
   assert.match(a, /openKept\(kept\[0\], to\)/);
 });
 
@@ -30,6 +30,6 @@ test("the switcher shows the words and one colour per view", () => {
 test("the front page offers the kept tree first and tucks the rest under one fold", () => {
   const h = read("src/pages/tree-canvas/index.astro");
   assert.match(h, /Pick up where you left off/); assert.match(h, /More ways to start/); assert.match(h, /class="stviews"/);
-  for (const id of ["stArchBtns", "stUrl", "stGo", "stDemo", "stDemoMap", "stLinkMsg", "stLink"]) assert.ok(h.includes('id="' + id + '"'), id);
+  for (const id of ["stArchBtns", "stUrl", "stGo", "stDemo", "stDemoMap", "stDemoOrbit", "stLinkMsg", "stLink"]) assert.ok(h.includes('id="' + id + '"'), id);
   assert.match(read("public/tree-canvas/page.css"), /\.stwrap\.haskept #stRecent/);
 });

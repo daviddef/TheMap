@@ -588,6 +588,8 @@ const RKEEP = 3;
 const rdb = () => new Promise((ok, no) => { try { const r = indexedDB.open('tcRecent', 1); r.onupgradeneeded = () => { r.result.createObjectStore('m', { keyPath: 'name' }); r.result.createObjectStore('b'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } });
 const rreq = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const rememberOn = () => { try { return localStorage.getItem('tcRemember') !== '0'; } catch (e) { return true; } };
+/* THE "NEW VERSION" NOTE (js/update-notice.js) asks this before it shows: updating reloads the page, which closes a tree that was not kept. */
+window.raUpdateNote = () => (window.RR && !rememberOn() ? 'Your open tree is not kept in this browser, so it will close when you update.' : '');
 const done = tx => new Promise(ok => { tx.oncomplete = ok; tx.onerror = ok; tx.onabort = ok; });
 async function recentList() { try { const db = await rdb(), a = await rreq(db.transaction('m').objectStore('m').getAll()); db.close(); return a.sort((x, y) => y.when - x.when); } catch (e) { return []; } }
 async function recentSave(name, bytes) {

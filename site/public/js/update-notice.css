@@ -1,0 +1,28 @@
+/* The "new version available" note (update-notice.js). Top centre, below the Tree Canvas switcher and the Atlas header; small; dark in a dark
+   theme and light in a light one (it follows data-theme, else the device). Moves nothing: it floats, and "×" removes it. */
+.ra-upd {
+  position: fixed; left: 50%; z-index: 2147483000;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  max-width: min(92vw, 440px); box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px 7px 14px; border-radius: 18px;
+  background: #1d1a15; color: #f3ece0; border: 1px solid rgba(243, 236, 224, .2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  opacity: 0; transform: translate(-50%, -8px); transition: opacity .25s ease, transform .25s ease;
+}
+.ra-upd.on { opacity: 1; transform: translate(-50%, 0); }
+.ra-upd .t { flex: 1 1 auto; min-width: 0; }
+.ra-upd small { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.35; font-weight: 400; opacity: .74; }
+.ra-upd button { font: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ra-upd .go { flex: none; min-height: 30px; padding: 5px 14px; border-radius: 999px; background: #f2c46d; color: #1d1a15; font-weight: 700; }
+.ra-upd .x { flex: none; width: 30px; height: 30px; border-radius: 50%; background: none; color: inherit; font-size: 19px; line-height: 1; opacity: .7; }
+.ra-upd .x:hover, .ra-upd .go:hover { opacity: 1; filter: brightness(1.08); }
+.ra-upd .go:focus-visible, .ra-upd .x:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html[data-theme="light"] .ra-upd { background: #fffaf0; color: #2a2418; border-color: rgba(42, 36, 24, .18); box-shadow: 0 6px 22px rgba(60, 40, 0, .18); }
+html[data-theme="light"] .ra-upd .go { background: #2a2418; color: #fffaf0; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .ra-upd { background: #fffaf0; color: #2a2418; border-color: rgba(42, 36, 24, .18); box-shadow: 0 6px 22px rgba(60, 40, 0, .18); }
+  html:not([data-theme="dark"]) .ra-upd .go { background: #2a2418; color: #fffaf0; }
+}
+@media (prefers-reduced-motion: reduce) { .ra-upd { transition: none; } }

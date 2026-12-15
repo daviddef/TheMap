@@ -1073,5 +1073,10 @@ async function atlasTarget() {
     const demo = new URLSearchParams(location.search).get('demo');
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, demo);
-  } else if (want) openArchive(want); else showStart();
+  } else if (want) {
+    /* an archive's own Orbit or Compass link: ?archive=<key>&to=orbit opens that archive's tree straight there (only these two words are read; the parameter is dropped so a reload does not reopen it) */
+    const qto = new URLSearchParams(location.search).get('to'), to = qto === 'orbit' || qto === 'compass' ? qto : null;
+    if (qto) { try { const u = new URL(location.href); u.searchParams.delete('to'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ } }
+    openArchive(want, to);
+  } else showStart();
 }

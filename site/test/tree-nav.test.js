@@ -20,6 +20,7 @@ test("the canvas page reopens the newest kept file for ?resume=1 and lands on Co
   const a = read("public/tree-canvas/app.js");
   assert.match(a, /get\('resume'\)/); assert.match(a, /\['compass', 'orbit', 'fix'\]\.includes\(new URLSearchParams\(location\.search\)\.get\('to'\)\)/); assert.match(a, /\['compass', 'orbit'\]\.includes\(new URLSearchParams\(location\.search\)\.get\('demo'\)\)/);
   assert.match(a, /openKept\(kept\[0\], to\)/);
+  assert.match(a, /qto === 'orbit' \|\| qto === 'compass'/); assert.match(a, /openArchive\(want, to\)/, "an archive's own Orbit or Compass link: ?archive=<key>&to=orbit");
 });
 
 test("the switcher shows the words and one colour per view", () => {

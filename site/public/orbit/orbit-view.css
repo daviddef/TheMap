@@ -1,0 +1,8 @@
+/* Orbit as a workspace over the Tree Canvas (beside Compass). The switcher floats above it: on a wide screen it sits in a thin bar along the top, on a phone it is the column at the left. */
+#or { position: fixed; inset: 0; z-index: 20; background: #05070d; color: #aeb8d4; font: 15px/1.4 system-ui, sans-serif; }
+#or[hidden] { display: none; }
+#or iframe { display: block; width: 100%; height: 100%; border: 0; background: #05070d; }
+@media (min-width: 761px) { #or iframe { height: calc(100% - 56px); margin-top: 56px; } }
+@media (max-width: 760px) { #or iframe { width: calc(100% - 62px); margin-left: 62px; } }
+#or .or-note { margin: 0; padding: 96px 24px 24px; max-width: 34em; }
+#or .or-cut { position: absolute; left: 12px; right: 12px; bottom: 76px; margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(8, 11, 20, .9); border: 1px solid #2a3350; font-size: 13px; pointer-events: none; }

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04060d">
+<title>Orbit (prototype)</title>
+<meta name="claude:search" content="An interactive night-sky view of an invented family history from 1745 to today. Every person is a star: births flash, marriages lock two stars into a pair with children orbiting, deaths send out a ring of light. A time scrubber plays the whole family forward and back. Like a planetarium or orrery crossed with a family tree.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304060d'/%3E%3Ccircle cx='13' cy='16' r='5' fill='%23ffd27a'/%3E%3Ccircle cx='23' cy='15' r='3' fill='%238fb6ff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#04060d; --ink:#dfe7f7; --dim:#8d9ab5; --faint:#5b6782;
+    --gold:#ffd27a; --line:rgba(255,255,255,.09); --panel:rgba(8,12,24,.84);
+    --war:#ff6a50; --plague:#6fdc8c;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overscroll-behavior:none;-webkit-text-size-adjust:100%}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .glass{background:var(--panel);border:1px solid var(--line);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+  #top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));pointer-events:none}
+  #top>*{pointer-events:auto}
+  .brand{font-weight:650;letter-spacing:.02em;font-size:15px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;letter-spacing:0}
+  #stats{margin-top:4px;color:var(--dim);font-size:11.5px;font-variant-numeric:tabular-nums}
+  #stats b{color:var(--ink);font-weight:600}
+  #help{width:38px;height:38px;border-radius:50%;font-weight:650;font-size:16px;color:var(--gold)}
+
+  #era{position:fixed;left:50%;transform:translateX(-50%);top:max(76px,calc(env(safe-area-inset-top,0px) + 72px));
+    padding:5px 14px;border-radius:999px;font-size:12px;letter-spacing:.04em;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+  #era.on{opacity:1}
+
+  #panel{position:fixed;left:0;right:0;bottom:0;border-radius:18px 18px 0 0;
+    padding:10px max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  #ticker{min-height:56px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+  #ticker div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}
+  #ticker .y{color:var(--gold);font-variant-numeric:tabular-nums;margin-right:6px}
+  .row{display:flex;align-items:center;gap:10px}
+  #play{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#1a1405;display:grid;place-items:center;flex:none}
+  #play svg{width:20px;height:20px;fill:currentColor}
+  #year{min-width:64px;text-align:right;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .trackwrap{position:relative;flex:1;min-width:0;height:46px}
+  #bands{position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+  #bands i{position:absolute;top:0;bottom:0;opacity:.8}
+  #bands i.war{background:var(--war)} #bands i.plague{background:var(--plague)}
+  #slider{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+  #slider::-webkit-slider-runnable-track{background:transparent;height:46px}
+  #slider::-moz-range-track{background:transparent;height:46px}
+  #slider::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:30px;margin-top:8px;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
+  #slider::-moz-range-thumb{width:6px;height:30px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
+  .tools{display:flex;gap:8px;margin-top:4px;align-items:center}
+  .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:13px}
+  .chip.on{background:rgba(255,210,122,.16);border-color:rgba(255,210,122,.5);color:var(--gold)}
+  .tools .sp{flex:1}
+  .tools .hint{color:var(--faint);font-size:11px}
+
+  #card{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+    border-radius:16px;padding:12px 14px;max-width:460px;font-size:13px}
+  #card h3{margin:0 0 2px;font-size:16px}
+  #card .dates{color:var(--gold);font-variant-numeric:tabular-nums}
+  #card p{margin:6px 0 0;color:var(--dim)}
+  #card p b{color:var(--ink);font-weight:500}
+  #card .x{position:absolute;right:6px;top:4px;width:36px;height:36px;font-size:20px;color:var(--dim)}
+  #card .meter{display:inline-block;vertical-align:middle;width:70px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-left:6px;overflow:hidden}
+  #card .meter i{display:block;height:100%;background:linear-gradient(90deg,#7fa8ff,#ffd27a)}
+
+  #intro{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,5,12,.78);
+    padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  #intro[hidden]{display:none}
+  #intro .box{max-width:430px;max-height:100%;overflow:auto;border-radius:20px;padding:22px 20px}
+  #intro h1{margin:0 0 4px;font-size:22px;letter-spacing:.01em}
+  #intro .sub{color:var(--dim);margin:0 0 14px}
+  #intro ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:13.5px}
+  #intro li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+  #intro li i{width:18px;height:18px;border-radius:50%;margin-top:2px;display:block}
+  #intro .go{width:100%;min-height:48px;border-radius:14px;background:var(--gold);color:#1a1405;font-weight:650;font-size:15px}
+  #intro .fine{margin:12px 0 0;color:var(--faint);font-size:11.5px}
+
+  #glist{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,5,12,.78);
+    padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  #glist[hidden]{display:none}
+  #glist .box{width:min(430px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:20px;padding:18px 16px}
+  #glist h2{margin:0 0 4px;font-size:18px}
+  #glist .sub{margin:0 0 10px;color:var(--dim);font-size:12.5px}
+  #grows{overflow:auto;display:grid;gap:6px;margin-bottom:12px}
+  .grow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);text-align:left}
+  .grow span{font-weight:600}
+  .grow small{color:var(--dim);font-size:11.5px;text-align:right}
+  #glist .go{min-height:46px;border-radius:14px;background:var(--gold);color:#1a1405;font-weight:650}
+
+  body.ex .row, body.ex #ticker, body.ex #fit, body.ex #speed{display:none}
+  #card{max-height:44vh;overflow:auto}
+  #search{display:none;margin-bottom:6px}
+  body.ex #search{display:block}
+  #q{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;outline:none}
+  #q:focus{border-color:rgba(255,210,122,.6)}
+  #res{display:grid;gap:4px;margin-top:6px;max-height:34vh;overflow:auto}
+  #res button{display:flex;justify-content:space-between;gap:10px;min-height:42px;align-items:center;padding:6px 12px;border-radius:10px;border:1px solid var(--line);text-align:left}
+  #res small{color:var(--dim);font-size:11.5px;text-align:right}
+  #res .more{color:var(--faint);font-size:11.5px;padding:2px 4px}
+  #card .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #card .nav button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
+  #card .nav button.tl{border-color:rgba(255,210,122,.55);color:var(--gold);margin-top:2px}
+  #card .nav button b{color:var(--faint);font-weight:500;margin-right:4px}
+
+  html,body{touch-action:pan-x pan-y}
+  /* bars stay glued to the visible screen even if the browser zooms or the keyboard opens (see visualViewport in the script) */
+  #panel,#card{transform-origin:0 100%;transform:translate(var(--vx,0px),var(--vyb,0px)) scale(var(--vs,1))}
+  #top{transform-origin:0 0;transform:translate(var(--vx,0px),var(--vyt,0px)) scale(var(--vs,1))}
+  #era{transform-origin:0 0;transform:translate(var(--vx,0px),var(--vyt,0px)) scale(var(--vs,1)) translateX(-50%)}
+
+  #card .flrow{display:flex;gap:9px;align-items:center;margin-top:7px;color:var(--dim);font-size:12.5px}
+  #card .flrow b{color:var(--ink);font-weight:500}
+  #card .flrow svg,#card .flrow img{flex:none;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  #card h3 a.ext,#card .nav a.ext{white-space:nowrap;padding:0 10px;color:var(--gold);text-decoration:none;margin-left:6px;font-size:13px}
+  #card .nav .rel{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  #card .nav .rel button{border:0;border-radius:0;min-height:34px}
+  #card .nav .rel a.ext{display:grid;place-items:center;min-width:34px;font-size:12px;margin:0;border-left:1px solid var(--line)}
+  #res .r{display:flex;gap:6px;align-items:stretch}
+  #res .r button{flex:1;min-width:0}
+  #res .r a.ext{display:grid;place-items:center;min-width:44px;border:1px solid var(--line);border-radius:10px;color:var(--gold);text-decoration:none}
+  #res .r svg,#res .r img{flex:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.2);margin-right:8px}
+  #res .r button span{display:flex;align-items:center;min-width:0}
+  #card .lnk{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
+  #card .lnk:active{opacity:.6}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top">
+  <div>
+    <div class="brand">Orbit<small id="sub">a sample family, invented · prototype</small></div>
+    <div id="stats"></div>
+  </div>
+  <button id="help" class="glass" aria-label="How to read the sky">?</button>
+</div>
+<div id="era" class="glass"></div>
+
+<div id="card" class="glass" hidden></div>
+
+<div id="panel" class="glass">
+  <div id="search"><input id="q" type="search" placeholder="Name, place or year — e.g. Ivan 1929" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="res"></div></div>
+  <div id="ticker" aria-live="polite"></div>
+  <div class="row">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 4.5v15l13-7.5z"/></svg></button>
+    <div class="trackwrap"><div id="bands"></div><input id="slider" type="range" aria-label="Year"></div>
+    <div id="year">1745</div>
+  </div>
+  <div class="tools">
+    <button id="modebtn" class="chip">Explore</button>
+    <button id="speed" class="chip">1×</button>
+    <button id="fit" class="chip on">Auto-frame</button>
+    <button id="follow" class="chip" disabled>Follow</button>
+    <button id="galbtn" class="chip" hidden>Galaxies</button>
+    <button id="whole" class="chip" hidden>Whole sky</button>
+    <button id="bdown" class="chip" hidden>Blast ↓</button>
+    <button id="bup" class="chip" hidden>Blast ↑</button>
+    <span class="sp"></span>
+    <span class="hint" id="hint">tap a star</span>
+  </div>
+</div>
+
+<div id="glist" hidden>
+  <div class="box glass">
+    <h2>Galaxies</h2>
+    <p class="sub">Every family the records connect. Alphabetical.</p>
+    <div id="grows"></div>
+    <button class="go" id="gclose">Close</button>
+  </div>
+</div>
+
+<div id="intro" hidden>
+  <div class="box glass">
+    <h1>The family sky</h1>
+    <p class="sub" id="blurb">Every person is a star.</p>
+    <ul>
+      <li><i style="background:radial-gradient(#fff,#8fb6ff 60%,transparent 72%)"></i><span><b>Birth</b> is a flash in the dark. Young stars burn blue, adults gold, the old swell and turn red.</span></li>
+      <li><i style="background:radial-gradient(#ffe9a8,#ffb455 55%,transparent 72%)"></i><span><b>Marriage</b>: two stars find each other across the dark and lock into a pair. Children orbit the pair.</span></li>
+      <li><i style="background:radial-gradient(circle,transparent 52%,#ff6a50 56%,transparent 70%)"></i><span id="li-death"><b>Death</b> is a ring of light that spreads for years. Red is war, green is plague, white is a quiet end. The star stays on as a faint ember that still holds its family together.</span></li>
+      <li><i style="background:radial-gradient(rgba(180,200,255,.55),transparent 70%)"></i><span><b>Size is evidence.</b> A person known from many records is a dense star. Someone known from a single line is a faint cloud. A shimmer means a date is only estimated.</span></li>
+      <li><i style="background:radial-gradient(#d9b9ff,#8a5cff 50%,transparent 72%)"></i><span id="li-colour"><b>Colour of the haze</b> is the place the family lives. Watch a branch leave one colour for another.</span></li>
+    </ul>
+    <ul style="margin-top:-6px"><li id="li-gal" hidden><i style="background:radial-gradient(#cfe0ff,#6c8cff 45%,transparent 72%)"></i><span><b>Galaxies.</b> Each family the records connect is its own galaxy, far from the others. Tap a galaxy from afar to fly into it, or use Galaxies for the list. A new record that joins two families would pull their galaxies together.</span></li></ul>
+    <button class="go" id="go" style="margin-bottom:8px">Begin in 1745</button>
+    <button class="go" id="goex" style="margin-bottom:0;background:transparent;color:var(--gold);border:1px solid rgba(255,210,122,.5)">Explore the whole sky instead</button>
+    <p class="fine">Drag to pan, pinch to zoom, tap a star to see who it is and who could have met them. Living people are shown but never named.</p>
+  </div>
+</div>
+
+<script>
+/*DATA*/
+/*ENGINE*/
+</script>
+</body>
+</html>

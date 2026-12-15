@@ -216,7 +216,7 @@ async function reopenSrc(src, kept, to) {   // to: 'compass' lands on Compass on
   if (k) { try { const db = await rdb(), bytes = await rreq(db.transaction('b').objectStore('b').get(k.name)); db.close(); if (bytes) { example = false; start(bytes, k.name, undefined, undefined, to); return; } } catch (e) { /* fall through to the picker */ } }
   closeYF(true); if ($('#start').hidden) showStart();
   pickTo = to || null;
-  linkMsg('Choose ' + src.ref + ' to bring this back' + (to === 'compass' ? ', and the Compass opens on it' : '') + '. It is matched by its name, size and number of people.'); $('#stFile').click();
+  linkMsg('Choose ' + src.ref + ' to bring this back' + (to === 'compass' ? ', and the Compass opens on it' : to === 'orbit' ? ', and Orbit opens on it' : '') + '. It is matched by its name, size and number of people.'); $('#stFile').click();
 }
 let pickTo = null;   // where the file chosen next should land (a card whose file is not kept asked for it): only ever 'compass' or null
 function renderSaved() { return drawLists(); }   // one list on the opening screen and the file page: drawLists (below) draws the trees and what was saved of each
@@ -244,7 +244,7 @@ const isTreeJson = bytes => { try { return /^\uFEFF?\s*\{/.test(new TextDecoder(
 let curLink = null, curSize = 0;   // the address a file was fetched from (if it was), and the file's size
 let openTo = null;   // the page to land on once the file is read: 'fix' is the "Fix list" button on a kept file (as on /roots/); it opens the Fix list as soon as the reader has made it. 'compass' is a card's Compass button: Compass opens as soon as the canvas is mounted
 function start(bytes, name, via, link, to) {
-  closeYF(true); closeFX(true); closeCP(true); lastM = null; fixMsg = null; cmpFix = null; placesMsg = null; pw.setData(null, null, ''); orw.setData(null, null, ''); openTo = to || null;
+  closeYF(true); closeFX(true); closeCP(true); closeOR(); lastM = null; fixMsg = null; cmpFix = null; placesMsg = null; pw.setData(null, null, ''); orw.setData(null, null, ''); openTo = to || null;
   const json = isTreeJson(bytes);
   curName = name || null; curVia = via || null; curLink = link || null; curSize = bytes.byteLength; curHead = name && !json ? headInfo(bytes) : (json ? { from: 'tree.json', tree: '' } : null);
   if (curVia && curHead) curHead = { ...curHead, from: curVia };   // the last-used list says where a file came from
@@ -282,6 +282,7 @@ function start(bytes, name, via, link, to) {
       if (curName && m.report && m.report.people) recentMeta(curName, { people: m.report.people.individuals, from: curHead ? curHead.from : '', tree: curHead ? curHead.tree : '' });
       say('');
       { const pw = m.first ? pairsWanted() : null; if (pw) compareWith(pw.ar, null, { resume: true }).then(ok => { if (!ok) mount(); }); else mount(); }
+      if (openTo === 'orbit') { openTo = null; openOR(null); }   // a card's Orbit button, or "Watch a family in orbit"
       if (openTo === 'compass') { openTo = null; openCP(null); }   // a card's Compass button, or "Watch a family move across the map": the canvas is mounted underneath, Compass over it
       /* where it came from (a link) and what was left out of a tree.json, in the visitor's words; it clears itself, the canvas keeps the screen */
       const said = [curVia ? 'Loaded from ' + curVia + '. Read in this browser; nothing from it was sent anywhere.' : '', m.kind === 'tree' && m.say && m.say.length ? 'Opened as a tree.json: ' + m.say.join('; ') + '.' : ''].filter(Boolean).join(' ');
@@ -335,7 +336,7 @@ async function fetchLines(a) {
 }
 async function openArchive(key, to) {
   const a = ARCH[key]; if (!a) return;
-  closeYF(true); closeFX(true); closeCP(true); lastM = null;
+  closeYF(true); closeFX(true); closeCP(true); closeOR(); lastM = null;
   curName = null; curHead = null; example = false;
   $('#start').hidden = true; say('Opening the ' + a.name + ' archive…');
   try {
@@ -349,6 +350,7 @@ async function openArchive(key, to) {
     { const pp = new URLSearchParams(location.search).get('p'); if (pp && /^[a-z0-9-]{1,120}$/.test(pp)) window.RR.carryPerson = pp; }
     say(''); mount();
     if (to === 'compass') openCP(null);
+    if (to === 'orbit') openOR(null);
   } catch (err) { say('The ' + a.name + ' archive could not be opened just now (' + (err && err.message || 'error') + '). You can open a GEDCOM instead.', true); showStart(); }
 }
 
@@ -390,7 +392,7 @@ addEventListener('message', e => {
   if (d.tcYourFile) { openYF(); return; }   // the canvas menu's "Your file"
   if (d.tcFixList !== undefined) { const q = d.tcFixList && typeof d.tcFixList === 'object' ? d.tcFixList : {}; openFX(q.person != null ? { id: String(q.person).slice(0, 120), name: String(q.name || '').slice(0, 200) } : null); return; }   // the Fix button, or "Open the full Fix list"
   if (d.tcFixCompare !== undefined) { cmpFix = d.tcFixCompare && typeof d.tcFixCompare === 'object' ? d.tcFixCompare : null; fixRefresh(false); return; }   // what the Compare view found, in memory only
-  if (d.tcCompass !== undefined) { clearTimeout(askT); askT = 0; const quiet = swQuiet; swQuiet = false; const q = d.tcCompass && typeof d.tcCompass === 'object' ? d.tcCompass : {}; openCP(q.person != null ? { person: String(q.person).slice(0, 120), a: Number.isInteger(q.a) && q.a >= 0 && q.a < 20 ? q.a : undefined } : null, { quiet }); return; }   // the switcher's Compass (it asked the canvas for the selected person first), or the canvas's own button; the selected person, if one, is where it starts
+  if (d.tcCompass !== undefined) { clearTimeout(askT); askT = 0; const quiet = swQuiet, to = swTo; swQuiet = false; swTo = null; const q = d.tcCompass && typeof d.tcCompass === 'object' ? d.tcCompass : {}; if (to === 'orbit') { openOR(q.person != null ? String(q.person).slice(0, 120) : null); return; } openCP(q.person != null ? { person: String(q.person).slice(0, 120), a: Number.isInteger(q.a) && q.a >= 0 && q.a < 20 ? q.a : undefined } : null, { quiet }); return; }   // the switcher's Compass (it asked the canvas for the selected person first), or the canvas's own button; the selected person, if one, is where it starts
   if (d.tcSettings) { openSG(); return; }   // the canvas menu's "Settings"
   if (d.tcRestored) { onRestored(d.tcRestored); return; }
   if (d.tcHome) { flushWork(); $('#cv').hidden = true; showStart(); return; }   // the canvas's TREE CANVAS title: back to the opening screen (the canvas keeps its own state)
@@ -687,6 +689,7 @@ function drawTrees(box, ul, groups, kept) {
     card.append(head);
     const acts = mk('div', 'tracts');
     acts.append(btn('trbtn', 'Compass', 'Open ' + title + ' on the Compass, your family on the map through time', () => { pend = null; reopen(g, 'compass'); }));
+    acts.append(btn('trbtn', 'Orbit', 'Open ' + title + ' in Orbit, your family as a sky', () => { pend = null; reopen(g, 'orbit'); }));
     if (r) { if (r.from !== 'tree.json') acts.append(btn('trbtn', 'Fix list', 'Open ' + r.name + ' straight on its Fix list', () => openKept(r, 'fix')));   // a tree.json has no GEDCOM to check
     acts.append(btn('trbtn trico', '✎', (r.note ? 'Edit the note' : 'Add a note') + ' for ' + r.name, () => {
       const inp = mk('input', 'trin'); inp.type = 'text'; inp.maxLength = 80; inp.value = r.note || ''; inp.placeholder = 'A note, e.g. Mum\'s side, from MyHeritage'; inp.setAttribute('aria-label', 'Note for ' + r.name);
@@ -817,6 +820,7 @@ $('#stFile').onchange = async e => {
   try { const bytes = await f.arrayBuffer(); example = false; recentSave(f.name, bytes.slice(0)); start(bytes, f.name, undefined, undefined, to); } catch (err) { say('That file could not be read.', true); }
 };
 $('#stDemo').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer); };   // the invented family is only built when asked for
+$('#stDemoOrbit').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'orbit'); };   // the same invented family, opened straight in Orbit
 $('#stDemoMap').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'compass'); };   // the same family, opened straight on Compass
 document.querySelectorAll('#stArchBtns button').forEach(b => { b.onclick = () => openArchive(b.dataset.k); });
 $('#stForget').onclick = $('#yfForget').onclick = () => forgetFiles();
@@ -958,6 +962,7 @@ const cpw = createCompass({
 let cpFrom = null, cpWas = null;
 function openCP(want, opts) {
   if (!window.RR) return;
+  if (!$('#or').hidden) closeOR();   // Orbit and Compass are never open together
   if (!$('#cp').hidden) { cpw.open(want || null, opts); return; }   // already open: there is nothing to put away or draw again
   const f = $('#cp'); cpFrom = document.activeElement;
   cpWas = { cv: $('#cv').inert, yf: $('#yf').inert, start: $('#start').inert, fx: $('#fx').inert };
@@ -969,7 +974,30 @@ function closeCP(quiet) {
   cpw.close(); const w = cpWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
   if (!quiet) { const c = $('#cv'); if (c && !c.hidden) { try { c.focus(); } catch (e) { /* no focus to give */ } } else if (cpFrom && cpFrom.isConnected) { try { cpFrom.focus(); } catch (e) { /* ok */ } } }
 }
+/* ---- Orbit: your family as a sky. A page over the canvas like Compass: it reads the SAME loaded file, builds its sky once per file (orbit-data.js) and shows it in a sandboxed frame (orbit-view.js). ---- */
+/* Orbit's code is fetched only when someone opens Orbit (a dynamic import, never a static one): a fault in it can only ever stop Orbit, never the canvas page. */
+let orb = null;
+async function orbit() {
+  if (orb) return orb;
+  const m = await import('/orbit/orbit-view.js');   // createOrbit: your family as a sky, a workspace over the canvas beside Compass
+  return (orb = m.createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR() }));
+}
+let orWas = null;
+async function openOR(focusId) {
+  if (!window.RR) return;
+  if (!$('#cp').hidden) closeCP(true);
+  if ($('#or').hidden) { orWas = { cv: $('#cv').inert, yf: $('#yf').inert, start: $('#start').inert, fx: $('#fx').inert }; $('#cv').inert = $('#yf').inert = $('#start').inert = $('#fx').inert = true; }
+  try { (await orbit()).open(focusId || null); } catch (e) { if (window.console) console.error('orbit', e); const r = $('#or'); r.textContent = ''; const n = document.createElement('p'); n.className = 'or-note'; n.setAttribute('role', 'alert'); n.textContent = 'Orbit could not be loaded just now. Your tree is unchanged: use Canvas or Compass.'; r.appendChild(n); }
+  swSync();
+}
+function closeOR() {
+  if ($('#or').hidden) return;
+  if (orb) orb.close(); else $('#or').hidden = true;
+  const w = orWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
+  if (typeof swSync === 'function') swSync();
+}
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#or').hidden && $('#sg').hidden) { e.preventDefault(); closeOR(); return; }
   if (e.key === 'Escape' && !$('#cp').hidden && $('#sg').hidden) { e.preventDefault(); closeCP(); return; }
   if (!$('#cp').hidden) cpw.onKey(e);
 });
@@ -977,13 +1005,19 @@ $('#yfCompass').onclick = () => { closeYF(true); openCP(null); };
 
 /* ---- the switcher: Canvas, Compass, Atlas. Canvas and Compass are both kept alive (the canvas's iframe is only made inert under Compass, and Compass's map is only hidden), so a hop draws nothing again; the
    Atlas is another page, opened in a new tab by default so this one, with the tree in memory, stays as it is. ---- */
-let askT = 0, swQuiet = false;
+let askT = 0, swQuiet = false, swTo = null;   // swTo: 'orbit' when the switcher's Orbit asked the canvas for the selected person
 const sw = createSwitcher({
   root: $('#sw'),
-  canvas: () => { if (!$('#cp').hidden) closeCP(true); },   // focus stays on the button that was pressed
+  canvas: () => { if (!$('#cp').hidden) closeCP(true); closeOR(); },   // focus stays on the button that was pressed
+  orbit: () => {
+    if (!$('#or').hidden || !window.RR) return;
+    swQuiet = true; swTo = 'orbit'; clearTimeout(askT);
+    askT = setTimeout(() => { askT = 0; swQuiet = false; swTo = null; openOR(null); }, 450);   // the canvas answers at once with the selected person; an older canvas does not, and Orbit opens without one
+    toCanvas({ tcAskCompass: true });
+  },
   compass: () => {
     if (!$('#cp').hidden || !window.RR) return;
-    swQuiet = true; clearTimeout(askT);
+    swTo = null; swQuiet = true; clearTimeout(askT);
     askT = setTimeout(() => { askT = 0; swQuiet = false; openCP(null, { quiet: true }); }, 450);   // the canvas answers at once with the selected person; an older canvas does not, and Compass opens without one
     toCanvas({ tcAskCompass: true });
   },
@@ -991,7 +1025,7 @@ const sw = createSwitcher({
 function swSync() {
   const open = id => { const n = $(id); return !!n && !n.hidden; }, cv = $('#cv');
   sw.show(!!window.RR && !!cv && !cv.hidden && !open('#start') && !open('#yf') && !open('#sg') && !open('#fx'));
-  sw.mark(open('#cp') ? 'compass' : 'canvas');
+  sw.mark(open('#or') ? 'orbit' : open('#cp') ? 'compass' : 'canvas');
   atlasTarget();
 }
 /* THE ATLAS LINK OPENS IN THIS TAB WHEN THE TREE IS KEPT (so Back, and the Atlas's own Canvas button, bring it straight back), and in a new tab when it is not (the invented family, "Keep the last
@@ -1032,11 +1066,12 @@ async function atlasTarget() {
   } else if (new URLSearchParams(location.search).get('resume')) {
     /* THE WAY BACK FROM THE ATLAS (and the Atlas's own Canvas and Compass buttons): the tree you were last on is kept in this browser (the same tcRecent), so a hop from another page
        opens it again, on the canvas or, with to=compass, on Compass, or, with to=fix, on its Fix list. Nothing is kept when "Keep the last files" is off, and then this says so and shows the front page. */
-    const to = new URLSearchParams(location.search).get('to') === 'compass' ? 'compass' : new URLSearchParams(location.search).get('to') === 'fix' ? 'fix' : null;   // fix: My research's one line about saved tree fixes
+    const to = ['compass', 'orbit', 'fix'].includes(new URLSearchParams(location.search).get('to')) ? new URLSearchParams(location.search).get('to') : null;   // fix: My research's one line about saved tree fixes
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     (async () => { const kept = rememberOn() ? await recentList() : []; if (kept[0]) openKept(kept[0], to); else { await showStart(); say('No tree is kept in this browser yet. Choose your file, or try the invented family.'); } })();
-  } else if (new URLSearchParams(location.search).get('demo') === 'compass') {
+  } else if (['compass', 'orbit'].includes(new URLSearchParams(location.search).get('demo'))) {
+    const demo = new URLSearchParams(location.search).get('demo');
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'compass');
+    example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, demo);
   } else if (want) openArchive(want); else showStart();
 }

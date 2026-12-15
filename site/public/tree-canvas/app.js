@@ -981,7 +981,9 @@ let orb = null;
 async function orbit() {
   if (orb) return orb;
   const m = await import('/orbit/orbit-view.js');   // createOrbit: your family as a sky, a workspace over the canvas beside Compass
-  return (orb = m.createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR() }));
+  return (orb = m.createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR(),
+    example: () => example,
+    own: () => { closeOR(); flushWork(); $('#cv').hidden = true; showStart(); swSync(); } }));   // Orbit's "Use your own tree": the opening screen, where a file or an archive is chosen
 }
 let orWas = null;
 async function openOR(focusId) {

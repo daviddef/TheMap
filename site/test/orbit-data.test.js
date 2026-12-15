@@ -86,3 +86,30 @@ test("a very large file is cut to its biggest families and says how many were le
   assert.ok(data.persons.length <= ORBIT_MAX_PEOPLE); assert.ok(stats.cut > 0); assert.equal(data.persons.length + stats.cut, 4 * (Math.floor(ORBIT_MAX_PEOPLE / 3) + 1));
   const ids = new Set(data.persons.map(p => p.id)); assert.ok(data.marriages.every(m => ids.has(m.a)));
 });
+
+/* THE INVENTED FAMILY SAYS SO. Opened from the Atlas's Orbit button with no tree kept, the canvas shows its sample; a tablet has no tooltip to say so. */
+test("the invented family is labelled as one, and a real tree is not", () => {
+  const sample = buildOrbitData(tree(), null, { example: true }).data;
+  assert.equal(sample.example, true);
+  assert.match(sample.sub, /invented family/);
+  assert.match(sample.sub, /nobody in it is real/);
+  assert.doesNotMatch(sample.sub, /Quillon/, "the subtitle is not the sample's file title");
+  const real = buildOrbitData(tree(), null, {}).data;
+  assert.equal(real.example, false);
+  assert.match(real.sub, /^your family, in orbit · Quillon family$/);
+});
+
+test("the sample is wired to a 'Use your own tree' button that asks the canvas for its opening screen", () => {
+  const read = p => fs.readFileSync(path.join(here, "..", p), "utf8");
+  const view = read("public/orbit/orbit-view.js"), app = read("public/tree-canvas/app.js"), shell = read("public/orbit/shell.html"), sample = read("public/orbit/index.html");
+  assert.match(view, /example: !!\(deps\.example && deps\.example\(\)\)/, "the view passes the canvas's flag to the builder");
+  assert.match(view, /ev\.source === frame\.contentWindow && ev\.data && ev\.data\.orbitOwn === true && deps\.own/, "and listens only to its own frame, for exactly this message");
+  assert.match(app, /example: \(\) => example,\s*\n\s*own: \(\) => \{ closeOR\(\); flushWork\(\); \$\('#cv'\)\.hidden = true; showStart\(\); swSync\(\); \}/);
+  for (const page of [shell, sample]) {
+    assert.match(page, /<button id="own" class="glass" hidden>Use your own tree<\/button>/);
+    assert.match(page, /<button class="go" id="own2" hidden [^>]*>Use your own tree instead<\/button>/, "also in the intro, which covers the header until it is closed");
+    assert.match(page, /if\(DATA\.example\|\|!REAL\)/, "shown for the invented family and for the standalone sample, never for real data");
+    assert.match(page, /parent\.postMessage\(\{orbitOwn:true\},'\*'\)/);
+    assert.match(page, /location\.href='\/tree-canvas\/'/, "on the sample page itself it opens the canvas");
+  }
+});

@@ -117,6 +117,8 @@ export function buildOrbitData(tree, atlas, o = {}) {
   }
   const lines = tree && Array.isArray(tree.lines) && tree.lines.length ? tree.lines.map((l, i) => ({ name: String(l.sur || l.name || ''), rgb: PALETTE[i % PALETTE.length] })) : null;
   const title = o.title || (tree && tree.meta && tree.meta.title) || 'Your family';
-  return { data: { flags, title: 'Orbit', sub: 'your family, in orbit · ' + String(title).slice(0, 80), host, persons, marriages, lines },
+  /* o.example: the canvas is showing its invented family. The page says so, in its own header, and offers to switch to the reader's own tree. */
+  const sub = o.example ? 'an invented family · nobody in it is real' : 'your family, in orbit · ' + String(title).slice(0, 80);
+  return { data: { flags, title: 'Orbit', sub, example: !!o.example, host, persons, marriages, lines },
     stats: { shown: persons.length, living, undated, cut, merged: [...rec.values()].reduce((a, v) => a + (v > 1 ? v - 1 : 0), 0) } };
 }

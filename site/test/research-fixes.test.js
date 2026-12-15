@@ -64,7 +64,7 @@ test("the page has no tab row, keeps the research view, and the Tree Canvas can 
   assert.doesNotMatch(page, /role="tab(list|panel)?"|mr-t-fixes|mr-t-sessions|mr-p-fixes|mr-p-sessions|id="mr-sess"|GEDCOM to fix|Other names/);
   assert.match(page, /class="rs-panel mr-panel" id="mr-p-families"/);
   assert.match(page, /id="mr-fixes"[^>]*hidden/); assert.match(page, /research-fixes\.js/);
-  assert.match(read("public/tree-canvas/app.js"), /get\('to'\) === 'fix' \? 'fix' : null/);
+  assert.match(read("public/tree-canvas/app.js"), /\['compass', 'orbit', 'fix'\]\.includes\(new URLSearchParams\(location\.search\)\.get\('to'\)\)/);
   assert.match(read("src/pages/tree-canvas/index.astro"), /\/my-research\/#fixes/);
 });
 

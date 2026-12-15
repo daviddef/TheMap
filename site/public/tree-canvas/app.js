@@ -18,7 +18,6 @@ import { createWorkspace } from '/tree-canvas/fixlist-view.js';   // the full Fi
 import { rowEl, mk as fxMk } from '/tree-canvas/fixlist-rows.js';   // the Fix list's row, drawn here and, for one person, in the canvas's side panel
 import { personIndex } from '/tree-canvas/fixlist.js';
 import { createSwitcher } from '/tree-canvas/switcher.js';
-import { createOrbit } from '/orbit/orbit-view.js';   // Orbit: your family as a sky (a workspace over the canvas, beside Compass)
 import { createCompass } from '/tree-canvas/compass-view.js';   // Compass: your family on the map through time (a workspace over the canvas, like the Fix list)
 import { buildOrphans } from '/roots/js/orphans.js';   // the Orphans tab: who is in no tree, by birthplace, with the Atlas's collections
 
@@ -976,17 +975,25 @@ function closeCP(quiet) {
   if (!quiet) { const c = $('#cv'); if (c && !c.hidden) { try { c.focus(); } catch (e) { /* no focus to give */ } } else if (cpFrom && cpFrom.isConnected) { try { cpFrom.focus(); } catch (e) { /* ok */ } } }
 }
 /* ---- Orbit: your family as a sky. A page over the canvas like Compass: it reads the SAME loaded file, builds its sky once per file (orbit-data.js) and shows it in a sandboxed frame (orbit-view.js). ---- */
-const orb = createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR() });
+/* Orbit's code is fetched only when someone opens Orbit (a dynamic import, never a static one): a fault in it can only ever stop Orbit, never the canvas page. */
+let orb = null;
+async function orbit() {
+  if (orb) return orb;
+  const m = await import('/orbit/orbit-view.js');   // createOrbit: your family as a sky, a workspace over the canvas beside Compass
+  return (orb = m.createOrbit({ root: $('#or'), source: () => (window.RR && window.RR.tree ? { tree: window.RR.tree, atlas: window.RR.atlas } : null), close: () => closeOR() }));
+}
 let orWas = null;
-function openOR(focusId) {
+async function openOR(focusId) {
   if (!window.RR) return;
   if (!$('#cp').hidden) closeCP(true);
   if ($('#or').hidden) { orWas = { cv: $('#cv').inert, yf: $('#yf').inert, start: $('#start').inert, fx: $('#fx').inert }; $('#cv').inert = $('#yf').inert = $('#start').inert = $('#fx').inert = true; }
-  orb.open(focusId || null); swSync();
+  try { (await orbit()).open(focusId || null); } catch (e) { if (window.console) console.error('orbit', e); const r = $('#or'); r.textContent = ''; const n = document.createElement('p'); n.className = 'or-note'; n.setAttribute('role', 'alert'); n.textContent = 'Orbit could not be loaded just now. Your tree is unchanged: use Canvas or Compass.'; r.appendChild(n); }
+  swSync();
 }
 function closeOR() {
   if ($('#or').hidden) return;
-  orb.close(); const w = orWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
+  if (orb) orb.close(); else $('#or').hidden = true;
+  const w = orWas || {}; $('#cv').inert = !!w.cv; $('#yf').inert = !!w.yf; $('#start').inert = !!w.start; $('#fx').inert = !!w.fx;
   if (typeof swSync === 'function') swSync();
 }
 addEventListener('keydown', e => {

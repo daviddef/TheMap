@@ -668,16 +668,51 @@ window.addEventListener('keydown',e=>{
 $('help').onclick=()=>{ $('intro').hidden=false; setPlaying(false); $('go').textContent='Back to the sky'; };
 $('go').onclick=()=>{ $('intro').hidden=true; if(intro){ intro=false; setPlaying(true); } };
 
-// the list of galaxies, in alphabetical order
-const gl=$('glist'), grows=$('grows');
-function buildGalaxyList(){
-  const rows=galaxies.slice().sort((a,b)=>a.name.localeCompare(b.name,'en')).map(g=>({label:g.place,meta:g.b0+'–'+g.b1+' · '+g.n+' people',go:()=>{ const z=clamp(Math.min(vp.w,vp.h)/(2.2*g.R),.03,1.2); flyTo(g.x,g.y,z); }}));
-  if(dust.n) rows.push({label:'Lone stars',meta:dust.n+' people not yet tied to a relative',go:()=>{ const f=fitAll(); flyTo(f.x,f.y,f.z); }});
-  rows.sort((a,b)=>a.label.localeCompare(b.label,'en')||a.meta.localeCompare(b.meta));
+// THE LIST OF GALAXIES: named by the family names in it and the place most of them were born, searchable, and sortable.
+// A galaxy is a set of people the records connect to one another; two galaxies are families the records have not (yet) joined, so the same
+// place or the same name can head several of them. The label says which: "Surname · Place", with the other names in it underneath.
+const gl=$('glist'), grows=$('grows'), gq=$('gq'), gcount=$('gcount'), gsort=$('gsort');
+let galSort='az', galRows=null;
+function surnameOf(p){ const t=String(p.name||'').trim().split(/\s+/); return t.length>1?t[t.length-1]:''; }
+function galInfo(g){
+  if(g._info) return g._info;
+  const c=new Map();   // folded surname -> {n, spell: spelling -> count}
+  g.people.forEach(p=>{ if(p.living) return; const sn=surnameOf(p); if(!sn) return; const k=norm(sn); if(!k) return;
+    let e=c.get(k); if(!e){ e={n:0,sp:new Map()}; c.set(k,e); } e.n++; e.sp.set(sn,(e.sp.get(sn)||0)+1); });
+  const sur=[...c.entries()].map(([k,e])=>({k,n:e.n,show:[...e.sp.entries()].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0]))[0][0]})).sort((x,y)=>y.n-x.n||x.show.localeCompare(y.show,'en'));
+  const top=sur.length?[sur[0]]:[]; if(sur[1]&&sur[1].n>=Math.max(2,.2*g.n)) top.push(sur[1]);
+  const title=(top.length?top.map(x=>x.show).join(' & ')+' \u00b7 ':'')+g.place;
+  const others=sur.filter(x=>!top.includes(x)).slice(0,4).map(x=>x.show);
+  const places=new Set(g.people.map(p=>p.place).filter(Boolean));
+  const hay=norm([title,...sur.map(x=>x.show),...places].join(' | '));
+  g._info={title,others,hay,hay2:hay.replace(/[\s|\-'\u2019.]/g,''),sur};
+  return g._info;
+}
+function buildGalaxyRows(){
+  galRows=galaxies.map(g=>{ const i=galInfo(g); return {g,title:i.title,place:g.place,others:i.others,hay:i.hay,hay2:i.hay2,b0:g.b0,b1:g.b1,n:g.n,
+    meta:g.b0+'\u2013'+g.b1+' \u00b7 '+g.n+' people',
+    go:()=>{ const z=clamp(Math.min(vp.w,vp.h)/(2.2*g.R),.03,1.2); flyTo(g.x,g.y,z); }}; });
+}
+function drawGalaxyList(){
+  if(!galRows) buildGalaxyRows();
+  const q=norm(gq.value.trim()), q2=q.replace(/[\s\-'\u2019.]/g,''), yr=/^\d{4}$/.test(q)?+q:null;   // spaces, hyphens and apostrophes never count: De Franceschi is Defranceschi
+  let rows=galRows.filter(r=>!q||(yr!=null?(r.b0<=yr&&yr<=r.b1):r.hay.includes(q)||r.hay2.includes(q2)));
+  const cmp={az:(a,b)=>a.title.localeCompare(b.title,'en')||a.b0-b.b0, place:(a,b)=>a.place.localeCompare(b.place,'en')||a.title.localeCompare(b.title,'en')||a.b0-b.b0,
+    old:(a,b)=>a.b0-b.b0||a.title.localeCompare(b.title,'en'), big:(a,b)=>b.n-a.n||a.title.localeCompare(b.title,'en')}[galSort];
+  rows=rows.slice().sort(cmp);
+  if(dust.n&&(!q||'lone stars'.includes(q))) rows.push({title:'Lone stars',others:[],meta:dust.n+' people not yet tied to a relative',go:()=>{ const f=fitAll(); flyTo(f.x,f.y,f.z); }});
+  gcount.textContent=q?(rows.length-(dust.n&&(!q||'lone stars'.includes(q))?1:0))+' of '+galaxies.length+' galaxies':galaxies.length+' galaxies';
   grows.textContent='';
-  rows.forEach(r=>{ const b=document.createElement('button'); b.className='grow'; const s=document.createElement('span'); s.textContent=r.label; const m=document.createElement('small'); m.textContent=r.meta; b.appendChild(s); b.appendChild(m);
+  if(!rows.length){ const e=document.createElement('p'); e.className='gnone'; e.textContent='No galaxy matches \u201c'+gq.value.trim()+'\u201d. Try a family name, a place or a year.'; grows.appendChild(e); return; }
+  rows.forEach(r=>{ const b=document.createElement('button'); b.className='grow';
+    const s=document.createElement('span'); s.textContent=r.title; const m=document.createElement('small'); m.textContent=r.meta; b.appendChild(s); b.appendChild(m);
+    if(r.others&&r.others.length){ const o=document.createElement('em'); o.textContent='with '+r.others.join(', '); b.appendChild(o); }
     b.onclick=()=>{ gl.hidden=true; r.go(); }; grows.appendChild(b); });
 }
+function buildGalaxyList(){ gq.value=''; drawGalaxyList(); }
+gq.addEventListener('input',drawGalaxyList);
+gsort.querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ galSort=b.dataset.s; gsort.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); drawGalaxyList(); }; });
+window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!gl.hidden) gl.hidden=true; });
 $('galbtn').onclick=()=>{ buildGalaxyList(); gl.hidden=false; };
 $('gclose').onclick=()=>{ gl.hidden=true; };
 $('whole').onclick=()=>{ const f=fitAll(); flyTo(f.x,f.y,f.z); };

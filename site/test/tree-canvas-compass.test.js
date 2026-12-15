@@ -310,6 +310,13 @@ test("the switcher: four round buttons (Canvas, Compass, Orbit, Atlas), one nav,
   assert.equal(atlasMode({ button: 0, altKey: true, ctrlKey: true }), "tab"); assert.equal(atlasMode({ button: 1 }), "tab"); assert.equal(atlasMode({ button: 0, metaKey: true }), "tab");
 });
 
+test("Orbit is offered where Compass is: the start page, the invented-family demo, kept files and the return links", () => {
+  const html = fs.readFileSync(path.join(here, "../src/pages/tree-canvas/index.astro"), "utf8"), app = fs.readFileSync(path.join(here, "../public/tree-canvas/app.js"), "utf8");
+  assert.match(html, /id="stDemoOrbit"/); assert.match(html, /<b>Orbit<\/b>/);
+  assert.match(app, /stDemoOrbit/); assert.match(app, /reopen\(g, 'orbit'\)/); assert.match(app, /\['compass', 'orbit', 'fix'\]/); assert.match(app, /\['compass', 'orbit'\]\.includes/);
+  assert.match(app, /openTo === 'orbit'/); assert.match(app, /closeOR\(\); lastM = null/, "a new file puts Orbit away first");
+});
+
 test("coming back to Compass changes nothing: a resume path, counters, and no redraw on the way back", () => {
   const view = fs.readFileSync(path.join(here, "../public/tree-canvas/compass-view.js"), "utf8");
   assert.match(view, /function resume\(/); assert.match(view, /st\.sig === sig/); assert.match(view, /export const stats/);

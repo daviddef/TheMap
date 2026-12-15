@@ -345,6 +345,7 @@ async function openArchive(key, to) {
     window.RR = { tree: f.tree, atlas: f.atlas, loadNames, links, archive: f.archive, fixApi };
     fixMsg = null; cmpFix = null; placesMsg = null; pw.setData(null, null, ''); fixRefresh(false);
     setCur({ t: 'archive', ref: key }, a.name + ' archive'); attachKeep();
+    if (rememberOn()) { try { localStorage.setItem('tcLastArchive', JSON.stringify({ key, when: Date.now() })); } catch (e) { /* not kept */ } }   // only the archive's public key, so the Atlas's Canvas button can bring it back
     if (f.lines) { window.RR.lines = f.lines; window.RR.linesArch = key; }
     /* ?p=<slug>: an archive's link to one person's page; the canvas puts that person on and selects them (only a plain slug is passed on) */
     { const pp = new URLSearchParams(location.search).get('p'); if (pp && /^[a-z0-9-]{1,120}$/.test(pp)) window.RR.carryPerson = pp; }
@@ -1026,13 +1027,21 @@ function swSync() {
   const open = id => { const n = $(id); return !!n && !n.hidden; }, cv = $('#cv');
   sw.show(!!window.RR && !!cv && !cv.hidden && !open('#start') && !open('#yf') && !open('#sg') && !open('#fx'));
   sw.mark(open('#or') ? 'orbit' : open('#cp') ? 'compass' : 'canvas');
-  atlasTarget();
+  atlasTarget(); homeLink();
 }
 /* THE ATLAS LINK OPENS IN THIS TAB WHEN THE TREE IS KEPT (so Back, and the Atlas's own Canvas button, bring it straight back), and in a new tab when it is not (the invented family, "Keep the last
    files" off, or a file too big to keep), so the open tree is never lost by leaving. */
+/* the pill that takes the visitor back to the archive they came from: only when an archive opened the canvas; its colour is the archive's own */
+function homeLink() {
+  const h = document.getElementById('swHome'); if (!h) return;
+  const a = window.RR && window.RR.archive;
+  if (!a || !ARCH[a.key]) { h.hidden = true; return; }
+  h.hidden = false; h.href = 'https://' + ARCH[a.key].host + '/'; h.style.setProperty('--c', ARCH[a.key].color);
+  document.getElementById('swHomeL').textContent = ARCH[a.key].name; h.title = 'Back to the ' + ARCH[a.key].name + ' archive'; h.setAttribute('aria-label', 'Back to the ' + ARCH[a.key].name + ' archive');
+}
 async function atlasTarget() {
   const a = document.querySelector('#sw [data-v="atlas"]'); if (!a) return;
-  let kept = false; try { kept = !example && rememberOn() && !!curName && (await recentList()).some(r => r.name === curName); } catch (e) { /* not kept */ }
+  let kept = false; try { kept = !example && rememberOn() && (!!(window.RR && window.RR.archive) || (!!curName && (await recentList()).some(r => r.name === curName))); } catch (e) { /* not kept */ }
   if (kept) { a.removeAttribute('target'); a.removeAttribute('rel'); a.title = 'Record Atlas. Your tree is kept in this browser: the Atlas has a Canvas button that brings it straight back'; }
   else { a.target = '_blank'; a.rel = 'noopener'; a.title = 'Record Atlas, in a new tab so your tree stays open here (Alt-click to leave this page instead)'; }
 }
@@ -1068,10 +1077,19 @@ async function atlasTarget() {
        opens it again, on the canvas or, with to=compass, on Compass, or, with to=fix, on its Fix list. Nothing is kept when "Keep the last files" is off, and then this says so and shows the front page. */
     const to = ['compass', 'orbit', 'fix'].includes(new URLSearchParams(location.search).get('to')) ? new URLSearchParams(location.search).get('to') : null;   // fix: My research's one line about saved tree fixes
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
-    (async () => { const kept = rememberOn() ? await recentList() : []; if (kept[0]) openKept(kept[0], to); else { await showStart(); say('No tree is kept in this browser yet. Choose your file, or try the invented family.'); } })();
+    (async () => {
+      const kept = rememberOn() ? await recentList() : [];
+      let la = null; try { la = rememberOn() ? JSON.parse(localStorage.getItem('tcLastArchive') || 'null') : null; } catch (e) { /* none */ }
+      if (la && ARCH[la.key] && (!kept[0] || la.when > kept[0].when)) { openArchive(la.key, to === 'compass' || to === 'orbit' ? to : null); return; }   // the archive was the last tree: the way back from the Atlas
+      if (kept[0]) openKept(kept[0], to); else { await showStart(); say('No tree is kept in this browser yet. Choose your file, or try the invented family.'); } })();
   } else if (['compass', 'orbit'].includes(new URLSearchParams(location.search).get('demo'))) {
     const demo = new URLSearchParams(location.search).get('demo');
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
     example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, demo);
-  } else if (want) openArchive(want); else showStart();
+  } else if (want) {
+    /* an archive's own Orbit or Compass link: ?archive=<key>&to=orbit opens that archive's tree straight there (only these two words are read; the parameter is dropped so a reload does not reopen it) */
+    const qto = new URLSearchParams(location.search).get('to'), to = qto === 'orbit' || qto === 'compass' ? qto : null;
+    if (qto) { try { const u = new URL(location.href); u.searchParams.delete('to'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ } }
+    openArchive(want, to);
+  } else showStart();
 }

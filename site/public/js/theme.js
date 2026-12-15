@@ -47,6 +47,15 @@ function keptTree(cb) {
     }).catch(function () { cb(null); });
   } catch (e) { cb(null); }
 }
+/* THE LAST TREE, a file or an archive: the canvas also remembers which archive it opened last (localStorage tcLastArchive: only the archive's public key and a time), and the newer of the two wins.
+   cb(null) for none or "Keep the last files" off. For an archive the object is {archive: key, name}. */
+var ARCHNAME = { defranceski: "Defranceski", booyzen: "Booyzen", luwinski: "Luwinski", lerena: "Lerena", falco: "Falco", blazevic: "Bla\u017eevi\u0107", darcy: "D\u2019Arcy", mazza: "Mazza" };
+function lastTree(cb) {
+  var la = null;
+  try { if (localStorage.getItem("tcRemember") !== "0") la = JSON.parse(localStorage.getItem("tcLastArchive") || "null"); } catch (e) { la = null; }
+  if (!la || !ARCHNAME[la.key]) return keptTree(cb);
+  keptTree(function (k) { cb(k && (k.when || 0) >= la.when ? k : { archive: la.key, name: ARCHNAME[la.key] + " archive", when: la.when }); });
+}
 function make(cls) { var b = document.createElement("button"); b.type = "button"; b.className = cls; b.addEventListener("click", flip); buttons.push(b); return b; }
   function mount() {
     var nav = document.querySelector("header.site nav.topnav"), wrap = document.querySelector("header.site .drawer .wrap");
@@ -80,14 +89,29 @@ function make(cls) { var b = document.createElement("button"); b.type = "button"
       cp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
       var ptip = T("Compass: a family on the map, through time (an invented one until you open your own tree)"); cp.title = ptip; cp.setAttribute("aria-label", ptip);
       var cvn = nav.querySelector(".ra-canvas"); if (cvn && cvn.nextSibling) nav.insertBefore(cp, cvn.nextSibling); else nav.appendChild(cp);
-      keptTree(function (k) {
+      /* ORBIT IS A FOURTH ROUND ICON, beside the Compass: the same tree as a sky of families. Like the Compass it reopens the kept tree (or the archive opened last) in this tab, and opens an invented family when there is none. */
+      var ob = document.createElement("a"); ob.className = "ra-orbit"; ob.href = pbase + "tree-canvas/?demo=orbit"; ob.target = "_blank"; ob.rel = "noopener";
+      ob.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-28 12 12)" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="19" cy="8.2" r="1.3" fill="currentColor"/></svg>';
+      var otip = T("Orbit: a family as a sky of stars and galaxies (an invented one until you open your own tree)"); ob.title = otip; ob.setAttribute("aria-label", otip);
+      cp.parentNode.insertBefore(ob, cp.nextSibling);
+      /* the drawer's quick row gets the same Orbit entry, made here by copying the Compass one (not written into Base.astro: its bytes repeat on every surname page) */
+      var qc = document.querySelector("#ra-quick .dq-compass");
+      if (qc && !document.querySelector("#ra-quick .dq-orbit")) {
+        var qo = qc.cloneNode(true); qo.className = "dq dq-orbit"; qo.href = pbase + "tree-canvas/?demo=orbit";
+        var qi = qo.querySelector(".dqi"); if (qi) qi.innerHTML = ob.innerHTML.replace('width="18" height="18"', 'width="20" height="20"');
+        var qs = qo.querySelectorAll("span"); if (qs.length) qs[qs.length - 1].textContent = "Orbit";
+        qc.parentNode.insertBefore(qo, qc.nextSibling);
+      }
+      lastTree(function (k) {
         if (!k) return;
         var nm = String(k.tree || k.name || "your tree").slice(0, 60);
         var cvb = nav.querySelector(".ra-canvas");
         if (cvb) { cvb.href = pbase + "tree-canvas/?resume=1"; cvb.removeAttribute("target"); cvb.removeAttribute("rel"); cvb.title = T("Tree Canvas: open") + " " + nm + " " + T("again"); cvb.setAttribute("aria-label", cvb.title); }
         cp.href = pbase + "tree-canvas/?resume=1&to=compass"; cp.removeAttribute("target"); cp.removeAttribute("rel"); cp.title = T("Compass:") + " " + nm + " " + T("on the map, through time"); cp.setAttribute("aria-label", cp.title);
         document.querySelectorAll("#ra-quick .dq-canvas").forEach(function (d) { d.href = cvb ? cvb.href : d.href; d.removeAttribute("target"); d.removeAttribute("rel"); });
+        ob.href = pbase + "tree-canvas/?resume=1&to=orbit"; ob.removeAttribute("target"); ob.removeAttribute("rel"); ob.title = T("Orbit:") + " " + nm + " " + T("as a sky of stars and galaxies"); ob.setAttribute("aria-label", ob.title);
         document.querySelectorAll("#ra-quick .dq-compass").forEach(function (d) { d.href = cp.href; d.removeAttribute("target"); d.removeAttribute("rel"); });
+        document.querySelectorAll("#ra-quick .dq-orbit").forEach(function (d) { d.href = ob.href; d.removeAttribute("target"); d.removeAttribute("rel"); });
       });
     }
     /* WHAT'S NEW IS A ROUND SPARKLE ICON, like the other sites have: beside the Tree Canvas, before the toggle. Hover text only. It takes the

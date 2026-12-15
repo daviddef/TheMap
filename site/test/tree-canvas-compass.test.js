@@ -300,7 +300,9 @@ test("the switcher: four round buttons (Canvas, Compass, Orbit, Atlas), one nav,
   assert.match(nav, /aria-label="Move between Canvas, Compass, Orbit and Atlas"/);
   for (const v of ["canvas", "compass", "orbit", "atlas"]) assert.match(nav, new RegExp('data-v="' + v + '"'));
   assert.match(nav, /<a class="sw-b" data-v="atlas" href=\{u\("\/"\)\} target="_blank" rel="noopener"/, "a real link, opening a new tab so this page keeps the tree");
-  assert.equal((nav.match(/aria-hidden="true"/g) || []).length, 4, "the icons are decoration; the words are the names");
+  assert.equal((nav.match(/aria-hidden="true"/g) || []).length, 5, "the icons (and the back arrow) are decoration; the words are the names");
+  assert.match(nav, /id="swHome"[^>]*hidden/, "the way back to the archive is hidden unless an archive opened the canvas");
+  assert.match(app, /function homeLink\(\)/); assert.match(app, /atlasTarget\(\); homeLink\(\)/);
   assert.ok(html.indexOf('<nav id="sw"') < html.indexOf('<main id="cp"'), "in the tab order just before Compass");
   assert.match(css, /#C4721F/); assert.match(css, /data-look="paper"/); assert.match(css, /data-theme="dark"/); assert.match(css, /prefers-reduced-motion/); assert.match(css, /max-width: 760px/);
   assert.doesNotMatch(css, /@import|url\(/);

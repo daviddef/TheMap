@@ -211,3 +211,9 @@ test("her story, read: her parents are her father and mother, her husband is Iva
   for (const n of ["Zvonko", "Branko", "Ivan", "Teo", "Dora", "Vesna"]) assert.ok(named.includes(n), n);
   assert.ok(!roles.some((r) => /in-law/.test(r)), "her parents are not in-laws in her own story");
 });
+
+test("the page reads the picked person's own story, the first one too (his story leaves out hers)", () => {
+  const page = src("story-page.js");
+  assert.match(page, /if \(ps && ps\[pickWho\]\) t = ps\[pickWho\]\.text;/);
+  assert.doesNotMatch(page, /pickWho > 0 && ps\[pickWho\]/, "the first person was left on the whole post, so her family and her death showed under him");
+});

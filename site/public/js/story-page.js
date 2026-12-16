@@ -840,7 +840,7 @@
         /* A POST ABOUT A COUPLE NAMES TWO PEOPLE: each is read as their own story, and the writer picks whose */
         var ps = K.people ? K.people(t, isG) : null, sg = ps ? ps.map(function (x) { return x.label; }).join("|") : "";
         if (sg !== pickSig) { pickSig = sg; pickWho = 0; }
-        drawWho(ps); if (ps && pickWho > 0 && ps[pickWho]) t = ps[pickWho].text;
+        drawWho(ps); if (ps && ps[pickWho]) t = ps[pickWho].text;   /* the first person too: his story leaves out hers */
         rw = K.rewrite(t, isG, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw.changed) t = rw.text;
       }
       readingNow = t; drawRead(rw, raw);

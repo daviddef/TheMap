@@ -182,7 +182,9 @@ test("text that is not a genealogy post is left exactly as it was", () => {
 test("a post about a couple is two stories: his, and hers with her own parents, brothers and sisters and her husband", () => {
   const ps = K.people(POST2, isGen);
   assert.deepEqual(ps.map((x) => x.label), ["Ivan Kovac", "Filomena Horvat"]);
-  assert.equal(ps[0].text, POST2, "the first is the post itself");
+  assert.match(ps[0].text, /Ivan Kovac was baptized in Stari on 12 May 1861\. His parents were Josip Kovac/, "his story keeps his own paragraph");
+  assert.doesNotMatch(ps[0].text, /Filomena Horvat was born|Her parents|Her siblings|Filomena died|a merchant/, "her paragraph and what is said of her by name are hers, not his");
+  assert.match(ps[0].text, /My great-great-grandparents, Ivan Kovac and Filomena Horvat/, "the couple is still named");
   assert.match(ps[1].text, /^My great-great-grandmother Filomena Horvat left Stari Grad and settled in Cusco, Peru\. Her husband was Ivan Kovac\. She was born in 1866\./);
   assert.match(ps[1].text, /She married Ivan Kovac around 1884 in Stari and emigrated to Peru/);
   assert.match(ps[1].text, /She died around 1930/);

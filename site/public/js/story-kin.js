@@ -425,7 +425,12 @@
       });
     });
     var story = cp.me + " " + cp.rel + "mother " + cp.wife + cp.tail + ". Her husband was " + cp.man + ". " + her + (shared.length ? " " + shared.join(" ") : "");
-    return [{ label: cp.man, text: String(text || "") }, { label: cp.wife, text: story }];
+    /* HIS story is the post without her paragraph and without what is said of her by name: those are hers now (otherwise her brothers and sisters are drawn as his, and her death as his) */
+    var wifeStart = new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+" + VERB + "\\b", "u");
+    var his = lines.filter(function (x, i) { return i !== own; }).map(function (x) {
+      return /^[\u2022*\-\u2013]/.test(x) ? x : (x.match(/[^.!?]+(?:[.!?]+|$)/g) || [x]).filter(function (sn) { return !wifeStart.test(sn.trim()); }).join("").trim();
+    }).filter(Boolean).join("\n\n");
+    return [{ label: cp.man, text: his }, { label: cp.wife, text: story }];
   }
 
   function genealogy(text, isGiven, notes) {

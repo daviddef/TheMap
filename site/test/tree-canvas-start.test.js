@@ -124,7 +124,7 @@ test("the opening page keeps every id its script uses, and the controls say what
 });
 
 test("Compass can be opened from the start page: the invented family, and a card of every kind", () => {
-  assert.match(app, /\$\('#stDemoMap'\)\.onclick = \(\) => \{ example = true; start\([^;]*'compass'\)/);
+  assert.match(app, /\$\('#stDemoMap'\)\.onclick = toolCard\('compass', 'compass'\)/); assert.match(app, /if \(!window\.RR\) \{ example = true; start\(new TextEncoder\(\)\.encode\(makeSample\(\)\)\.buffer, undefined, undefined, undefined, to\); return; \}/, "with nothing open a card tries the invented family");
   assert.match(app, /if \(openTo === 'compass'\) \{ openTo = null; openCP\(null\); \}/, "Compass opens once the canvas is mounted");
   assert.match(app, /if \(m\.kind === 'tree' && openTo === 'fix'\) openTo = null;/, "a tree.json still lands on Compass (it has no Fix list, only that is dropped)");
   assert.match(app, /acts\.append\(btn\('trbtn', 'Compass'[^\n]*reopen\(g, 'compass'\)/, "every card has the button");
@@ -159,5 +159,20 @@ test("the page stays quiet about motion and keeps its colours accessible", () =>
   for (const k of ["stbob", "stjump"]) { const at = css.indexOf("@keyframes " + k); assert.ok(at > mo && at < end, k + " is inside the no-preference block"); }
   assert.match(css, /--btn: #a9520a/); assert.match(css, /\.stbtn\.primary \{ background: var\(--btn, var\(--accent\)\)/);
   assert.doesNotMatch(css, /url\((?!\/tree-canvas\/fonts\/)(?!["']?data:)/, "no image or font from anywhere else");
-  assert.equal(/<img|style="/.test(astro.split("</head>")[1] || astro), false, "no image and no inline style (the page's policy allows none)");
+  const body = astro.split("</head>")[1] || astro;
+  assert.equal(/style="/.test(body), false, "no inline style (the page's policy, style-src 'self', blocks it)");
+  const imgs = body.match(/<img[^>]*>/g) || []; assert.equal(imgs.length, 4, "one picture per tool");
+  for (const i of imgs) assert.match(i, /src=\{u\("\/tree-canvas\/thumbs\/[a-z]+\.jpg"\)\}/, "a picture of ours, from this site: nothing from anywhere else");
+});
+
+test("the front page shows each tool with a real picture, and the buttons all do something", () => {
+  for (const [id, v, thumb] of [["stDemo", "canvas", "canvas"], ["stDemoMap", "compass", "compass"], ["stDemoOrbit", "orbit", "orbit"], ["stAtlas", "atlas", "atlas"]]) {
+    assert.match(astro, new RegExp('id="' + id + '" data-v="' + v + '"'), id); assert.ok(astro.includes("/tree-canvas/thumbs/" + thumb + ".jpg"), thumb);
+    const f = path.join(here, "../public/tree-canvas/thumbs/" + thumb + ".jpg"), b = fs.readFileSync(f);
+    assert.equal(b[0], 0xff); assert.equal(b[1], 0xd8, thumb + " is a jpeg"); assert.ok(b.length < 90000, thumb + " stays small (" + b.length + " bytes)");
+  }
+  assert.match(astro, /class="sttool t-canvas"/); assert.match(css, /\.t-canvas \{ --c: #D9822B; \}/, "each card has its tool's colour, by class");
+  assert.match(app, /querySelectorAll\('#start \[data-ex\]'\)/, "the GEDCOM and tree.json example buttons are in the fold, not inside #stArch");
+  assert.doesNotMatch(app, /querySelectorAll\('#stArch \[data-ex\]'\)\.forEach\(b => \{ *\n? *b\.onclick/, "they were once bound to a place they are not in, and did nothing");
+  assert.match(app, /function toolCard\(v, to\)/); assert.match(app, /\$\('#start'\)\.hidden = true; const f = \$\('#cv'\); if \(f\) f\.hidden = false;\n? *const b = document\.querySelector\('#sw \[data-v="' \+ v \+ '"\]'\); if \(b\) b\.click\(\);/, "with a tree open, every card (Canvas too) goes to that tool on it through the switcher's own button");
 });

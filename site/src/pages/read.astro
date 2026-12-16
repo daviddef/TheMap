@@ -708,6 +708,10 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-read { margin: 6px 0 2px; font-size: 14px; color: var(--ink-2); max-width: 46rem; }
   .sp-read[hidden] { display: none; }
   .sp-read > summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
+  .sp-whose { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 0.92rem; }
+  .sp-whose-t { color: var(--ink-2); }
+  .sp-whose-b { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; min-height: 36px; }
+  .sp-whose-b[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); font-weight: 600; }
   .sp-read-t { margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--rule); white-space: pre-wrap; line-height: 1.5; }
   .sp-read ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-3); font-size: 13.5px; }
   /* THE STORY IS NOT IN ENGLISH: the language found, and how it is being read. */

@@ -394,7 +394,38 @@
     if (!tail.trim()) return { text: text, couple: null };
     var lead = m[1] + " " + m[2] + "father " + man + tail.replace(/\s+$/, "") + ". His wife was " + wife + ".";
     notes.push("«" + m[0].replace(/\s*,$/, "").trim() + "» read as «" + m[1].toLowerCase() + " " + m[2] + "father " + man + "», with «his wife was " + wife + "».");
-    return { text: text.slice(0, m.index) + lead + (end < 0 ? "" : text.slice(end + 1)), couple: { man: man, wife: wife, manFirst: man.split(/\s+/)[0], wifeFirst: wife.split(/\s+/)[0] } };
+    return { text: text.slice(0, m.index) + lead + (end < 0 ? "" : text.slice(end + 1)), couple: { man: man, wife: wife, manFirst: man.split(/\s+/)[0], wifeFirst: wife.split(/\s+/)[0], me: m[1], rel: m[2], tail: tail.replace(/\s+$/, "") } };
+  }
+
+  /* A POST ABOUT A COUPLE IS TWO STORIES. «My great-great-grandparents, A and B, ...» is read as A (the reading the whole post gives), and, when the post also gives B a paragraph
+     of her own («B was born in 1866. Her parents were ...»), as B too: her own story, with her husband, her parents and her brothers and sisters as HERS and not an in-law's.
+     people(text) -> null, or [{ label, text }] with the post itself first and then each other person, as a short story of their own that the reader reads as it reads any story.
+     The page shows who is being read and lets the writer switch. Nothing is added: each sentence is the post's own, said of her. */
+  function people(text, isGiven) {
+    var t = String(text || "").replace(/(^|\n)[ \t]*(?:[\p{Extended_Pictographic}\p{Regional_Indicator}️‍][ \t]*)+/gu, "$1");
+    var c = coupleOf(t, isGiven || function () { return false; }, []), cp = c.couple;
+    if (!cp) return null;
+    function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    var lines = t.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var VERB = "(?:was|were|had|died|married|lived|emigrated|moved|worked|born|baptized|baptised|came|left|settled|grew|became)";
+    var lead = new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+" + VERB + "\\b", "u");
+    var own = -1;
+    lines.forEach(function (x, i) { if (own < 0 && lead.test(x)) own = i; });
+    if (own < 0) return null;
+    var her = lines[own].replace(new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+"), "She ");
+    /* the sentences said of the two of them, or of her by name, anywhere else in the post (not in a bullet, and not in her own paragraph) */
+    var shared = [];
+    lines.forEach(function (x, i) {
+      if (i === own || /^[•*\-–]/.test(x)) return;
+      (x.match(/[^.!?]+(?:[.!?]+|$)/g) || []).forEach(function (sn) {
+        sn = sn.trim();
+        var m = /^They[ \t]+(married|wed|emigrated|moved|settled|left|returned|lived|arrived|sailed|came|went)\b/.exec(sn);
+        if (m) { shared.push(/^(?:married|wed)$/.test(m[1]) ? sn.replace(/^They[ \t]+(?:married|wed)\b/, "She married " + cp.man) : sn.replace(/^They\b/, "She")); return; }
+        if (new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+(?:died|was[ \\t]+born|were[ \\t]+born|lived|emigrated|moved|married)\\b", "u").test(sn)) shared.push(sn.replace(new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+"), "She "));
+      });
+    });
+    var story = cp.me + " " + cp.rel + "mother " + cp.wife + cp.tail + ". Her husband was " + cp.man + ". " + her + (shared.length ? " " + shared.join(" ") : "");
+    return [{ label: cp.man, text: String(text || "") }, { label: cp.wife, text: story }];
   }
 
   function genealogy(text, isGiven, notes) {
@@ -603,7 +634,7 @@
     return { text: changed ? result.replace(/\s+$/, "") : String(text || ""), changed: changed, notes: notes };
   }
 
-  var api = { rewrite: rewrite, fem: fem, same: same };
+  var api = { rewrite: rewrite, people: people, fem: fem, same: same };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryKin = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

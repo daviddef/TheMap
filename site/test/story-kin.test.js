@@ -178,3 +178,34 @@ test("text that is not a genealogy post is left exactly as it was", () => {
   const plain = "My father Josip was born in Senj in 1950. He had two brothers.";
   assert.equal(K.rewrite(plain, isGen).text, plain);
 });
+
+test("a post about a couple is two stories: his, and hers with her own parents, brothers and sisters and her husband", () => {
+  const ps = K.people(POST2, isGen);
+  assert.deepEqual(ps.map((x) => x.label), ["Ivan Kovac", "Filomena Horvat"]);
+  assert.equal(ps[0].text, POST2, "the first is the post itself");
+  assert.match(ps[1].text, /^My great-great-grandmother Filomena Horvat left Stari Grad and settled in Cusco, Peru\. Her husband was Ivan Kovac\. She was born in 1866\./);
+  assert.match(ps[1].text, /She married Ivan Kovac around 1884 in Stari and emigrated to Peru/);
+  assert.match(ps[1].text, /She died around 1930/);
+  assert.doesNotMatch(ps[1].text, /Josip|Antun/, "his parents are not hers");
+});
+
+test("a post without a paragraph for the wife, or without a couple, is one story", () => {
+  assert.equal(K.people("My great-great-grandparents, Ivan Kovac and Filomena Horvat, left Senj and settled in Lima.", isGen), null);
+  assert.equal(K.people("My father Josip was born in Senj in 1950. His siblings were Marko and Ana.", isGen), null);
+});
+
+test("her story, read: her parents are her father and mother, her husband is Ivan, her years are hers", () => {
+  const rows = ["Stari Grad", "Cusco", "Zagreb", "Gospic"].map((n, i) => ({ i: "p" + i, n, cc: "HR", c: 5, x: 14 + i, y: 45 }));
+  const given = ["Ivan", "Filomena", "Matija", "Jela", "Kata", "Zvonko", "Branko", "Dora", "Vesna", "Teo"].map((c) => ({ canon: c, id: c.toLowerCase(), langs: { english: [{ form: c, status: "same" }] } }));
+  const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries: { HR: "Croatia" } };
+  const her = K.people(POST2, isGen)[1].text;
+  const p = F.parseStory(K.rewrite(her, isGen).text, ctx, null);
+  assert.equal(p.name, "Filomena Horvat");
+  assert.match(p.rel, /great-great-grandmother/);
+  assert.equal(p.born, 1866);
+  const roles = (p.people || []).map((x) => x.role + ":" + x.name);
+  assert.ok(roles.includes("father:Tomo Horvat") && roles.includes("mother:Jela Marinic") && roles.includes("spouse:Ivan Kovac"), roles.join(", "));
+  const named = [].concat((p.siblings || []).map((x) => x.name), (p.others || []).filter((x) => /brother|sister/.test(x.kin)).map((x) => x.name));
+  for (const n of ["Zvonko", "Branko", "Ivan", "Teo", "Dora", "Vesna"]) assert.ok(named.includes(n), n);
+  assert.ok(!roles.some((r) => /in-law/.test(r)), "her parents are not in-laws in her own story");
+});

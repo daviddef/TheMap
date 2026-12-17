@@ -835,7 +835,14 @@
     /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to mirko and milica» is two parents and not a journey to a
        village called Mirko. The page shows how it read the words. */
     return LD.load().then(function (d0) {
-      var K = window.raStoryKin; if (K) { rw = K.rewrite(t, function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); }, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw.changed) t = rw.text; }
+      var K = window.raStoryKin; if (K) {
+        var isG = function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); };
+        /* A POST ABOUT A COUPLE NAMES TWO PEOPLE: each is read as their own story, and the writer picks whose */
+        var ps = K.people ? K.people(t, isG) : null, sg = ps ? ps.map(function (x) { return x.label; }).join("|") : "";
+        if (sg !== pickSig) { pickSig = sg; pickWho = 0; }
+        drawWho(ps); if (ps && ps[pickWho]) t = ps[pickWho].text;   /* the first person too: his story leaves out hers */
+        rw = K.rewrite(t, isG, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw.changed) t = rw.text;
+      }
       readingNow = t; drawRead(rw, raw);
       return LD.resolveMissing(t);
     }).catch(function () { return LD.load(); }).then(function (d) {
@@ -977,6 +984,20 @@
 
   /* how the words were read, when they were rewritten into plain who-is-whose sentences */
   var readingNow = "";
+  /* WHOSE STORY: a post that names a couple and gives each a paragraph is two readings. The buttons switch between them; the reading is the same one the page always makes. */
+  var pickWho = 0, pickSig = "";
+  function drawWho(ps) {
+    var box = $("sp-whose");
+    if (!ps || ps.length < 2) { if (box) { box.hidden = true; box.textContent = ""; } return; }
+    if (!box) { var c = $("sp-chips"); if (!c || !c.parentNode) return; box = document.createElement("div"); box.id = "sp-whose"; box.className = "sp-whose"; c.parentNode.insertBefore(box, c); }
+    box.hidden = false; box.textContent = "";
+    box.append(el("span", "Your story tells more than one person. Read it as:", "sp-whose-t"));
+    ps.forEach(function (x, i) {
+      var b = el("button", x.label, "sp-whose-b"); b.type = "button"; b.setAttribute("aria-pressed", i === pickWho ? "true" : "false");
+      b.addEventListener("click", function () { if (pickWho === i) return; pickWho = i; lastSig = ""; run(); });
+      box.append(b);
+    });
+  }
   function drawRead(rw, raw) {
     var box = $("sp-rewrite"); if (!box) return;
     if (!rw || !rw.changed) { box.hidden = true; box.textContent = ""; return; }

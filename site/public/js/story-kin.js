@@ -22,7 +22,7 @@
   var NAME = "([\\p{L}][\\p{L}'\\u2019-]{1,})";
   var SHE = /^(?:margaret|elizabeth|mary|helen|susan|jane|anne?|catherine|katherine|ruth|joan|edith|ethel|harriet|alice|dorothy|frances|agnes|ellen|margery|rose|grace|joyce|florence|jean|irene|doris|muriel|gladys|mabel|violet|lilian|evelyn|marjorie|christine|janet|isabel|isobel|rachel|esther|sarah|hannah|judith|charlotte|louise|claire|julie|marie|sophie|ingrid|astrid|bridget|kathleen|eileen|maureen|doreen|aoife|ivy|beatrice|phyllis|winifred)$/i;
   /* names that end in a and are men's (Croatian and neighbours): the common ones; any other name in -a, -e, -ica, -ina, -ka is taken as a woman's */
-  var MASC_A = /^(?:luka|nikola|ilija|toma|sava|jura|andrija|mirza|kosta|bora|vuka|jovica|kuzma|žarko|zarko|joša|josa|ante|tonći|tonci)$/i;
+  var MASC_A = /^(?:luka|nikola|ilija|toma|sava|jura|andrija|mirza|kosta|bora|vuka|jovica|kuzma|žarko|zarko|joša|josa|ante|tonći|tonci|matija|mate|jure|stipe|dane|ive)$/i;
   function fem(n) { n = String(n || "").toLowerCase(); return !MASC_A.test(n) && /(?:a|e|ica|ina|ka)$/.test(n); }
   /* the same name, allowing one slipped letter in a name of five or more ("milca" for Milica): typing is not spelling */
   function same(a, b) {
@@ -320,13 +320,219 @@
   /* rewrite(text, isGiven, takesWhole) -> { text, changed, notes: [what was understood, in words] }
      takesWhole(plain) says the family reader (story-engine.js, both sides of a family) reads the story as typed: then only slipped and everyday words are put right,
      and no sentence is reworded. Rewording «her father» or «Pietro's mum» into «my ...» chains chose a person before the reader could, and sometimes the wrong one. */
+  /* A GENEALOGY POST TELLS A FAMILY ONE PERSON AT A TIME, in sentences the reader was not built for (David, 17 Dec 2026, with a post asking for descendants of two families):
+        «My great-great-grandparents, Ivan Kovac and Filomena Horvat, left Stari Grad and settled in Cusco, Peru.»
+        «His parents were Josip Kovac (son of Antun) and Jela Babic.»
+        «His siblings were Tomo (lived in Stari Grad with his wife Mare), Stipe "Viska" (a professor at the Senj Gymnasium) and Sanja (married a Novak).»
+        «They married around 1884 in Stari and emigrated to Peru after 1892.»
+   The reader took one of the two people and dropped the other, lost both parents, kept the first sibling, gave the wife and the profession of one brother to the man the post is about,
+   read «Novak» and «Vesna» as villages and «Stari» as nowhere. Each of these is said again, in the plain wording the reader already handles, and the page shows how:
+        a short place name the post has already given in full   ->  the full name            («Stari» -> «Stari Grad»)
+        «my great-grandparents, A and B, did ...»                 ->  «my great-grandfather A did ... His wife was B.»
+        «his parents were A (son of C) and B»                     ->  «his father was A. his mother was B. his grandfather was C.»   (her parents, when the post is about her husband: father-in-law, mother-in-law)
+        «his siblings were X (...), Y (...) and Z»                ->  one sentence for each, with what is said of each kept with that one
+        «they married ...», «Filomena died ...»                    ->  said of the man the post is about, and of his wife by name
+        a list of the descendants the writer is looking for       ->  taken out of the reading, and said so: the reader holds one family line at a time, and handing it five other lines would
+                                                                     have made them the children of the man the post is about
+   Rules, not AI: a pattern on the words, nothing looked up, nothing added that the post does not say. Where a list does not read cleanly the sentence is left as it was. */
+  var NMW = "\\p{Lu}[\\p{L}'’-]+";
+  var NMF = "(?:" + NMW + "(?:[ \\t]+" + NMW + "){0,3})";
+  var QUO = "[\"“”‘’']";
+  /* the first full stop, question mark or exclamation mark that is outside brackets and ends a sentence; -1 when there is none */
+  function endOf(t, from) {
+    for (var i = from, depth = 0; i < t.length; i++) {
+      var c = t.charAt(i);
+      if (c === "(") depth++; else if (c === ")") depth = Math.max(0, depth - 1);
+      else if (c === "\n" && depth === 0) return i;
+      else if (/[.!?]/.test(c) && depth === 0 && (i + 1 >= t.length || /\s/.test(t.charAt(i + 1)))) return i;
+    }
+    return -1;
+  }
+  /* split at commas and «and» that are outside brackets and quotes */
+  function topSplit(list) {
+    var out = [], cur = "", depth = 0, q = false;
+    for (var i = 0; i < list.length; i++) {
+      var c = list.charAt(i);
+      if (c === "(") depth++; else if (c === ")") depth = Math.max(0, depth - 1);
+      else if (depth === 0 && /["“”]/.test(c)) q = !q;
+      if (depth === 0 && !q) {
+        if (c === ",") { out.push(cur); cur = ""; continue; }
+        var and = /^[ \t]+and[ \t]+/.exec(list.slice(i));
+        if (and && !/^[ \t]*and[ \t]*$/.test(cur)) { out.push(cur); cur = ""; i += and[0].length - 1; continue; }
+      }
+      cur += c;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.replace(/^\s*(?:and\s+)?|\s+$/g, ""); }).filter(Boolean);
+  }
+  var WHATDONE = /^(?:lived|lives|worked|died|emigrated|moved|married|served|stayed|settled|born|farmed|taught|went|left|came|became|ran|kept|studied|fought|joined|returned|was)\b/i;
+
+  /* A short place name, said after the post has given it in full. Only the mentions AFTER the first full one are changed («born in Cork ... lived in Cork Street» is two places),
+     and never when the second word is a kind of place (Street, Hill, County ...): the full name has to be the place's own name. */
+  var PLACEKIND = /^(?:street|st|road|rd|avenue|ave|lane|hill|hills|park|county|city|island|islands|bay|beach|square|gardens|farm|station|village|heights|drive|court|place|way|cove|valley|lake|river|mountain|mountains|hospital|cemetery|church|school|university|hall|house|harbour|harbor|port|town|district|parish|province|state|region|republic)$/i;
+  function shortPlaces(text, isGiven, notes) {
+    var cue = "(?:in|at|to|from|near|of|left|leaving|reached|towards|outside|around)", seen = Object.create(null), re = new RegExp("\\b" + cue + "[ \\t]+(" + NMW + ")(?![\\p{L}'\u2019-])(?![ \\t]+\\p{Lu})", "gu"), m;
+    while ((m = re.exec(text))) if (!isGiven(m[1])) seen[m[1]] = 1;
+    Object.keys(seen).forEach(function (w) {
+      var full = {}, firstEnd = -1, fr = new RegExp("\\b" + cue + "[ \\t]+(" + w + "[ \\t]+(" + NMW + "))(?![\\p{L}'\u2019-])", "gu"), n;
+      while ((n = fr.exec(text))) { if (PLACEKIND.test(n[2])) return; full[n[1].replace(/[ \t]+/g, " ")] = 1; if (firstEnd < 0) firstEnd = n.index + n[0].length; }
+      var forms = Object.keys(full);
+      if (forms.length !== 1 || firstEnd < 0) return;   /* two different places begin with this word: it is not said which */
+      var f = forms[0], did = 0, tail = text.slice(firstEnd).replace(new RegExp("(\\b" + cue + "[ \\t]+)" + w + "(?![\\p{L}'\u2019-])(?![ \\t]+\\p{Lu})", "gu"), function (all, lead) { did++; return lead + f; });
+      if (did) { text = text.slice(0, firstEnd) + tail; notes.push("«" + w + "» read as «" + f + "», the place the story has already named."); }
+    });
+    return text;
+  }
+
+  /* «My great-great-grandparents, A and B, did ...» is the man, and his wife */
+  function coupleOf(text, isGiven, notes) {
+    var re = new RegExp("\\b(My|Our)[ \\t]+((?:great[- ])*grand)parents[ \\t]*,[ \\t]*(" + NMF + ")[ \\t]+and[ \\t]+(" + NMF + ")[ \\t]*,", "u"), m = re.exec(text);
+    if (!m) return { text: text, couple: null };
+    var a = m[3], b = m[4], fa = fem(a.split(/\s+/)[0]), fb = fem(b.split(/\s+/)[0]), man = a, wife = b;
+    if (fa && !fb) { man = b; wife = a; }
+    var from = m.index + m[0].length, end = endOf(text, from), tail = end < 0 ? text.slice(from) : text.slice(from, end);
+    if (!tail.trim()) return { text: text, couple: null };
+    var lead = m[1] + " " + m[2] + "father " + man + tail.replace(/\s+$/, "") + ". His wife was " + wife + ".";
+    notes.push("«" + m[0].replace(/\s*,$/, "").trim() + "» read as «" + m[1].toLowerCase() + " " + m[2] + "father " + man + "», with «his wife was " + wife + "».");
+    return { text: text.slice(0, m.index) + lead + (end < 0 ? "" : text.slice(end + 1)), couple: { man: man, wife: wife, manFirst: man.split(/\s+/)[0], wifeFirst: wife.split(/\s+/)[0], me: m[1], rel: m[2], tail: tail.replace(/\s+$/, "") } };
+  }
+
+  /* A POST ABOUT A COUPLE IS TWO STORIES. «My great-great-grandparents, A and B, ...» is read as A (the reading the whole post gives), and, when the post also gives B a paragraph
+     of her own («B was born in 1866. Her parents were ...»), as B too: her own story, with her husband, her parents and her brothers and sisters as HERS and not an in-law's.
+     people(text) -> null, or [{ label, text }] with the post itself first and then each other person, as a short story of their own that the reader reads as it reads any story.
+     The page shows who is being read and lets the writer switch. Nothing is added: each sentence is the post's own, said of her. */
+  function people(text, isGiven) {
+    var t = String(text || "").replace(/(^|\n)[ \t]*(?:[\p{Extended_Pictographic}\p{Regional_Indicator}️‍][ \t]*)+/gu, "$1");
+    var c = coupleOf(t, isGiven || function () { return false; }, []), cp = c.couple;
+    if (!cp) return null;
+    function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    var lines = t.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var VERB = "(?:was|were|had|died|married|lived|emigrated|moved|worked|born|baptized|baptised|came|left|settled|grew|became)";
+    var lead = new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+" + VERB + "\\b", "u");
+    var own = -1;
+    lines.forEach(function (x, i) { if (own < 0 && lead.test(x)) own = i; });
+    if (own < 0) return null;
+    var her = lines[own].replace(new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+"), "She ");
+    /* the sentences said of the two of them, or of her by name, anywhere else in the post (not in a bullet, and not in her own paragraph) */
+    var shared = [];
+    lines.forEach(function (x, i) {
+      if (i === own || /^[•*\-–]/.test(x)) return;
+      (x.match(/[^.!?]+(?:[.!?]+|$)/g) || []).forEach(function (sn) {
+        sn = sn.trim();
+        var m = /^They[ \t]+(married|wed|emigrated|moved|settled|left|returned|lived|arrived|sailed|came|went)\b/.exec(sn);
+        if (m) { shared.push(/^(?:married|wed)$/.test(m[1]) ? sn.replace(/^They[ \t]+(?:married|wed)\b/, "She married " + cp.man) : sn.replace(/^They\b/, "She")); return; }
+        if (new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+(?:died|was[ \\t]+born|were[ \\t]+born|lived|emigrated|moved|married)\\b", "u").test(sn)) shared.push(sn.replace(new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+"), "She "));
+      });
+    });
+    var story = cp.me + " " + cp.rel + "mother " + cp.wife + cp.tail + ". Her husband was " + cp.man + ". " + her + (shared.length ? " " + shared.join(" ") : "");
+    /* HIS story is the post without her paragraph and without what is said of her by name: those are hers now (otherwise her brothers and sisters are drawn as his, and her death as his) */
+    var wifeStart = new RegExp("^(?:" + esc(cp.wife) + "|" + esc(cp.wifeFirst) + ")[ \\t]+" + VERB + "\\b", "u");
+    var his = lines.filter(function (x, i) { return i !== own; }).map(function (x) {
+      return /^[\u2022*\-\u2013]/.test(x) ? x : (x.match(/[^.!?]+(?:[.!?]+|$)/g) || [x]).filter(function (sn) { return !wifeStart.test(sn.trim()); }).join("").trim();
+    }).filter(Boolean).join("\n\n");
+    return [{ label: cp.man, text: his }, { label: cp.wife, text: story }];
+  }
+
+  function genealogy(text, isGiven, notes) {
+    var t = String(text || ""), lead = 0;
+    t = t.replace(/(^|\n)[ \t]*(?:[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D][ \t]*)+/gu, function (all, nl) { lead++; return nl; });
+    if (lead) notes.push("A picture (emoji) at the start of " + (lead === 1 ? "a line was" : lead + " lines were") + " left out of the reading.");
+    if (!/\b(?:His|Her|Their)[ \t]+(?:(?:half|step)[- ])?(?:parents|siblings|brothers|sisters)[ \t]+(?:were|are)\b|\b(?:My|Our)[ \t]+(?:great[- ])*grandparents[ \t]*,|\blooking[ \t]+for[ \t]+(?:the[ \t]+)?descendants[ \t]+of[ \t]*:|\b(?:in|at|to|from|near)[ \t]+\p{Lu}/u.test(t)) return t;
+    t = shortPlaces(t, isGiven, notes);
+    var c = coupleOf(t, isGiven, notes), couple = c.couple; t = c.text;
+
+    /* «relatives living in Zagreb, Opatija and Canada»: where other people live is not where the man went. Two places or more; the reader has no way to hold them, so they are left out of the
+       reading (and said so) and not given to him as a journey. */
+    var PLACES = /^\p{Lu}[\p{L}'\u2019-]*(?:[ \t]+\p{Lu}[\p{L}'\u2019-]*)*(?:(?:[ \t]*,[ \t]*(?:as[ \t]+well[ \t]+as[ \t]+(?:in[ \t]+)?)?|[ \t]+and[ \t]+|[ \t]+as[ \t]+well[ \t]+as[ \t]+(?:in[ \t]+)?|[ \t]+in[ \t]+)\p{Lu}[\p{L}'\u2019-]*(?:[ \t]+\p{Lu}[\p{L}'\u2019-]*)*)+$/u;
+    var rl = /\b(relatives|cousins|family)[ \t]+(?:now[ \t]+|still[ \t]+)?(?:living|residing|who[ \t]+(?:live|lived))[ \t]+in[ \t]+/giu, rm, rout = "", rat = 0;
+    while ((rm = rl.exec(t))) {
+      var rfrom = rm.index + rm[0].length, rend = endOf(t, rfrom);
+      if (rend < 0) continue;
+      var rlist = t.slice(rfrom, rend);
+      if (!PLACES.test(rlist)) continue;
+      var rn = rlist.split(/[ \t]*,[ \t]*(?:as[ \t]+well[ \t]+as[ \t]+(?:in[ \t]+)?)?|[ \t]+and[ \t]+|[ \t]+as[ \t]+well[ \t]+as[ \t]+(?:in[ \t]+)?|[ \t]+in[ \t]+/).filter(Boolean).length;
+      if (rn < 2) continue;
+      notes.push("«" + rm[1] + " living in " + rlist.replace(/\s+/g, " ").slice(0, 60) + (rlist.length > 60 ? " ..." : "") + "» (" + rn + " places): where other people live is not part of anyone's journey, so these are left out of the reading and kept in your words.");
+      rout += t.slice(rat, rm.index) + rm[1]; rat = rend; rl.lastIndex = rend;
+    }
+    t = rout + t.slice(rat);
+
+    /* the descendants the writer is looking for, one family line to a bullet: taken out, and said so */
+    t = t.replace(/((?:^|\n)[^\n\p{L}]*(?:I(?:['\u2019]m|[ \t]+am)[ \t]+)?looking[ \t]+for[ \t]+(?:the[ \t]+)?descendants[ \t]+of[ \t]*:[ \t]*)((?:\n[ \t]*\n?[ \t]*[\u2022*\-\u2013][ \t]*[^\n]*:[^\n]*)+)/giu, function (all, head, block) {
+      var lines = block.split("\n").filter(function (l) { return l.trim(); });
+      notes.push("The list of descendants the writer is looking for (" + lines.length + " " + (lines.length === 1 ? "family line" : "family lines") + ") is not read into the story: it is other people's children, and is kept in your words.");
+      return head.replace(/[ \t]+$/, "") + "\n";
+    });
+
+    function pro(w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+    /* who a «his» or «her» is, once the post has named a man and his wife: the man, or his wife */
+    function ofWife(p) { return !!couple && /^her$/i.test(p); }
+
+    var re = /(^|[.!?][ \t]+|\n[^\n\p{L}]*)(His|Her|Their)[ \t]+(?:(half|step)[- ])?(parents|siblings|brothers|sisters)[ \t]+(?:were|are)[ \t]+/gu, m, out = "", at = 0;
+    while ((m = re.exec(t))) {
+      var start = m.index + m[1].length, listAt = m.index + m[0].length, end = endOf(t, listAt);
+      if (end < 0) continue;
+      var items = topSplit(t.slice(listAt, end)), P = m[2], kind = m[4].toLowerCase(), plain = null, said = "";
+      if (kind === "parents") {
+        var pr = items.map(function (x) { var q = new RegExp("^(" + NMF + ")(?:[ \\t]*\\((?:son|daughter)[ \\t]+of[ \\t]+(" + NMF + ")\\))?$", "u").exec(x); return q ? { name: q[1], of: q[2] || "" } : null; });
+        if (items.length === 2 && pr[0] && pr[1]) {
+          var f1 = pr[0], f2 = pr[1];
+          if (fem(f1.name.split(/\s+/)[0]) && !fem(f2.name.split(/\s+/)[0])) { f1 = pr[1]; f2 = pr[0]; }
+          if (ofWife(P)) plain = "His father-in-law was " + f1.name + ". His mother-in-law was " + f2.name + ".";
+          /* said in ONE sentence: apart, «his mother was…» after «his father was…» is taken for the father's mother (a teller's «my father» then loses his own parents) */
+          else plain = P + " father was " + f1.name + " and " + P.toLowerCase() + " mother was " + f2.name + "." + (f1.of ? " " + P + " grandfather was " + f1.of + "." : "") + (f2.of ? " " + P + " grandfather was " + f2.of + "." : "");
+          said = ofWife(P) ? "his wife's parents, as «his father-in-law» and «his mother-in-law»" : "«" + P.toLowerCase() + " father», «" + P.toLowerCase() + " mother»" + (f1.of || f2.of ? " and «" + P.toLowerCase() + " grandfather»" : "");
+        }
+      } else {
+        var sib = [], ok = items.length > 0, kinWord = kind === "siblings" ? "" : kind.replace(/s$/, "");
+        items.forEach(function (x) {
+          var q = new RegExp("^(" + NMF + ")(?:[ \\t]+(" + QUO + "[^\"“”‘’']+" + QUO + "))?(?:[ \\t]*\\(([^()]*)\\))?$", "u").exec(x);
+          if (!q) { ok = false; return; }
+          var rel = kinWord || (fem(q[1].split(/\s+/)[0]) ? "sister" : "brother"), d = (q[3] || "").trim(), pred = "";
+          if (d) pred = WHATDONE.test(d) ? d : /^(?:an?|the)[ \t]+\S/i.test(d) ? "was " + d : "";
+          sib.push({ rel: rel, name: q[1], nick: q[2] || "", pred: pred, detail: d });
+        });
+        if (ok && sib.length) {
+          /* what is said of a person stays with that person; the ones with nothing said stay in the list wording the reader already handles («her brothers were Vinko and Milan»),
+             because «her brother Milan.» alone lets a name that is also a town be read as the town */
+          var said1 = sib.filter(function (x) { return x.pred || x.nick; }).map(function (x) { return P + " " + x.rel + " " + x.name + (x.nick ? " " + x.nick : "") + (x.pred ? " " + x.pred : "") + "."; });
+          var bare = { brother: [], sister: [] };
+          sib.forEach(function (x) { if (!x.pred && !x.nick) (bare[x.rel] || (bare[x.rel] = [])).push(x.name); });
+          var listed = Object.keys(bare).filter(function (k) { return bare[k].length; }).map(function (k) {
+            var n = bare[k];
+            return n.length === 1 ? P + " " + k + " " + n[0] + "." : P + " " + k + "s were " + n.slice(0, -1).join(", ") + " and " + n[n.length - 1] + ".";
+          });
+          plain = said1.concat(listed).join(" ");
+          var lost = sib.filter(function (x) { return x.detail && !x.pred; });
+          said = "one sentence for each of " + sib.length + " " + (sib.length === 1 ? "person" : "people") + (lost.length ? " (what is said of " + lost.map(function (x) { return x.name; }).join(", ") + " was not read)" : "");
+        }
+      }
+      if (plain) {
+        notes.push("«" + t.slice(start, Math.min(end + 1, start + 70)).replace(/\s+/g, " ") + (end + 1 - start > 70 ? " ..." : "") + "» read as " + said + ".");
+        out += t.slice(at, start) + plain; at = end + 1; re.lastIndex = end;   /* at the full stop: the next sentence needs it as its opening */
+      }
+    }
+    t = out + t.slice(at);
+
+    /* once the post has named a man and his wife: «They married ...», «They emigrated ...» are said of him, and what is said of her by name, of his wife */
+    if (couple) {
+      var they = /(^|[.!?][ \t]+|\n[^\n\p{L}]*)They[ \t]+(married|wed|emigrated|moved|settled|left|returned|lived|arrived|sailed|came|went)\b/gu, nt = 0;
+      t = t.replace(they, function (all, lead, v) { nt++; return lead + (/^(?:married|wed)$/.test(v) ? "He married " + couple.wife + " " : "He " + v + " ").replace(/ $/, ""); });
+      if (nt) notes.push("«They» read as the man and his wife: said of «" + couple.manFirst + "», with «" + couple.wifeFirst + "» named as his wife.");
+      var wf = new RegExp("(^|[.!?][ \\t]+|\\n[^\\n\\p{L}]*)(" + couple.wife.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "|" + couple.wifeFirst + ")[ \\t]+(was[ \\t]+born|were[ \\t]+born|died|lived|emigrated|moved|married)\\b", "gu"), nw = 0;
+      t = t.replace(wf, function (all, lead, nm, v) { nw++; return lead + "His wife " + nm + " " + v; });
+      if (nw) notes.push("What is said of «" + couple.wifeFirst + "» by name is said of his wife.");
+    }
+    return t;
+  }
+
   function rewrite(text, isGiven, takesWhole) {
     isGiven = isGiven || function () { return false; };
     if (takesWhole) {
-      var said = [], plain = everyday(mendKin(birthWords(String(text || ""), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
+      var said = [], plain = everyday(mendKin(birthWords(genealogy(String(text || ""), isGiven, said), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
       if (takesWhole(plain)) return { text: plain, changed: plain !== String(text || ""), notes: said };
     }
-    var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(String(text || ""), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
+    var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(genealogy(String(text || ""), isGiven, notes), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
     function lastSubjectPoss() { return !subj ? "" : subj.self ? "my" : MALE.test(subj.kin) ? "his" : "her"; }
 
     src.forEach(function (raw) {
@@ -433,7 +639,7 @@
     return { text: changed ? result.replace(/\s+$/, "") : String(text || ""), changed: changed, notes: notes };
   }
 
-  var api = { rewrite: rewrite, fem: fem, same: same };
+  var api = { rewrite: rewrite, people: people, fem: fem, same: same };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryKin = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

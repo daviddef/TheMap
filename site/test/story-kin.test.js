@@ -90,3 +90,130 @@ test("a married sentence does not hide a year the story told: «he married in 19
   assert.equal(p.born, 1951);
   assert.deepEqual(p.stops.map((s) => s.row.n), ["Senj"]);
 });
+
+/* A GENEALOGY POST (17 Dec 2026): a couple, then each of them with «His parents were A (son of B) and C», «His siblings were X (…), Y (…) and Z», a letters section and
+   a list of the descendants the writer wants. Invented names throughout: the real post named real people. */
+const GEN = /^(?:ivan|filomena|josip|kata|matija|vicko|lucija|mare|ljudevit|mirko|rafael|tonka|marica|antun|davor)$/i;
+const isGen = (w) => GEN.test(w);
+const POST2 = [
+  "🇭🇷🇲🇽 Looking for descendants of the Kovac and Horvat families of Stari Grad",
+  "My great-great-grandparents, Ivan Kovac and Filomena Horvat, left Stari Grad and settled in Cusco, Peru.",
+  "👤 Ivan Kovac was baptized in Stari on 12 May 1861. His parents were Josip Kovac (son of Antun) and Jela Babic. His siblings were Tomo (lived in Stari with his wife Mare), Stipe \"Viska\" (a professor at the Senj Gymnasium) and Sanja (married a Novak).",
+  "👤 Filomena Horvat was born in 1866. Her parents were Tomo Horvat and Jela Marinic. Her siblings were Zvonko (a merchant in Stari), Branko (lived in Gospic, Lika), Ivan, Teo, Dora (married a Tomic) and Vesna (married a Peric).",
+  "They married around 1884 in Stari and emigrated to Peru sometime after 1892. Filomena died around 1930–1931.",
+  "✉️ The letters:",
+  "• 1969: Pero Babic of Stari gathered the family and sent the names of relatives living in Stari, Zagreb, Opatija, Rijeka, Canada, as well as in France and Australia.",
+  "🔎 I'm looking for descendants of:",
+  "",
+  "• Zvonko Horvat and Marija Bile: Vladimir, Eduard, Anton",
+  "",
+  "• Branko Horvat: Tomislav, Zeljko, Vesna",
+].join("\n");
+
+test("a post about a couple: the man is the subject, his wife is his wife, «They» is the two of them", () => {
+  const r = K.rewrite(POST2, isGen);
+  assert.match(r.text, /My great-great-grandfather Ivan Kovac left Stari Grad and settled in Cusco, Peru\. His wife was Filomena Horvat\./);
+  assert.match(r.text, /He married Filomena Horvat around 1884/);
+  assert.match(r.text, /His wife Filomena died around 1930/);
+  assert.doesNotMatch(r.text, /great-great-grandparents/);
+});
+
+test("a short place name is said in full once the post has named it, and a street is not a place", () => {
+  const r = K.rewrite(POST2, isGen);
+  assert.match(r.text, /baptized in Stari Grad on 12 May 1861/);
+  assert.doesNotMatch(r.text, /\bNovi\b(?! Vinodolski)/);
+  const st = K.rewrite("He was born in Cork in 1900. He lived in Cork Street.", isGen).text;
+  assert.match(st, /born in Cork in 1900/, "Cork is not made into Cork Street");
+});
+
+test("«His parents were A (son of B) and C» is a father, a mother and a grandfather; of his wife, a father-in-law and a mother-in-law", () => {
+  const r = K.rewrite(POST2, isGen);
+  assert.match(r.text, /His father was Josip Kovac and his mother was Jela Babic\. His grandfather was Antun\./);
+  assert.match(r.text, /His father-in-law was Tomo Horvat\. His mother-in-law was Jela Marinic\./);
+});
+
+test("«His siblings were X (…), Y (…) and Z» is one sentence for each, with what is said of each kept to that one", () => {
+  const r = K.rewrite(POST2, isGen);
+  assert.match(r.text, /His brother Tomo lived in Stari Grad with his wife Mare\./);
+  assert.match(r.text, /His brother Stipe "Viska" was a professor at the Senj Gymnasium\./);
+  assert.match(r.text, /His sister Sanja married a Novak\./);
+  assert.match(r.text, /Her brother Zvonko was a merchant in Stari Grad\./);
+  assert.match(r.text, /Her brothers were Ivan and Teo\./, "nothing said of them: the list wording the reader already handles");
+  assert.match(r.text, /Her sister Dora married a Tomic\. Her sister Vesna married a Peric\./);
+});
+
+test("the descendants the writer is looking for, and where relatives live, are taken out of the reading, and the page says so", () => {
+  const r = K.rewrite(POST2, isGen);
+  assert.doesNotMatch(r.text, /Vladimir, Eduard|Tomislav/);
+  assert.match(r.text, /looking for descendants of:/i, "the heading stays in the writer's words");
+  assert.doesNotMatch(r.text, /relatives living in Stari/);
+  assert.ok(r.notes.some((n) => /descendants the writer is looking for/.test(n)));
+  assert.ok(r.notes.some((n) => /places\): where other people live/.test(n)));
+});
+
+test("an emoji opening a line is left out, so «👤 His wife…» still says whose wife", () => {
+  const r = K.rewrite("👤 My father Josip was born in 1950.", isGen);
+  assert.doesNotMatch(r.text, /👤/);
+  assert.ok(r.notes.some((n) => /emoji/.test(n)));
+});
+
+test("the whole post, read: the man, his wife, his parents, his grandfather, nine siblings, and no village of relatives on his route", () => {
+  const rows = ["Stari Grad", "Cusco", "Zagreb", "Opatija", "Rijeka", "Canada", "Senj", "Gospic", "Peru"].map((n, i) => ({ i: "p" + i, n, cc: "HR", c: 5, x: 14 + i, y: 45 }));
+  const given = ["Ivan", "Filomena", "Josip", "Jela", "Tomo", "Stipe", "Sanja", "Mare", "Zvonko", "Branko", "Teo", "Dora", "Vesna", "Antun"].map((c) => ({ canon: c, id: c.toLowerCase(), langs: { english: [{ form: c, status: "same" }] } }));
+  const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries: { HR: "Croatia" } };
+  const p = F.parseStory(K.rewrite(POST2, isGen).text, ctx, null);
+  assert.equal(p.name, "Ivan Kovac");
+  assert.match(p.rel, /great-great-grandfather/);
+  const roles = (p.people || []).map((x) => x.role + ":" + x.name);
+  assert.ok(roles.includes("father:Josip Kovac") && roles.includes("mother:Jela Babic") && roles.includes("spouse:Filomena Horvat"), roles.join(", "));
+  const named = [].concat((p.siblings || []).map((x) => x.name), (p.others || []).filter((x) => /brother|sister/.test(x.kin)).map((x) => x.name));
+  for (const n of ["Tomo", "Stipe", "Sanja", "Zvonko", "Branko", "Ivan", "Teo", "Dora", "Vesna"]) assert.ok(named.includes(n), n + " is named as a brother or sister");
+  assert.ok(!(p.others || []).some((x) => /brother-in-law/.test(x.kin) && x.name === "Ivan"), "Ivan the brother is not made a brother-in-law");
+  const route = p.stops.map((s) => s.row.n);
+  for (const n of ["Zagreb", "Opatija", "Rijeka", "Canada"]) assert.ok(!route.includes(n), n + " is where a relative lives, not where he went");
+  assert.ok(!p.occupation, "the brother's profession is not his");
+});
+
+test("text that is not a genealogy post is left exactly as it was", () => {
+  const plain = "My father Josip was born in Senj in 1950. He had two brothers.";
+  assert.equal(K.rewrite(plain, isGen).text, plain);
+});
+
+test("a post about a couple is two stories: his, and hers with her own parents, brothers and sisters and her husband", () => {
+  const ps = K.people(POST2, isGen);
+  assert.deepEqual(ps.map((x) => x.label), ["Ivan Kovac", "Filomena Horvat"]);
+  assert.match(ps[0].text, /Ivan Kovac was baptized in Stari on 12 May 1861\. His parents were Josip Kovac/, "his story keeps his own paragraph");
+  assert.doesNotMatch(ps[0].text, /Filomena Horvat was born|Her parents|Her siblings|Filomena died|a merchant/, "her paragraph and what is said of her by name are hers, not his");
+  assert.match(ps[0].text, /My great-great-grandparents, Ivan Kovac and Filomena Horvat/, "the couple is still named");
+  assert.match(ps[1].text, /^My great-great-grandmother Filomena Horvat left Stari Grad and settled in Cusco, Peru\. Her husband was Ivan Kovac\. She was born in 1866\./);
+  assert.match(ps[1].text, /She married Ivan Kovac around 1884 in Stari and emigrated to Peru/);
+  assert.match(ps[1].text, /She died around 1930/);
+  assert.doesNotMatch(ps[1].text, /Josip|Antun/, "his parents are not hers");
+});
+
+test("a post without a paragraph for the wife, or without a couple, is one story", () => {
+  assert.equal(K.people("My great-great-grandparents, Ivan Kovac and Filomena Horvat, left Senj and settled in Lima.", isGen), null);
+  assert.equal(K.people("My father Josip was born in Senj in 1950. His siblings were Marko and Ana.", isGen), null);
+});
+
+test("her story, read: her parents are her father and mother, her husband is Ivan, her years are hers", () => {
+  const rows = ["Stari Grad", "Cusco", "Zagreb", "Gospic"].map((n, i) => ({ i: "p" + i, n, cc: "HR", c: 5, x: 14 + i, y: 45 }));
+  const given = ["Ivan", "Filomena", "Matija", "Jela", "Kata", "Zvonko", "Branko", "Dora", "Vesna", "Teo"].map((c) => ({ canon: c, id: c.toLowerCase(), langs: { english: [{ form: c, status: "same" }] } }));
+  const ctx = { map: A.buildMap(rows), given: A.buildGiven(given), skip: {}, countries: { HR: "Croatia" } };
+  const her = K.people(POST2, isGen)[1].text;
+  const p = F.parseStory(K.rewrite(her, isGen).text, ctx, null);
+  assert.equal(p.name, "Filomena Horvat");
+  assert.match(p.rel, /great-great-grandmother/);
+  assert.equal(p.born, 1866);
+  const roles = (p.people || []).map((x) => x.role + ":" + x.name);
+  assert.ok(roles.includes("father:Tomo Horvat") && roles.includes("mother:Jela Marinic") && roles.includes("spouse:Ivan Kovac"), roles.join(", "));
+  const named = [].concat((p.siblings || []).map((x) => x.name), (p.others || []).filter((x) => /brother|sister/.test(x.kin)).map((x) => x.name));
+  for (const n of ["Zvonko", "Branko", "Ivan", "Teo", "Dora", "Vesna"]) assert.ok(named.includes(n), n);
+  assert.ok(!roles.some((r) => /in-law/.test(r)), "her parents are not in-laws in her own story");
+});
+
+test("the page reads the picked person's own story, the first one too (his story leaves out hers)", () => {
+  const page = src("story-page.js");
+  assert.match(page, /if \(ps && ps\[pickWho\]\) t = ps\[pickWho\]\.text;/);
+  assert.doesNotMatch(page, /pickWho > 0 && ps\[pickWho\]/, "the first person was left on the whole post, so her family and her death showed under him");
+});

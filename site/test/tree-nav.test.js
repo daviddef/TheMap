@@ -7,16 +7,14 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = p => fs.readFileSync(path.join(here, "..", p), "utf8");
 
-test("the Atlas bar has a Compass icon that reopens the kept tree", () => {
+test("the Atlas bar has ONE round icon for the family-tree tools, and it opens the page that offers all four", () => {
   const t = read("public/js/theme.js");
-  assert.match(t, /ra-compass/); assert.match(t, /resume=1&to=compass/); assert.match(t, /tcRecent/);
-  assert.match(t, /ra-orbit/); assert.match(t, /resume=1&to=orbit/); assert.match(t, /tcLastArchive/, "the Atlas reopens the archive opened last, not only a kept file");
-  assert.match(t, /indexedDB\.databases/, "never creates the canvas's database from another page");
-  assert.match(read("public/styles.css"), /header\.site nav \.ra-compass/);
-  assert.match(read("src/layouts/Base.astro"), /dq-compass/);
-  assert.match(read("public/js/theme.js"), /dq-orbit/, "the drawer entry is made in theme.js: Base.astro is on a byte budget, repeated on every surname page"); assert.match(read("public/styles.css"), /header\.site nav \.ra-orbit/);
-  { const a = read("public/tree-canvas/app.js"); assert.match(a, /localStorage\.setItem\('tcLastArchive'/); assert.match(a, /la\.when > kept\[0\]\.when/, "a file opened later wins over the remembered archive"); }
-  assert.match(read("src/lib/nav.js"), /demo=compass/);
+  assert.match(t, /ra-canvas/); assert.match(t, /tree-canvas\//); assert.match(t, /target = "_blank"/, "still a new tab, so the Atlas page you were on is still there");
+  assert.doesNotMatch(t, /ra-compass|ra-orbit|dq-orbit|resume=1|lastTree/, "Compass and Orbit are not icons of their own: the page the one icon opens offers all four (David, 16 Dec 2026)");
+  assert.doesNotMatch(read("public/styles.css"), /\.ra-compass|\.ra-orbit|\.dq-compass|\.dq-orbit/, "no style left for icons that are gone");
+  assert.match(read("src/layouts/Base.astro"), /dq-canvas/); assert.doesNotMatch(read("src/layouts/Base.astro"), /dq-compass/);
+  { const a = read("public/tree-canvas/app.js"); assert.match(a, /localStorage\.setItem\('tcLastArchive'/); assert.match(a, /la\.when > kept\[0\]\.when/, "an old ?resume=1 link still reopens the newest of the kept file and the archive opened last"); }
+  const nav = read("src/lib/nav.js"); assert.doesNotMatch(nav, /demo=compass/); assert.equal((nav.match(/"\/tree-canvas\/"/g) || []).length, 2, "one Tree Canvas row in the bar's list and one in the Tools menu");
 });
 
 test("the canvas page reopens the newest kept file for ?resume=1 and lands on Compass for to=compass", () => {
@@ -33,7 +31,7 @@ test("the switcher shows the words and one colour per view", () => {
 
 test("the front page offers the kept tree first and tucks the rest under one fold", () => {
   const h = read("src/pages/tree-canvas/index.astro");
-  assert.match(h, /Pick up where you left off/); assert.match(h, /More ways to start/); assert.match(h, /class="stviews"/);
-  for (const id of ["stArchBtns", "stUrl", "stGo", "stDemo", "stDemoMap", "stDemoOrbit", "stLinkMsg", "stLink"]) assert.ok(h.includes('id="' + id + '"'), id);
+  assert.match(h, /Pick up where you left off/); assert.match(h, /More ways to start/); assert.match(h, /class="sttoolgrid"/);
+  for (const id of ["stArchBtns", "stUrl", "stGo", "stDemo", "stDemoMap", "stDemoOrbit", "stAtlas", "stLinkMsg", "stLink"]) assert.ok(h.includes('id="' + id + '"'), id);
   assert.match(read("public/tree-canvas/page.css"), /\.stwrap\.haskept #stRecent/);
 });

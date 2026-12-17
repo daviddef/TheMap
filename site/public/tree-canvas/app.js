@@ -471,6 +471,14 @@ function exported(m) {
 function renderCurrent() {
   const c = $('#stCur'); if (!c) return; c.hidden = !window.RR;
   if (window.RR) $('#stCurWhat').textContent = fileWhat();
+  /* the four tool cards: "Try it" on an invented family, or "Open" on the tree that is open */
+  document.querySelectorAll('#stArch .sttool[data-v]:not(a)').forEach(b => {
+    const em = b.querySelector('em'), name = b.querySelector('b').textContent;
+    if (em) em.textContent = window.RR ? 'Open' : 'Try it';
+    b.title = window.RR ? name + ', on your open tree' : name + ', tried on an invented family';
+  });
+  const at = $('#stAtlas'); if (at) { if (window.RR) { at.target = '_blank'; at.rel = 'noopener'; } else { at.removeAttribute('target'); at.removeAttribute('rel'); } }   // like the switcher's Atlas: a new tab while a tree is open
+  const n = $('#stToolNote'); if (n) n.textContent = window.RR ? 'These open on the tree you have open. Your file stays in this browser.' : 'Try each on an invented family: nobody in it is real. Open your own tree and the same four are one tap apart.';
 }
 $('#stCurBack').onclick = () => { $('#start').hidden = true; const f = $('#cv'); if (f) { f.hidden = false; try { f.focus(); } catch (e) { /* ok */ } } };
 $('#stCurFile').onclick = () => openYF();
@@ -813,7 +821,8 @@ async function openLink(text, own, to) {   // own: the page's own example files,
   finally { go.disabled = false; go.textContent = 'Open link'; }
 }
 $('#stGo').onclick = () => openLink($('#stUrl').value);
-document.querySelectorAll('#stArch [data-ex]').forEach(b => { b.onclick = () => openLink(new URL(b.dataset.ex, location.origin).href, true); });
+document.querySelectorAll('#start [data-ex]').forEach(b => {   // (this said '#stArch [data-ex]' until 16 Dec 2026: the buttons are in the fold beside it, not inside it, so GEDCOM and tree.json did nothing)
+  b.onclick = () => openLink(new URL(b.dataset.ex, location.origin).href, true); });
 $('#stUrl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); openLink($('#stUrl').value); } };
 $('#stUrl').oninput = () => { const p = $('#stUrl').value.trim() ? parseFileLink($('#stUrl').value) : null; linkMsg(p && p.ok && p.note ? p.note : '', false); };
 $('#stOpen').onclick = () => { pickTo = null; $('#stFile').click(); };
@@ -822,9 +831,18 @@ $('#stFile').onchange = async e => {
   const to = pickTo; pickTo = null;
   try { const bytes = await f.arrayBuffer(); example = false; recentSave(f.name, bytes.slice(0)); start(bytes, f.name, undefined, undefined, to); } catch (err) { say('That file could not be read.', true); }
 };
-$('#stDemo').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer); };   // the invented family is only built when asked for
-$('#stDemoOrbit').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'orbit'); };   // the same invented family, opened straight in Orbit
-$('#stDemoMap').onclick = () => { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'compass'); };   // the same family, opened straight on Compass
+/* THE FOUR TOOL CARDS on the opening screen. With nothing open, a card tries the invented family in that tool (it is only built when asked for). With a tree already open, the same card
+   goes to THAT tool on the open tree: it never swaps the visitor's own tree for the invented one. The switcher's own button does the hop, so it behaves exactly as it does from the canvas. */
+function toolCard(v, to) {
+  return () => {
+    if (!window.RR) { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, to); return; }
+    $('#start').hidden = true; const f = $('#cv'); if (f) f.hidden = false;
+    const b = document.querySelector('#sw [data-v="' + v + '"]'); if (b) b.click();   // Canvas too: it closes a Compass or Orbit that was open when the visitor came back here
+  };
+}
+$('#stDemo').onclick = toolCard('canvas');
+$('#stDemoOrbit').onclick = toolCard('orbit', 'orbit');   // the same invented family, opened straight in Orbit
+$('#stDemoMap').onclick = toolCard('compass', 'compass');   // the same family, opened straight on Compass
 document.querySelectorAll('#stArchBtns button').forEach(b => { b.onclick = () => openArchive(b.dataset.k); });
 $('#stForget').onclick = $('#yfForget').onclick = () => forgetFiles();
 $('#stClear').onclick = () => askClear('st');

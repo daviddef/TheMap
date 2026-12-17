@@ -441,24 +441,28 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
    The same chunky Lilita One, warm orange, rounded sticker cards and hard ledges as Compass and the loading screen. Every motion is CSS only and sits inside prefers-reduced-motion. */
 #start { background-image: radial-gradient(circle, color-mix(in srgb, var(--soft) 20%, transparent) 1.3px, transparent 1.6px); background-size: 26px 26px; }
 #start button:focus-visible, #start a:focus-visible, #start details > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.stwrap { width: min(720px, 100%); gap: 22px; }
+.stwrap { width: min(1000px, 100%); gap: 20px; justify-items: center; }
+.stwrap > * { width: 100%; max-width: 640px; box-sizing: border-box; }
+.stwrap > .sttools { max-width: 1000px; }
+.stwrap > .stdrop { max-width: 820px; }
 .sthead { gap: 4px; margin-bottom: 0; }
 .sthead .sttree { width: 96px; height: 51px; }
-#start h1 { font-size: 48px; text-shadow: 0 3px 0 var(--card); }
+#start h1 { font-size: 44px; text-shadow: 0 3px 0 var(--card); }
 #start .stlead { max-width: 32em; font-size: 15px; }
 .stnode.c0 { fill: var(--accent); stroke: var(--ink); } .stnode.c1 { fill: #6fbf73; stroke: var(--ink); } .stnode.c2 { fill: #7db4f0; stroke: var(--ink); }
 #start h2 { font: 400 26px/1.1 "Lilita One", system-ui, sans-serif; letter-spacing: .01em; }
 #start .stsub { font-size: 14px; }
 #start a:hover, .stlink:hover { color: var(--atxt); }
 
-/* the one big thing: the drop zone */
-.stdrop { justify-items: center; text-align: center; gap: 8px; padding: 28px 20px 26px; border: 3px dashed var(--accent); border-radius: 24px; box-shadow: 0 4px 0 var(--line); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+/* the way in: one slim bar (it is still the place to drop a file; it wakes up when one is dragged over the page) */
+.stdrop { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; justify-items: start; text-align: left; gap: 6px 16px; padding: 14px 18px; border: 3px dashed var(--accent); border-radius: 22px; box-shadow: 0 4px 0 var(--line); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.stdroptxt { display: grid; gap: 3px; min-width: 0; }
 .stdrop:hover, .stdrop:focus-within { border-color: var(--accent); }
-.stdrop .stup { box-sizing: content-box; padding: 14px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, var(--card)); color: var(--atxt); }
-#start .stdrop h2 { font-size: 30px; }
+.stdrop .stup { box-sizing: content-box; width: 28px; height: 28px; padding: 11px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, var(--card)); color: var(--atxt); }
+#start .stdrop h2 { font-size: 24px; }
 .stdrop.over h2::after { content: "\a0\2014\a0let go!"; color: var(--atxt); }
 .stdrop.over { border-style: solid; background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
-.stdrop .stbtn.big { margin-top: 8px; padding: 14px 30px; border-radius: 99px; font: 800 17px/1 system-ui, sans-serif; box-shadow: 0 4px 0 var(--btn-ledge); }
+.stdrop .stbtn.big { margin: 0; padding: 14px 28px; border-radius: 99px; font: 800 17px/1 system-ui, sans-serif; box-shadow: 0 4px 0 var(--btn-ledge); }
 .stdrop .stbtn.big:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-ledge); }
 @media (prefers-reduced-motion: no-preference) {
   .stdrop .stup { animation: stbob 2.6s ease-in-out infinite; }
@@ -475,20 +479,9 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
 .stshelf .stsub { text-align: left; }
 
 /* looking around: the archives as coloured pills, then two friendly tiles */
-#stArch { justify-items: center; text-align: center; gap: 10px; }
-#start #stArch h2 { font-size: 26px; color: var(--ink); }
 .starch { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .stchip { padding: 8px 14px; border-radius: 99px; font-size: 13.5px; font-weight: 800; box-shadow: 0 2px 0 var(--line); }
 .stchip::before { width: 11px; height: 11px; }
-.sttiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: 4px; }
-.sttile { display: flex; align-items: center; gap: 10px; padding: 12px; text-align: left; border: 2px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--line); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-.sttile:hover { border-color: var(--accent); }
-.sttile svg { flex: none; width: 34px; height: auto; fill: color-mix(in srgb, var(--accent) 55%, var(--card)); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.sttile .sttxt { display: grid; gap: 3px; min-width: 0; }
-.sttile b { font: 800 15px/1.2 system-ui, sans-serif; }
-.sttile small { font: 400 13px/1.35 system-ui, sans-serif; color: var(--soft); }
-.sttile[id="stDemo"] { border-style: dashed; }
-@media (prefers-reduced-motion: no-preference) { .sttile:hover { transform: translateY(-2px) rotate(-.4deg); box-shadow: 0 6px 0 var(--line); } .sttile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); } }
 #start .stex { font-size: 13px; }
 #start .stex .stlink { font-weight: 700; }
 
@@ -518,31 +511,56 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
 .stlinkin { flex: 1 1 220px; min-width: 0; }
 .stfold #stLinkMsg { margin-top: 0; }
 
-@media (max-width: 760px) { .sttiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .sttiles { grid-template-columns: 1fr; } }
 @media (max-width: 480px) {
   #start { padding: 18px 14px 36px; }
   .stwrap { gap: 18px; }
   .sthead .sttree { width: 76px; height: 40px; } #start h1 { font-size: 38px; }
-  .stdrop { padding: 22px 14px 20px; } #start .stdrop h2 { font-size: 26px; }
+  .stdrop { padding: 14px; } #start .stdrop h2 { font-size: 22px; }
   .stlinkrow .stbtn { flex: 1 1 100%; }
   .stfoot { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { #start *, #yf * { transition: none !important; animation: none !important; } }
 
-/* THE FRONT PAGE IN ONE LINE OF SIGHT (David, 24 Nov 2026: «needs real work, still not simple and intuitive enough»). Someone with a kept tree is offered it FIRST, with Canvas and
-   Compass on the card; someone without sees one big drop zone, what they get from a file (Canvas, Compass, Atlas), and two ways to try it with nothing. Everything else is under
-   "More ways to start" or in the foot. */
+/* THE FRONT PAGE IN ONE LINE OF SIGHT (David, 24 Nov 2026: «needs real work, still not simple and intuitive enough»; again 16 Dec 2026: «a better layout, simpler, a thumbnail of each tool»).
+   Someone with a kept tree is offered it FIRST. Everyone else sees one slim "Open your own tree" bar and the four tools as cards with a real picture each (Canvas, Compass, Orbit, Atlas; the
+   pictures are screenshots of the invented family, public/tree-canvas/thumbs/). Everything else is under "More ways to start" or in the foot. */
 .sthead { order: -4; } #stCur { order: -3; }
 .stwrap.haskept #stRecent { order: -2; }
-.stviews { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; }
-.stviews li { display: grid; gap: 3px; align-content: start; padding: 10px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); text-align: left; }
-.stviews b { font: 800 15px/1.2 system-ui, sans-serif; display: flex; align-items: center; gap: 8px; }
-.stviews b::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #D9822B; flex: none; }
-.stviews li:nth-child(2) b::before { background: #3A74C9; } .stviews li:nth-child(3) b::before { background: #6B4FC8; } .stviews li:nth-child(4) b::before { background: #4E9A3E; }   /* the switcher's colours: canvas orange, Compass blue, Orbit violet, Atlas green */
-.stviews small { font: 400 13px/1.35 system-ui, sans-serif; color: var(--soft); }
-@media (max-width: 760px) { .stviews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .stviews { grid-template-columns: 1fr; } .stviews li { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; } }
-#stArch h2 { font-size: 15px; }
 .stfold .starch { margin: 4px 0; } .stfold .stex { margin: 8px 0; }
 .stfold > .stlinkrow { margin-top: 6px; }
+
+/* THE FOUR TOOLS, EACH WITH A PICTURE (16 Dec 2026). One card per way to see a tree: a real screenshot of it (the invented family; thumbs/*.jpg, 560x350), its name in the
+   switcher's colour, one line, and what the tap does. With no tree open a card tries the invented family; with one open it goes to that tool on the open tree (app.js, renderCurrent).
+   Four across on a wide screen, two on a tablet, and on a phone a short row each (picture left) so all four fit one screen. */
+.sttools { display: grid; gap: 12px; justify-items: stretch; text-align: left; }
+#start .sttools h2 { font-size: 26px; text-align: center; color: var(--ink); }
+.sttoolgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sttoolgrid > li { display: grid; min-width: 0; }
+.t-canvas { --c: #D9822B; } .t-compass { --c: #3A74C9; } .t-orbit { --c: #6B4FC8; } .t-atlas { --c: #4E9A3E; }   /* the switcher's colours; a class, because the page's policy allows no inline style */
+.sttool { --c: var(--accent); display: grid; grid-template-rows: auto 1fr; text-align: left; text-decoration: none; color: var(--ink); overflow: hidden; border: 2px solid var(--line); border-top: 5px solid var(--c); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--line); cursor: pointer; padding: 0; font: inherit; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.sttool:hover { border-color: var(--c); color: var(--ink); }
+#start a.sttool, #start a.sttool:hover { text-decoration: none; }   /* the Atlas card is a link: no underline on its words */
+#start a.sttool:hover { color: var(--ink); }
+.sttool:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.stthumb { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: color-mix(in srgb, var(--line) 60%, var(--card)); border-bottom: 2px solid var(--line); }
+.stthumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sttool .sttxt { display: grid; gap: 3px; align-content: start; padding: 10px 14px 14px; min-width: 0; }
+.sttool b { font: 800 18px/1.15 system-ui, sans-serif; display: flex; align-items: center; gap: 8px; }
+.sttool b::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--c); flex: none; }
+.sttool small { font: 400 13.5px/1.4 system-ui, sans-serif; color: var(--soft); }
+.sttool em { font: 800 13.5px/1.2 system-ui, sans-serif; font-style: normal; margin-top: 4px; color: var(--c); }
+.sttool em::after { content: "\00a0\2192"; }
+.sttoolnote { font-size: 13px; text-align: center; color: var(--soft); max-width: 40em; justify-self: center; }
+@media (prefers-reduced-motion: no-preference) { .sttool:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--line); } .sttool:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--line); } }
+:root[data-theme="dark"] .stthumb img { filter: brightness(.92); }
+@media (max-width: 899px) { .sttoolgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) {
+  .stdrop { grid-template-columns: auto minmax(0, 1fr); } .stdrop .stbtn.big { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
+}
+@media (max-width: 519px) {
+  .sttoolgrid { grid-template-columns: 1fr; gap: 10px; }
+  .sttool { grid-template-rows: none; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); border-top-width: 2px; border-left: 5px solid var(--c); align-items: stretch; }
+  .stthumb { aspect-ratio: auto; border-bottom: 0; border-right: 2px solid var(--line); }
+  .sttool .sttxt { padding: 10px 12px; align-content: center; } .sttool b { font-size: 16px; }
+  #start .sttools h2 { font-size: 22px; }
+}

@@ -6,7 +6,7 @@
  * see goes live. /changelog/ is the other list: generated from git, it records
  * what a developer did, and is a different question.
  *
- * Each entry has a kind (new | better | fixed) which becomes the small badge, so
+ * Each entry has a kind (new | better | fixed | research | request) which becomes the small badge, so
  * a reader can skim for "a new source" without reading every line. David asked
  * for this page to be «more welcoming, fun, neater»: a greeting instead of a
  * label, a timeline instead of a bare list, a badge instead of nothing.
@@ -27,6 +27,8 @@ const KINDS = {
   better: { label: "Better", glyph: "↑" },
   fixed:  { label: "Fixed",  glyph: "✓" },
   research: { label: "Research", glyph: "⚑" },
+  /* a request: something a visitor asked for through the request box (js/request-box.js), now done, or the standing invitation to ask */
+  request: { label: "Request", plural: "requests", glyph: "✎" },
 };
 /* NEW SOURCES WRITE THEIR OWN LINE. A source added to the directory is the most common thing that happens here and the one
    nobody remembered to announce, so each day the directory grew becomes a «research» entry (data gained; «new» is for what a reader can now do), built from the arrival dates
@@ -96,8 +98,8 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
       <button type="button" class="wn-per" data-days="0" aria-pressed="true">Everything</button>
     </span>
     <span class="wn-break" aria-hidden="true"></span>
-    {["new", "better", "fixed", "research"].map((k) => count(k) > 0 && (
-      <button type="button" class={`chip ${k}`} data-f={k} aria-pressed="false"><i aria-hidden="true">{KINDS[k].glyph}</i> {count(k)} {KINDS[k].label.toLowerCase()}</button>
+    {["new", "better", "fixed", "research", "request"].map((k) => count(k) > 0 && (
+      <button type="button" class={`chip ${k}`} data-f={k} aria-pressed="false"><i aria-hidden="true">{KINDS[k].glyph}</i> {count(k)} {count(k) !== 1 && KINDS[k].plural ? KINDS[k].plural : KINDS[k].label.toLowerCase()}</button>
     ))}
     {sourceEntries.length > 0 && (
       <button type="button" class="chip src" data-f="src" aria-pressed="false" title="The days the sources directory grew"><i aria-hidden="true">▤</i> {sourceEntries.length} sources</button>
@@ -300,7 +302,7 @@ const itemHref = (it) => it.q === "s" ? (pageFor.has(slugForSurname(it.t)) ? u(`
           padding: 5px 12px 5px 10px; border-radius: 999px; border: 1px solid var(--rule-strong);
           color: var(--ink-2); background: var(--panel, transparent); white-space: nowrap; }
   .chip i { font-style: normal; font-size: 12px; }
-  .chip.new { color: var(--hue-ink); border-color: color-mix(in srgb, var(--hue) 40%, transparent); background: var(--hue-wash); }
+  .chip.new, .chip.request { color: var(--hue-ink); border-color: color-mix(in srgb, var(--hue) 40%, transparent); background: var(--hue-wash); }
   .chip.fixed { color: var(--ink); }
   .chip.src { color: var(--ink); }
   .rday { min-width: 0; flex: 1; } .rday summary { cursor: pointer; }

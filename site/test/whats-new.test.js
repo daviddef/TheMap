@@ -36,7 +36,7 @@ test("every entry has a headline, a real date and a known kind", () => {
     assert.ok((e.headline || "").trim(), `${label(e, i)} has no headline`);
     assert.match(e.date || "", /^\d{4}-\d{2}-\d{2}$/, `${label(e, i)} date is not YYYY-MM-DD`);
     assert.ok(!Number.isNaN(Date.parse(e.date)), `${label(e, i)} date is not a date`);
-    assert.ok(["new", "better", "fixed", "research"].includes(e.kind), `${label(e, i)} kind ${e.kind} must be new, better, fixed or research`);
+    assert.ok(["new", "better", "fixed", "research", "request"].includes(e.kind), `${label(e, i)} kind ${e.kind} must be new, better, fixed, research or request`);
   });
 });
 

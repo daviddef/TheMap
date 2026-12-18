@@ -56,6 +56,16 @@ curl -s https://feedback.recordatlas.org/v1/health
 curl -s -X POST https://feedback.recordatlas.org/v1/feedback -H "Content-Type: application/json" -H "Origin: https://recordatlas.org" -d '{"ok":true,"intent":"flag"}'
 ```
 
+## Requests: "Something you'd like to see, or a problem?"
+
+The same Worker takes the request box (`site/public/js/request-box.js`): `POST /v1/feedback` with `{ "kind": "request", "text": "...", "page": "/read/" }`.
+It is kept as `{ t, kind, text, page }` under `rq/<date>/<time>-<random>.json`: the words (600 characters at most) and the path of the page, never a query
+or a `#fragment`. Anonymous like the rest, with the same refusal of an email address, a link or a long run of digits, and the same rate limit. There is
+no reply address on purpose. The site's box asks `GET /v1/health` first and shows only when this Worker answers, so **the box stays hidden until you
+deploy this Worker** (and until `feedback.recordatlas.org` points at it). `/privacy/` says what it keeps.
+
+Read the requests with the same key as the list below: the `requests` array in `GET /v1/summary`, newest first.
+
 ## Read it
 
 ```bash

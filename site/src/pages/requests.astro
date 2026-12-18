@@ -1,0 +1,37 @@
+---
+/* WHAT PEOPLE HAVE ASKED FOR. The anonymous suggestions and complaints sent through the request box (public/js/request-box.js), shown to everyone:
+   David's choice (18 Dec 2026), because the service keeps no name, email, address or browser, so there is nothing to protect. The list is fetched by
+   public/js/requests-list.js from the feedback service; this page holds no data of its own. noindex: it is visitors' words, and a search engine
+   has no need to hold them. A request that has been done is also a "Request" line on What's new. */
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url.js";
+---
+<Base
+  noindex
+  title="What people have asked for"
+  eyebrow="Anonymous requests"
+  dek="Suggestions and complaints sent through the request box, newest first. Nobody is named: no name, email address or device is kept, so there is none to show.">
+
+  <p class="rq-lead">Something you would like to see, or a problem? A small box asks after you have visited on a few days, and what you write
+    appears here without a name. When one is done it goes onto <a href={u("/whats-new/")}>What's new</a> as a <b>Request</b>.</p>
+
+  <p id="rq-status" class="rq-status" role="status" aria-live="polite">Loading…</p>
+  <ul id="rq-list" class="k-grid rq-list" hidden></ul>
+
+  <p class="rq-foot">Please leave out emails, links, phone numbers and anyone who may be alive. <a href={u("/privacy/")}>What is kept, and what is not</a>.</p>
+</Base>
+
+<style is:global>
+  .rq-lead { max-width: 62ch; margin: 0 0 14px; }
+  .rq-status { font: 14px var(--sans); color: var(--ink-2); margin: 0 0 14px; }
+  .rq-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); list-style: none; padding: 0; }
+  .rq-item { gap: 8px; border-radius: 16px; padding: 14px 16px; }
+  .rq-item .rq-text { margin: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+  .rq-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font: 12.5px var(--sans); color: var(--ink-2); }
+  .rq-chip { font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink); }
+  .rq-chip.done { color: var(--hue-ink); border-color: color-mix(in srgb, var(--hue) 45%, transparent); background: var(--hue-wash); }
+  .rq-page { color: inherit; }
+  .rq-foot { max-width: 62ch; margin: 22px 0 0; font: 13px/1.5 var(--sans); color: var(--ink-2); }
+</style>
+
+<script is:inline defer src={u("/js/requests-list.js")}></script>

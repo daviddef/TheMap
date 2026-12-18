@@ -14,6 +14,10 @@
      text is at most 600 characters; page is the path of the page it was sent from ("/read/", never a query or a #fragment, so never a story
      typed into a link). The same things are NEVER kept (address, browser, cookie, account), and the same refusal applies to an email
      address, a link or a long run of digits. There is no reply address on purpose: a request is anonymous.
+   PUBLIC. David chose (18 Dec 2026) that requests are shown to everyone, anonymously: GET /v1/requests (no key) lists the last 90 days, newest first,
+     as { id, t, text, page, status }, cached for a minute, and the site shows it at /requests/. The box says so before anyone sends. The words go out
+     exactly as kept: no name, address or browser is ever stored, so none can be shown. A safety valve: POST /v1/moderate (X-Stats-Key) can hide a request
+     or set its status (open | planned | done) without changing what was sent: the change is a separate small object under rqm/<id>.json.
 
    READ. GET /v1/summary with header X-Stats-Key = the secret STATS_KEY (wrangler secret put STATS_KEY). With no secret set the route does
    not exist. It lists the last N days (default 7, at most 31): totals by kind of question, and the «No» questions, newest first. */
@@ -70,13 +74,53 @@ export async function recordRequest(env, body, now = new Date()) {
   return { status: 200 };
 }
 
+const ID_RE = /^\d{4}-\d{2}-\d{2}\/\d{6}-[0-9a-f]{8}$/;
+const STATUSES = ["open", "planned", "done"];
+const idOf = key => key.slice(3, -5);                        /* rq/<id>.json -> <id> */
+async function readJson(obj) { if (!obj) return null; try { return await obj.json(); } catch (e) { return null; } }
+
+/* the owner's notes on requests (hidden, status), read only for the ids in view */
+async function overridesFor(env, ids) {
+  const out = new Map(); if (!ids.length) return out;
+  const have = new Set(); let cursor;
+  do { const r = await env.FB.list({ prefix: "rqm/", cursor, limit: 1000 }); for (const o of r.objects) have.add(idOf(o.key.replace(/^rqm\//, "rq/"))); cursor = r.truncated ? r.cursor : undefined; } while (cursor);
+  for (const id of ids) if (have.has(id)) out.set(id, (await readJson(await env.FB.get(`rqm/${id}.json`))) || {});
+  return out;
+}
+
+/* what everyone may read: the last `days` days of requests (90 by default, 180 at most), newest first, at most `max`, minus the hidden */
+export async function publicRequests(env, days, now = new Date(), max = 100) {
+  const n = Math.min(180, Math.max(1, Number(days) || 90)), found = [];
+  for (let i = 0; i < n && found.length < max; i++) {
+    const day = new Date(now.getTime() - i * 86400000).toISOString().slice(0, 10);
+    const r = await env.FB.list({ prefix: `rq/${day}/`, limit: 1000 });
+    for (const o of r.objects.slice().reverse()) { if (found.length >= max) break; found.push(o.key); }
+  }
+  const items = [];
+  for (const key of found) { const it = await readJson(await env.FB.get(key)); if (it && it.text) items.push({ id: idOf(key), t: it.t, text: it.text, page: it.page || "" }); }
+  const ov = await overridesFor(env, items.map(x => x.id));
+  return items.filter(x => !(ov.get(x.id) || {}).hidden).map(x => ({ ...x, status: (ov.get(x.id) || {}).status || "open" }));
+}
+
+/* the owner's valve: hide a request, or say where it stands. Changes nothing that was sent. */
+export async function moderate(env, body) {
+  const id = String((body && body.id) || "");
+  if (!ID_RE.test(id)) return { status: 400, error: "not a request id" };
+  if (!(await env.FB.get(`rq/${id}.json`))) return { status: 404, error: "no such request" };
+  const cur = (await readJson(await env.FB.get(`rqm/${id}.json`))) || {};
+  if (body.hidden !== undefined) { if (typeof body.hidden !== "boolean") return { status: 400, error: "hidden is true or false" }; cur.hidden = body.hidden; }
+  if (body.status !== undefined) { if (!STATUSES.includes(body.status)) return { status: 400, error: "status is open, planned or done" }; cur.status = body.status; }
+  await env.FB.put(`rqm/${id}.json`, JSON.stringify(cur), { httpMetadata: { contentType: "application/json" } });
+  return { status: 200, now: cur };
+}
+
 export async function summarise(env, days, now = new Date()) {
   const n = Math.min(31, Math.max(1, Number(days) || 7)), byIntent = {}, no = [], requests = [];
   let yes = 0, nos = 0, read = 0;
   for (let i = 0; i < n; i++) {
     const day = new Date(now.getTime() - i * 86400000).toISOString().slice(0, 10);
     const rr = await env.FB.list({ prefix: `rq/${day}/`, limit: 200 });
-    for (const o of rr.objects) { if (requests.length >= 200) break; const obj = await env.FB.get(o.key); if (obj) { const it = await obj.json(); requests.push({ t: it.t, text: it.text, page: it.page }); } }
+    for (const o of rr.objects) { if (requests.length >= 200) break; const obj = await env.FB.get(o.key); if (obj) { const it = await obj.json(); requests.push({ id: idOf(o.key), t: it.t, text: it.text, page: it.page }); } }
     let cursor;
     do {
       const r = await env.FB.list({ prefix: `fb/${day}/`, cursor, limit: 1000 });
@@ -90,6 +134,8 @@ export async function summarise(env, days, now = new Date()) {
     } while (cursor && read < 2000);
   }
   no.sort((a, b) => (a.t < b.t ? 1 : -1)); requests.sort((a, b) => (a.t < b.t ? 1 : -1));
+  const ov = await overridesFor(env, requests.map(x => x.id));
+  for (const x of requests) { const o = ov.get(x.id); if (o) { if (o.hidden) x.hidden = true; if (o.status) x.status = o.status; } }
   return { days: n, yes, no: nos, byIntent, unanswered: no.slice(0, 200), requests };
 }
 
@@ -115,6 +161,25 @@ async function handle(request, env) {
     let body; try { body = JSON.parse(text); } catch (e) { return json({ error: "not JSON" }, 400, h); }
     const r = body && body.kind === "request" ? await recordRequest(env, body) : await record(env, body);
     return r.status === 200 ? json({ ok: true }, 200, h) : json({ error: r.error }, r.status, h);
+  }
+  if (parts[1] === "requests" && parts.length === 2 && request.method === "GET") {
+    const days = url.searchParams.get("days"), ck = typeof caches !== "undefined" && caches.default ? caches.default : null;
+    const key = new Request(`https://cache.invalid/v1/requests?days=${Math.min(180, Math.max(1, Number(days) || 90))}`);
+    let body = ck ? await ck.match(key).then(r => r && r.text(), () => null) : null;
+    if (!body) {
+      body = JSON.stringify({ requests: await publicRequests(env, days) });
+      if (ck) await ck.put(key, new Response(body, { headers: { "Cache-Control": "public, max-age=60", "Content-Type": "application/json" } })).catch(() => {});
+    }
+    return new Response(body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60", ...h } });
+  }
+  if (parts[1] === "moderate" && parts.length === 2 && request.method === "POST") {
+    const k = request.headers.get("X-Stats-Key");
+    if (!env.STATS_KEY || !k || !same(await sha256Hex(k), await sha256Hex(env.STATS_KEY))) return json({ error: "not found" }, 404, h);
+    const text = await request.text();
+    if (text.length > MAX_BODY) return json({ error: "too large" }, 413, h);
+    let body; try { body = JSON.parse(text); } catch (e) { return json({ error: "not JSON" }, 400, h); }
+    const r = await moderate(env, body);
+    return r.status === 200 ? json({ ok: true, now: r.now }, 200, h) : json({ error: r.error }, r.status, h);
   }
   if (parts[1] === "summary" && parts.length === 2 && request.method === "GET") {
     const key = request.headers.get("X-Stats-Key");

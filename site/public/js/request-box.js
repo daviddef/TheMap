@@ -9,7 +9,8 @@
    WHAT IT SENDS. Only when "Send" is pressed: what was typed (600 characters at most) and the path of the page ("/read/", never a query or a #fragment,
    so a story typed into a link never goes). One POST to feedback.recordatlas.org (workers/feedback), which keeps it anonymously: no address, browser,
    cookie or account, and it refuses an email address, a link or a long run of digits. There is no reply address on purpose. What the Worker keeps is
-   listed on /privacy/, and read by David alone with the stats key.
+   listed on /privacy/. Requests are PUBLIC, by David's choice (18 Dec 2026): anyone can read them, still anonymously, at /requests/ (js/requests-list.js),
+   and the box says so before anyone sends.
 
    The look is /js/request-box.css, fetched only when the box first shows. The decisions are pure and exported as window.RARequest so a test can run them. */
 (function () {
@@ -88,7 +89,8 @@
     var ta = el("textarea"); ta.id = "ra-req-t"; ta.rows = 3; ta.maxLength = 500;
     ta.placeholder = "A tool, a fix, a place or a record that is missing…";
     b.appendChild(lab); b.appendChild(ta);
-    b.appendChild(el("p", "n", "Anonymous: no name, email or address is kept. Please leave out emails, links and phone numbers."));
+    var note = el("p", "n", "Anonymous, and shown to everyone on the requests page. Please leave out emails, links, phone numbers and anyone who may be alive. ");
+    var see = el("a", "see", "See what people have asked"); see.href = "/requests/"; note.appendChild(see); b.appendChild(note);
     var row = el("div", "r");
     var send = el("button", "go", "Send"); send.type = "button";
     var no = el("button", "no", "No thanks"); no.type = "button";
@@ -105,7 +107,7 @@
         body: JSON.stringify({ kind: "request", text: text, page: W.location.pathname }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
         .then(function (x) {
-          if (x.s === 200) { st.textContent = "Thank you. It has gone to me."; ta.disabled = true; state = { d: state.d, until: state.until, sent: state.sent + 1 }; save(state); W.setTimeout(function () { hide(HIDE_DAYS); }, 3500); return; }
+          if (x.s === 200) { st.textContent = "Thank you. It has gone to me, and will appear on the requests page."; ta.disabled = true; state = { d: state.d, until: state.until, sent: state.sent + 1 }; save(state); W.setTimeout(function () { hide(HIDE_DAYS); }, 3500); return; }
           send.disabled = false;
           st.textContent = x.s === 429 ? "A moment, please, then press Send again." : (x.j && x.j.error ? x.j.error.charAt(0).toUpperCase() + x.j.error.slice(1) + "." : "That did not send. Try again in a moment.");
         }, function () { send.disabled = false; st.textContent = "That did not send. Try again in a moment."; });

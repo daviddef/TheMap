@@ -64,7 +64,22 @@ or a `#fragment`. Anonymous like the rest, with the same refusal of an email add
 no reply address on purpose. The site's box asks `GET /v1/health` first and shows only when this Worker answers, so **the box stays hidden until you
 deploy this Worker** (and until `feedback.recordatlas.org` points at it). `/privacy/` says what it keeps.
 
-Read the requests with the same key as the list below: the `requests` array in `GET /v1/summary`, newest first.
+**Requests are public** (David, 18 Dec 2026): `GET /v1/requests` needs no key and lists the last 90 days, newest first, as `{ id, t, text, page, status }`
+(cached for a minute; only the site's own origin may read it in a browser). The site shows it at `/requests/`, and the box says so before anyone sends.
+Nothing about the sender is kept, so there is nothing to show but the words.
+
+The owner's valve, with the key: hide a request, or say where it stands (`open`, `planned`, `done`). It never changes what was sent (the change is a
+separate object under `rqm/`), and shows within a minute:
+
+```bash
+curl -s -X POST https://feedback.recordatlas.org/v1/moderate -H "Content-Type: application/json" -H "Origin: https://recordatlas.org" -H "X-Stats-Key: YOUR-KEY" -d '{"id":"2026-12-18/123523-ab12cd34","hidden":true}'
+```
+
+```bash
+curl -s -X POST https://feedback.recordatlas.org/v1/moderate -H "Content-Type: application/json" -H "Origin: https://recordatlas.org" -H "X-Stats-Key: YOUR-KEY" -d '{"id":"2026-12-18/123523-ab12cd34","status":"done"}'
+```
+
+The owner's list with ids: the `requests` array in `GET /v1/summary` (hidden ones are marked), newest first.
 
 ## Read it
 

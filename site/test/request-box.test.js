@@ -84,7 +84,9 @@ test("the box is for a person at rest: touched the page, 25 seconds, nobody typi
 test("the wording is David's, the page is anonymous and says so, and it can be closed from the keyboard", () => {
   assert.match(SRC, /Something you’d like to see, or a problem\?/);
   assert.match(SRC, /Tell me and I’ll get it done\./);
-  assert.match(SRC, /Anonymous: no name, email or address is kept/);
+  assert.match(SRC, /Anonymous, and shown to everyone on the requests page/, "it says before sending that requests are public");
+  assert.match(SRC, /anyone who may be alive/);
+  assert.match(SRC, /see\.href = "\/requests\/"/, "and links to the list");
   assert.match(SRC, /e\.key === "Escape"/);
   assert.match(SRC, /<label|el\("label"/, "the field has a label");
   assert.match(SRC, /setAttribute\("role", "status"\)/, "the result is announced");
@@ -106,6 +108,8 @@ test("every page with the menu loads it, and it is told on the privacy page and 
   const privacy = read("src/pages/privacy.astro");
   assert.match(privacy, /If you send a request/);
   assert.match(privacy, /no name, email address, IP address, browser details, cookie or account/i);
+  assert.match(privacy, /What you send is shown to everyone/, "the privacy page says requests are public");
+  assert.match(privacy, /u\("\/requests\/"\)/);
   assert.match(privacy, /ra-request/);
   assert.match(read("../workers/feedback/README.md"), /the box stays hidden until you\s+deploy this Worker/);
 });
@@ -117,4 +121,46 @@ test("What's new has a Request kind, in the page, its filter, the data check and
   assert.match(page, /\.chip\.new, \.chip\.request/);
   assert.match(read("../scripts/check-data.py"), /"fixed", "research", "request"\)/);
   assert.match(read("test/whats-new.test.js"), /"research", "request"\]\.includes\(e\.kind\)/);
+});
+
+/* THE PUBLIC LIST (/requests/): David chose that everyone may read the anonymous requests (18 Dec 2026). */
+const LIST = read("public/js/requests-list.js");
+const L = (() => { const w = {}; vm.runInNewContext(LIST, { window: w }); return w.RARequests; })();
+
+test("the list shapes what the service returns: plain items, at most 100, junk dropped, never repaired", () => {
+  const items = L.shape([
+    { id: "a/1", t: "2026-12-18T12:35:23Z", text: "an idea", page: "/read/", status: "done" },
+    { t: "2026-12-17T01:00:00Z", text: "  ", page: "/x/" },
+    { t: "nope", text: "no date", page: "https://evil.example/x", status: "weird" },
+    { t: "2026-13-01T00:00:00Z", text: "bad month", page: "/a b/" },
+    null, 5, { text: 7 },
+  ]);
+  assert.equal(items.length, 3);
+  assert.equal(JSON.stringify(items[0]), JSON.stringify({ date: "18 Dec 2026", text: "an idea", page: "/read/", status: "done" }));
+  assert.equal(items[1].date, ""); assert.equal(items[1].page, ""); assert.equal(items[1].status, "open", "an odd status is just open");
+  assert.equal(items[2].date, ""); assert.equal(items[2].page, "");
+  assert.equal(L.shape("not a list").length, 0); assert.equal(L.shape(null).length, 0);
+  assert.equal(L.shape(Array.from({ length: 250 }, (_, i) => ({ t: "2026-12-18T00:00:00Z", text: "n" + i }))).length, 100);
+  assert.equal(L.shape([{ text: "x".repeat(2000) }])[0].text.length, 600);
+});
+
+test("a visitor's words are only ever text on the page: never markup, never a link they chose", () => {
+  const code = LIST.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(code), "no way to turn text into markup or code");
+  assert.match(code, /el\("p", "rq-text", it\.text\)/, "the words go in with textContent");
+  assert.match(code, /\^\\\/\[A-Za-z0-9\\-_\\\/\]\{0,78\}\$/, "a page path becomes a link only when it is a plain site path");
+  assert.match(code, /credentials: "omit"/);
+  assert.equal(L.API, "https://feedback.recordatlas.org/v1/requests");
+  const xss = L.shape([{ text: '<img src=x onerror=alert(1)>', page: 'javascript:alert(1)', t: "2026-12-18T00:00:00Z" }])[0];
+  assert.equal(xss.text, '<img src=x onerror=alert(1)>', "kept as the characters typed (shown as text)");
+  assert.equal(xss.page, "", "a javascript: link never survives");
+});
+
+test("the page is wired: noindex, the list script, the lead that says what appears, and a link from What's new's kind", () => {
+  const page = read("src/pages/requests.astro");
+  assert.match(page, /<Base\s+noindex/);
+  assert.match(page, /id="rq-status"[^>]*role="status"/);
+  assert.match(page, /id="rq-list"/);
+  assert.match(page, /u\("\/js\/requests-list\.js"\)/);
+  assert.match(page, /appears here without a name/);
 });

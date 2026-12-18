@@ -2,7 +2,7 @@
    All questions here are invented. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { personal, record, recordRequest, summarise } from "../../workers/feedback/src/index.js";
+import worker, { moderate, personal, publicRequests, record, recordRequest, summarise } from "../../workers/feedback/src/index.js";
 
 function fakeR2() {
   const m = new Map();
@@ -131,5 +131,67 @@ test("the summary lists the requests, newest first, beside the Ask box answers",
   const get = () => worker.fetch(new Request("https://fb.test/v1/summary", { headers: { "X-Stats-Key": "owner-secret-for-the-test" } }), env);
   const s = await (await get()).json();
   assert.equal(s.yes, 1); assert.equal(s.requests.length, 1);
-  assert.deepEqual(Object.keys(s.requests[0]).sort(), ["page", "t", "text"]); assert.equal(s.requests[0].text, "the first idea");
+  assert.deepEqual(Object.keys(s.requests[0]).sort(), ["id", "page", "t", "text"]); assert.equal(s.requests[0].text, "the first idea");
+});
+
+/* PUBLIC REQUESTS: David chose that everyone may read the anonymous requests (18 Dec 2026). */
+const at = (iso) => new Date(iso);
+async function seed(env) {
+  await recordRequest(env, { text: "the first idea", page: "/read/" }, at("2026-12-16T09:00:00Z"));
+  await recordRequest(env, { text: "the second idea", page: "/start/" }, at("2026-12-17T10:00:00Z"));
+  await recordRequest(env, { text: "the third idea", page: "" }, at("2026-12-17T11:30:00Z"));
+  await recordRequest(env, { text: "something rude", page: "/" }, at("2026-12-18T08:00:00Z"));
+}
+const NOW = at("2026-12-18T12:00:00Z");
+
+test("everyone can read the requests: newest first, as id, time, words, page and status, and nothing else", async () => {
+  const { env } = rig(); await seed(env);
+  const list = await publicRequests(env, 90, NOW);
+  assert.deepEqual(list.map((x) => x.text), ["something rude", "the third idea", "the second idea", "the first idea"]);
+  assert.deepEqual(Object.keys(list[0]).sort(), ["id", "page", "status", "t", "text"]);
+  assert.equal(list[0].status, "open"); assert.match(list[0].id, /^\d{4}-\d{2}-\d{2}\/\d{6}-[0-9a-f]{8}$/);
+  assert.ok(!JSON.stringify(list).match(/203\.0\.113|TestBrowser|someone@/), "nothing about a sender exists to show");
+});
+
+test("the window and the cap: older than the window, or past the cap, are left out", async () => {
+  const { env } = rig(); await seed(env);
+  assert.deepEqual((await publicRequests(env, 2, NOW)).map((x) => x.text), ["something rude", "the third idea", "the second idea"], "two days back");
+  assert.equal((await publicRequests(env, 90, NOW, 2)).length, 2, "the cap");
+});
+
+test("the owner can hide a request and say where it stands, with the key only; what was sent is never changed", async () => {
+  const { env } = rig({ STATS_KEY: "owner-secret-for-the-test" }); await seed(env);
+  const [rude, third] = await publicRequests(env, 90, NOW);
+  const mod = (body, key) => worker.fetch(new Request("https://fb.test/v1/moderate", { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json", "X-Stats-Key": key || "", Origin: "https://recordatlas.org" } }), env);
+  assert.equal((await mod({ id: rude.id, hidden: true })).status, 404, "no key");
+  assert.equal((await mod({ id: rude.id, hidden: true }, "wrong")).status, 404, "wrong key");
+  assert.equal((await mod({ id: rude.id, hidden: true }, "owner-secret-for-the-test")).status, 200);
+  assert.equal((await mod({ id: third.id, status: "done" }, "owner-secret-for-the-test")).status, 200);
+  const after = await publicRequests(env, 90, NOW);
+  assert.deepEqual(after.map((x) => x.text), ["the third idea", "the second idea", "the first idea"], "the hidden one is gone");
+  assert.equal(after[0].status, "done");
+  assert.equal(JSON.parse(env.FB._m.get(`rq/${rude.id}.json`)).text, "something rude", "the original is untouched");
+  const un = await (await mod({ id: rude.id, hidden: false }, "owner-secret-for-the-test")).json();
+  assert.equal(un.ok, true); assert.equal((await publicRequests(env, 90, NOW)).length, 4, "and it can be shown again");
+});
+
+test("moderation refuses a bad id, an unknown request, a bad status and a bad flag", async () => {
+  const { env } = rig(); await seed(env);
+  const [one] = await publicRequests(env, 90, NOW);
+  assert.equal((await moderate(env, { id: "../../etc" })).status, 400);
+  assert.equal((await moderate(env, {})).status, 400);
+  assert.equal((await moderate(env, { id: "2026-01-01/000000-deadbeef", hidden: true })).status, 404);
+  assert.equal((await moderate(env, { id: one.id, status: "finished" })).status, 400);
+  assert.equal((await moderate(env, { id: one.id, hidden: "yes" })).status, 400);
+  assert.ok(![...env.FB._m.keys()].some((k) => k.startsWith("rqm/")), "nothing was written");
+});
+
+test("GET /v1/requests needs no key, but only the site's own origin may read it in a browser", async () => {
+  const { env } = rig(); await seed(env);
+  const get = (headers) => worker.fetch(new Request("https://fb.test/v1/requests", { headers }), env);
+  const ok = await get({ Origin: "https://recordatlas.org" });
+  assert.equal(ok.status, 200); assert.equal(ok.headers.get("Access-Control-Allow-Origin"), "https://recordatlas.org");
+  assert.match(ok.headers.get("Cache-Control"), /max-age=60/);
+  assert.ok((await ok.json()).requests.length >= 0);
+  assert.equal((await get({ Origin: "https://evil.example" })).status, 403);
 });

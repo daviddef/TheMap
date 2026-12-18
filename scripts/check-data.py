@@ -1618,8 +1618,8 @@ def whats_new_gate():
             datetime.date.fromisoformat(e.get("date", ""))
         except ValueError:
             err(f"{where}: date {e.get('date')!r} is not YYYY-MM-DD")
-        if e.get("kind") not in ("new", "better", "fixed", "research"):
-            err(f"{where}: kind {e.get('kind')!r} must be new, better, fixed or research (it is the badge on /whats-new/; research is data gained)")
+        if e.get("kind") not in ("new", "better", "fixed", "research", "request"):
+            err(f"{where}: kind {e.get('kind')!r} must be new, better, fixed, research or request (it is the badge on /whats-new/; research is data gained; request is something a visitor asked for, or the invitation to ask)")
         h = (e.get("headline") or "").strip()
         if not h:
             err(f"{where}: no headline")

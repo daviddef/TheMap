@@ -2,7 +2,7 @@
    All questions here are invented. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { personal, record, summarise } from "../../workers/feedback/src/index.js";
+import worker, { personal, record, recordRequest, summarise } from "../../workers/feedback/src/index.js";
 
 function fakeR2() {
   const m = new Map();
@@ -80,4 +80,56 @@ test("the summary needs the secret, and lists the No questions newest first", as
   assert.equal(s.unanswered[0].q, "first unanswered");
   delete env.STATS_KEY;
   assert.equal((await get({ "X-Stats-Key": "owner-secret-for-the-test" })).status, 404, "no secret set, no route");
+});
+
+/* THE REQUEST BOX: "Something you'd like to see, or a problem? Tell me and I'll get it done". Anonymous, like the rest. All text here is invented. */
+test("a request keeps the words and the page path, and nothing about the sender", async () => {
+  const { env, post } = rig();
+  const r = await post({ kind: "request", text: "  Please add   a way to see   Lisbon parishes  ", page: "/read/" }, { "CF-Connecting-IP": "203.0.113.9", "User-Agent": "TestBrowser/1" });
+  assert.equal(r.status, 200);
+  const [k] = [...env.FB._m.keys()]; assert.match(k, /^rq\/\d{4}-\d{2}-\d{2}\/\d{6}-[0-9a-f]{8}\.json$/);
+  const it = JSON.parse(env.FB._m.get(k));
+  assert.deepEqual(Object.keys(it).sort(), ["kind", "page", "t", "text"]);
+  assert.equal(it.text, "Please add a way to see Lisbon parishes"); assert.equal(it.page, "/read/"); assert.equal(it.kind, "request");
+  assert.ok(!env.FB._m.get(k).includes("203.0.113.9") && !env.FB._m.get(k).includes("TestBrowser"), "no address, no browser");
+});
+
+test("a request page is a plain path: a query, a fragment or anything odd is dropped, not stored", async () => {
+  const { env, post } = rig();
+  for (const page of ["/read/?q=secret", "/read/#story=a%20long%20story", "https://example.org/x", "read", "/a b", "/" + "x".repeat(90), 5, null]) {
+    assert.equal((await post({ kind: "request", text: "a fine idea", page })).status, 200);
+  }
+  const pages = [...env.FB._m.values()].map((v) => JSON.parse(v).page);
+  assert.deepEqual(pages, pages.map(() => ""), "none of them kept");
+  assert.equal(JSON.parse(await (async () => { const e2 = rig().env; await recordRequest(e2, { text: "fine", page: "/surname/abc-def/" }); return [...e2.FB._m.values()][0]; })()).page, "/surname/abc-def/");
+});
+
+test("a request refuses an email, a link, a number run, or too little, and stores nothing", async () => {
+  const { env, post } = rig();
+  assert.equal((await post({ kind: "request", text: "tell me at someone@example.org" })).status, 400);
+  assert.equal((await post({ kind: "request", text: "see https://example.org/page" })).status, 400);
+  assert.equal((await post({ kind: "request", text: "my phone is 0400 123 456" })).status, 400);
+  assert.equal((await post({ kind: "request", text: "  " })).status, 400);
+  assert.equal((await post({ kind: "request", text: "ok" })).status, 400);
+  assert.equal((await post({ kind: "request" })).status, 400);
+  assert.equal(env.FB._m.size, 0);
+});
+
+test("a request is cut at 600 characters, and the rate limiter still applies to it", async () => {
+  const { env, post } = rig();
+  assert.equal((await post({ kind: "request", text: "w".repeat(1500).replace(/(.{9})/g, "$1 ") })).status, 200, "under the body cap: kept, cut");
+  assert.ok(JSON.parse([...env.FB._m.values()][0]).text.length <= 600);
+  const lim = rig({ LIMITER: { limit: async () => ({ success: false }) } });
+  assert.equal((await lim.post({ kind: "request", text: "a fine idea" })).status, 429);
+  assert.equal(lim.env.FB._m.size, 0);
+});
+
+test("the summary lists the requests, newest first, beside the Ask box answers", async () => {
+  const { env, post } = rig({ STATS_KEY: "owner-secret-for-the-test" });
+  await post({ ok: true, intent: "flag" });
+  await post({ kind: "request", text: "the first idea", page: "/start/" });
+  const get = () => worker.fetch(new Request("https://fb.test/v1/summary", { headers: { "X-Stats-Key": "owner-secret-for-the-test" } }), env);
+  const s = await (await get()).json();
+  assert.equal(s.yes, 1); assert.equal(s.requests.length, 1);
+  assert.deepEqual(Object.keys(s.requests[0]).sort(), ["page", "t", "text"]); assert.equal(s.requests[0].text, "the first idea");
 });

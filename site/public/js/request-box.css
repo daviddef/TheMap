@@ -1,0 +1,45 @@
+/* The request box (request-box.js): bottom left on a wide screen, the width of the screen on a phone. Dark in a dark theme and light in a light one
+   (it follows data-theme, else the device). It floats and moves nothing; "No thanks" removes it. The textarea is 16px so iOS does not zoom the page. */
+.ra-req {
+  position: fixed; z-index: 2147482000; box-sizing: border-box;
+  left: calc(env(safe-area-inset-left, 0px) + 12px); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  width: min(360px, calc(100vw - 24px));
+  padding: 14px 14px 12px; border-radius: 16px;
+  background: #1d1a15; color: #f3ece0; border: 1px solid rgba(243, 236, 224, .2);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .38);
+  font: 400 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease;
+}
+.ra-req.on { opacity: 1; transform: none; }
+.ra-req p { margin: 0; }
+.ra-req .h { font-weight: 700; font-size: 15px; }
+.ra-req .s { margin: 2px 0 9px; opacity: .85; }
+.ra-req .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ra-req textarea {
+  display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px; max-height: 40vh;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(243, 236, 224, .28);
+  background: #2a251d; color: inherit; font: inherit; font-size: 16px; line-height: 1.35;
+}
+.ra-req textarea::placeholder { color: inherit; opacity: .5; }
+.ra-req textarea:focus-visible { outline: 2px solid #f2c46d; outline-offset: 1px; }
+.ra-req .n { margin: 6px 0 9px; font-size: 12px; line-height: 1.35; opacity: .66; }
+.ra-req .r { display: flex; align-items: center; gap: 14px; }
+.ra-req button { font: inherit; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ra-req .go { min-height: 36px; padding: 6px 20px; border-radius: 999px; background: #f2c46d; color: #1d1a15; font-weight: 700; }
+.ra-req .go:disabled { opacity: .55; cursor: default; }
+.ra-req .no { min-height: 36px; padding: 6px 4px; background: none; color: inherit; opacity: .78; text-decoration: underline; }
+.ra-req .go:hover, .ra-req .no:hover { filter: brightness(1.08); opacity: 1; }
+.ra-req .go:focus-visible, .ra-req .no:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ra-req .st { margin-top: 8px; min-height: 1.4em; font-size: 13px; }
+html[data-theme="light"] .ra-req { background: #fffaf0; color: #2a2418; border-color: rgba(42, 36, 24, .18); box-shadow: 0 8px 28px rgba(60, 40, 0, .2); }
+html[data-theme="light"] .ra-req textarea { background: #fff; border-color: rgba(42, 36, 24, .3); }
+html[data-theme="light"] .ra-req .go { background: #2a2418; color: #fffaf0; }
+html[data-theme="light"] .ra-req textarea:focus-visible { outline-color: #2a2418; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) .ra-req { background: #fffaf0; color: #2a2418; border-color: rgba(42, 36, 24, .18); box-shadow: 0 8px 28px rgba(60, 40, 0, .2); }
+  html:not([data-theme="dark"]) .ra-req textarea { background: #fff; border-color: rgba(42, 36, 24, .3); }
+  html:not([data-theme="dark"]) .ra-req .go { background: #2a2418; color: #fffaf0; }
+  html:not([data-theme="dark"]) .ra-req textarea:focus-visible { outline-color: #2a2418; }
+}
+@media (max-width: 560px) { .ra-req { right: calc(env(safe-area-inset-right, 0px) + 12px); width: auto; } }
+@media (prefers-reduced-motion: reduce) { .ra-req { transition: none; } }

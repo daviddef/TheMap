@@ -84,3 +84,12 @@ function make(cls) { var b = document.createElement("button"); b.type = "button"
     var s = document.createElement("script"); s.src = "/js/update-notice.js"; s.defer = true; document.head.appendChild(s);
   } catch (e) { /* the note is a convenience; the page does not need it */ }
 })();
+
+/* THE REQUEST BOX ("Something you'd like to see, or a problem? Tell me and I'll get it done") rides in the same way, and only ever shows for someone who
+   has visited on three different days, on a page that is not a full-screen tool, once the feedback service answers: js/request-box.js. */
+(function () {
+  try {
+    if (window.RARequest || window.top !== window.self) return;
+    var s = document.createElement("script"); s.src = "/js/request-box.js"; s.defer = true; document.head.appendChild(s);
+  } catch (e) { /* a convenience; the page does not need it */ }
+})();

@@ -9,6 +9,12 @@
    (6 a minute) through Cloudflare's own limiter and is not written anywhere.
    PERSONAL DETAILS. An email address, a link or a long run of digits makes the Worker refuse the send (400) rather than store it.
 
+   REQUESTS. The «Something you'd like to see, or a problem?» box (site/public/js/request-box.js) posts { kind: "request", text, page }:
+     { t, kind: "request", text, page }  kept under rq/<YYYY-MM-DD>/<time>-<random>.json, in the same bucket.
+     text is at most 600 characters; page is the path of the page it was sent from ("/read/", never a query or a #fragment, so never a story
+     typed into a link). The same things are NEVER kept (address, browser, cookie, account), and the same refusal applies to an email
+     address, a link or a long run of digits. There is no reply address on purpose: a request is anonymous.
+
    READ. GET /v1/summary with header X-Stats-Key = the secret STATS_KEY (wrangler secret put STATS_KEY). With no secret set the route does
    not exist. It lists the last N days (default 7, at most 31): totals by kind of question, and the «No» questions, newest first. */
 
@@ -52,11 +58,25 @@ export async function record(env, body, now = new Date()) {
   return { status: 200 };
 }
 
+/* a request: a sentence or two of what a visitor would like to see, or what is wrong. Anonymous; see REQUESTS above. */
+export async function recordRequest(env, body, now = new Date()) {
+  const text = clean(body && body.text, 600);
+  if (text.length < 3) return { status: 400, error: "please write a few words" };
+  if (personal(text)) return { status: 400, error: "please leave out email addresses, links and phone or id numbers" };
+  const page = /^\/[A-Za-z0-9\-_\/]{0,78}$/.test(String((body && body.page) || "")) ? String(body.page) : "";
+  const item = { t: now.toISOString().slice(0, 19) + "Z", kind: "request", text, page };
+  const rand = hex(crypto.getRandomValues(new Uint8Array(4)));
+  await env.FB.put(`rq/${item.t.slice(0, 10)}/${item.t.slice(11, 19).replace(/:/g, "")}-${rand}.json`, JSON.stringify(item), { httpMetadata: { contentType: "application/json" } });
+  return { status: 200 };
+}
+
 export async function summarise(env, days, now = new Date()) {
-  const n = Math.min(31, Math.max(1, Number(days) || 7)), byIntent = {}, no = [];
+  const n = Math.min(31, Math.max(1, Number(days) || 7)), byIntent = {}, no = [], requests = [];
   let yes = 0, nos = 0, read = 0;
   for (let i = 0; i < n; i++) {
     const day = new Date(now.getTime() - i * 86400000).toISOString().slice(0, 10);
+    const rr = await env.FB.list({ prefix: `rq/${day}/`, limit: 200 });
+    for (const o of rr.objects) { if (requests.length >= 200) break; const obj = await env.FB.get(o.key); if (obj) { const it = await obj.json(); requests.push({ t: it.t, text: it.text, page: it.page }); } }
     let cursor;
     do {
       const r = await env.FB.list({ prefix: `fb/${day}/`, cursor, limit: 1000 });
@@ -69,8 +89,8 @@ export async function summarise(env, days, now = new Date()) {
       cursor = r.truncated ? r.cursor : undefined;
     } while (cursor && read < 2000);
   }
-  no.sort((a, b) => (a.t < b.t ? 1 : -1));
-  return { days: n, yes, no: nos, byIntent, unanswered: no.slice(0, 200) };
+  no.sort((a, b) => (a.t < b.t ? 1 : -1)); requests.sort((a, b) => (a.t < b.t ? 1 : -1));
+  return { days: n, yes, no: nos, byIntent, unanswered: no.slice(0, 200), requests };
 }
 
 async function handle(request, env) {
@@ -93,7 +113,7 @@ async function handle(request, env) {
       if (!success) return json({ error: "a moment, please" }, 429, h);
     }
     let body; try { body = JSON.parse(text); } catch (e) { return json({ error: "not JSON" }, 400, h); }
-    const r = await record(env, body);
+    const r = body && body.kind === "request" ? await recordRequest(env, body) : await record(env, body);
     return r.status === 200 ? json({ ok: true }, 200, h) : json({ error: r.error }, r.status, h);
   }
   if (parts[1] === "summary" && parts.length === 2 && request.method === "GET") {

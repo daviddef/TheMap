@@ -29,6 +29,17 @@
   if (launch) launch.hidden = false;
   var started = null, api = null;
   function loadScript(src) { return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = BASE + "js/" + src; s.onload = ok; s.onerror = function () { fail(new Error(src)); }; document.head.appendChild(s); }); }
+  /* The first read waits for three scripts one after another, and the engine alone is 600 KB: on a phone that is seconds of a box that seems to do nothing.
+     So they are put on their way the moment the search box is clicked, and are already here when a story is pasted. Only the download starts early:
+     they still run in the same order, and nothing runs until a story is read. */
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    [["raAtlasSummary", "atlas-summary.js"], ["raShardKey", "shard-key.js"], ["raStory", "story-engine.js"]].forEach(function (x) {
+      if (window[x[0]]) return;
+      var l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = BASE + "js/" + x[1]; document.head.appendChild(l);
+    });
+  }
   function ensure() {
     if (started) return started;
     started = (window.raAtlasSummary ? Promise.resolve() : loadScript("atlas-summary.js")).then(function () { return window.raShardKey ? null : loadScript("shard-key.js").catch(function () {}); }).then(function () { return window.raStory ? null : loadScript("story-engine.js"); })
@@ -43,6 +54,7 @@
     open: function () { open(); },
     handoff: function () { handoff(); },
     ready: function () { return ensure(); },
+    warm: warm,
     state: function () { return api && api.state ? api.state() : { has: false, name: "" }; },
     /* the pictures added so far, so the search box can show them (unified-search.js); none before the drawer has started */
     pictures: function () { return api && api.pictures ? api.pictures() : []; },

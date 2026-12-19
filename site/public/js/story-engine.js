@@ -405,6 +405,10 @@
   }
   var HYPO = /(?:^| )(?:planned|plan|plans|wanted|want|wants|hoped|hope|dreamed|dreamt|dream|intended|meant|wished|wish|longed|yearned|thought about|thinking of|thinking about|tried|threatened|promised|always said)(?: \S+){0,3}? (?:to|of|about) (?:go|going|move|moving|emigrate|emigrating|get|getting|travel|travelling|traveling|sail|sailing|return|returning|visit|visiting|live|living|settle|settling|see|seeing|reach|reaching)(?: \S+){0,2}$/;
   var NEG = /(?:^| )(?:not|never|neither|nor|didn t|wasn t|weren t|hadn t|hasn t|haven t)(?: \S+){0,3}$/;
+  /* «Americanized to Dover», «also spelled Zorich»: how the family's name was written, which is no place however many towns answer to it */
+  var SPELT_VERB = /^(?:americani[sz]ed|anglici[sz]ed|germani[sz]ed|italiani[sz]ed|magyari[sz]ed|shortened|respelt|respelled|spelt|spelled|written)$/;
+  var LEAD_QUANT = /^(?:most|many|much|more|some|such|each|every|all|both|few|several|other|another|none|any)$/;
+  var UNKNOWN_ASKED = /(?:^| )(?:would like|like|want|wants|wanted|wish|wishes|hope|hoping|trying|try|tries|need|needs|looking|keen|eager|aim|aiming|planning|plan)(?: \S+){0,3}? to (?:identify|find out|find|know|learn|discover|work out|determine|establish|trace|understand|figure out)(?: exactly)? (?:when|where|why|how|whether|if|who|what)(?: |$)/;
   /* Is this candidate not a place, from how the story wrote it? Months and counting words; trades and kinds of ground written small; a word
      written small in a story that capitalises its places; a surname straight after a given name; a place the story says nobody went to. */
   /* «left Senj in 1954 for Sydney», «set off for Perth», «bound for Boston»: "for" stands before a place only after a word of travelling */
@@ -424,6 +428,12 @@
     if (single && ca && ca.cap && !ca.cm && !ca.init && pa && pa.cap && first && !marked && !PLACE_BEFORE[p1] && p1 && !(ctx && ctx.map && ctx.map[p1] && ctx.map[p1].length && !(ctx.given && ctx.given[p1])) && !STOP[p1] && !COMMON[p1] && !MONTHS[p1] && !OCC[p1] && !KINW.test(p1) && !PLACE_HEAD.test(p1) && !/^(?:in|at|to|from|of|near|born|died|lived|married|and|the)$/.test(p1)) return true;
     if (single && /^(?:street|st|road|rd|avenue|ave|lane|ln|square|sq|court|drive|terrace|crescent|gardens|close|boulevard|blvd|highway|bridge|quay|wharf|market|station|hotel|inn|pub|church|cathedral|hospital|cemetery|cinema|theatre|theater|bank|hall|college|university|school|brewery|distillery|examiner|times|herald|gazette|chronicle|courier|journal|tribune|observer|mail|post|navy|army|airforce|marines|regiment|battalion)$/.test(tokens[c.at + c.word.split(" ").length] || "") && ca && ca.cap) return true;   /* Dublin Street, the Cork Examiner, the Royal Navy */
     if (single && c.word === "royal") return true;
+    /* «Most who emigrated went to Chicago», «Many left in 1900»: a word that opens a sentence and is also a quantity is that word, not the town of Most or Many */
+    if (single && ca && ca.cap && ca.init && !marked && LEAD_QUANT.test(c.word)) return true;
+    if (single && ((/^(?:to|as|into)$/.test(p1) && SPELT_VERB.test(tokens[c.at - 2] || "")) || SPELT_VERB.test(p1))) return true;
+    /* «we would like to identify when our family emigrated into the hinterlands of Senj from Serbia»: what the teller wants to find out is a question, and the places
+       in it say where the answer is wanted, not where the family went. Only a wish to find out opens it; «I don't know when he left Cork» still tells of Cork. */
+    if (ci.capAt.length) { var sk = c.at; while (sk > 0 && !(ci.capAt[sk] && ci.capAt[sk].init)) sk--; if (UNKNOWN_ASKED.test(tokens.slice(sk, c.at).join(" "))) return true; }
     if (single && p1 === "o" && ca && ca.cap) return true;   /* «O'Connor» is a name, not Connor */
     /* A SURNAME WITH A PARTICLE after a first name («Maria de la Cruz», «Jan van der Berg») is a person; its last word is not a village */
     (function () {
@@ -660,6 +670,7 @@
     t = t.replace(/\b(left|leaving|sailed|departed|bound|headed|emigrated|moved)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
     var re = /\b(?:in|at|from|near|to|before|after|until|toward|towards|via|en|nach|aus|von|iz|nel|nella|left|leaving|departed)\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+){0,2})/gu, m;
     while ((m = re.exec(t))) {
+      if (/\b(?:americani[sz]ed|anglici[sz]ed|germani[sz]ed|italiani[sz]ed|magyari[sz]ed|shortened|respelt|respelled|spelt|spelled|written)\s+$/i.test(t.slice(Math.max(0, m.index - 20), m.index))) continue;   /* «Americanized to Zorich» is a spelling, not somewhere to look up */
       var ws = m[1].split(/\s+/);
       /* a name the index holds only as bare gazetteer rows (Alexandria, Warsaw: a village in Virginia, a town in Indiana) is looked up in the worldwide gazetteer too, so the city is one of the readings */
       for (var n = ws.length; n >= 1; n--) { var ph = fold(ws.slice(0, n).join(" ")); if (map[ph] && (thin(map[ph]) || partialOnly(map[ph], ph) || (weak(map[ph]) && hasOwn(map[ph], ph)))) { want.push({ ph: ph, ccs: null, more: true }); break; } if (map[ph]) break; want.push({ ph: ph, ccs: null }); }
@@ -1942,6 +1953,13 @@
       stateW.push(S.fold(w)); return a + " ";
     });
     var gv = ctx.given ? S.givenIn(tg, ctx.given, ctx.skip) : [];
+    /* «if it's even possible»: a word the story only ever writes small, and that is an ordinary word too (even, still, then), is that word, not a given name (Even is Norwegian) */
+    gv = gv.filter(function (g) {
+      if (!COMMON[g.word]) return true;
+      var seen = false, cap = false;
+      tg.split(/\s+/).forEach(function (w) { var c = w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""); if (S.fold(c) !== g.word) return; seen = true; if (/^\p{Lu}/u.test(c)) cap = true; });
+      return !seen || cap;
+    });
     /* "his father Sean", "my mother Nora": a name straight after a word for a relation is that relation's, not the person the story is about, unless the
        story is told about that very relation ("my father Marco was born in ..."): the first such name is no longer taken for the subject's own */
     var kinOf = Object.create(null);

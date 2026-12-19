@@ -25,7 +25,7 @@ test("Esc steps back one level: the card folds, the typing and the story stay", 
 });
 
 test("a story is read when the typing pauses, not every 0.8 s while it goes", () => {
-  assert.match(src, /tmr = setTimeout\(read, \/\[\\s,\.;!\?\]\$\/\.test\(q\.value\) \? 600 : 900\)/, "a pause of 0.9 s reads it, 0.6 s after a finished word or sentence");
+  assert.match(src, /tmr = setTimeout\(read, whole \? 0 : \/\[\\s,\.;!\?\]\$\/\.test\(q\.value\) \? 600 : 900\)/, "a pause of 0.9 s reads typing, 0.6 s after a finished word or sentence, and a paste at once");
   assert.doesNotMatch(src, /now - lastRead > 800/, "no read in the middle of a sentence");
   assert.match(src, /e\.key === "Enter" && looksLikeStory\(q\.value\)\) \{[^}]*read\(true\)/, "Enter reads it at once");
 });
@@ -34,7 +34,7 @@ test("typing does not flash the Reading card or redraw the map for words already
   const input = src.slice(src.indexOf('q.addEventListener("input"'), src.indexOf('q.addEventListener("keydown"'));
   assert.doesNotMatch(input, /thinking = true/, "no Reading card on a key press");
   assert.match(src, /if \(t === lastText && !force\) return;/, "the same words are not read twice");
-  assert.match(src, /setTimeout\(function \(\) \{ thinking = true; mirror\(\); \}, 400\)/, "Reading shows only if a read is still going after 0.4 s");
+  assert.match(src, /setTimeout\(function \(\) \{ thinking = true; mirror\(\); \}, window\.raStory \? 400 : 0\)/, "Reading shows only if a read is still going after 0.4 s, or at once while the reader is still being fetched");
   const drawer = readFileSync(new URL("../public/js/story-drawer.js", import.meta.url), "utf8");
   assert.doesNotMatch(drawer, /setText: function \(t\) \{[^\n]*lastSig = ""/, "setText keeps the signature, so an unchanged story is not drawn again");
 });
@@ -84,4 +84,18 @@ test("a picture added in the box is shown in the card, even folded: a thumbnail 
   assert.doesNotMatch(src, /innerHTML = [^;]*pc\.url/, "no markup is built from a picture's address");
   const drawer = readFileSync(new URL("../public/js/story-drawer.js", import.meta.url), "utf8");
   assert.match(drawer, /window\.raStoryBox = \{[\s\S]*pictures: function \(\) \{ return api && api\.pictures/, "the public box hands the pictures out, not only the drawer inside it"); assert.match(drawer, /viewPicture: function \(i\)/); assert.match(drawer, /removePicture: function \(i\)[^\n]*files\.splice\(i, 1\); drawShots\(\)/);
+});
+
+test("a pasted story is read at once, with the Reading card up straight away, and the reader is fetched when the box is clicked", () => {
+  const input = src.slice(src.indexOf('q.addEventListener("input", function (e) {\n    if (resetting) return;'), src.indexOf('q.addEventListener("keydown", function (e) {\n    if (e.key === "Enter" && looksLikeStory'));
+  assert.match(input, /e\.inputType === "insertFromPaste" \|\| e\.inputType === "insertFromDrop" \|\| grew > 40/, "a paste, a drop or a jump of more than a line arrives whole");
+  assert.match(input, /read, whole \? 0 :/, "and is read without waiting for a typing pause");
+  assert.doesNotMatch(input, /thinking = true/, "typing still never flashes the Reading card");
+  assert.match(src, /lastLen = 0; grow\(\)/, "taking the story away forgets the length it had");
+  assert.match(src, /q\.addEventListener\("focus", function \(\) \{[^}]*raStoryBox\.warm\(\)/, "clicking into the box starts the reader's download");
+  const drawer = readFileSync(new URL("../public/js/story-drawer.js", import.meta.url), "utf8");
+  const warm = drawer.slice(drawer.indexOf("function warm()"), drawer.indexOf("function ensure()"));
+  for (const f of ["atlas-summary.js", "shard-key.js", "story-engine.js"]) assert.ok(warm.includes(f), f + " is preloaded");
+  assert.match(warm, /rel = "preload"; l\.as = "script"/, "a preload, so nothing runs before a story is read");
+  assert.match(drawer, /warm: warm,/, "the box can ask for it");
 });

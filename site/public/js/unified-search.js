@@ -113,7 +113,7 @@
   }, true);
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && (!e.shiftKey || !looksLikeStory(q.value))) e.preventDefault(); }, true);
   window.addEventListener("resize", grow);
-  var fromBox = false, tmr = null, thinking = false, storyMode = false, lastText = "", thinkTmr = null;
+  var fromBox = false, tmr = null, thinking = false, storyMode = false, lastText = "", thinkTmr = null, lastLen = 0;
   /* The place search runs on its own timers for whatever was typed before this turned into a story ("my n", "my na"). Empty the box for one
      beat so the map's own search clears itself, stop its pending timers, and put the story back. */
   var resetting = false;
@@ -146,11 +146,13 @@
     clearTimeout(tmr); var t = q.value.trim(); if (!t || !window.raStoryBox || !looksLikeStory(t)) return;
     if (t === lastText && !force) return;   /* the same words as the last read: nothing new to understand, so nothing to redraw */
     lastText = t; fromBox = true;
-    if (pills.hidden || !pills.children.length) { clearTimeout(thinkTmr); thinkTmr = setTimeout(function () { thinking = true; mirror(); }, 400); }
+    /* the first read downloads the reader (600 KB), which can take seconds on a phone: say so at once. Once it is here a read is quick, and the card only shows if it drags past 0.4 s. */
+    if (pills.hidden || !pills.children.length) { clearTimeout(thinkTmr); thinkTmr = setTimeout(function () { thinking = true; mirror(); }, window.raStory ? 400 : 0); }
     window.raStoryBox.start(t).then(readDone).catch(readDone);
   }
   q.addEventListener("input", function (e) {
     if (resetting) return;   /* our own empty value for the map's search, not typing */
+    var grew = q.value.length - lastLen; lastLen = q.value.length;
     if (looksLikeStory(q.value)) {
       e.stopImmediatePropagation();
       if (!storyMode) { storyMode = true; resetSearch(); }
@@ -162,7 +164,10 @@
       /* THE STORY IS READ WHEN THE TYPING PAUSES, NOT WHILE IT GOES. It was read every 0.8 s mid-sentence plus after every third-of-a-second gap, and
          each read redraws the card, the tree and the map, so the box lagged behind the fingers. Now a pause of 0.9 s reads it; Enter reads it at once. */
       clearTimeout(tmr);
-      tmr = setTimeout(read, /[\s,.;!?]$/.test(q.value) ? 600 : 900);   /* a word, a comma or a sentence has just been finished: a little sooner */
+      /* A PASTE ARRIVES WHOLE: there is no pause to wait for, and waiting for one left the box looking dead for a second before it began. A paste (or a drop, or a
+         jump of more than a line at once) is read straight away, after the browser has drawn the pasted words. */
+      var whole = e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" || grew > 40;
+      tmr = setTimeout(read, whole ? 0 : /[\s,.;!?]$/.test(q.value) ? 600 : 900);   /* a word, a comma or a sentence has just been finished: a little sooner */
     } else if (storyMode) {                                                       /* the typing stopped reading as a story: take the story off */
       storyMode = false; fromBox = false; clearTimeout(tmr); thinking = false; lastText = ""; clearTimeout(thinkTmr);
       if (window.raStoryBox) window.raStoryBox.clear().then(function () { mirror(); });
@@ -246,7 +251,7 @@
     top.addEventListener("click", function (e) { if (e.target === ed || e.target === x || e.target === tg) return; flip(); });
     top.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === top) { e.preventDefault(); flip(); } });
     ed.addEventListener("click", function () { if (window.raStoryBox) window.raStoryBox.handoff(); });
-    x.addEventListener("click", function () { fromBox = false; storyMode = false; thinking = false; lastText = ""; clearTimeout(thinkTmr); compact = false; userToggled = false; q.value = ""; grow(); resetSearch(); if (window.raStoryBox) window.raStoryBox.clear().then(function () { mirror(); }); });
+    x.addEventListener("click", function () { fromBox = false; storyMode = false; thinking = false; lastText = ""; clearTimeout(thinkTmr); compact = false; userToggled = false; q.value = ""; lastLen = 0; grow(); resetSearch(); if (window.raStoryBox) window.raStoryBox.clear().then(function () { mirror(); }); });
     if (!compact) {
       var body = mk("div", "rs-body");
       /* The words are not repeated here: the box above grows to show all of them. */
@@ -286,7 +291,7 @@
     doors.hidden = !on;
     if (on) { var rc = document.getElementById("ra-recent"); doors.style.top = rc && !rc.hidden ? "calc(100% + " + (rc.offsetHeight + 12) + "px)" : ""; }
   }
-  q.addEventListener("focus", function () { qFoc = true; setTimeout(doorsSync, 30); });
+  q.addEventListener("focus", function () { qFoc = true; setTimeout(doorsSync, 30); if (window.raStoryBox && window.raStoryBox.warm) window.raStoryBox.warm(); });   /* start the reader's download now, so a pasted story finds it here */
   q.addEventListener("blur", function () { qFoc = false; setTimeout(function () { if (!doors.contains(document.activeElement)) doorsSync(); }, 160); });
   q.addEventListener("input", function () { doorsSync(); });
   doors.addEventListener("mousedown", function (e) { e.preventDefault(); });   /* a press on a door must not take the focus off the box before it lands */

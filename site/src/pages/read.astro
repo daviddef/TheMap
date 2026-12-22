@@ -125,6 +125,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
             <div id="sp-lifebox"></div>
           </div>
           <div id="sp-line"></div>
+          <div id="sp-event" aria-live="polite"></div>
           <div class="sp-who-map" id="sp-places" role="group" aria-labelledby="sp-places-h" hidden>
             <h2 id="sp-places-h" class="sp-sr">On the map</h2>
             <div class="sp-mapmode" id="sp-mapmode" role="group" aria-label="What the map shows">
@@ -146,7 +147,6 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
             <div id="sp-near"></div>
             <div id="sp-ask"></div>
           </div>
-          <div id="sp-event" aria-live="polite"></div>
         </section>
 
         <section class="sp-sec sp-else" id="sp-else" aria-labelledby="sp-else-h" hidden>
@@ -1011,11 +1011,16 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .sp-mapmode:not(:has(> :not([hidden]))) { display: none; }
   .sp .sp-mapmode [aria-pressed="true"], .sp #sp-free[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
   .sp .sp-sub-h { margin: 6px 0 0; font: 700 11.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
-  .sp .sp-life-line { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 142px), 1fr)); gap: 10px 6px; }
-  .sp .sp-life-line li { display: flex; min-width: 0; margin: 0; }
-  .sp .sp-life-ev { display: flex; flex-direction: column; gap: 3px; width: 100%; min-width: 0; text-align: left; padding: 9px 10px; border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: 4px 4px 10px 10px; background: var(--panel); color: var(--ink); font: 400 13.5px/1.3 var(--sans); cursor: pointer; overflow-wrap: anywhere; }
+  .sp .sp-life-line { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; align-items: stretch; }
+  .sp .sp-life-line li { display: flex; flex: 1 1 0; min-width: 0; margin: 0; }
+  /* the band: one tinted segment a step, in the Atlas panel's way; the kind of step is the colour, the picked one is outlined */
+  .sp .sp-life-ev { --k: var(--rule-strong); display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; text-align: left; padding: 8px 9px 9px; border: 1px solid transparent; border-top: 4px solid var(--k); border-radius: 4px 4px 10px 10px; background: color-mix(in srgb, var(--k) 13%, var(--panel)); color: var(--ink); font: 400 13px/1.25 var(--sans); cursor: pointer; overflow-wrap: anywhere; }
+  .sp .sp-life-ev.k-birth { --k: #3f8f6b; }
+  .sp .sp-life-ev.k-wed { --k: var(--ochre); }
+  .sp .sp-life-ev.k-move { --k: var(--accent); }
+  .sp .sp-life-ev.k-death { --k: #b0556a; }
   .sp .sp-life-ev:hover { border-color: var(--accent); }
-  .sp .sp-life-ev[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+  .sp .sp-life-ev[aria-pressed="true"] { border-color: var(--k); box-shadow: 0 0 0 2px color-mix(in srgb, var(--k) 35%, transparent); }
   .sp .sp-life-ev.is-found { border-top-style: double; border-top-color: var(--accent); }
   .sp .sp-life-ev.is-nil { border-top-style: dashed; border-top-color: var(--ochre); }
   .sp .sp-life-y { font: 700 13px/1.2 var(--serif); color: var(--accent); }
@@ -1027,9 +1032,16 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .sp-ev p { margin: 0; }
   .sp .sp-ev-helps, .sp .sp-ev-det { font-size: 13px; line-height: 1.5; color: var(--ink-3); }
   .sp .sp-ev-why { font-size: 14.5px; line-height: 1.5; color: var(--ink-2); max-width: var(--measure); }
-  .sp .sp-nobook { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+  .sp .sp-nobook { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .sp .sp-ask-line { margin: 0; font-size: 14px; line-height: 1.45; }
+  .sp .sp-more { width: 100%; border-top: 1px solid var(--rule); padding-top: 8px; }
+  .sp .sp-more > summary { cursor: pointer; font: 600 13.5px/1.3 var(--sans); color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+  .sp .sp-more[open] > summary { margin-bottom: 8px; }
+  .sp .sp-more-c { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; font-size: 14px; line-height: 1.5; }
+  .sp .sp-more-c p { margin: 0; max-width: var(--measure); }
+  .sp .sp-more-c h4 { margin: 0; font: 700 11.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
   .sp .sp-nobook-c { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; padding: 10px 12px; background: var(--ground); border-radius: 10px; font-size: 14px; line-height: 1.45; }
-  .sp .sp-nobook-c h4, .sp .sp-chart h4 { margin: 0; font: 700 11.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+  .sp .sp-chart h4 { margin: 0; font: 700 11.5px/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
   .sp .sp-chart { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .sp .sp-chart-say { font-size: 14.5px; line-height: 1.5; max-width: var(--measure); }
   .sp .sp-chart-scroll { overflow-x: auto; padding: 2px 3px; }
@@ -1064,10 +1076,14 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
     .sp .sp-chart-row .sp-chart-lab { flex-direction: row; gap: 8px; align-items: baseline; flex-wrap: wrap; }
     .sp .sp-who-h { font-size: 23px; }
     .sp .sp-ev { padding: 14px 12px; }
+    .sp .sp-life-line { flex-wrap: wrap; }
+    .sp .sp-life-line li { flex: 1 1 42% !important; }
   }
-  .sp .sp-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
-  .sp .sp-tabs [role="tab"] { font: 600 14px/1 var(--sans); min-height: 38px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .sp .sp-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+  .sp .sp-tabs [role="tab"] { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font: 600 14px/1.2 var(--sans); min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--rule-strong); background: var(--panel); color: var(--ink); cursor: pointer; }
   .sp .sp-tabs [role="tab"]:hover { border-color: var(--accent); }
+  .sp .sp-tab-n { font: 700 13px/1 var(--sans); min-width: 1.6em; text-align: center; padding: 4px 8px; border-radius: 999px; background: var(--ground); color: var(--ink-2); }
+  .sp .sp-tabs [role="tab"][aria-selected="true"] .sp-tab-n { background: color-mix(in srgb, var(--panel) 25%, transparent); color: var(--panel); }
   .sp .sp-tabs [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
   .sp .sp-tabs [role="tab"][hidden], .sp .sp-shelf[hidden] { display: none; }
   .sp .sp-shelf { display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 64px; overflow-wrap: anywhere; }

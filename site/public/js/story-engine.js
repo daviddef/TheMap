@@ -5425,7 +5425,7 @@
           var ds = datedSpan(dated); span = ds; if (!kinds.length) kinds.push("b", "m"); if (!win) win = ds;   /* the books listed are the ones for those years */
           look.push("Dates to search, from your story: " + dated.map(function (d) { return d.label.charAt(0).toLowerCase() + d.label.slice(1) + (d.from !== d.to ? " (" + d.from + "\u2013" + d.to + ")" : ""); }).join("; ") + ".");
         }
-        var sec = el("section", null, "lf-stop"), hd = el("header", null, "lf-stop-h");
+        var sec = el("section", null, "lf-stop"), hd = el("header", null, "lf-stop-h"); sec.setAttribute("data-cc", info.cc || ""); if (!(info.cols || []).length) sec.setAttribute("data-nobooks", "1");
         hd.append(el("span", String(n), "lf-stop-n"));
         var tt = el("div"); tt.append(el("div", kicks.join("; "), "lf-stop-k"), el("h3", info.name)); var sub = [info.countryName, whens.join(", ")].filter(Boolean).join(" \u00b7 "); if (sub) tt.append(el("div", sub, "lf-stop-s"));
         hd.append(tt); sec.append(hd);

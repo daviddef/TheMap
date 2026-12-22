@@ -655,6 +655,23 @@
         if (nearHost && !card) { card = el("section", null, "sp-todo-card k-card"); card.setAttribute("data-key", "near"); card.append(el("h3", "Look nearby")); nearHost.prepend(card); }
         if (card) { var after = card.querySelector("h3"); neighHeld.slice().reverse().forEach(function (nb) { if (after) after.after(nb); else card.prepend(nb); }); }
       }
+      /* WHERE TO START in a country the story goes to where the Atlas holds no book: the plan's first stops stand in that place's own card, above its fold, so a place that opens
+         closed still says where to begin. The plan can be drawn again: the last drawing's blocks come off first. */
+      all($("sp-stops"), ".sp-start").forEach(drop);
+      ((plan && plan.starts) || []).forEach(function (st) {
+        var card = all($("sp-stops"), ".lf-stop").filter(function (c) { return c.getAttribute("data-cc") === st.cc && c.getAttribute("data-nobooks") === "1"; })[0];
+        if (!card || !st.items || !st.items.length) return;
+        var box = el("div", null, "sp-start"), ul = el("ul", null, "sp-start-l");
+        box.append(el("h4", "Where to start in " + st.country, "sp-start-h"));
+        st.items.forEach(function (it) {
+          var li = el("li"), a = el("a", it.title); a.href = it.href; a.rel = "noopener"; a.target = "_blank";
+          li.append(a); if (it.first) li.append(el("span", "first stop", "sp-todo-tag"));
+          if (it.say) li.append(el("div", it.say, "sp-start-why")); if (it.access) li.append(el("div", it.access, "sp-start-acc"));
+          ul.append(li);
+        });
+        box.append(ul);
+        var fold = card.querySelector(".sp-place-fold"); if (fold) card.insertBefore(box, fold); else card.append(box);
+      });
       /* «the Atlas’s page for the town» and «none of the listed volumes cover your years» are what the place's own card below says: where that card is there, they go */
       var home = plan.anchor && plan.anchor.href;
       if (home && all($("sp-stops"), ".lf-stop a").some(function (a) { return a.getAttribute("href") === home; })) {

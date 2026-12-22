@@ -33,17 +33,27 @@ test("the district-and-court-seats line is not offered for a country where kotar
   assert.ok(!near || !near.items.some((i) => /district and court seats/.test(i.title)));
 });
 
-test("the country the family moved to gets its own first stops under the same heading, marked with the country", async () => {
-  const { items } = await desk("My grandfather was from Ireland, born in 1901. He married my grandmother in 1935. They had 3 children, john, Susan and my mother Mary. They migrated to Brisbane Australia in 1948. He died of lung cancer in 1982.");
-  const titles = items.map((i) => i.title), q = items.find((i) => /Queensland Historical BDM/.test(i.title));
-  assert.ok(q, JSON.stringify(titles));
-  assert.equal(q.tag, "first stop · Australia");
-  assert.ok(titles.indexOf(q.title) > titles.indexOf("IrishGenealogy.ie"), "Ireland's stops come first: it is where the story starts");
-  assert.ok(titles.some((t) => /National Archives of Australia/.test(t)), "and the immigration files for a 1948 arrival");
+test("the country the family moved to gets its own first stops for its own card, not on the desk", async () => {
+  const { plan, items } = await desk("My grandfather was from Ireland, born in 1901. He married my grandmother in 1935. They had 3 children, john, Susan and my mother Mary. They migrated to Brisbane Australia in 1948. He died of lung cancer in 1982.");
+  assert.ok(!items.some((i) => /Queensland|Australia/.test(i.title)), "the desk is the story's first place");
+  const au = (plan.starts || []).find((x) => x.cc === "AU");
+  assert.ok(au, JSON.stringify(plan.starts));
+  assert.equal(au.country, "Australia");
+  const titles = au.items.map((i) => i.title);
+  assert.ok(titles.some((t) => /Queensland Historical BDM/.test(t)) && titles.some((t) => /National Archives of Australia/.test(t)), JSON.stringify(titles));
+  assert.equal(au.items[0].first, true);
+  assert.ok(au.items.every((i) => i.href && i.say), "each has a link and its own first sentence");
   assert.ok(!titles.some((t) => /Convict|Electoral|Frontier/i.test(t)), JSON.stringify(titles));
 });
 
 test("a one-country story gets no first stops for a second country", async () => {
-  const { items } = await desk("My grandfather was from Ireland, born in 1901. He died in 1982.");
-  assert.ok(!items.some((i) => /first stop · /.test(i.tag || "")));
+  const { plan } = await desk("My grandfather was from Ireland, born in 1901. He died in 1982.");
+  assert.deepEqual(plan.starts, []);
+});
+
+test("the page draws them inside the place's own card, above its fold, and marks each card with its country", () => {
+  const fam = fs.readFileSync(path.join(here, "../public/js/story-family.js"), "utf8"), eng = fs.readFileSync(path.join(here, "../public/js/story-engine.js"), "utf8");
+  assert.match(eng, /sec\.setAttribute\("data-cc", info\.cc \|\| ""\); if \(!\(info\.cols \|\| \[\]\)\.length\) sec\.setAttribute\("data-nobooks", "1"\)/);
+  assert.match(fam, /getAttribute\("data-cc"\) === st\.cc && c\.getAttribute\("data-nobooks"\) === "1"/);
+  assert.match(fam, /card\.insertBefore\(box, fold\)/);
 });

@@ -723,16 +723,15 @@
     starters(info.provs, soldier, 3).forEach(function (x, i) {
       var p = x.p; desk.push(item(p.name, startSay(p, cname), { detail: (ACC_SAY[p.access] || ""), href: p.url, tag: !cols.length && i === 0 && x.score > 0 ? "first stop" : "" }));
     });
-    var seenCc = {}; seenCc[info.cc] = 1;
+    /* every other country the story goes to, where the Atlas holds no book: its first stops stand in that place's own card (story-family.js puts them there), not on the desk */
+    var seenCc = {}; seenCc[info.cc] = 1; out.starts = [];
     var others = (f.route || []).map(function (r) { return r && r.info; });
     (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { if (st && st.info && st.role !== "mention") others.push(st.info); }); });
     others.forEach(function (ri) {
       if (!ri || !ri.cc || seenCc[ri.cc]) return; seenCc[ri.cc] = 1;
-      if ((ri.cols || []).length || Object.keys(seenCc).length > 3) return;
-      var cn = countries[ri.cc] || ri.countryName || ri.name;
-      starters(ri.provs, soldier, 2).forEach(function (x, i) {
-        var p = x.p; desk.push(item(p.name, startSay(p, cn), { detail: (cn ? cn + ". " : "") + (ACC_SAY[p.access] || ""), href: p.url, tag: i === 0 && x.score > 0 ? "first stop · " + cn : "" }));
-      });
+      if ((ri.cols || []).length || out.starts.length >= 3) return;
+      var cn = countries[ri.cc] || ri.countryName || ri.name, list = starters(ri.provs, soldier, 3);
+      if (list.length) out.starts.push({ cc: ri.cc, country: cn, items: list.map(function (x, i) { return { title: x.p.name, say: startSay(x.p, cn), href: x.p.url, access: ACC_SAY[x.p.access] || "", first: i === 0 && x.score > 0 }; }) });
     });
     section("desk", "Start at your desk", desk);
 

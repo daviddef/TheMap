@@ -49,7 +49,7 @@ def match(by, query):
 
 def inspect(base, pid):
     d = get(base, "/p/%s.json" % pid)
-    near = [f for f in d.get("fs") or [] if f.get("rank") is not None and f["rank"] <= 2]
+    near = [f for f in d.get("fs") or [] if not f.get("p") and f.get("rank") is not None and f["rank"] <= 2]
     return {"books": d.get("volumesTotal") if d.get("volumesTotal") is not None else len(d.get("volumes") or []),
             "reaching": len(near), "reachingTotal": d.get("nfs"), "local": [r["name"] for r in d.get("local") or []], "aka": d.get("aka") or []}
 

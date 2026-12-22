@@ -23,6 +23,7 @@ import { bookTotal } from "../../lib/book-total.js";
 import full from "../../data/places-full.json";
 import regions from "../../../public/regions.json";
 import provs from "../../../public/providers.json";
+import { byHolder, recordsText } from "../../lib/holders.js";
 import { placeHasOwn } from "../../lib/index-rules.js";
 import { sourcesFor, sourcesNear, access as ACCESS, nationalIsPlaceSpecific, nationalUnverified,
          countrySourcesHref } from "../../lib/sources-by-country.js";
@@ -228,7 +229,14 @@ const dek = placeDescription({ name: place.name, whereFull, older, volumes: volN
    across 10,355 places and nine pages import that file; only this one reads
    them, and it already opens the per-place detail above. Carrying them in a
    shared import was what pushed the build out of memory. */
-const fs = det.fs || [];
+/* WHOSE ARE THEY. detail.fs carries every holder's claims that reach this ground, FamilySearch's own rows with no `p` (provider) and every other
+   holder's with one (scripts/build.py). Only FamilySearch's are «FamilySearch collections» with its note about a free account; the rest are listed by
+   holder under «held elsewhere», with a record count only where the holder states one. `det.noth` is how many such rows there are in all, the
+   ones that do not reach this ground itself being left to the country page, which lists them once. */
+const fs = (det.fs || []).filter((c) => !c.p);
+const others = byHolder((det.fs || []).filter((c) => c.p).map((c) => ({ provider: c.p, holder: c.h, title: c.t, url: c.url, from: c.from, to: c.to, records: c.n, where: c.where, km: c.km })), PROV);
+const nOthers = others.reduce((n, g) => n + g.rows.length, 0);
+const othersMore = Math.max(0, (det.noth || 0) - nOthers);
 /* WHICH OFFICE HOLDS THE RECORDS: only where an official text names it for this place (data/jurisdictions, HR and SI so far). */
 const heldBy = heldByLines(det.held_by, (x) => u(x));
 const adm = place.admin || {};
@@ -662,7 +670,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
                     data-src-where={countryName} data-src-href={c.url}>
                   <a href={c.url} target="_blank" rel="noopener">{c.t} ↗</a>
                   {c.from && <span class="y">{c.from}–{c.to}</span>}
-                  <span class="who">{c.n.toLocaleString()} records</span>
+                  {c.n > 0 && <span class="who">{recordsText(c.n)}</span>}
                   {c.where && <span class="who">covers {c.where}</span>}
                   {c.km != null && c.km > 0 && <span class="who">{c.km} km</span>}
                 </li>
@@ -674,6 +682,32 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
           </div>
         );
       })}
+    </section>
+  )}
+
+  {nOthers > 0 && (
+    <section>
+      <h2>{nOthers} {nOthers === 1 ? "collection" : "collections"} held elsewhere that reach here</h2>
+      <p class="cap">Not FamilySearch's: each is listed under the archive or site that holds it, and the terms for looking are that holder's own.
+      A record count is shown only where the holder states one.</p>
+      {others.map((g) => (
+        <div style="margin-top:20px">
+          <div class="lab">{g.url ? <a href={g.url} target="_blank" rel="noopener">{g.name} ↗</a> : g.name} — {g.rows.length}</div>
+          <ul class="vols">
+            {g.rows.map((c) => (
+              <li data-src={"collection:" + (c.url || c.title)} data-src-t={c.title}
+                  data-src-where={countryName} data-src-href={c.url}>
+                <a href={c.url} target="_blank" rel="noopener">{c.title} ↗</a>
+                {c.from && <span class="y">{c.from}–{c.to}</span>}
+                {c.records > 0 && <span class="who">{recordsText(c.records)}</span>}
+                {c.where && <span class="who">covers {c.where}</span>}
+                {c.km != null && c.km > 0 && <span class="who">{c.km} km</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {othersMore > 0 && <p class="cap">…and {othersMore} more held elsewhere for the whole of {countryName}: <a href={u(`/country/${(place.country || "").toLowerCase()}/`)}>on the country page</a>.</p>}
     </section>
   )}
 

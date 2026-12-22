@@ -1410,22 +1410,48 @@ def main():
             # some, and absent is the truthful value. Nothing reads it off a
             # place's row — it is carried for the deep link that only
             # FamilySearch rows can build.
-            detail["fs"] = [{"cc": c.get("cc"), "t": c["title"], "from": c.get("from"),
-                             "to": c.get("to"), "n": c.get("records") or 0,
-                             "img": c.get("images") or 0, "url": c["url"],
-                             "rank": rank, "where": where, "k": c.get("rkinds") or [],
-                             # WHOSE SHELF IT IS FILED ON, when that is not
-                             # this place's country. An 1863 baptism from an
-                             # Istrian village is in a Croatian archive and a
-                             # 1915 one is filed under «Italy, Pola and
-                             # Trieste» — and somebody searching Croatia will
-                             # never think to look. Saying it on the row is
-                             # the entire thesis of this map.
-                             "filed": ([x for x in (c.get("filedUnder") or [])
-                                        if x != p.get("country")] or None),
-                             "km": round(dist) if dist is not None else None}
-                            for rank, _, _, c, where, dist in hits[:60]]
-            detail["nfs"] = len(hits)
+            # WHOSE COLLECTION IT IS. collections-full.json is FamilySearch's
+            # catalogue with every other holder's coverage claims appended
+            # (data/coverage-claims*.json), and each of those rows carries a
+            # `provider`; FamilySearch's own rows carry none. This list used to
+            # drop it, so the place page headed Rigsarkivet's parish registers
+            # «FamilySearch collections» with FamilySearch's note about a free
+            # account. `p` is the holder's id (absent = FamilySearch's) and `h`
+            # the row's own holder text, which names the holder when the id is
+            # not in providers.json. Pages read them through lib/holders.js.
+            #
+            # `nfs` counts FamilySearch's rows only and `noth` the others', each
+            # listed up to 60; of the others only those that reach this ground
+            # (rank 0 to 2) are listed, because «elsewhere in the same country»
+            # and «the whole country» are the same list on every place of a
+            # country and the country page already prints it.
+            def _row(rank, c, where, dist):
+                r = {"cc": c.get("cc"), "t": c["title"], "from": c.get("from"),
+                     "to": c.get("to"), "n": c.get("records") or 0,
+                     "img": c.get("images") or 0, "url": c["url"],
+                     "rank": rank, "where": where, "k": c.get("rkinds") or [],
+                     # WHOSE SHELF IT IS FILED ON, when that is not
+                     # this place's country. An 1863 baptism from an
+                     # Istrian village is in a Croatian archive and a
+                     # 1915 one is filed under «Italy, Pola and
+                     # Trieste» — and somebody searching Croatia will
+                     # never think to look. Saying it on the row is
+                     # the entire thesis of this map.
+                     "filed": ([x for x in (c.get("filedUnder") or [])
+                                if x != p.get("country")] or None),
+                     "km": round(dist) if dist is not None else None}
+                if c.get("provider"):
+                    r["p"] = c["provider"]
+                    if c.get("holder"):
+                        r["h"] = c["holder"]
+                return r
+            _own = [h for h in hits if not h[3].get("provider")]
+            _oth = [h for h in hits if h[3].get("provider")]
+            detail["fs"] = ([_row(rank, c, where, dist) for rank, _, _, c, where, dist in _own[:60]] +
+                            [_row(rank, c, where, dist) for rank, _, _, c, where, dist in _oth if rank <= 2][:60])
+            detail["nfs"] = len(_own)
+            if _oth:
+                detail["noth"] = len(_oth)
         # ---- WHEN THIS PLACE LAST CHANGED -------------------------------
         # A researcher who looked for their parish in March and found four
         # volumes has no way to tell whether to look again. The atlas gains

@@ -1193,8 +1193,11 @@ window.addEventListener("load", async function () {
     var nat = cc ? natProviders(cc, d.lat, d.lon) : [];
     var wd = (cc && warch[cc]) ? warch[cc].slice(0, 6) : [];
     var ww = cc && (nat.length || wd.length) ? wwProviders() : [];
-    var near = d.nfs ? (d.fs || []).filter(function (c) { return c.rank <= 2; }) : [];
-    var fsRows = d.nfs ? (near.length ? near : (d.fs || [])).slice(0, 12) : [];
+    /* FAMILYSEARCH'S OWN ROWS ONLY. detail.fs also carries other holders' claims (a row with `p`, the holder's id), and `nfs` counts FamilySearch's alone;
+       Rigsarkivet's parish registers are not «FamilySearch collections», and they are listed by holder on the place page. */
+    var ownFs = (d.fs || []).filter(function (c) { return !c.p; });
+    var near = d.nfs ? ownFs.filter(function (c) { return c.rank <= 2; }) : [];
+    var fsRows = d.nfs ? (near.length ? near : ownFs).slice(0, 12) : [];
     if (!nat.length && !wd.length && !fsRows.length) return "";
     /* FAMILYSEARCH'S OWN VOLUMES BELONG IN FAMILYSEARCH'S COLUMN. They were drawn a screen lower, grouped by cost, under no
        heading that said whose they were, while the column beside the archives said "FamilySearch" over two collections.

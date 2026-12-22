@@ -707,9 +707,19 @@
     } else if (win && scored.length && (function () { var k = cols.filter(function (c) { return typeof c.from === "number"; }); return k.length && Math.max.apply(null, k.map(function (c) { return c.to || c.from; })) < win.hi; })()) {
       desk.push(item("The listed volumes stop at " + Math.max.apply(null, cols.filter(function (c) { return typeof c.from === "number"; }).map(function (c) { return c.to || c.from; })), "Later records exist on paper, at the registry office or the archive, not online: see Write to.", { gap: true }));
     }
-    var idx = (info.provs || []).filter(function (p) { return p && /index|aggregator|catalogue/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
-      .sort(function (a, b) { return ACC[a.access] - ACC[b.access]; }).slice(0, 2);
-    idx.forEach(function (p) { desk.push(item(p.name, "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere.", { detail: (ACC_SAY[p.access] || ""), href: p.url })); });
+    /* WHERE TO START WHEN THE ATLAS HOLDS NO BOOK FOR THE PLACE: the country's own sources, the ones that hold what a family search needs first (the censuses, civil registration, parish
+       registers) before the ones that hold something else (a war, a newspaper, a folk collection, a faith's own library). Ranked from what each source says it holds; free before paid. */
+    var GOOD = /census|civil registration|civil records|vital records|births?,? (?:and )?(?:marriages|deaths)|baptism|parish regist|church (?:records|registers)|registers? of (?:births|baptisms)/i;
+    var OFF = /military|army|pension|war memorial|war dead|folklore|placenames?|newspaper|huguenot|quaker|friends historical|jewish|famine|orphan|regiment|recruit/i;
+    var soldier = /\b(?:soldier|army|navy|war|regiment|enlisted|conscript|veteran|military|killed in action)\b/i.test(String(g && g.facts && g.facts.text || "") + " " + JSON.stringify((g && g.life) || {}));
+    var idx = (info.provs || []).filter(function (p) { return p && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
+      .map(function (p) { var txt = (p.name || "") + " " + (p.what || ""); return { p: p, score: (GOOD.test(txt) ? 4 : 0) + (p.kind === "national-archive" ? 1 : 0) - (OFF.test(txt) && !soldier ? 5 : 0) }; })
+      .sort(function (a, b) { return b.score - a.score || ACC[a.p.access] - ACC[b.p.access]; }).filter(function (x, i) { return x.score > 0 || i < 2; }).slice(0, 3);
+    idx.forEach(function (x, i) {
+      var p = x.p, say = String(p.what || "").split(/(?<=[.!?])\s+/)[0];
+      desk.push(item(p.name, say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere.",
+        { detail: (ACC_SAY[p.access] || ""), href: p.url, tag: !cols.length && i === 0 && x.score > 0 ? "first stop" : "" }));
+    });
     section("desk", "Start at your desk", desk);
 
     /* 2 · THE PAPER AND THE ERA: whose archive held it, in which years */
@@ -792,7 +802,7 @@
     /* today's parish, only where a diocese's own list names the village: never read back into the story's years */
     var parish = null; (deps.archives || []).forEach(function (a) { ((a.serves && a.serves.parishes) || []).forEach(function (x) { var g2 = an.village || info, ad2 = g2.p && g2.p.admin; if (!parish && ad2 && ad2.adm1 === x.county && x.villages.indexOf(bare(g2.name)) > -1) parish = x; }); });
     if (parish) nb.push(item("Today’s parish for " + bare((an.village || info).name) + ": " + parish.name, "The diocese lists the village among this parish’s villages today.", { detail: parish.note, href: parish.url }));
-    nb.push(item("The district and court seats of the time, and the parish next door", parish ? "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor which parish served a village in a past year." : "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor a list of parishes.", { gap: true, detail: "Ask the archive in Write to which parish the village belonged to in your years: it is usually one line." }));
+    if (!/^(?:AU|NZ|US|CA|IE|GB)$/.test(info.cc || "")) nb.push(item("The district and court seats of the time, and the parish next door", parish ? "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor which parish served a village in a past year." : "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor a list of parishes.", { gap: true, detail: "Ask the archive in Write to which parish the village belonged to in your years: it is usually one line." }));
     section("near", "Look nearby", nb);
 
     /* 4b · WHERE THE FAMILY NAMES ARE MOST COMMON (Croatia, 2021 census: ranks only; see censusWhere in story-engine.js) */

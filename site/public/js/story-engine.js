@@ -2392,7 +2392,7 @@
     for (var un = 0; un < (out.kidsUnnamed || 0) && un < 12; un++) out.others.push({ poss: own[0] && own[0].poss || "", kin: allOne, name: "", born: null, died: null });
     oneOfFamily(out, t);
     unnamedChildren(out, t);
-    childrenUnder(out);
+    childrenUnder(out, t);
     countedSiblings(out, t);
     toldAlive(out, t);
     if (!fam && !me && !sought) ownEvents(out, t, ctx);
@@ -2649,8 +2649,22 @@
   }
   /* AN ANCESTOR'S CHILDREN STAND UNDER THE ANCESTOR. For a grandparent (or further back) the row under the couple is the generation between them and the teller, so the
      children the words give go there, named or not. For anyone else a child row would read as the teller's own line, so they stay under «also named». */
-  function childrenUnder(out) {
+  function childrenUnder(out, t) {
     var people = out.people || [], self = people.filter(function (x) { return x.role === "self"; })[0];
+    /* «They had 3 children, john, Susan and my mother Mary»: the teller's own parent is one of the children listed, so the others are that parent's brothers and sisters and
+       stand beside them, in the parents' row. Only where the very sentence that lists the children says «my mother» or «my father»; the engine does not guess which side. */
+    var asked = people.some(function (x) { return /^grand(?:father|mother)$/.test(x.role) || (x.role === "self" && !x.me && /grand(?:father|mother|parent)$/.test(String(x.rel || ""))); }) ? /\b(?:children|kids|sons|daughters)\b[^.!?\n]*?\b(?:and|,)\s+(?:also\s+)?my\s+(mother|mum|mom|father|dad)\b/i.exec(String(t || "")) : null;
+    var parentRole = asked ? (/^(?:mother|mum|mom)$/i.test(asked[1]) ? "mother" : "father") : "";
+    if (parentRole && people.some(function (x) { return x.role === parentRole; }) && !people.some(function (x) { return /^(?:child|psib)$/.test(x.role) && x.side === parentRole; })) {
+      var q = people.filter(function (x) { return x.role === "psib"; }).length;
+      out.others = (out.others || []).filter(function (o) {
+        if (!/^(?:child|son|daughter)$/.test(o.kin) || !/^(?:|their|his|her)$/.test(o.poss || "")) return true;
+        var kin = o.kin === "son" ? "brother" : o.kin === "daughter" ? "sister" : "sibling";
+        people.push({ role: "psib", side: parentRole, kin: kin, rel: "", name: o.name, given: String(o.name).split(" ")[0], surname: String(o.name).split(" ").slice(1).join(" "), place: null, events: [], label: "your " + parentRole + "'s " + (kin === "sibling" ? "brother or sister" : kin), key: "Q" + (++q), unnamed: !o.name });
+        return false;
+      });
+      return;
+    }
     if (!self || self.me || !/grand(?:father|mother|parent)$/.test(String(self.rel || "")) || people.some(function (x) { return /^(?:father|mother|child|psib)$/.test(x.role); })) return;
     var n = 0;
     out.others = (out.others || []).filter(function (o) {

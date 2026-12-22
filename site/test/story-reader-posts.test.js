@@ -46,7 +46,9 @@ test("surnames with particles are kept whole", () => {
 });
 test("listed children are each told, and a count is reconciled", () => {
   const p = read("My grandfather Antonio Rossi was born in 1921 in Fiume. He married Maria Bianchi in 1946 and they had four children: Giovanni, Luisa, Paolo and my mother Anna. They left for Adelaide in 1952.");
-  assert.deepEqual((p.others || []).filter((o) => o.kin === "child").map((o) => o.name), ["Giovanni", "Luisa", "Paolo"]);
+  /* «… and my mother Anna» is among the four: the others are the mother's brothers and sisters, beside her (not under «also named») */
+  assert.deepEqual(p.people.filter((x) => x.role === "psib" && x.side === "mother").map((x) => x.name), ["Giovanni", "Luisa", "Paolo"]);
+  assert.deepEqual((p.others || []).filter((o) => o.kin === "child").map((o) => o.name), []);
   const g = p.people.find((x) => x.role === "grandfather"); assert.equal(g.name, "Antonio Rossi"); assert.ok(g.events.some((e) => e.year === 1946));
   assert.ok((p.kin || []).some((x) => x.stops.some((s) => s.year === 1952 && s.row.n === "Adelaide")));
   const q = read("He had five children: Tom, Peg and Mary."); assert.equal(q.others.filter((o) => o.kin === "child").length, 5); assert.equal(q.others.filter((o) => o.name === "").length, 2);

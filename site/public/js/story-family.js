@@ -307,6 +307,19 @@
     function person(p, redraw) { if (!redraw && shownPerson === p) return; shownPerson = p; if (o.onPerson) o.onPerson(p, S.mode); }
 
     function mark(id) { return S.marks[id] || ""; }
+    /* the marriage and the moves the story gives a year for, for the person shown, from the engine's own reading of them; a step already stands for a birth or a death */
+    function toldOf(e) {
+      var key = e && e.person && e.person.key, who = key && g && (g.people || []).filter(function (x) { return x && x.key === key; })[0];
+      if (!who || !Array.isArray(who.events)) return [];
+      var out = [];
+      who.events.forEach(function (ev) {
+        if (!ev || ev.year == null) return;
+        var pl = ev.place && (ev.place.row ? ev.place.row.n : typeof ev.place === "string" ? ev.place : "");
+        if (ev.type === "married") out.push({ kind: "wed", year: ev.year, label: "Married", place: pl || "" });
+        else if (ev.type === "lived") out.push({ kind: "move", year: ev.year, label: pl ? "Moved to " + pl : "Moved", place: "" });
+      });
+      return out;
+    }
     function drawLine(e) {
       var host = empty("sp-line"); if (!host) return;
       empty("sp-event");
@@ -318,11 +331,19 @@
       host.append(el("h3", "What to look for, in the order it happened", "sp-sub-h"));
       /* a band like the Atlas place panel's: one segment a step, wider where more years lie between it and the next */
       var ol = el("ol", null, "sp-life-line sp-band");
-      var ys = line.map(function (x) { return yearOf(x.step); });
-      line.forEach(function (x, i) {
-        var li = el("li"), b = button(null, "sp-life-ev", function () { S.ev = x.id; S.hand = true; all(ol, ".sp-life-ev").forEach(function (n) { n.setAttribute("aria-pressed", n === b ? "true" : "false"); }); drawEvent(x); });
-        var gap = ys[i] != null && ys[i + 1] != null ? ys[i + 1] - ys[i] : 12;
-        li.style.flexGrow = String(Math.max(1.4, Math.min(5, Math.sqrt(Math.max(gap, 0)) * 0.9)).toFixed(2));
+      /* what the story tells of them that no register is looked for (a marriage, a move) stands in the band too, fainter and not tappable, so the band is the whole life as told */
+      var cells = line.map(function (x) { return { x: x, y: yearOf(x.step) }; }).concat(toldOf(e).map(function (t) { return { told: t, y: t.year }; }));
+      cells = cells.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return (a.c.y == null ? 1 : 0) - (b.c.y == null ? 1 : 0) || (a.c.y || 0) - (b.c.y || 0) || a.i - b.i; }).map(function (o) { return o.c; });
+      cells.forEach(function (cell, i) {
+        var gap = cell.y != null && cells[i + 1] && cells[i + 1].y != null ? cells[i + 1].y - cell.y : 12, grow = String(Math.max(1.4, Math.min(5, Math.sqrt(Math.max(gap, 0)) * 0.9)).toFixed(2));
+        if (cell.told) {
+          var tl = el("li"), tb = el("span", null, "sp-life-ev sp-told k-" + cell.told.kind);
+          tl.style.flexGrow = grow;
+          tb.append(el("span", String(cell.told.year), "sp-life-y"), el("span", cell.told.label, "sp-life-t")); if (cell.told.place) tb.append(el("span", cell.told.place, "sp-life-p"));
+          tl.append(tb); ol.append(tl); return;
+        }
+        var x = cell.x, li = el("li"), b = button(null, "sp-life-ev", function () { S.ev = x.id; S.hand = true; all(ol, ".sp-life-ev").forEach(function (n) { n.setAttribute("aria-pressed", n === b ? "true" : "false"); }); drawEvent(x); });
+        li.style.flexGrow = grow;
         var m = mark(x.id), k = x.step.ev && x.step.ev.kind;
         b.classList.add("k-" + (k === "b" ? "birth" : k === "m" ? "wed" : k === "d" ? "death" : x.step.ev && x.step.ev.abroad ? "move" : "other"));
         b.setAttribute("aria-pressed", x === cur ? "true" : "false"); if (m) b.classList.add("is-" + m);
@@ -522,11 +543,12 @@
       all(D.getElementById("sp-rail"), "a.sub:not(.psub)").forEach(function (a) { a.hidden = !have.books; });
     }
     /* what a shelf holds, counted from what is drawn on it (never a figure kept apart from the page) */
-    var SHELF_UNIT = { books: ["place", "places"], web: ["site", "sites"], archives: ["archive", "archives"] };
+    var SHELF_UNIT = { books: ["place", "places"], web: ["site", "sites"], archives: ["archive", "archives"], times: ["moment", "moments"] };
     function shelfCount(name, p) {
       if (name === "books") return all(p, ".lf-stop").length;
       if (name === "web") return all(p, "li[data-access]").length;
       if (name === "archives") return all(p, "li").length;
+      if (name === "times") return all(p, "#sp-moments li").length;
       return 0;
     }
     function openShelf(name) { if (!have[name]) return; S.shelf = name; paintShelves(); }
@@ -635,6 +657,31 @@
         if (nearHost && !card) { card = el("section", null, "sp-todo-card k-card"); card.setAttribute("data-key", "near"); card.append(el("h3", "Look nearby")); nearHost.prepend(card); }
         if (card) { var after = card.querySelector("h3"); neighHeld.slice().reverse().forEach(function (nb) { if (after) after.after(nb); else card.prepend(nb); }); }
       }
+      /* WHERE TO START in a country the story goes to where the Atlas holds no book: the plan's first stops stand in that place's own card, above its fold, so a place that opens
+         closed still says where to begin. The plan can be drawn again: the last drawing's blocks come off first. */
+      all($("sp-stops"), ".sp-start").forEach(drop);
+      var shown = Object.create(null), shownAt = Object.create(null);
+      all($("sp-stops"), ".lf-stop").forEach(function (card) {
+        var cc = card.getAttribute("data-cc"), pl = card.getAttribute("data-place"), all0 = ((plan && plan.starts) || []), st = all0.filter(function (x) { return x.cc === cc && x.place === pl; })[0] || all0.filter(function (x) { return x.cc === cc; })[0];   /* a place the plan did not list (a neighbour named in passing) takes its country's list */
+        if (!st || !st.items || !st.items.length || card.getAttribute("data-nobooks") !== "1") return;
+        /* a source already shown in an earlier card of the same country is not shown again: the card says where it is */
+        shown[cc] = shown[cc] || Object.create(null);
+        var fresh = st.items.filter(function (it) { return !shown[cc][it.href]; }), box = el("div", null, "sp-start");
+        if (fresh.length) {
+          var ul = el("ul", null, "sp-start-l");
+          box.append(el("h4", "Where to start in " + st.country, "sp-start-h"));
+          fresh.forEach(function (it, i) {
+            shown[cc][it.href] = 1; shownAt[cc] = shownAt[cc] || pl;
+            var li = el("li"), a = el("a", it.title); a.href = it.href; a.rel = "noopener"; a.target = "_blank";
+            li.append(a); if (it.first && i === 0) li.append(el("span", "first stop", "sp-todo-tag"));
+            if (it.say) li.append(el("div", it.say, "sp-start-why")); if (it.access) li.append(el("div", it.access, "sp-start-acc"));
+            ul.append(li);
+          });
+          box.append(ul);
+        }
+        if (fresh.length < st.items.length) box.append(el("p", "The other first stops for " + st.country + " are under " + shownAt[cc] + ".", "sp-start-why"));
+        var fold = card.querySelector(".sp-place-fold"); if (fold) card.insertBefore(box, fold); else card.append(box);
+      });
       /* «the Atlas’s page for the town» and «none of the listed volumes cover your years» are what the place's own card below says: where that card is there, they go */
       var home = plan.anchor && plan.anchor.href;
       if (home && all($("sp-stops"), ".lf-stop a").some(function (a) { return a.getAttribute("href") === home; })) {

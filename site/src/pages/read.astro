@@ -1019,6 +1019,13 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .sp-life-ev.k-wed { --k: var(--ochre); }
   .sp .sp-life-ev.k-move { --k: var(--accent); }
   .sp .sp-life-ev.k-death { --k: #b0556a; }
+  .sp .sp-start { margin: 0.6rem 0 0.4rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--accent, #6fb7c8); background: color-mix(in srgb, var(--accent, #6fb7c8) 7%, var(--panel)); border-radius: 0 8px 8px 0; }
+  .sp .sp-start-h { margin: 0 0 0.35rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+  .sp .sp-start-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .sp .sp-start-l a { font-weight: 600; }
+  .sp .sp-start-why, .sp .sp-start-acc { font-size: 0.86rem; color: var(--ink-2); }
+  .sp .sp-start-l .sp-todo-tag { margin-left: 0.5rem; }
+  .sp .sp-told { cursor: default; border-top-style: dotted; background: color-mix(in srgb, var(--k) 6%, var(--panel)); color: var(--ink-2); }
   .sp .sp-life-ev:hover { border-color: var(--accent); }
   .sp .sp-life-ev[aria-pressed="true"] { border-color: var(--k); box-shadow: 0 0 0 2px color-mix(in srgb, var(--k) 35%, transparent); }
   .sp .sp-life-ev.is-found { border-top-style: double; border-top-color: var(--accent); }

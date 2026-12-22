@@ -25,6 +25,39 @@
   var BIRTHISH = /^(born|origin|lived|father-from|mother-from|family)$/;
 
   function hav(a, b, c, d) { var r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 12742 * Math.asin(Math.sqrt(x)); }
+  /* A COUNTRY'S FIRST STOPS: the sources that hold what a family search needs first (the censuses, civil registration, parish registers) before the ones that hold something else
+     (a war, a newspaper, a folk collection, a faith's own library), from what each source says it holds; free before paid. A story that mentions war or service keeps the war sources. */
+  var START_GOOD = /census|civil registration|civil records|vital records|births?,? (?:and )?(?:marriages|deaths)|baptism|parish regist|church (?:records|registers)|registers? of (?:births|baptisms)/i;
+  var START_OFF = /military|army|pension|war memorial|war dead|folklore|placenames?|newspaper|huguenot|quaker|friends historical|jewish|famine|orphan|regiment|recruit|convict|electoral|directories|gazette|massacre|first nations|aboriginal/i;
+  /* A source is the place's to offer if it stands within 150 km of it, or it stands in the country's seat: the city most of the country's national archives and libraries are in (Canberra,
+     Dublin, Ottawa), because a national source serves everywhere. A state's or province's own index (Queensland's, Quebec's) is not offered for a place in another one. With no place
+     point or no clear seat, nothing is ruled out. */
+  function km(a, b, c, d) { var R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  function seatOf(provs, cn) {
+    var n = {}, best = "", top = 0, tie = false, named = "", ofNation = "";
+    (provs || []).forEach(function (p) {
+      if (!p || !/^national-(?:archive|library)$/.test(p.kind || "") || !p.at || !p.at.place) return;
+      var c = String(p.at.place).split(",")[0].trim(); n[c] = (n[c] || 0) + 1;
+      if (/national archives|national library|library and archives|archives nationales?|archivo nacional|arquivo nacional|bundesarchiv|rigsarkivet|riksarkivet|dr\u017eavni arhiv|archivio centrale/i.test(p.name || "")) {
+        if (!named) named = c;
+        if (!ofNation && cn && String(p.name).toLowerCase().indexOf(String(cn).toLowerCase().split(/[ ,(]/)[0]) > -1) ofNation = c;   /* «of Australia», «Canada»: named for the nation, not for a state */
+      }
+    });
+    if (ofNation || named) return ofNation || named;
+    Object.keys(n).forEach(function (c) { if (n[c] > top) { top = n[c]; best = c; tie = false; } else if (n[c] === top) tie = true; });
+    return tie ? "" : best;
+  }
+  function starters(provs, soldier, max, place, cn) {
+    var seat = seatOf(provs, cn);
+    return (provs || []).filter(function (p) { return p && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
+      .filter(function (p) {
+        if (!place || place.lat == null || !seat || !p.at || p.at.lat == null) return true;
+        return km(place.lat, place.lon, p.at.lat, p.at.lon) <= 150 || String(p.at.place || "").split(",")[0].trim() === seat;
+      })
+      .map(function (p) { var txt = (p.name || "") + " " + (p.what || ""); return { p: p, score: (START_GOOD.test(txt) ? 4 : 0) + (p.kind === "national-archive" ? 1 : 0) - (START_OFF.test(txt) && !soldier ? 5 : 0) }; })
+      .sort(function (a, b) { return b.score - a.score || ACC[a.p.access] - ACC[b.p.access]; }).filter(function (x, i) { return x.score > 0 || i < 2; }).slice(0, max || 3);
+  }
+  function startSay(p, cname) { var say = String(p.what || "").split(/(?<=[.!?])\s+/)[0]; return say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere."; }
   function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
   function has(v) { return v != null && v !== ""; }
   function inRing(pt, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1]; if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < (xj - xi) * (pt[0] - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -709,9 +742,17 @@
     } else if (win && scored.length && (function () { var k = cols.filter(function (c) { return typeof c.from === "number"; }); return k.length && Math.max.apply(null, k.map(function (c) { return c.to || c.from; })) < win.hi; })()) {
       desk.push(item("The listed volumes stop at " + Math.max.apply(null, cols.filter(function (c) { return typeof c.from === "number"; }).map(function (c) { return c.to || c.from; })), "Later records exist on paper, at the registry office or the archive, not online: see Write to.", { gap: true }));
     }
-    var idx = (info.provs || []).filter(function (p) { return p && /index|aggregator|catalogue/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
-      .sort(function (a, b) { return ACC[a.access] - ACC[b.access]; }).slice(0, 2);
-    idx.forEach(function (p) { desk.push(item(p.name, "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere.", { detail: (ACC_SAY[p.access] || ""), href: p.url })); });
+    /* WHERE TO START: for every country the story goes to, the country's own sources ranked by what each says it holds (see starters), the story's first place first. They are not
+       desk lines: story-family.js draws them inside the card of each place the Atlas holds no book for (the first such place of a country; the rest point to it). */
+    var soldier = /\b(?:soldier|army|navy|war|regiment|enlisted|conscript|veteran|military|killed in action)\b/i.test(JSON.stringify((g && g.life) || {}));
+    var seenPl = {}; out.starts = [];
+    var others = [info].concat((f.route || []).map(function (r) { return r && r.info; }));
+    (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { if (st && st.info && st.role !== "mention") others.push(st.info); }); });
+    others.forEach(function (ri) {
+      var key = ri && ri.cc && ri.name ? ri.cc + "|" + ri.name : ""; if (!key || seenPl[key] || out.starts.length >= 6) return; seenPl[key] = 1;
+      var cn = countries[ri.cc] || ri.countryName || ri.name, list = starters(ri.provs, soldier, 3, { lat: ri.lat, lon: ri.lon }, cn);
+      if (list.length) out.starts.push({ cc: ri.cc, country: cn, place: ri.name, items: list.map(function (x, i) { return { title: x.p.name, say: startSay(x.p, cn), href: x.p.url, access: ACC_SAY[x.p.access] || "", first: i === 0 && x.score > 0 }; }) });
+    });
     section("desk", "Start at your desk", desk);
 
     /* 2 · THE PAPER AND THE ERA: whose archive held it, in which years */
@@ -794,7 +835,7 @@
     /* today's parish, only where a diocese's own list names the village: never read back into the story's years */
     var parish = null; (deps.archives || []).forEach(function (a) { ((a.serves && a.serves.parishes) || []).forEach(function (x) { var g2 = an.village || info, ad2 = g2.p && g2.p.admin; if (!parish && ad2 && ad2.adm1 === x.county && x.villages.indexOf(bare(g2.name)) > -1) parish = x; }); });
     if (parish) nb.push(item("Today’s parish for " + bare((an.village || info).name) + ": " + parish.name, "The diocese lists the village among this parish’s villages today.", { detail: parish.note, href: parish.url }));
-    nb.push(item("The district and court seats of the time, and the parish next door", parish ? "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor which parish served a village in a past year." : "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor a list of parishes.", { gap: true, detail: "Ask the archive in Write to which parish the village belonged to in your years: it is usually one line." }));
+    if (!/^(?:AU|NZ|US|CA|IE|GB)$/.test(info.cc || "")) nb.push(item("The district and court seats of the time, and the parish next door", parish ? "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor which parish served a village in a past year." : "The Atlas does not hold the district (kotar / Bezirk / contea) or court seats of past states, nor a list of parishes.", { gap: true, detail: "Ask the archive in Write to which parish the village belonged to in your years: it is usually one line." }));
     section("near", "Look nearby", nb);
 
     /* 4b · WHERE THE FAMILY NAMES ARE MOST COMMON (Croatia, 2021 census: ranks only; see censusWhere in story-engine.js) */
@@ -866,7 +907,7 @@
 
     /* TODAY */
     var d0 = out.sections.filter(function (s) { return s.key === "desk"; })[0], w0 = out.sections.filter(function (s) { return s.key === "write"; })[0], g0 = out.sections.filter(function (s) { return s.key === "ground"; })[0];
-    var firstOpen = d0 && d0.items.filter(function (i) { return (i.tag === "free" || i.tag === "free account"); })[0] || d0 && d0.items[0];
+    var st0 = out.starts && out.starts[0] && out.starts[0].items[0], firstOpen = d0 && d0.items.filter(function (i) { return (i.tag === "free" || i.tag === "free account"); })[0] || (st0 ? { title: st0.title, href: st0.href } : d0 && d0.items[0]);
     /* a record copied out has one question to start with: the first thing on the person's own card */
     var lead1 = f.sheet && rec.people[0] && rec.people[0].steps[0];
     out.today.push(lead1 ? { n: 1, title: "Look for first", text: lead1.title, href: lead1.href || (lead1.links[0] && lead1.links[0].href) || "" }

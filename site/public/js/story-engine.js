@@ -2400,7 +2400,7 @@
     for (var un = 0; un < (out.kidsUnnamed || 0) && un < 12; un++) out.others.push({ poss: own[0] && own[0].poss || "", kin: allOne, name: "", born: null, died: null });
     oneOfFamily(out, t);
     unnamedChildren(out, t);
-    childrenUnder(out);
+    childrenUnder(out, t);
     countedSiblings(out, t);
     toldAlive(out, t);
     if (!fam && !me && !sought) ownEvents(out, t, ctx);
@@ -2657,8 +2657,22 @@
   }
   /* AN ANCESTOR'S CHILDREN STAND UNDER THE ANCESTOR. For a grandparent (or further back) the row under the couple is the generation between them and the teller, so the
      children the words give go there, named or not. For anyone else a child row would read as the teller's own line, so they stay under «also named». */
-  function childrenUnder(out) {
+  function childrenUnder(out, t) {
     var people = out.people || [], self = people.filter(function (x) { return x.role === "self"; })[0];
+    /* «They had 3 children, john, Susan and my mother Mary»: the teller's own parent is one of the children listed, so the others are that parent's brothers and sisters and
+       stand beside them, in the parents' row. Only where the very sentence that lists the children says «my mother» or «my father»; the engine does not guess which side. */
+    var asked = people.some(function (x) { return /^grand(?:father|mother)$/.test(x.role) || (x.role === "self" && !x.me && /grand(?:father|mother|parent)$/.test(String(x.rel || ""))); }) ? /\b(?:children|kids|sons|daughters)\b[^.!?\n]*?\b(?:and|,)\s+(?:also\s+)?my\s+(mother|mum|mom|father|dad)\b/i.exec(String(t || "")) : null;
+    var parentRole = asked ? (/^(?:mother|mum|mom)$/i.test(asked[1]) ? "mother" : "father") : "";
+    if (parentRole && people.some(function (x) { return x.role === parentRole; }) && !people.some(function (x) { return /^(?:child|psib)$/.test(x.role) && x.side === parentRole; })) {
+      var q = people.filter(function (x) { return x.role === "psib"; }).length;
+      out.others = (out.others || []).filter(function (o) {
+        if (!/^(?:child|son|daughter)$/.test(o.kin) || !/^(?:|their|his|her)$/.test(o.poss || "")) return true;
+        var kin = o.kin === "son" ? "brother" : o.kin === "daughter" ? "sister" : "sibling";
+        people.push({ role: "psib", side: parentRole, kin: kin, rel: "", name: o.name, given: String(o.name).split(" ")[0], surname: String(o.name).split(" ").slice(1).join(" "), place: null, events: [], label: "your " + parentRole + "'s " + (kin === "sibling" ? "brother or sister" : kin), key: "Q" + (++q), unnamed: !o.name });
+        return false;
+      });
+      return;
+    }
     if (!self || self.me || !/grand(?:father|mother|parent)$/.test(String(self.rel || "")) || people.some(function (x) { return /^(?:father|mother|child|psib)$/.test(x.role); })) return;
     var n = 0;
     out.others = (out.others || []).filter(function (o) {
@@ -5419,7 +5433,9 @@
           var ds = datedSpan(dated); span = ds; if (!kinds.length) kinds.push("b", "m"); if (!win) win = ds;   /* the books listed are the ones for those years */
           look.push("Dates to search, from your story: " + dated.map(function (d) { return d.label.charAt(0).toLowerCase() + d.label.slice(1) + (d.from !== d.to ? " (" + d.from + "\u2013" + d.to + ")" : ""); }).join("; ") + ".");
         }
-        var sec = el("section", null, "lf-stop"), hd = el("header", null, "lf-stop-h");
+        var sec = el("section", null, "lf-stop"), hd = el("header", null, "lf-stop-h"); sec.setAttribute("data-cc", info.cc || ""); sec.setAttribute("data-place", info.name || "");
+        /* «no book of the Atlas's reaches the years told here»: no volume listed for the place, or none that overlaps them (a volume with no years given is not ruled out) */
+        (function () { var cols = info.cols || [], rg = win || span; if (!cols.length || (rg && !cols.some(function (c) { return typeof c.from !== "number" || Math.min(c.to || c.from, rg[1]) - Math.max(c.from, rg[0]) >= 0; }))) sec.setAttribute("data-nobooks", "1"); })();
         hd.append(el("span", String(n), "lf-stop-n"));
         var tt = el("div"); tt.append(el("div", kicks.join("; "), "lf-stop-k"), el("h3", info.name)); var sub = [info.countryName, whens.join(", ")].filter(Boolean).join(" \u00b7 "); if (sub) tt.append(el("div", sub, "lf-stop-s"));
         hd.append(tt); sec.append(hd);

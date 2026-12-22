@@ -73,3 +73,34 @@ test("place names are real names, not spaced letters or fragments", () => {
   }
   assert.ok(by("Gdinj i Bogomolje").length && by("Glavina Donja").length && by("Kula Atlagić").length);
 });
+
+/* Šibenik: the archive's own list puts confession in a section heading, so every claim in
+   data/coverage-claims-dasi-orthodox.json is Orthodox by the archive's word, not by a script. */
+const s = JSON.parse(fs.readFileSync(path.join(ROOT, "data/coverage-claims-dasi-orthodox.json"), "utf8"));
+
+test("Šibenik: eleven places, forty books, all from the list's Orthodox section", () => {
+  assert.ok(s.source && s.licence && s.harvested && s.endpoint);
+  assert.equal(s.collections.length, 11);
+  assert.equal(s.collections.reduce((n, c) => n + c.books, 0), 40);
+  assert.ok(PROV.dasi, "the archive is a catalogue row");
+  const ids = new Set();
+  for (const c of s.collections) {
+    assert.equal(c.provider, "dasi");
+    assert.equal(c.confession, "Orthodox");
+    assert.match(c.title, /Orthodox section/);
+    assert.ok(!ids.has(c.id), `duplicate ${c.id}`);
+    ids.add(c.id);
+    assert.equal(c.records, 0);
+    assert.ok(c.from >= 1800 && c.to <= 1910 && c.from <= c.to, `${c.id} ${c.from}-${c.to}`);
+    assert.ok(c.bookTypes.length && c.bookTypes.every((t) => ["births", "marriages", "deaths"].includes(t)));
+  }
+  const names = s.collections.map((c) => c.places[0].short).sort((a, b) => a.localeCompare(b, "hr"));
+  assert.deepEqual(names, ["Biočić", "Bratiškovci", "Bribir", "Drniš", "Đevrske", "Knin", "Kričke", "Skradin", "Strmica", "Šibenik", "Štikovo"].sort((a, b) => a.localeCompare(b, "hr")));
+});
+
+test("Skradin's Orthodox births, marriages and deaths from 1831 are claimed, and the Catholic section is not read", () => {
+  const sk = s.collections.find((c) => c.places[0].short === "Skradin");
+  assert.deepEqual([...sk.bookTypes].sort(), ["births", "deaths", "marriages"]);
+  assert.equal(sk.from, 1831);
+  assert.ok(!s.collections.some((c) => ["Betina", "Zlarin", "Danilo Kraljice"].includes(c.places[0].short)), "Catholic-only parishes carry no claim");
+});

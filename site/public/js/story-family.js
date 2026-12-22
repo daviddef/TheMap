@@ -316,10 +316,15 @@
       var cur = line.filter(function (x) { return x.id === S.ev; })[0] || line.filter(function (x) { return x.step.ev && x.step.ev.w; })[0] || line[0];
       S.ev = cur.id;
       host.append(el("h3", "What to look for, in the order it happened", "sp-sub-h"));
-      var ol = el("ol", null, "sp-life-line");
-      line.forEach(function (x) {
+      /* a band like the Atlas place panel's: one segment a step, wider where more years lie between it and the next */
+      var ol = el("ol", null, "sp-life-line sp-band");
+      var ys = line.map(function (x) { return yearOf(x.step); });
+      line.forEach(function (x, i) {
         var li = el("li"), b = button(null, "sp-life-ev", function () { S.ev = x.id; S.hand = true; all(ol, ".sp-life-ev").forEach(function (n) { n.setAttribute("aria-pressed", n === b ? "true" : "false"); }); drawEvent(x); });
-        var m = mark(x.id);
+        var gap = ys[i] != null && ys[i + 1] != null ? ys[i + 1] - ys[i] : 12;
+        li.style.flexGrow = String(Math.max(1.4, Math.min(5, Math.sqrt(Math.max(gap, 0)) * 0.9)).toFixed(2));
+        var m = mark(x.id), k = x.step.ev && x.step.ev.kind;
+        b.classList.add("k-" + (k === "b" ? "birth" : k === "m" ? "wed" : k === "d" ? "death" : x.step.ev && x.step.ev.abroad ? "move" : "other"));
         b.setAttribute("aria-pressed", x === cur ? "true" : "false"); if (m) b.classList.add("is-" + m);
         b.append(el("span", yearLabel(x.step) || "year not told", "sp-life-y"), el("span", shortTitle(x.step), "sp-life-t"));
         var where = placeOf(x.step); if (where) b.append(el("span", where, "sp-life-p"));
@@ -360,30 +365,36 @@
       if (s.href && /^(https?:\/\/|\/)/.test(s.href)) h.append(link(s.title, s.href)); else h.textContent = s.title;
       box.append(h);
       var helps = helpsOf(x.item); if (helps.length > 1) box.append(el("p", "Helps " + helps.join(", "), "sp-ev-helps"));
-      if (s.why) box.append(el("p", s.why, "sp-ev-why"));
-      if (s.detail) box.append(el("p", s.detail, "sp-ev-det"));
-      if (s.links && s.links.length) { var row = el("p", null, "sp-todo-links"); s.links.forEach(function (l) { row.append(link(l.t, l.href, "k-pill sp-todo-link")); }); box.append(row); }
+      if (s.why) box.append(el("p", firstSentence(s.why), "sp-ev-why"));
       var t = tickRow(x.id); t.setAttribute("data-where", "event"); box.append(t);
+      if (s.links && s.links.length) { var row = el("p", null, "sp-todo-links"); s.links.forEach(function (l) { row.append(link(l.t, l.href, "k-pill sp-todo-link")); }); box.append(row); }
       if (mark(x.id) === "nil") box.append(next(s));
       var c = chart(s, o.spansOf, g && g.facts && g.facts.searched);
       if (c) box.append(chartBlock(c));
-      if (!c || !c.covered) box.append(noBook(s, c));
+      if (!c || !c.covered) box.append(noBook(s, c, x));
       host.append(box);
       event(c);
     }
+    /* the first sentence of a longer reason: the rest is one tap away, under «More about this step» */
+    function firstSentence(t) { t = String(t || ""); var m = /^(.+?[.!?])(?=\s|$)/.exec(t); var one = m ? m[1] : t; return one.length > 170 ? one.slice(0, 169).replace(/\s+\S*$/, "") + "…" : one; }
     function next(s) { var c = chart(s, o.spansOf, g && g.facts && g.facts.searched), p = el("p", null, "sp-next"); p.append(el("b", "Next: "), D.createTextNode(fallback(s, c && c.near))); return p; }
-    function noBook(s, c) {
-      var box = el("div", null, "sp-nobook");
-      function col(head) { var d = el("div", null, "sp-nobook-c"); d.append(el("h4", head)); box.append(d); return d; }
-      col("What it may tell you").append(el("p", tells(s)));
-      var who = col("Who to ask"), w = writeTo();
-      if (s.ev && s.ev.abroad) who.append(el("p", (s.links && s.links.length ? "Start with the sources linked above, and the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + ". The plan drafts no letter for it."));
-      else if (w) {
-        var p = el("p"); if (w.href && /^(https?:\/\/|\/)/.test(w.href)) p.append(link(w.title, w.href)); else p.textContent = w.title; who.append(p);
-        if (w.draft) who.append(button("Open the request letter", "sp-ghost", openLetter));
-        else who.append(button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
-      } else who.append(el("p", "The older relatives first; the plan names no archive for this yet."));
-      col("If there is nothing").append(el("p", fallback(s, c && c.near)));
+    function noBook(s, c, x) {
+      var box = el("div", null, "sp-nobook"), w = writeTo(), ask = el("p", null, "sp-ask-line");
+      ask.append(el("b", "Who to ask: "));
+      if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
+      else if (w) { if (w.href && /^(https?:\/\/|\/)/.test(w.href)) ask.append(link(w.title, w.href)); else ask.append(D.createTextNode(w.title)); }
+      else ask.append(D.createTextNode("the older relatives first; the plan names no archive for this yet."));
+      box.append(ask);
+      if (!(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
+      var more = el("details", null, "sp-more"), sm = el("summary", "More about this step");
+      more.append(sm);
+      function part(head, text) { var d = el("div", null, "sp-more-c"); d.append(el("h4", head), el("p", text)); more.append(d); }
+      part("What it may tell you", tells(s));
+      var first = firstSentence(s.why), rest = s.why ? String(s.why).slice(first.length).replace(/^…?\s+/, "").trim() : "";
+      if (rest && !/…$/.test(first)) part("Why this step", rest); else if (rest) part("Why this step", s.why);
+      if (s.detail) part("Where to look", s.detail);
+      part("If there is nothing", fallback(s, c && c.near));
+      box.append(more);
       return box;
     }
     function chartBlock(c) {
@@ -498,9 +509,25 @@
         if (p) p.hidden = s[0] !== on;
         var a = D.querySelector('#sp-rail [data-go="' + s[1] + '"]'); if (a) a.hidden = !yes;
       });
+      /* each shelf says how much is on it, as the Atlas panel's rows do */
+      SHELVES.forEach(function (s) {
+        var t = tabOf(s[0]), p = $(s[1]); if (!t || !p || !have[s[0]]) return;
+        var n = shelfCount(s[0], p), tag = t.querySelector(".sp-tab-n"), unit = SHELF_UNIT[s[0]];
+        if (!n) { if (tag) tag.remove(); return; }
+        if (!tag) { tag = el("span", null, "sp-tab-n"); tag.setAttribute("aria-hidden", "true"); t.append(tag); }
+        tag.textContent = unit ? n + " " + (n === 1 ? unit[0] : unit[1]) : String(n); t.setAttribute("data-n", String(n));
+      });
       var sec = $("sp-else"); if (sec) sec.hidden = !names.length;
       var grp = $("sp-grp-research"); if (grp) grp.hidden = !names.length;
       all(D.getElementById("sp-rail"), "a.sub:not(.psub)").forEach(function (a) { a.hidden = !have.books; });
+    }
+    /* what a shelf holds, counted from what is drawn on it (never a figure kept apart from the page) */
+    var SHELF_UNIT = { books: ["place", "places"], web: ["site", "sites"], archives: ["archive", "archives"] };
+    function shelfCount(name, p) {
+      if (name === "books") return all(p, ".lf-stop").length;
+      if (name === "web") return all(p, "li[data-access]").length;
+      if (name === "archives") return all(p, "li").length;
+      return 0;
     }
     function openShelf(name) { if (!have[name]) return; S.shelf = name; paintShelves(); }
     function wireTabs() {

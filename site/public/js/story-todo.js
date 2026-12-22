@@ -521,7 +521,10 @@
         steps.push(pat ? record(title, "m", mwin, mwhy + " Start in the parish of " + bare(pat.name) + ".", "", [], pat) : step(title, mwhy + " The story does not say where either came from.", {}));
       }
       var gone = ev(p, "died");
-      if (gone && gone.year) steps.push(record("Death or burial", "d", [gone.year, gone.year], "The entry or certificate and the grave.", "", [], at));
+      /* a death with a year and no place is looked for where the story last has them by then: a grandfather who left for Brisbane in 1948 is not looked for in the parish he was born in */
+      var lastSeen = gone && gone.year && !gone.place ? [].concat.apply([], (f.kin || []).filter(function (k) { return p.key && k.key === p.key; }).map(function (k) { return k.stops || []; })).filter(function (s) { return s.info && s.year != null && s.year <= gone.year && s.role !== "mention"; }).pop() : null;
+      if (lastSeen && at && lastSeen.info !== at && lastSeen.info.cc !== (at.cc || info.cc)) steps.push(there("Death or burial", "d", gone.year, spot(lastSeen, false)));
+      else if (gone && gone.year) steps.push(record("Death or burial", "d", [gone.year, gone.year], "The entry or certificate and the grave.", "", [], at));
       else if (at && d && !alive(d)) steps.push(record("Death or burial", "d", est(cb ? cb.w[0] : d.w[0] + 17, d.w[1] + 90), "No death is told; the gravestone may give it.", "", [], at));
       cards.push({ title: who + (p.label && who !== p.label ? " (" + p.label + ")" : ""), why: about(p), steps: steps, who: [p] });
     }

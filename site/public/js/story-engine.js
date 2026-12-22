@@ -778,7 +778,7 @@
     { key: "world", title: "The weather and the world around them", re: /\b(snow\w*|blizzard|storm\w*|flood\w*|drought|famine|frost\w*|freezing|heat ?wave|earthquake|volcano|eruption|hurricane|cyclone|typhoon|monsoon|tornado|landslide|avalanche|shipwreck\w*|bushfire|fire|epidemic|plague|cholera|locusts|hard winter|bitter winter|voyage|crossing|steamer)\b/i }
   ];
   /* the causes a story may give for a death, as told; "of / from / after / due to" or the verb itself carries it */
-  var CAUSE_RE = /\b(tuberculosis|consumption|\bTB\b|cholera|typhoid|typhus|smallpox|measles|diphtheria|scarlet fever|whooping cough|spanish (?:flu|influenza)|influenza|the flu|\bflu\b|pneumonia|malaria|dysentery|the plague|\bplague\b|cancer|leuk(?:a)?emia|heart attack|heart failure|heart disease|stroke|childbirth|giving birth|old age|natural causes|accident|mining accident|mine collapse|fire|drowning|starvation|famine|exposure|frostbite|suicide|his own life|her own life|the war|war|battle|combat|bombing|air raid|execution|murder|stabbed|poison(?:ed|ing)?|infection|fever|a long illness|illness|kidney failure|diabetes|covid(?:-19)?|coronavirus|polio|sepsis|gangrene|wounds)\b/i;
+  var CAUSE_RE = /\b(tuberculosis|consumption|\bTB\b|cholera|typhoid|typhus|smallpox|measles|diphtheria|scarlet fever|whooping cough|spanish (?:flu|influenza)|influenza|the flu|\bflu\b|pneumonia|malaria|dysentery|the plague|\bplague\b|(?:(?:lung|breast|bowel|colon|prostate|stomach|liver|skin|brain|bone|throat|pancreatic|ovarian|cervical|bladder|kidney|blood)\s+)?cancer|leuk(?:a)?emia|heart attack|heart failure|heart disease|stroke|childbirth|giving birth|old age|natural causes|accident|mining accident|mine collapse|fire|drowning|starvation|famine|exposure|frostbite|suicide|his own life|her own life|the war|war|battle|combat|bombing|air raid|execution|murder|stabbed|poison(?:ed|ing)?|infection|fever|a long illness|illness|kidney failure|diabetes|covid(?:-19)?|coronavirus|polio|sepsis|gangrene|wounds)\b/i;
   var DEATH_RE = /\b(died|dies|passed away|killed|drowned|murdered|executed|hanged|shot dead|perished|lost (?:his|her) life|took (?:his|her) own life|succumbed|was lost at sea|was lost)\b([^.;!?\n]*)/i;
   var LIFE_ITEM = "(?:\\p{Lu}[\\p{L}'\u2019-]+|(?:one|a|an)\\s+\\p{L}+(?:\\s+\\p{L}+)?)";
   var LIFE_LIST = new RegExp("\\b(?:are|were|named|called|include[sd]?|including|namely)\\s+" + LIFE_ITEM + "(?:\\s*,\\s*(?:and\\s+)?" + LIFE_ITEM + ")+(?:\\s+and\\s+" + LIFE_ITEM + ")?", "gu");
@@ -2980,7 +2980,9 @@
   var KID_NUMV = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   function listedKids(text, ctx) {
     var out = [], rest = String(text || ""), count = 0, told = 0, seen = Object.create(null);
-    function ok(w) { var f = S.fold(w); return w.length > 1 && /^\p{Lu}/u.test(w) && !STOP[f] && !MONTHS[f] && !REL.test(w) && !KINW.test(f) && !ADVERBISH.test(f) && !(ctx && ctx.map && ctx.map[f] && ctx.map[f].length && !(ctx.given && ctx.given[f])); }
+    function ok(w) { var f = S.fold(w); return w.length > 1 && (/^\p{Lu}/u.test(w) || lowerGiven(w)) && !STOP[f] && !MONTHS[f] && !REL.test(w) && !KINW.test(f) && !ADVERBISH.test(f) && !(ctx && ctx.map && ctx.map[f] && ctx.map[f].length && !(ctx.given && ctx.given[f])); }
+    /* «john, Susan and my mother Mary»: a first name typed in lower case is still a child's name when the Atlas lists it as a given name (never a place or an ordinary word) */
+    function lowerGiven(w) { return !!(ctx && ctx.given) && /^\p{Ll}[\p{L}'\u2019-]+$/u.test(w) && S.givenIn(w, ctx.given, ctx.skip).length > 0 && !(ctx.map && ctx.map[S.fold(w)] && ctx.map[S.fold(w)].length && !ctx.given[S.fold(w)]); }
     KID_RES.forEach(function (R, ri) {
       var re = new RegExp(R.re.source, R.re.flags), m, cuts = [];
       while ((m = re.exec(rest))) {
@@ -2989,7 +2991,7 @@
         for (var i = 0; i < items.length; i++) {
           var it = items[i].trim(); if (!it) { used += 0; continue; }
           var pm = /^(?:my|our)\s+(?:mother|mum|mom|father|dad|aunt|uncle)\s+(?:was\s+)?(\p{Lu}[\p{L}'’-]+)(?:\s+\p{Lu}[\p{L}'’-]+)?$/u.exec(it);
-          var nm = pm ? null : /^(\p{Lu}[\p{L}'’-]+)(?:\s+(?:(?:de|del|della|di|da|van|von|der|den|la|le)\s+)*\p{Lu}[\p{L}'’-]+)?(?=$|\s+(?:were|are|was|all|born|who)\b)/u.exec(it);
+          var nm = pm ? null : /^(\p{L}[\p{L}'’-]+)(?:\s+(?:(?:de|del|della|di|da|van|von|der|den|la|le)\s+)*\p{Lu}[\p{L}'’-]+)?(?=$|\s+(?:were|are|was|all|born|who)\b)/u.exec(it);
           if (!pm && !(nm && ok(nm[1]))) break;
           listed++; if (nm) got.push(nm[1]);
           if (nm && nm[0].length < it.length) break;
@@ -3623,7 +3625,8 @@
       }
       /* «They left for Australia in 1952»: the one just told of (or both parents), who went together */
       if (!ms.length && !cm && /^\W*(?:(?:and|then|later)\s+)?they\b(?!\s+(?:were\s+|got\s+)?(?:married|wed))/i.test(sent)) {
-        var they = P.F && P.M && hist.indexOf("F") > -1 && hist.indexOf("M") > -1 ? ["F", "M"] : hist.filter(function (k) { return /^G/.test(k); }).slice(-1);
+        var gs = hist.filter(function (k) { return /^G/.test(k); }), couple = gs.length > 1 && P[gs[gs.length - 1]].sex && P[gs[gs.length - 2]].sex && P[gs[gs.length - 1]].sex !== P[gs[gs.length - 2]].sex;   /* «He married my grandmother. They left for Australia»: the two of them went, not only the one told of last */
+        var they = P.F && P.M && hist.indexOf("F") > -1 && hist.indexOf("M") > -1 ? ["F", "M"] : couple ? gs.slice(-2) : gs.slice(-1);
         they.forEach(function (k) { if (P[k]) merge(P[k], readEvents(sent, ctx)); });
       }
       var great = greatSaid(sent, okName);
@@ -3737,7 +3740,8 @@
       if (e.married && (e.married.year != null || e.married.place)) list.push({ type: "married", year: e.married.year, place: e.married.place });
       if (e.died && (e.died.year != null || e.died.place)) list.push({ type: "died", year: e.died.year, place: e.died.place, cause: e.died.cause });
       /* "lived in Crikvenica in 1990" is where they were, not where they were from: it is said that way on the card */
-      if ((!e.born && !e.origin) || SO) (e.moves || []).forEach(function (mv) { list.push({ type: "lived", year: mv.year, place: mv.place }); });
+      /* A relative who was born or came from one place and later moved («he was from Ireland ... they migrated to Brisbane in 1948») keeps the move on their card too: it was dropped whenever a birthplace or origin was told, so only the grandparent with nothing else told got it. */
+      if ((!e.born && !e.origin) || SO || (pe.key && pe.key !== "ME")) (e.moves || []).forEach(function (mv) { list.push({ type: "lived", year: mv.year, place: mv.place }); });
       return list;
     }
     var gname = teller ? teller.split(" ")[0] : "";

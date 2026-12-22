@@ -977,7 +977,8 @@ window.addEventListener("load", async function () {
   }
   function namePlan(ccs, term, opts) {
     var nm = String(term || "").replace(/^./, function (c) { return c.toUpperCase(); });
-    ccs = ccs.slice(0, 3); if (!ccs.length) return "";
+    /* A CHIP FOR EACH COUNTRY, NOT THE FIRST THREE. «Farley» is borne in thirteen countries and the plan offered the United States, the United Kingdom and Ireland: a family from India or Australia was told nothing. Twelve is the cap the country lists below use. The chips wrap. */
+    ccs = ccs.slice(0, 12); if (!ccs.length) return "";
     var STEP = [
       [T("Start here"), T("Free, and searched by name. No register to read yet: try your name in each.")],
       [T("Then read the pages"), T("Once a name search gives you a place and a year: the register images, free to see.")],
@@ -6465,6 +6466,42 @@ window.addEventListener("load", async function () {
     return shown.slice(0, 4);
   }
 
+  /* THE COUNTRIES A NAME IS IN, ONE LIST FOR THE HEADING AND THE BARS. «Farley» headed itself «7 countries»
+     (the surname index's own list) and then drew thirteen rows, four open and «9 more countries» folded
+     under them: the heading counted one source and the bars three. The band's countries are Wikidata's
+     notable people (`tl`), the archive counts (`tla`) and the countries the records name with no date
+     (`undated`); the heading now counts the same union, once each, and so does the fold's «N more». */
+  /* 37.05°N 88.57°W: the sign is a hemisphere, not a minus in front of «E». */
+  function fmtLL(lat, lon) {
+    return Math.abs(lat).toFixed(2) + "\u00b0" + (lat < 0 ? "S" : "N") + " " +
+           Math.abs(lon).toFixed(2) + "\u00b0" + (lon < 0 ? "W" : "E");
+  }
+  function nameUndated(r) {
+    var tlHas = r.tl || {}, tlaHas = r.tla || {};
+    var u = (r.countries || []).filter(function (c) {
+      return ["register", "archive", "curated"].indexOf(c.how) > -1 && !tlHas[c.cc] && !tlaHas[c.cc];
+    }).map(function (c) { return c.cc; });
+    return u.filter(function (cc, i) { return u.indexOf(cc) === i; })
+            .sort(function (a, b) {
+              /* By country NAME, not by how many rows produced it: that would rank countries by how much of this atlas has been built. */
+              var A = CNAME[a] || a, B = CNAME[b] || b;
+              return A < B ? -1 : A > B ? 1 : 0;
+            });
+  }
+  function nameCountries(r) {
+    var seen = {}, out = [];
+    Object.keys(r.tl || {}).concat(Object.keys(r.tla || {}), nameUndated(r)).forEach(function (cc) {
+      if (!seen[cc]) { seen[cc] = 1; out.push(cc); }
+    });
+    return out;
+  }
+  /* How many DIFFERENT countries rows[from..to) add that rows[0..from) have not shown already (a country can have a notable-people row and an archive row). */
+  function moreCountries(rows, from, to) {
+    var seen = {}, n = 0;
+    rows.slice(0, from).forEach(function (x) { seen[x.cc] = 1; });
+    rows.slice(from, to).forEach(function (x) { if (!seen[x.cc]) { seen[x.cc] = 1; n++; } });
+    return n;
+  }
   function renderSurnames(list, term) {
     var h = [];
     var same = list.length && fold(list[0].n) === fold(term);
@@ -6617,20 +6654,7 @@ window.addEventListener("load", async function () {
          1910 in the first and at the 1790s in the second. They have opposite
          biases and the reader can only weigh them if the band says which row
          came from where, so each country can carry a row of each. */
-      var tlHas = r.tl || {}, tlaHas = r.tla || {};
-      var undated = (r.countries || []).filter(function (c) {
-        return ["register", "archive", "curated"].indexOf(c.how) > -1 &&
-               !tlHas[c.cc] && !tlaHas[c.cc];
-      }).map(function (c) { return c.cc; });
-      undated = undated.filter(function (cc, i) { return undated.indexOf(cc) === i; })
-                       .sort(function (a, b) {
-                         /* By country NAME. Ordering an undated list by how
-                            many rows produced it would rank countries by how
-                            much of this atlas has been built, which is a fact
-                            about us and not about the name. */
-                         var A = CNAME[a] || a, B = CNAME[b] || b;
-                         return A < B ? -1 : A > B ? 1 : 0;
-                       });
+      var undated = nameUndated(r);
       if (r.tl || r.tla || undated.length) {
         var cc0 = Object.keys(r.tl || {});
         var lo = 9999, hi = 0;
@@ -6754,7 +6778,7 @@ window.addEventListener("load", async function () {
         }
         /* FOUR COUNTRIES SHOW, THE REST FOLD. David: «so many things put in front of me ... real estate and visuals could be better». A name in ten countries drew ten bars before anything else; the four strongest are enough to read the shape, and the others are one click away on the same scale. */
         rows.slice(0, 14).forEach(function (row, ri) {
-          if (ri === 4) wh.push('<details class="ra-tw-more"><summary>' + esc((Math.min(rows.length, 14) - 4) + " " + T("more countries")) + "</summary>");
+          if (ri === 4) wh.push('<details class="ra-tw-more"><summary>' + esc(moreCountries(rows, 4, 14) + " " + T("more countries")) + "</summary>");
           var f0 = CC2FLAG && CC2FLAG[row.cc];
           /* NO DATES IS A FINDING, AND IT IS WRITTEN OUT. The row exists
              because a register or an archive names this surname in this
@@ -6839,8 +6863,8 @@ window.addEventListener("load", async function () {
           wh.push("</span></div>");
         });
         if (rows.length > 4) wh.push("</details>");
-        if (rows.length > 14)
-          wh.push('<p class="cap">' + esc(T("and") + " " + (rows.length - 14) + " " +
+        if (moreCountries(rows, 14, rows.length))
+          wh.push('<p class="cap">' + esc(T("and") + " " + moreCountries(rows, 14, rows.length) + " " +
                   T("more countries")) + "</p>");
         if (cc0.length)
           wh.push('<p class="ra-tw-axis"><span>' + lo + "s</span><span>" + hi +
@@ -7729,7 +7753,7 @@ window.addEventListener("load", async function () {
     var nrow = names.length && !tailName ? names[0] : null;   /* the heading's count and spellings are the surname's, not the typed pair's */
     var h = ['<div class="at-h"><h3>' + esc(canon || term) + "</h3>"];
     if (nrow) {
-      var nccs = (nrow.countries || []).length;
+      var nccs = nameCountries(nrow).length;   /* the bars' own list; see nameCountries() */
       if (nccs)
         h.push('<span class="at-n">' + nccs + " " +
                esc(T(nccs === 1 ? "country" : "countries")) + "</span>");
@@ -8048,6 +8072,10 @@ window.addEventListener("load", async function () {
       var hmark = h.length, exactPl = fold(top[0]) === f;
       /* FOLDED SHUT UNDER A NAME. David chose a surname and the first screen was five villages of that name. The heading says how many there are; one tap opens them,
          with the ground history of the first when the words are exactly its name. */
+      /* A MAP THAT FLEW SOMEWHERE AND DREW NOTHING SAYS WHY. The name's place has no books catalogued under it, so it is not among the dots, the counter reads «0 of N places shown» and the satellite view is bare. One line, above the fold, in the place's own words; the counter stays. */
+      if (exactPl && !nearestBooks(top[1], top[2], 4).some(function (x) { return x.d < 1.5 && fold(x.p.n) === fold(top[0]); }))
+        h.push('<p class="ra-nodots ra-who">' + esc(T("The map has moved to") + " " + top[0] + ", " + (CNAME[top[3]] || top[3]) + ". " +
+               T("No books are catalogued under that name, so it has no dot of its own.")) + "</p>");
       h.push('<details class="ra-juris ra-alsopl' + (exactPl ? " ra-isplace" : "") + '"><summary class="lab">' + (exactPl ? "It is also a place" : "That name is a place") +
              ' <span class="ra-alsopl-n">' + Math.min(5, hits.length) + "</span></summary>");
       /* TWO PLACES CAN SHARE A NAME AND OFTEN DO. Croatia has two Lovinacs,
@@ -8088,7 +8116,7 @@ window.addEventListener("load", async function () {
         older = older.slice(0, 5);
         var where = dupe[fold(r[0]) + "|" + r[3]] > 1
           ? ' <span class="ra-who">' +
-            esc(r[1].toFixed(2) + "\u00b0N " + r[2].toFixed(2) + "\u00b0E") +
+            esc(fmtLL(r[1], r[2])) +
             "</span>"
           : "";
         /* AN ISLAND SAYS SO. Without it «Mljet — Croatia» reads as a town,

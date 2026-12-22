@@ -18,6 +18,7 @@ import regions from "../../../public/regions.json";
 import { listsFor } from "../../lib/parish-lists.js";
 import provs from "../../../public/providers.json";
 import { atlas as idx } from "../../lib/atlas.js";
+import { isFamilySearch, byHolder, recordsText } from "../../lib/holders.js";
 
 export async function getStaticPaths() {
   /* One shared list — see site/src/lib/country-pages.js for why. */
@@ -56,8 +57,18 @@ const province = (c) => {
   const parts = String(local[0].name || "").split(",").map((x) => x.trim()).filter(Boolean);
   return parts.length >= 2 ? parts[parts.length - 2] : (local[0].short || null);
 };
-const mine = cols.collections.filter((c) => c.countries.includes(cc))
+/* FAMILYSEARCH'S ROWS AND EVERY OTHER HOLDER'S ARE TWO LISTS. collections-full.json
+   carries both (build.py appends each holder's coverage claims), and this page
+   headed all of it «FamilySearch collections»: a Danish parish site's rows
+   under FamilySearch's name and its note about a free account. `mine` is
+   FamilySearch's alone, so every count and sentence built from it is true;
+   `others` is the rest, grouped under each holder's own name. */
+const PROV = Object.fromEntries(provs.providers.map((p) => [p.id, p]));
+const inCountry = cols.collections.filter((c) => c.countries.includes(cc));
+const mine = inCountry.filter(isFamilySearch)
   .map((c) => ({ c, local: !!province(c), reg: province(c) }));
+const others = byHolder(inCountry.filter((c) => !isFamilySearch(c)), PROV);
+const nOthers = others.reduce((a, g) => a + g.rows.length, 0);
 const byRegion = [];
 {
   const bag = new Map();
@@ -150,6 +161,7 @@ const nf = (n) => n.toLocaleString();
   title={NAME}
   flag={flagFor(cc)}
   eyebrow={[`${mine.length} FamilySearch collection${mine.length === 1 ? "" : "s"}`,
+            nOthers ? `${nOthers} from other holders` : null,
             who.length ? `${who.length} archive${who.length === 1 ? "" : "s"}` : null,
             hereAll.length ? `${hereAll.length.toLocaleString()} place${hereAll.length === 1 ? "" : "s"}` : null,
             span ? `${span[0]}–${span[1]}` : null].filter(Boolean).join(" · ")}
@@ -298,7 +310,29 @@ const nf = (n) => n.toLocaleString();
               <li>
                 <a href={c.url} target="_blank" rel="noopener">{c.title} ↗</a>
                 {c.from && <span class="y">{c.from}–{c.to}</span>}
-                <span class="y">{(c.records || 0).toLocaleString()} records</span>
+                {c.records > 0 && <span class="y">{recordsText(c.records)}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {others.length > 0 && (
+    <section>
+      <div class="k-bar"><h2>{nOthers} {nOthers === 1 ? "collection" : "collections"} held elsewhere</h2></div>
+      <p class="cap">Not FamilySearch's: each is listed under the archive or site that holds it, and
+      the terms for looking are that holder's own. A record count is shown only where the holder states one.</p>
+      {others.map((g) => (
+        <div class="cgrp">
+          <div class="lab">{g.url ? <a href={g.url} target="_blank" rel="noopener">{g.name} ↗</a> : g.name} <span class="n">{g.rows.length}</span></div>
+          <ul class="rows">
+            {g.rows.map((c) => (
+              <li>
+                <a href={c.url} target="_blank" rel="noopener">{c.title} ↗</a>
+                {c.from && <span class="y">{c.from}–{c.to}</span>}
+                {c.records > 0 && <span class="y">{recordsText(c.records)}</span>}
               </li>
             ))}
           </ul>

@@ -32,3 +32,18 @@ test("the district-and-court-seats line is not offered for a country where kotar
   const near = (plan.sections || []).filter((s) => s.key === "near")[0];
   assert.ok(!near || !near.items.some((i) => /district and court seats/.test(i.title)));
 });
+
+test("the country the family moved to gets its own first stops under the same heading, marked with the country", async () => {
+  const { items } = await desk("My grandfather was from Ireland, born in 1901. He married my grandmother in 1935. They had 3 children, john, Susan and my mother Mary. They migrated to Brisbane Australia in 1948. He died of lung cancer in 1982.");
+  const titles = items.map((i) => i.title), q = items.find((i) => /Queensland Historical BDM/.test(i.title));
+  assert.ok(q, JSON.stringify(titles));
+  assert.equal(q.tag, "first stop · Australia");
+  assert.ok(titles.indexOf(q.title) > titles.indexOf("IrishGenealogy.ie"), "Ireland's stops come first: it is where the story starts");
+  assert.ok(titles.some((t) => /National Archives of Australia/.test(t)), "and the immigration files for a 1948 arrival");
+  assert.ok(!titles.some((t) => /Convict|Electoral|Frontier/i.test(t)), JSON.stringify(titles));
+});
+
+test("a one-country story gets no first stops for a second country", async () => {
+  const { items } = await desk("My grandfather was from Ireland, born in 1901. He died in 1982.");
+  assert.ok(!items.some((i) => /first stop · /.test(i.tag || "")));
+});

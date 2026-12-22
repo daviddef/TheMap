@@ -25,6 +25,16 @@
   var BIRTHISH = /^(born|origin|lived|father-from|mother-from|family)$/;
 
   function hav(a, b, c, d) { var r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 12742 * Math.asin(Math.sqrt(x)); }
+  /* A COUNTRY'S FIRST STOPS: the sources that hold what a family search needs first (the censuses, civil registration, parish registers) before the ones that hold something else
+     (a war, a newspaper, a folk collection, a faith's own library), from what each source says it holds; free before paid. A story that mentions war or service keeps the war sources. */
+  var START_GOOD = /census|civil registration|civil records|vital records|births?,? (?:and )?(?:marriages|deaths)|baptism|parish regist|church (?:records|registers)|registers? of (?:births|baptisms)/i;
+  var START_OFF = /military|army|pension|war memorial|war dead|folklore|placenames?|newspaper|huguenot|quaker|friends historical|jewish|famine|orphan|regiment|recruit|convict|electoral|directories|gazette|massacre|first nations|aboriginal/i;
+  function starters(provs, soldier, max) {
+    return (provs || []).filter(function (p) { return p && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
+      .map(function (p) { var txt = (p.name || "") + " " + (p.what || ""); return { p: p, score: (START_GOOD.test(txt) ? 4 : 0) + (p.kind === "national-archive" ? 1 : 0) - (START_OFF.test(txt) && !soldier ? 5 : 0) }; })
+      .sort(function (a, b) { return b.score - a.score || ACC[a.p.access] - ACC[b.p.access]; }).filter(function (x, i) { return x.score > 0 || i < 2; }).slice(0, max || 3);
+  }
+  function startSay(p, cname) { var say = String(p.what || "").split(/(?<=[.!?])\s+/)[0]; return say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere."; }
   function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
   function has(v) { return v != null && v !== ""; }
   function inRing(pt, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1]; if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < (xj - xi) * (pt[0] - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -707,18 +717,22 @@
     } else if (win && scored.length && (function () { var k = cols.filter(function (c) { return typeof c.from === "number"; }); return k.length && Math.max.apply(null, k.map(function (c) { return c.to || c.from; })) < win.hi; })()) {
       desk.push(item("The listed volumes stop at " + Math.max.apply(null, cols.filter(function (c) { return typeof c.from === "number"; }).map(function (c) { return c.to || c.from; })), "Later records exist on paper, at the registry office or the archive, not online: see Write to.", { gap: true }));
     }
-    /* WHERE TO START WHEN THE ATLAS HOLDS NO BOOK FOR THE PLACE: the country's own sources, the ones that hold what a family search needs first (the censuses, civil registration, parish
-       registers) before the ones that hold something else (a war, a newspaper, a folk collection, a faith's own library). Ranked from what each source says it holds; free before paid. */
-    var GOOD = /census|civil registration|civil records|vital records|births?,? (?:and )?(?:marriages|deaths)|baptism|parish regist|church (?:records|registers)|registers? of (?:births|baptisms)/i;
-    var OFF = /military|army|pension|war memorial|war dead|folklore|placenames?|newspaper|huguenot|quaker|friends historical|jewish|famine|orphan|regiment|recruit/i;
-    var soldier = /\b(?:soldier|army|navy|war|regiment|enlisted|conscript|veteran|military|killed in action)\b/i.test(String(g && g.facts && g.facts.text || "") + " " + JSON.stringify((g && g.life) || {}));
-    var idx = (info.provs || []).filter(function (p) { return p && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
-      .map(function (p) { var txt = (p.name || "") + " " + (p.what || ""); return { p: p, score: (GOOD.test(txt) ? 4 : 0) + (p.kind === "national-archive" ? 1 : 0) - (OFF.test(txt) && !soldier ? 5 : 0) }; })
-      .sort(function (a, b) { return b.score - a.score || ACC[a.p.access] - ACC[b.p.access]; }).filter(function (x, i) { return x.score > 0 || i < 2; }).slice(0, 3);
-    idx.forEach(function (x, i) {
-      var p = x.p, say = String(p.what || "").split(/(?<=[.!?])\s+/)[0];
-      desk.push(item(p.name, say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere.",
-        { detail: (ACC_SAY[p.access] || ""), href: p.url, tag: !cols.length && i === 0 && x.score > 0 ? "first stop" : "" }));
+    /* WHERE TO START WHEN THE ATLAS HOLDS NO BOOK FOR THE PLACE: the country's own sources, ranked by what each says it holds (see starters). The place of the story's first stop is
+       ranked here; every other country the story goes to, where the Atlas holds no book, gets its own first stops under the same heading. */
+    var soldier = /\b(?:soldier|army|navy|war|regiment|enlisted|conscript|veteran|military|killed in action)\b/i.test(JSON.stringify((g && g.life) || {}));
+    starters(info.provs, soldier, 3).forEach(function (x, i) {
+      var p = x.p; desk.push(item(p.name, startSay(p, cname), { detail: (ACC_SAY[p.access] || ""), href: p.url, tag: !cols.length && i === 0 && x.score > 0 ? "first stop" : "" }));
+    });
+    var seenCc = {}; seenCc[info.cc] = 1;
+    var others = (f.route || []).map(function (r) { return r && r.info; });
+    (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { if (st && st.info && st.role !== "mention") others.push(st.info); }); });
+    others.forEach(function (ri) {
+      if (!ri || !ri.cc || seenCc[ri.cc]) return; seenCc[ri.cc] = 1;
+      if ((ri.cols || []).length || Object.keys(seenCc).length > 3) return;
+      var cn = countries[ri.cc] || ri.countryName || ri.name;
+      starters(ri.provs, soldier, 2).forEach(function (x, i) {
+        var p = x.p; desk.push(item(p.name, startSay(p, cn), { detail: (cn ? cn + ". " : "") + (ACC_SAY[p.access] || ""), href: p.url, tag: i === 0 && x.score > 0 ? "first stop · " + cn : "" }));
+      });
     });
     section("desk", "Start at your desk", desk);
 

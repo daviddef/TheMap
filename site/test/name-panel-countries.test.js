@@ -61,7 +61,7 @@ test("«N more countries» counts different countries, not rows (a country can h
 test("the heading and the fold use those helpers, and the plan no longer stops at three", () => {
   assert.match(src, /var nccs = nameCountries\(nrow\)\.length;/);
   assert.match(src, /moreCountries\(rows, 4, 14\) \+ " " \+ T\("more countries"\)/);
-  assert.match(src, /ccs = ccs\.slice\(0, 12\); if \(!ccs\.length\) return "";/);
+  assert.match(src, /ccs = ccs\.slice\(0, 40\); if \(!ccs\.length\) return "";/);
   assert.ok(!/ccs = ccs\.slice\(0, 3\)/.test(src), "the cap of three is gone");
   assert.match(src, /\.ra-plan-c\) \{[^}]*flex-wrap: wrap/, "the chips wrap on a narrow screen");
 });

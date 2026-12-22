@@ -977,8 +977,8 @@ window.addEventListener("load", async function () {
   }
   function namePlan(ccs, term, opts) {
     var nm = String(term || "").replace(/^./, function (c) { return c.toUpperCase(); });
-    /* A CHIP FOR EACH COUNTRY, NOT THE FIRST THREE. «Farley» is borne in thirteen countries and the plan offered the United States, the United Kingdom and Ireland: a family from India or Australia was told nothing. Twelve is the cap the country lists below use. The chips wrap. */
-    ccs = ccs.slice(0, 12); if (!ccs.length) return "";
+    /* A CHIP FOR EACH COUNTRY, NOT THE FIRST THREE. «Farley» is borne in thirteen countries and the plan offered the United States, the United Kingdom and Ireland: a family from India or Australia was told nothing. The chips wrap, so none is left out: thirteen countries made thirteen chips, not twelve. */
+    ccs = ccs.slice(0, 40); if (!ccs.length) return "";
     var STEP = [
       [T("Start here"), T("Free, and searched by name. No register to read yet: try your name in each.")],
       [T("Then read the pages"), T("Once a name search gives you a place and a year: the register images, free to see.")],

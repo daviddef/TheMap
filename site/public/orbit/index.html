@@ -1004,7 +1004,16 @@ function select(p){
 function closeFamily(p){ const s=new Set([p]); if(p.pm){ if(p.pm.a) s.add(p.pm.a); if(p.pm.b) s.add(p.pm.b); p.pm.kids.forEach(k=>s.add(k)); }
   p.marriages.forEach(m=>{ s.add(m.a===p?m.b:m.a); m.kids.forEach(k=>s.add(k)); }); s.delete(null); s.delete(undefined); return [...s]; }
 function goPerson(p){ tourTok++; select(p);
-  if(isEx()){ const it=closeFamily(p).map(q=>{ const o=posAt(q,YF,0); return {x:o.x,y:o.y,r:70}; }); tw=fitTo(bounds(it)); auto=false; follow=false; $('follow').classList.remove('on'); $('fit').classList.remove('on'); return; }
+  if(isEx()){
+    /* SEARCH AND CHIPS IN THE WHOLE SKY (22 Dec 2026): the camera used to fit the person's close family at the stars' positions at time 0, and the stars have
+       moved by now (they orbit), and a family that sits spread across a big galaxy fits only from a long way out. The result: the card opened, the camera
+       zoomed OUT, and the person was a dot off to one side. Now the family is fitted only when that is still a close view (zoom .5 or more); otherwise the
+       camera centres the person and follows them at a readable zoom (followCam raises it to .9), so a search always brings you to the star. */
+    const tau=performance.now()/1000;
+    const it=closeFamily(p).map(q=>{ const o=posAt(q,YF,tau); return {x:o.x,y:o.y,r:70}; });
+    const f=fitTo(bounds(it)); $('fit').classList.remove('on');
+    if(f.z>=.5){ tw=f; auto=false; follow=false; $('follow').classList.remove('on'); return; }
+    auto=false; tw=null; follow=true; $('follow').classList.add('on'); return; }
   auto=false; tw=null; follow=true; $('follow').classList.add('on'); $('fit').classList.remove('on'); }
 // travel along a person's trajectory: the household they were born into, their own star, each household they made, their children
 function tracePath(p,btn){ const tok=++tourTok; const stops=[];

@@ -1614,7 +1614,15 @@
     return out;
   }
   function takesFamily(text, ctx) { return !!(ctx && ctx.map) && readSides(nominative(cleanInput(text), ctx), ctx, [], true).tree; }
+  /* THE FAITH THE STORY NAMES, IF IT NAMES ONE. Orthodox parishes kept their own register books, apart from the Catholic ones, so «Orthodox» (or a Serb family, or Cyrillic) changes which books to look for. It is only read where the words are there: a surname or a place that happens to look Serbian says nothing. */
+  var ORTHODOX_RE = /\b(?:orthodox|pravoslavn\w*|serb(?:s|ian|ians)?\b|serbian[- ]orthodox)\b/i;
+  function faithOf(text) { return ORTHODOX_RE.test(String(text || "")) ? "orthodox" : ""; }
   function parseStory(text, ctx, attached) {
+    var raw = text, out = parseStory0(text, ctx, attached);
+    if (out && typeof out === "object") { var fa = faithOf(raw); if (fa) out.faith = fa; }
+    return out;
+  }
+  function parseStory0(text, ctx, attached) {
     text = nominative(cleanInput(text), ctx);
     var sheet = readSheet(text, ctx), looked = searchedOf(sheet ? sheet.text : text);
     text = sheet ? sheet.narrative : looked.text;
@@ -4482,7 +4490,7 @@
           if (i.isCountry) { i.neigh = []; i.holds = data.rows.filter(function (x) { return x.cc === i.cc && !x.country && x.c > 0 && x.s; }); }
         });
         var from = parsed.from ? infos[parsed.from.row.i] : null, to = parsed.to ? infos[parsed.to.row.i] : null;
-        var facts = { told: toldYears(parsed), dated: datedFacts(parsed), rel: parsed.rel, name: parsed.name, siblings: parsed.siblings || [], godparents: parsed.godparents || [], teller: parsed.teller || "", holds: parsed.holds, holdsAll: parsed.holdsAll, left: parsed.left, born: parsed.born, from: from, to: to, base: BASE,
+        var facts = { faith: parsed.faith || "", told: toldYears(parsed), dated: datedFacts(parsed), rel: parsed.rel, name: parsed.name, siblings: parsed.siblings || [], godparents: parsed.godparents || [], teller: parsed.teller || "", holds: parsed.holds, holdsAll: parsed.holdsAll, left: parsed.left, born: parsed.born, from: from, to: to, base: BASE,
           providers: to ? provs.filter(function (p) { return (p.countries || []).indexOf(to.cc) > -1; }) : (from ? provs.filter(function (p) { return (p.countries || []).indexOf(from.cc) > -1; }) : []),
           given: parsed.given && data.given ? (parsed.sheet ? givenOfAny([parsed.givenWord].concat(parsed.sheet.sugGiven), data.given) : S.givenIn(parsed.givenWord || parsed.given, data.given, null)) : [],
           searched: parsed.searched || [], sheet: parsed.sheet ? Object.assign({}, parsed.sheet, { areaStop: undefined, areaInfo: parsed.sheet.areaStop ? infos[parsed.sheet.areaStop.row.i] : null }) : null,

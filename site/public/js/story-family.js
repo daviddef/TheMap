@@ -610,6 +610,8 @@
       });
       [$("sp-stops"), $("sp-web-places")].concat(neighHeld).forEach(function (n) { all(n, ".sp-from-plan").forEach(drop); });
       var notes = empty("sp-plan-notes"), today = empty("sp-plan-today"), fine = empty("sp-plan-fine"), caveats = empty("sp-times-note"), namesNote = empty("sp-names-note");
+      /* the Orthodox note is read where the books are, not only on the plan shelf: a copy stands at the top of the church books */
+      var deskTop = $("sp-books-desk"); if (deskTop) all(drawn, ".sp-todo-note").filter(function (n) { return /^The story says Orthodox/.test(n.textContent); }).forEach(function (n) { deskTop.insertBefore(n.cloneNode(true), deskTop.firstChild); });
       all(drawn, ".sp-todo-note").forEach(function (n) { notes.append(n); });
       /* today's other moves: the first line is «Do these three first», the rest (write, ask, visit) stay as they were */
       var ol = drawn.querySelector(".sp-today");

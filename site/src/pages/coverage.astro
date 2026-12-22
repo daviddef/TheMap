@@ -8,6 +8,7 @@ import "../styles/kit.css";
 import { u } from "../lib/url.js";
 import full from "../data/places-full.json";
 import cols from "../data/collections-full.json";
+import { isFamilySearch } from "../lib/holders.js";
 import regions from "../../public/regions.json";
 import provs from "../../public/providers.json";
 import { atlas as idx } from "../lib/atlas.js";
@@ -48,7 +49,9 @@ const LOCAL = new Set(["CITY","TOWN","COMMUNE","HAMLET","VILLAGE","PARISH","MUNI
 const row = {};
 const get = (cc) => (row[cc] = row[cc] || { cc, cols: 0, local: 0, places: 0, walked: 0,
                                             divs: 0, vols: 0, arch: 0, regions: 0, names: 0 });
-for (const c of cols.collections) {
+/* FamilySearch's rows only: collections-full.json also carries every other holder's coverage claims, and this page counts FamilySearch's reach. */
+const fsCols = cols.collections.filter(isFamilySearch);
+for (const c of fsCols) {
   const isLocal = c.places.some((p) => LOCAL.has(p.type));
   for (const k of c.countries) { get(k).cols++; if (isLocal) get(k).local++; }
 }
@@ -98,8 +101,8 @@ try {
   afNat = Object.keys(worldBy).filter((c) => AFRICA.has(c)).length;
   worldGap = Object.keys(CN).length - worldCC;
 } catch (e) { worldCC = 0; }
-const afCols = cols.collections.filter((c) => (c.countries || []).some((k) => AFRICA.has(k))).length;
-const totalCols = cols.collections.length;
+const afCols = fsCols.filter((c) => (c.countries || []).some((k) => AFRICA.has(k))).length;
+const totalCols = fsCols.length;
 const afPct = Math.round(1000 * afCols / totalCols) / 10;
 const afPlacesArr = full.places.filter((p) => AFRICA.has(p.country));
 const afPlaces = afPlacesArr.length;

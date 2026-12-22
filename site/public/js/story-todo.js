@@ -680,6 +680,8 @@
     if (an.note) out.notes.push(an.note);
     var altSay = []; (an.alts || []).forEach(function (a) { var t = a.n + (countries[a.cc] ? ", " + countries[a.cc] : ""); if (t !== where && altSay.indexOf(t) < 0) altSay.push(t); });
     if (altSay.length) out.notes.push("“" + info.name + "” could also be " + altSay.slice(0, 2).join(" or ") + ". If you meant one of those, change the place in your story.");
+    /* an Orthodox family's books are not the Catholic parish's: say so once, where the story says it */
+    if (f.faith === "orthodox") out.notes.push("The story says Orthodox. Orthodox parishes kept their own register books, apart from the Catholic ones, so check which confession each book listed here is for." + (info.cc === "HR" ? " For Dalmatia, the state archives in Zadar and Šibenik list Orthodox and Cyrillic books in their own inventories: they are under “collections held elsewhere” on the Croatia page." : ""));
 
     function item(title, why, o) { o = o || {}; return { title: clip(title, 140), why: clip(why, 220), detail: o.detail ? clip(o.detail, 360) : "", href: o.href || "", tag: o.tag || "", gap: !!o.gap, draft: o.draft || null, _a: o._a }; }
     function section(key, title, items) { if (items.length) out.sections.push({ key: key, title: title, items: items }); }

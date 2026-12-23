@@ -72,6 +72,12 @@ ATTRIBUTION_NAMES = {
     # is the same whether the data is a map layer or a line in a panel.
     "wiktionary": "Wiktionary",
 }
+# Provider search links (data/providers.json `searchLink`, `searchKind`): the five kinds, the placeholders a template may
+# hold, and the rows whose search lives on a host other than their own `url` (provider id -> hosts, with the reason).
+SEARCH_KINDS = {"name-index", "catalogue", "images", "newspaper", "guide"}
+SEARCH_PLACEHOLDERS = {"surname", "given", "year", "q"}
+SEARCH_HOST_ALLOW = {}
+
 # Ours by construction: research and derivations this project made itself.
 # era-flags.json is scripts/extract-era-flags.py's output — hand-drawn art
 # for this project, not yet read by any page or published under public/, so
@@ -2293,6 +2299,28 @@ def main():
                 warn(f"provider {p['id']}: not re-checked in {age} days")
         if not p.get("url", "").startswith("https://"):
             err(f"provider {p['id']}: url is not https")
+        # searchLink / searchKind (optional): a direct link into the source's own search, filled in by the story roadmap.
+        # Only {surname} {given} {year} {q} may be placeholders; https only; the host must be the provider's own host
+        # (or a subdomain of it, www. ignored) or one listed in SEARCH_HOST_ALLOW below, with the reason beside it.
+        if "searchLink" in p or "searchKind" in p:
+            from urllib.parse import urlsplit as _us
+            sl, sk = p.get("searchLink"), p.get("searchKind")
+            if sk not in SEARCH_KINDS:
+                err(f"provider {p['id']}: searchKind {sk!r} is not one of {sorted(SEARCH_KINDS)}")
+            if sl is not None:
+                if not isinstance(sl, str) or not sl.startswith("https://"):
+                    err(f"provider {p['id']}: searchLink is not https")
+                elif set(re.findall(r"\{([^{}]*)\}", sl)) - SEARCH_PLACEHOLDERS or sl.count("{") != sl.count("}"):
+                    err(f"provider {p['id']}: searchLink has placeholders other than {sorted(SEARCH_PLACEHOLDERS)}")
+                else:
+                    h = (_us(sl.replace("{", "").replace("}", "")).hostname or "")
+                    ph = (_us(p.get("url", "")).hostname or "")
+                    ph = ph[4:] if ph.startswith("www.") else ph
+                    ok = h == ph or h.endswith("." + ph) or h in SEARCH_HOST_ALLOW.get(p["id"], ())
+                    if not ok:
+                        err(f"provider {p['id']}: searchLink host {h!r} is not the provider's own host {ph!r}")
+            else:
+                err(f"provider {p['id']}: searchKind without a searchLink")
 
     rids = set()
     for r in regions["regions"]:

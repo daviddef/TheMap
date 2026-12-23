@@ -531,7 +531,7 @@
       var b = el("span", null, "sp-rm-src-b"), t = el("span", null, "sp-rm-src-t"); t.append(D.createTextNode(x.t));
       if (x.first) t.append(el("span", "first stop", "sp-rm-first"));
       b.append(t);
-      var say = String(x.say || ""), d = [x.meta, say.length > 190 ? say.slice(0, 189).replace(/\s+\S*$/, "") + "\u2026" : say].filter(Boolean).join(" \u00B7 "); if (d) b.append(el("span", d, "sp-rm-src-d"));
+      var say = String(x.say || ""), low = say.toLowerCase(), meta = String(x.meta || "").split(" \u00B7 ").filter(function (m) { return low.indexOf(m.toLowerCase().replace(/^index: /, "")) < 0; }).join(" \u00B7 "), d = [meta, say.length > 190 ? say.slice(0, 189).replace(/\s+\S*$/, "") + "\u2026" : say].filter(Boolean).join(" \u00B7 "); if (d) b.append(el("span", d, "sp-rm-src-d"));
       a.append(b, el("span", /^https?:/.test(x.href) ? "\u2197" : "\u203A", "sp-rm-arrow")); return a;
     }
     function rmStep(r, i) {

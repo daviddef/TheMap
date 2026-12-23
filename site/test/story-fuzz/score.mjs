@@ -99,7 +99,7 @@ const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 
 
 /* ---------- the score of one story ---------- */
 export function newCounts() {
-  const c = {}; for (const k of ["personRecall", "personPrecision", "roleBind", "placeRecall", "placePrecision", "country", "direction", "attribution", "hamletReported", "decoyClean", "noDoubt", "fullyReadNoDoubt", "adoptionPath", "decreeRight", "ambigUnqualCountry"]) c[k] = [0, 0]; c.stories = 0; c.crash = 0; c.slow = 0; c.cleanStories = 0; return c;
+  const c = {}; for (const k of ["personRecall", "personPrecision", "roleBind", "placeRecall", "placePrecision", "country", "direction", "attribution", "hamletReported", "decoyClean", "noDoubt", "fullyReadNoDoubt", "adoptionPath", "decreeRight", "ambigUnqualCountry", "personRecallUnknown", "personRecallKnown", "deathKept", "disappearanceKept", "stayNotArrival"]) c[k] = [0, 0]; c.stories = 0; c.crash = 0; c.slow = 0; c.cleanStories = 0; return c;
 }
 const tally = (c, k, ok) => { c[k][1]++; if (ok) c[k][0]++; };
 
@@ -173,7 +173,8 @@ export async function scoreStory(story, r, counts) {
     if (p.named && p.given && !p.nameCorrupt) {
       const gi = fold(p.given), hit = RP.filter((x) => x.given === gi || fold(x.name).startsWith(gi + " ") || fold(x.name) === gi);
       tally(C, "personRecall", hit.length > 0);
-      if (!hit.length) { personsOk = false; fail("persons", `named person not found (${p.role})`, p.given + (p.surname ? " " + p.surname : "")); continue; }
+      if (p.unknown !== undefined) tally(C, p.unknown ? "personRecallUnknown" : "personRecallKnown", hit.length > 0);      /* the new shapes mark a given name the catalogue does not hold */
+      if (!hit.length) { personsOk = false; fail("persons", `named person not found (${p.role}${p.unknown ? ", a name the catalogue does not hold" : ""})`, p.given + (p.surname ? " " + p.surname : "")); continue; }
       const bound = hit.some((x) => roleMatches(wants, x.role));
       if (wants !== "step" && wants !== "half") { tally(C, "roleBind", bound); if (!bound) { personsOk = false; fail("persons", `named person bound to the wrong role (told ${p.role}, read ${[...new Set(hit.map((x) => x.role))].join("/")})`, `${p.given} ${p.surname || ""}`.trim()); } }
     } else if (!p.named) {
@@ -222,6 +223,20 @@ export async function scoreStory(story, r, counts) {
     }
   }
 
+  /* -- the new shapes: a death with no place is kept as a death; a disappearance is not read as a death -- */
+  for (const e of L.events.filter((x) => x.kind === "died" && x.cause !== undefined && x.pid && x.pid !== "ME")) {
+    const p = L.persons.find((x) => x.pid === e.pid); if (!p) continue;
+    const gi = p.named && p.given ? fold(p.given) : null, boxes = RP.filter((x) => (gi ? x.given === gi : roleMatches(truthRole(p.role), x.role) && x.src === "box"));
+    const kept = boxes.some((x) => x.events.some((v) => evType(v) === "died")); tally(C, "deathKept", kept);
+    if (!kept) { personsOk = false; fail("attribution", e.pl ? "violent death with a place not kept as a death" : "death by violence with no place dropped (not kept as a death)", `${p.role} ${p.given || ""} ${e.cause}`.trim()); }
+  }
+  for (const e of L.events.filter((x) => x.kind === "disappeared")) {
+    const p = L.persons.find((x) => x.pid === e.pid); if (!p) continue;
+    const gi = p.named && p.given ? fold(p.given) : null, boxes = RP.filter((x) => (gi ? x.given === gi : roleMatches(truthRole(p.role), x.role) && x.src === "box"));
+    const asDeath = boxes.some((x) => x.events.some((v) => evType(v) === "died")); tally(C, "disappearanceKept", !asDeath);
+    if (asDeath) { personsOk = false; fail("attribution", "disappearance read as a death", `${p.role} ${p.given || ""}`.trim()); }
+  }
+
   /* -- direction and attribution in the summary line -- */
   const line = r.line || "";
   const isMove = (e) => e.kind === "moved";
@@ -255,11 +270,11 @@ export async function scoreStory(story, r, counts) {
     const evs = lineEvents.filter((e) => e.pl === c.key || e.from === c.key || e.to === c.key);
     const has = (f) => evs.some(f);
     let ok = true, sig = "";
-    if (c.role === "arrival") { ok = has((e) => (isMove(e) && e.to === c.key) || e.kind === "lived" || e.kind === "meet"); if (!ok) sig = has((e) => e.kind === "died") ? "death place read as arrival" : has((e) => e.kind === "born") ? "birth place read as arrival" : has((e) => e.kind === "origin" || (isMove(e) && e.from === c.key)) ? "place of origin read as arrival" : has((e) => e.kind === "married") ? "marriage place read as arrival" : "arrival claimed for a place nobody was said to move to"; }
+    if (c.role === "arrival") { ok = has((e) => (isMove(e) && e.to === c.key) || e.kind === "lived" || e.kind === "meet"); const stayedHere = has((e) => e.kind === "stayed"); if (stayedHere) tally(C, "stayNotArrival", ok); if (!ok) sig = stayedHere ? "place stayed in until a year read as an arrival there" : has((e) => e.kind === "died") ? "death place read as arrival" : has((e) => e.kind === "born") ? "birth place read as arrival" : has((e) => e.kind === "origin" || (isMove(e) && e.from === c.key)) ? "place of origin read as arrival" : has((e) => e.kind === "married") ? "marriage place read as arrival" : "arrival claimed for a place nobody was said to move to"; }
     else if (c.role === "died") { ok = has((e) => e.kind === "died"); if (!ok) sig = has((e) => e.kind === "born") ? "birth place read as death place" : has((e) => isMove(e) && e.to === c.key) ? "arrival read as death place" : "death claimed at a place not told as a death"; }
     else if (c.role === "born") { ok = has((e) => e.kind === "born" || e.kind === "origin"); if (!ok) sig = has((e) => e.kind === "died") ? "death place read as birth place" : "birth claimed at a place not told as a birth"; }
     else if (c.role === "married") { ok = has((e) => e.kind === "married" || e.kind === "meet"); if (!ok) sig = "marriage claimed at a place not told as a marriage"; }
-    else if (c.role === "from") { ok = has((e) => e.kind === "born" || e.kind === "origin" || (isMove(e) && e.from === c.key) || e.kind === "lived" || e.kind === "died"); if (!ok) sig = has((e) => isMove(e) && e.to === c.key) ? "destination read as origin" : "origin claimed for a place not told as an origin"; }
+    else if (c.role === "from") { ok = has((e) => e.kind === "born" || e.kind === "origin" || (isMove(e) && e.from === c.key) || e.kind === "lived" || e.kind === "stayed" || e.kind === "died"); if (!ok) sig = has((e) => isMove(e) && e.to === c.key) ? "destination read as origin" : "origin claimed for a place not told as an origin"; }
     if (restrict.length && !ok && L.events.some((e) => (e.pl === c.key || e.from === c.key || e.to === c.key) && !restrict.includes(e.pid) && e.pid != null)) sig = "place told of another person attributed to this one";
     if (restrict.length && ok === true && !has((e) => true)) ok = true;
     if (c.role === "lived" && restrict.length && !evs.length && L.events.some((e) => (e.pl === c.key || e.from === c.key || e.to === c.key) && !restrict.includes(e.pid) && e.pid != null)) { ok = false; sig = "place told of another person attributed to this one"; }

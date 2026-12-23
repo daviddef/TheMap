@@ -1,4 +1,4 @@
-/* THE GOLD RUNNER.  node site/test/story-gold/run.mjs [--json out.json] [--only id,id] [--tag children-list] [--verbose]
+/* THE GOLD RUNNER.  node site/test/story-gold/run.mjs [--json out.json] [--only id,id] [--tag children-list] [--verbose]   |   --compare before.json after.json
    Reads every gold story with the real reader exactly as story-fuzz/score.mjs readStory does, compares it to the hand-written truth, and prints: one line per story (PASS, FAIL, KNOWN FAIL, or
    «NOW PASSES: remove knownFail»), the pass rate per CONSTRUCTION tag, and the overall count. A story marked knownFail that now passes is an error, so the list only shrinks honestly.
    --write-known-fail writes known-fail.json from today's failures (the first baseline only); --prune-known-fail removes the entries that now pass. A new failure is never added by a tool: a story
@@ -34,6 +34,25 @@ export function summary(results) {
   return c;
 }
 
+/* WHAT MOVED BETWEEN TWO GOLD RUNS (the --json files): constructions whose pass rate moved by more than 0.3 point, stories that stopped passing, stories that started */
+export function compareGold(fa, fb, out = console.log) {
+  const a = JSON.parse(fs.readFileSync(fa, "utf8")), b = JSON.parse(fs.readFileSync(fb, "utf8")), pct = (t) => 100 * t.pass / t.total;
+  out(`GOLD COMPARE  before ${a.summary.passing}/${a.summary.total}   after ${b.summary.passing}/${b.summary.total}`);
+  const ta = Object.fromEntries(a.byTag.map((t) => [t.tag, t])), tb = Object.fromEntries(b.byTag.map((t) => [t.tag, t])); let bad = 0;
+  out("\nCONSTRUCTIONS whose pass rate moved by more than 0.3 point");
+  const rows = Object.keys(Object.assign({}, ta, tb)).sort().map((k) => ({ k, x: ta[k] ? pct(ta[k]) : null, y: tb[k] ? pct(tb[k]) : null })).filter((r) => r.x == null || r.y == null || Math.abs(r.y - r.x) > 0.3);
+  if (!rows.length) out("  (none)");
+  for (const r of rows.sort((p, q) => (p.y - p.x || 0) - (q.y - q.x || 0))) { const d = r.x == null || r.y == null ? null : r.y - r.x; out(`  ${r.k.padEnd(22)} ${r.x == null ? "  n/a" : r.x.toFixed(0).padStart(4) + "%"} -> ${r.y == null ? "  n/a" : r.y.toFixed(0).padStart(4) + "%"}  ${d == null ? "(new or gone)" : (d > 0 ? "+" : "") + d.toFixed(1)}${d != null && d < 0 ? "   REGRESSED" : ""}`); if (d != null && d < 0) bad++; }
+  const sa = new Map(a.stories.map((x) => [x.id, x])), lost = [], won = [];
+  for (const x of b.stories) { const o = sa.get(x.id); if (!o) continue; if (o.pass && !x.pass) lost.push(x); else if (!o.pass && x.pass) won.push(x); }
+  out("\nSTORIES that stopped passing"); if (!lost.length) out("  (none)"); for (const x of lost) out(`  ${x.id}   ${x.first}`);
+  out(`\nSTORIES that started to pass: ${won.length}${won.length ? "\n" + won.map((x) => "  " + x.id).join("\n") : ""}`);
+  bad += lost.length;
+  out(`\nVERDICT  ${bad ? bad + " thing(s) got worse" : "nothing got worse"}`);
+  return bad ? 1 : 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv.includes("--compare")) { const i = process.argv.indexOf("--compare"); process.exit(compareGold(process.argv[i + 1], process.argv[i + 2])); }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf("--" + k); return i < 0 ? null : argv[i + 1]; };
   const results = await runGold({ only: arg("only") ? arg("only").split(",") : null, tag: arg("tag") }), S = summary(results), verbose = argv.includes("--verbose");

@@ -9,7 +9,14 @@ Made-up stories from a **hidden truth**, marked against that truth. It measures 
     node site/test/story-fuzz/read.mjs "My grandfather was born in Cork in 1900."   # what the reader does with one story
     node site/test/story-fuzz/calibrate.mjs                                   # which of the generator's places the Atlas resolves alone
 
-Flags: `--n` stories (default 200), `--seed`, `--lang en|hr|it|de|all` (comma list ok), `--noise 0-3|all`, `--meta-every K` (a metamorphic check on every Kth story, default 5, 0 = off),
+    node site/test/story-fuzz/run.mjs --n 1000 --seed 1 --wide 1000 --json before.json   # + 1000 stories of the NEW constructions, and the BY CONSTRUCTION table
+    node site/test/story-fuzz/run.mjs --compare before.json after.json                    # what moved between two runs (see "Compare two runs")
+
+**Two instruments, two jobs.** This one invents thousands of stories and scores percentages; it finds what nobody thought of, and averages can hide a construction that fails every time.
+`../story-gold/` holds 90-odd hand-written stories with the exact truth, one pass or fail each and a pass rate per construction: read `../story-gold/README.md` for how to add the story
+the owner pasted. Use both: gold for "does it read what people actually write", fuzz for volume, noise and the metamorphic checks.
+
+Flags: `--wide N` (N extra stories of the new constructions, English, a separate draw: see "The wide constructions"), `--unknown-rate R` (share of given names the catalogue does not hold in those, default 0.5), `--compare a.json b.json`, `--n` stories (default 200), `--seed`, `--lang en|hr|it|de|all` (comma list ok), `--noise 0-3|all`, `--meta-every K` (a metamorphic check on every Kth story, default 5, 0 = off),
 `--shrink N` (minimal story for the N largest clusters, default 10), `--show N` clusters printed, `--json path` (the full result; keep it out of the repo). Same seed, same stories, same
 numbers (timings differ). Needs the built data in `site/public/` (index.json, pi/, g/, given-names.json, shards.json) exactly as `test/story-usecases.test.js` does.
 
@@ -22,7 +29,45 @@ numbers (timings differ). Needs the built data in `site/public/` (index.json, pi
 | `templates.mjs` | the words, 4 languages, 6+ phrasings per event kind (`[a|b]` = participle by sex). **To add a phrasing, append a string.** |
 | `render.mjs` | `plan()` decides every phrasing once; `layout()` turns it into text; keeps a **ledger** of exactly what was told. Noise 0-3 |
 | `score.mjs` | reads a story the way the page does (kin rewrite, reader, gather, `Check.check` with the page's options, `unplacedNote`, `Todo.build`) and scores it against the ledger |
-| `run.mjs` | the loop, the tables, the failure clusters with shrunk stories, the metamorphic checks |
+| `run.mjs` | the loop, the tables, BY CONSTRUCTION, the failure clusters with shrunk stories, the metamorphic checks, `--wide`, `--compare` |
+| `compare.mjs` | `--compare before.json after.json` |
+
+## The wide constructions (`--wide N`)
+
+The old shapes (a person, a couple, a lineage, kids, two-sided, great, siblings, adoption, step/half) never wrote the sentences real people paste. `makeWideFamily` (`model.mjs`) and
+`planWide` (`render.mjs`) with the phrases in `WIDE` (`templates.mjs`) add them, English only, with their own ledger facts:
+
+| shape | what it writes |
+|---|---|
+| `kidslist` | «had 3 children, A, B and C», «had two sons A and B», «left behind N children», «was survived by», «The children of my father X were …» |
+| `untilmove` | «stayed in X until/till/up to YEAR when they moved to Y and later to Z», for one person, «They all», «The family», or «N children, A and B who all remained …» |
+| `owner` | the owner's pasted shape: a violent death with no place («was in the war in 1946 and was shot by the partisans»), «His wife was W and he left behind N children, A and B who all remained in X, Country until YEAR when they moved …» |
+| `violent` | a death by violence with and without a year, with and without a place |
+| `disappear` | «disappeared in YEAR», «went missing … never seen again», «never came back» |
+| `latermoves` | «went to X in 1910, came back to Y in 1920 and later went to Z» (a return move) |
+| `groupwe` | «My parents A and B and I lived in X until YEAR when we moved to Y and later to Z» |
+
+Given names are drawn from a list the catalogue holds and a list it does not (`UNKNOWN_GIVEN` / `KNOWN_GIVEN` in `model.mjs`; `story-fuzz-wide.test.js` checks both against
+`given-names.json`), at `--unknown-rate` (default 0.5). New ledger kinds: `stayed` (the year is the **departure**), a death with a cause and no place, `disappeared`, `intended`.
+New rates (extra, not in the overall mean): person recall for unknown / known names, a death kept as a death, a disappearance not read as a death, a stay «until YEAR» not read
+as an arrival. `scoreStory` flags «place stayed in until a year read as an arrival there» (the owner's «Moved to Senj in 1951»).
+
+**The old stories do not move.** The wide draw has its own seed space (`seed * 1000003 + 500000 + i`) and its own random stream, `makeFamily` and every old template are untouched, and
+`--wide` adds stories after the old ones and keeps its own totals: `--seed 1 --n 1000` without `--wide` gives the same stories and the same numbers as before (`story-fuzz-wide.test.js`
+pins a hash of the first 200 old stories, text and ledger). The only change to old output is the new rows in `--json` (`byConstruction`, `storyLog`, `wide`), and new lines in the
+category table that are printed only when a run holds data for them.
+
+## BY CONSTRUCTION
+
+Every story, old and new, carries the constructions it contains (the new shapes name theirs; an old story's come from its shape and tags: `children-list`, `two-sided`,
+`step-family`, `adoption`, `unknown-place`, `ambiguous-place`, `later-to`...). The table prints, per construction, the stories with it, how many were **clean** (no failure of any
+kind), the percentage, and the commonest failure. An average of eleven rates hides a construction that fails every time; this does not. `--json` carries it as `byConstruction`.
+
+## Compare two runs
+
+`run.mjs --compare before.json after.json` (both written with `--json`, same `--seed`, `--n`, `--wide`) prints the categories (overall, per language, per noise level, the wide
+block) and the constructions that moved by more than 0.3 point, the failure clusters whose count changed, and **every story that went from clean to not clean**, by its key
+(`seed|lang|noise`), with what it now fails. Exit code 1 when anything got worse. A run written by an older version has no story log: re-run it.
 
 ## What is measured (and what is not)
 

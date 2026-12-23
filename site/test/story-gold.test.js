@@ -1,5 +1,5 @@
 /* THE GOLD STORIES. Hand-written stories in the way real people paste them, each with the EXACT truth (who, how related, what happened, where, when) and the things that must not be on the page;
-   the real reader reads each one and is compared to the truth. See story-gold/README in test/story-fuzz/README.md. Run the table: node test/story-gold/run.mjs
+   the real reader reads each one and is compared to the truth. See story-gold/README.md. Run the table: node test/story-gold/run.mjs
 
    Stories the reader fails today carry a reason in story-gold/known-fail.json, so this file stays green on main; the moment one starts to pass, THIS TEST FAILS («now passes: remove knownFail»), so
    the list shrinks honestly and a fix cannot hide. A story that fails and is not listed fails the test. Needs the built data in public/ (index.json, pi/, g/, given-names.json) like story-usecases.test.js. */

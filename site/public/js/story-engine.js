@@ -2827,6 +2827,16 @@
     var rl = String(out.rel || ""), poss = people.some(function (x) { return x.role === "spouse"; }) ? "their" : pe.me ? "your" : /(?:mother|aunt|sister|wife|mum|nonna)$/.test(rl) ? "her" : /(?:father|uncle|brother|husband|dad|nonno)$/.test(rl) ? "his" : "their";
     for (var i = 0; i < total && i < 14; i++) others.push({ poss: poss, kin: i < da ? "daughter" : i < da + so ? "son" : "child", name: "", born: null, died: null });
   }
+  /* the children a story lists are the parent's own when the sentence that lists them speaks of the parent (or of «he», «she», «they»), not of somebody else's relation: «his brother Tomas had two sons, Ivan and Robert» is Tomas's */
+  function ownKids(out, t, self) {
+    var own = (out.kidsListed || []).filter(function (k) { return !k.of && k.name; }); if (!own.length) return false;
+    var rel = String(self.rel || "").replace(/^(?:great[- ])+/, ""), at = String(t).indexOf(own[0].name); if (at < 0) return true;
+    var from = Math.max(String(t).lastIndexOf(".", at), String(t).lastIndexOf("!", at), String(t).lastIndexOf("?", at), String(t).lastIndexOf("\n", at)) + 1, pre = String(t).slice(from, at).toLowerCase();
+    pre = pre.slice(0, Math.max(0, pre.search(/\b(?:children|kids|sons|daughters|boys|girls)\b[^]*$/)));   /* who is told of is what stands before the word for the children */
+    pre = pre.replace(/\b(?:my|our)\s+/g, "");
+    var foreign = pre.match(/\b(?:brother|sister|uncle|aunt|aunty|cousin|nephew|niece|sibling|friend|neighbou?r|son|daughter|step(?:mother|father)|(?:mother|father)[- ]in[- ]law|grand(?:father|mother|parent|ma|pa))s?\b/g) || [];
+    return foreign.every(function (w) { return w === rel || (rel.indexOf("grand") === 0 && /^grand/.test(w)); });
+  }
   /* AN ANCESTOR'S CHILDREN STAND UNDER THE ANCESTOR. For a grandparent (or further back) the row under the couple is the generation between them and the teller, so the
      children the words give go there, named or not. For anyone else a child row would read as the teller's own line, so they stay under «also named». */
   function childrenUnder(out, t) {
@@ -2845,7 +2855,11 @@
       });
       return;
     }
-    if (!self || self.me || !/grand(?:father|mother|parent)$/.test(String(self.rel || "")) || people.some(function (x) { return /^(?:father|mother|child|psib)$/.test(x.role); })) return;
+    /* A PARENT'S CHILDREN, WHEN THE STORY NAMES THEM. «My father Osric left behind two sons, Ivan and Robert» (or «my mother Anna had three children: Ivan, Robert and Maria»): the children the story lists are the parent's,
+       and stand in a row under them, named. Only a list told in a sentence that is about the parent (not «his brother Tomas had two sons, ...»), and only where the teller is not the one telling of their own. The teller
+       is not placed among them: the story does not say which of them, if any, the teller is. */
+    var parentCase = !!self && !self.me && /^(?:father|mother)$/.test(String(self.rel || "")) && ownKids(out, t, self);
+    if (!self || self.me || !(parentCase || /grand(?:father|mother|parent)$/.test(String(self.rel || ""))) || people.some(function (x) { return parentCase ? x.role === "child" : /^(?:father|mother|child|psib)$/.test(x.role); })) return;
     var n = 0;
     out.others = (out.others || []).filter(function (o) {
       if (!/^(?:child|son|daughter)$/.test(o.kin) || !/^(?:|their|his|her)$/.test(o.poss || "")) return true;
@@ -3165,11 +3179,15 @@
      naming the person Mary, or "Mary Peg"), and kept as { kin, poss, name }. "my mother Anna" in the list is the teller's own parent (read elsewhere), so she is
      counted but not listed again. The count the story gives ("four") is kept, so that what the list does not name can be said to be unnamed. */
   var KID_NUM = "(?:\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
+  /* THE WORDS A WRITER USES FOR «THEY HAD CHILDREN»: one list, here. The verb (had, has, raised, left behind, leaves, survived by), an optional count, the noun, and then the names: after a colon or a comma, after
+     «named» or «called», or straight on («sons Ivan and Robert»). */
+  var KID_HAD = "(?:had|have|has|having|with|raised|raising|raises|left(?:\\s+behind)?|leaves?|leaving|survived\\s+by)";
   var KID_RES = [
-    { re: new RegExp("\\b(?:had|have|has|with|raised)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters|boys|girls|twins)\\s*[:,]\\s*", "giu"), poss: "their" },
-    { re: new RegExp("\\b(their|his|her|our|my)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*(?:were|are|named|called|:|,)\\s*", "giu"), poss: "" },
+    { re: new RegExp("\\b" + KID_HAD + "\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters|boys|girls|twins)(?:\\s*[:,]\\s*|\\s+(?:named|called|were)\\s+|\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&)))", "giu"), poss: "their" },
+    { re: new RegExp("\\b(their|his|her|our|my|the|these|those)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*(?:were|are|named|called|:|,)\\s*", "giu"), poss: "" },
     { re: new RegExp("\\b(their|his|her|our)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&))", "giu"), poss: "" },
-    { re: new RegExp("\\bone of\\s+(?:the\\s+)?(" + KID_NUM + ")\\s+(children|kids|siblings|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "" }
+    { re: new RegExp("\\bone of\\s+(?:the\\s+)?(" + KID_NUM + ")\\s+(children|kids|siblings|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "" },
+    { re: new RegExp("\\b(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?:named|called)\\s+", "giu"), poss: "their" }
   ];
   var KID_NUMV = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   function listedKids(text, ctx) {
@@ -3181,24 +3199,24 @@
       var re = new RegExp(R.re.source, R.re.flags), m, cuts = [];
       while ((m = re.exec(rest))) {
         var start = m.index + m[0].length, tail = rest.slice(start), end = tail.search(/[.;!?\n]/); if (end < 0) end = tail.length; tail = tail.slice(0, end);
-        var items = tail.split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*/i), used = 0, listed = 0, got = [];
+        var items = tail.split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*/i), used = 0, listed = 0, got = [], nameEnd = -1;
         for (var i = 0; i < items.length; i++) {
           var it = items[i].trim(); if (!it) { used += 0; continue; }
           var pm = /^(?:my|our)\s+(?:mother|mum|mom|father|dad|aunt|uncle)\s+(?:was\s+)?(\p{Lu}[\p{L}'’-]+)(?:\s+\p{Lu}[\p{L}'’-]+)?$/u.exec(it);
-          var nm = pm ? null : /^(\p{L}[\p{L}'’-]+)(?:\s+(?:(?:de|del|della|di|da|van|von|der|den|la|le)\s+)*\p{Lu}[\p{L}'’-]+)?(?=$|\s+(?:were|are|was|all|born|who)\b)/u.exec(it);
+          var nm = pm ? null : /^(\p{L}[\p{L}'’-]+)(?:\s+(?:(?:de|del|della|di|da|van|von|der|den|la|le)\s+)*\p{Lu}[\p{L}'’-]+)?(?=$|\s+(?:were|are|was|all|both|born|who|aged|age|and)\b)/u.exec(it);
           if (!pm && !(nm && ok(nm[1]))) break;
           listed++; if (nm) got.push(nm[1]);
-          if (nm && nm[0].length < it.length) break;
+          if (nm && nm[0].length < it.length) { nameEnd = nm[0].length; break; }   /* «Robert who all remained in Senj»: the list ends at the name; what follows is told of them and is left in the text */
         }
         if (!listed) continue;
         if (ri !== 3) told = told || listed;
         /* the span the list took, up to the end of its last name, is removed */
-        var cutEnd = start, pos = 0; for (var k2 = 0; k2 < listed; k2++) { var ix = tail.indexOf(items.filter(Boolean)[k2], pos); if (ix < 0) break; pos = ix + items.filter(Boolean)[k2].length; cutEnd = start + pos; }
+        var cutEnd = start, pos = 0; for (var k2 = 0; k2 < listed; k2++) { var ix = tail.indexOf(items.filter(Boolean)[k2], pos); if (ix < 0) break; pos = ix + items.filter(Boolean)[k2].length - (k2 === listed - 1 && nameEnd > -1 ? items.filter(Boolean)[k2].trim().length - nameEnd : 0); cutEnd = start + pos; }
         var n = KID_NUMV[String(m[1] || m[2] || "").toLowerCase()] || (/^\d+$/.test(m[1] || "") ? +m[1] : 0); if (!n && m[2] && /^\d+$/.test(m[2])) n = +m[2];
         if (ri === 1 || ri === 2) { n = KID_NUMV[String(m[2] || "").toLowerCase()] || (/^\d+$/.test(m[2] || "") ? +m[2] : 0); }
         if (ri === 3) { var sk = /^(?:sons|brothers)$/i.test(m[2]) ? "brother" : /^(?:daughters|sisters)$/i.test(m[2]) ? "sister" : "sibling"; got.forEach(function (g) { var k = S.fold(g); if (seen[k]) return; seen[k] = 1; out.push({ kin: sk, poss: "", name: cased(g), of: true }); }); }
         else count = count || n;
-        got.forEach(function (g) { var k = S.fold(g); if (seen[k]) return; seen[k] = 1; out.push({ kin: /^(?:sons|boys)$/i.test(m[ri === 1 || ri === 2 ? 3 : 2] || "") ? "son" : /^(?:daughters|girls)$/i.test(m[ri === 1 || ri === 2 ? 3 : 2] || "") ? "daughter" : "child", poss: R.poss || ((ri === 1 || ri === 2) && m[1] ? m[1].toLowerCase() : "") , name: cased(g) }); });
+        got.forEach(function (g) { var k = S.fold(g); if (seen[k]) return; seen[k] = 1; out.push({ kin: /^(?:sons|boys)$/i.test(m[ri === 1 || ri === 2 ? 3 : 2] || "") ? "son" : /^(?:daughters|girls)$/i.test(m[ri === 1 || ri === 2 ? 3 : 2] || "") ? "daughter" : "child", poss: R.poss || ((ri === 1 || ri === 2) && m[1] && !/^(?:the|these|those)$/i.test(m[1]) ? m[1].toLowerCase() : "") , name: cased(g) }); });
         cuts.push([m.index + m[0].length - m[0].replace(/^[^]*?(?=\b(?:children|kids|sons|daughters|boys|girls|siblings)\b)/i, "").length, cutEnd]);
       }
       cuts.sort(function (x, y) { return y[0] - x[0]; }).forEach(function (c) { rest = rest.slice(0, c[0]) + " " + rest.slice(c[1]); });

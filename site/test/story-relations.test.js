@@ -101,3 +101,42 @@ test("the teller's own birth is the teller's, never the father's: «I was born i
   assert.ok(!two.ev("Thomas", "born", "Sydney") && !two.ev("Helen", "born", "Sydney"));
   assert.ok(two.v.cards.some((c) => c.name === "Sydney"), "the teller's birthplace has a card: " + JSON.stringify(two.v.cards));
 });
+
+test("children named in a list each have their own journey: «Fenwick went to Boston in 1903 and Dermot to Sydney in 1909» is not the great-grandfather's", opts, async () => {
+  const text = "My great-grandfather Ruaidhri had 2 sons, Fenwick and Dermot, and a daughter Isolde. Fenwick went to Boston in 1903 and Dermot to Sydney in 1909.";
+  assert.match(rw(text), /Fenwick went to Boston in 1903\. Dermot went to Sydney in 1909/);
+  const r = await read(text);
+  assert.ok(r.has("Ruaidhri", "great-grandfather") && r.has("Fenwick", "child") && r.has("Dermot", "child") && r.has("Isolde", "child"));
+  assert.ok(r.ev("Fenwick", "moved-to", "Boston", 1903) && r.ev("Dermot", "moved-to", "Sydney", 1909));
+  assert.ok(!r.ev("Fenwick", "moved-to", "Sydney") && !r.ev("Dermot", "moved-to", "Boston"));
+  assert.deepEqual(r.events("Ruaidhri", "great-grandfather").filter((e) => e.kind === "moved-to"), [], "none of their journeys is his");
+  assert.doesNotMatch(r.v.line, /dermot:/, "a name in the one-line summary keeps its capital");
+});
+
+test("a sibling named in a list is that sibling every time the name is written, never the story's own person", opts, async () => {
+  const r = await read("My dad had 3 brothers: Tomas, Barnaby and Casimir. Tomas stayed in Cork.");
+  assert.ok(!r.has("Tomas", "father"), "Tomas is not the father: " + JSON.stringify(r.roles("Tomas")));
+  assert.ok(r.roles("Tomas").every((x) => x === "sibling"));
+});
+
+test("«and his brother went to Chile», «and his sister Clementine to Cleveland»: a relative of the person told of has a sentence of their own", opts, async () => {
+  assert.equal(rw("My grandfather came from a small village near Knin and his brother went to Chile."), "My grandfather came from a small village near Knin. His brother went to Chile.");
+  const a = await read("My grandfather came from a small village near Knin and his brother went to Chile. His sister stayed.");
+  assert.ok(a.events("", "grandfather").length === 0 || a.v.persons.filter((p) => p.role === "grandfather").every((p) => !p.events.some((e) => e.kind === "moved-to" && e.place === "Chile")));
+  assert.ok(a.v.persons.some((p) => p.role === "grandfather" && p.events.some((e) => e.kind === "origin" && e.place === "Knin")));
+  const b = await read("My grandfather's brother Osric emigrated to Pittsburgh in 1910 and his sister Clementine to Cleveland in 1912.");
+  assert.ok(b.ev("Osric", "moved-to", "Pittsburgh", 1910) && b.ev("Clementine", "moved-to", "Cleveland", 1912));
+  assert.ok(!b.ev("Osric", "moved-to", "Cleveland") && !b.ev("Clementine", "moved-to", "Pittsburgh"));
+});
+
+test("«my uncle Barnaby's wife Hannelore came from Dresden»: Hannelore came from Dresden, Barnaby did not", opts, async () => {
+  assert.match(rw("My uncle Barnaby's wife Hannelore came from Dresden."), /^My uncle Barnaby had a wife Hannelore\. Hannelore came from Dresden\.$/);
+  const r = await read("My uncle Barnaby's wife Hannelore came from Dresden.");
+  assert.ok(r.ev("Hannelore", "origin", "Dresden") && !r.ev("Barnaby", "origin", "Dresden"));
+  assert.ok(!r.roles("Barnaby").includes("father") && r.roles("Barnaby").length > 0);
+  assert.deepEqual(r.v.persons.filter((p) => /'s$/.test(p.name)), [], "no name ends in 's");
+});
+
+test("a possessive chain with parents in it is a chain, never «my mother had a father»", () => {
+  assert.doesNotMatch(rw("My mother's father Osric was born in Galway."), /had a father/);
+});

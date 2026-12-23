@@ -28,6 +28,8 @@
   /* what stands after «my» for one person: the plain words the reader knows (everyday() has already turned nan, opa ... into these) */
   var KINS = "(?:(?:great[- ]*)*grand(?:father|mother)|(?:step|half)[- ]?(?:father|mother|brother|sister|son|daughter)|(?:father|mother|brother|sister|son|daughter)[- ]in[- ]law|father|mother|dad|mum|mom|mam|uncle|aunt|aunty|auntie|brother|sister|husband|wife|son|daughter|cousin|niece|nephew)";
   /* a word that starts what is SAID of someone: after «my father Osric» one of these means Osric is a name and a new sentence's subject */
+  /* the relatives of the person a story is about, said «his brother», «her sister»: told in a sentence of their own they are collateral kin, not the person's own journey */
+  var SIBKINS = "(?:(?:older|elder|younger|little|big|eldest|youngest|twin|half|step)[- ]*)?(?:brother|sister|uncle|aunt|aunty|auntie|cousin|wife|husband|son|daughter|niece|nephew)";
   var SAYS = "was|were|is|are|came|comes|had|has|took|moved|left|lived|died|married|worked|went|emigrated|migrated|settled|stayed|remained|sailed|fled|arrived|returned|travelled|traveled|born|never|also|still|later|then|always|got|gave|brought|passed|served|fought|joined|grew|raised|ran|built|owned|kept|stayed|disappeared|vanished|survived|escaped|retired|loved|hated|met|wed|took";
   var NAME = "([\\p{L}][\\p{L}'\\u2019-]{1,})";
   var SHE = /^(?:margaret|elizabeth|mary|helen|susan|jane|anne?|catherine|katherine|ruth|joan|edith|ethel|harriet|alice|dorothy|frances|agnes|ellen|margery|rose|grace|joyce|florence|jean|irene|doris|muriel|gladys|mabel|violet|lilian|evelyn|marjorie|christine|janet|isabel|isobel|rachel|esther|sarah|hannah|judith|charlotte|louise|claire|julie|marie|sophie|ingrid|astrid|bridget|kathleen|eileen|maureen|doreen|aoife|ivy|beatrice|phyllis|winifred)$/i;
@@ -355,7 +357,19 @@
     function name(w) { return !!w && !NOTNAME.test(w) && !NOTVERB.test(w) && (/^\p{Lu}/u.test(w) || isGiven(w) || SHORT.test(w)); }
     function before(whole, at) { return whole.slice(0, at).split(/[.!?\n]/).pop(); }
     var t = text;
-    t = t.replace(new RegExp("(,[ \\t]*(?:and|but|while|whereas)[ \\t]+|[ \\t]+(?:and|but|while|whereas)[ \\t]+|,[ \\t]+|;[ \\t]*)((?:my|our)[ \\t]+" + KINS + "(?:[ \\t]+" + nameWord + ")?)(?=[ \\t]+(?:" + SAYS + ")\\b)", "giu"), function (all, sep, who) {
+    /* «my uncle Barnaby's wife Hannelore came from Dresden»: Barnaby has a wife, and she is the one who came from Dresden */
+    t = t.replace(new RegExp("(^|[.!?\\n][ \\t]*)((?:(?:and|so|then|but)[ \\t]+)?(?:[Mm]y|[Oo]ur)[ \\t]+" + SIBKINS + "(?:[ \\t]+\\p{Lu}[\\p{L}'\u2019-]+)?)['\u2019]s[ \\t]+(wife|husband|son|daughter|brother|sister|father|mother)[ \\t]+(\\p{Lu}[\\p{L}'\u2019-]+)(?=[ \\t]+(?:" + SAYS + ")\\b)", "gmu"), function (all, start, who, rel, nm) {
+      if (!name(nm) || NOTNAME.test(nm)) return all;
+      if (notes) notes.push("«" + who.replace(/^(?:and|so|then|but)[ \t]+/i, "") + "'s " + rel + " " + nm + "» is told in two steps: «" + who.replace(/^(?:and|so|then|but)[ \t]+/i, "") + " had a " + rel + " " + nm + "», and what is said of " + nm + ".");
+      return start + who + " had a " + rel + " " + nm + ". " + nm;
+    });
+    /* «my grandfather had a brother Aldous who was adopted in Leeds»: the brother is named, and what he did is told of him */
+    t = t.replace(new RegExp("\\b(had|has)[ \\t]+(an?|one)[ \\t]+(" + SIBKINS + ")[ \\t]*,?[ \\t]+(\\p{Lu}[\\p{L}'\u2019-]+)[ \\t]*,?[ \\t]+who[ \\t]+(?=(?:" + SAYS + "|adopted|emigrated)\\b)", "gu"), function (all, had, a, rel, nm) {
+      if (!name(nm)) return all;
+      if (notes) notes.push("«" + rel + " " + nm + " who…» is told in two steps: the " + rel + " is named, then what he or she did.");
+      return had + " " + a + " " + rel + " " + nm + ". " + nm + " ";
+    });
+    t = t.replace(new RegExp("(,[ \\t]*(?:and|but|while|whereas)[ \\t]+|[ \\t]+(?:and|but|while|whereas)[ \\t]+|,[ \\t]+|;[ \\t]*)((?:(?:my|our)[ \\t]+" + KINS + "|(?:his|her|their)[ \\t]+" + SIBKINS + ")(?:[ \\t]+" + nameWord + ")?)(?=[ \\t]+(?:" + SAYS + ")\\b)", "giu"), function (all, sep, who) {
       var a = arguments, at = a[a.length - 2], whole = a[a.length - 1], bf = before(whole, at), w = who.split(/[ \t]+/), last = w[w.length - 1];
       if (!new RegExp("\\b(?:" + SAYS + ")\\b", "i").test(bf)) return all;
       if (/,[ \t]*(?:who|which|whose|where|when)\b[^,;]*$/i.test(bf)) return all;                       /* «my father, who was born in Senj, and my mother ...»: still one telling */
@@ -364,9 +378,15 @@
       return ". " + who.charAt(0).toUpperCase() + who.slice(1);
     });
     /* «... was born in Bristol and my nan Clementine in Leeds»: the second person has no verb of her own, so the first's is said again */
-    t = t.replace(new RegExp("(,[ \\t]*(?:and[ \\t]+)?|[ \\t]+and[ \\t]+)((?:my|our)[ \\t]+" + KINS + "[ \\t]+(\\p{L}[\\p{L}'\u2019-]+))[ \\t]+(in|at|near|from)[ \\t]+(?=\\p{L})", "giu"), function (all, sep, who, nm, prep) {
+    t = t.replace(new RegExp("(,[ \\t]*(?:and[ \\t]+)?|[ \\t]+and[ \\t]+)((?:(?:my|our)[ \\t]+" + KINS + "|(?:his|her|their)[ \\t]+" + SIBKINS + ")[ \\t]+(\\p{L}[\\p{L}'\u2019-]+))[ \\t]+(in|at|near|from|to)[ \\t]+(?=\\p{L})", "giu"), function (all, sep, who, nm, prep) {
       var a = arguments, at = a[a.length - 2], whole = a[a.length - 1], bf = before(whole, at), v;
       if (!name(nm)) return all;
+      if (/^to$/i.test(prep)) {   /* «my grandfather's brother Osric emigrated to Pittsburgh in 1910 and his sister Clementine to Cleveland in 1912» */
+        var mv = null, mre = /\b(went|moved|emigrated|migrated|sailed|travelled|traveled|fled|returned|came|relocated|settled|headed)\b/gi, mm; while ((mm = mre.exec(bf))) mv = mm[1];
+        if (!mv) return all;
+        if (notes) notes.push("«" + who + " to…» has no verb of its own: «" + mv + "» is said of " + who.replace(/^(?:my|our)/i, "your") + " too.");
+        return ". " + who.charAt(0).toUpperCase() + who.slice(1) + " " + mv + " to ";
+      }
       var m, vre = /\b(?:(?:was|were|is)[ \t]+born|born|(?:was|were|is)[ \t]+from|(?:came|comes)[ \t]+from|lived|lives|living|died|grew[ \t]+up|was[ \t]+raised)\b/gi, last = null;
       while ((m = vre.exec(bf))) last = m[0].toLowerCase().replace(/\s+/g, " ");
       if (!last) return all;
@@ -379,9 +399,17 @@
       if (notes) notes.push("«" + who + " " + prep + "…» has no verb of its own: «" + v.replace(/ in$/, "") + "» is said of " + who.replace(/^(?:my|our)/i, "your") + " too.");
       return ". " + who.charAt(0).toUpperCase() + who.slice(1) + " " + v + " ";
     });
+    /* «Fenwick went to Boston in 1903 and Dermot to Sydney in 1909»: the second has no verb of his own */
+    t = t.replace(new RegExp("([.!?\\n]|^)([ \\t]*(?:(?:and|then|later|but)[ \\t]+)?(\\p{Lu}[\\p{L}'\u2019-]+)[ \\t]+(?:(?:also|then|later)[ \\t]+)?(?:went|moved|emigrated|migrated|sailed|travelled|traveled|fled|returned|came|relocated|settled|headed)\\b[^.!?\\n]*?)(?:,[ \\t]*and|[ \\t]+and)[ \\t]+(\\p{Lu}[\\p{L}'\u2019-]+)[ \\t]+(to|in|at)[ \\t]+(?=\\p{Lu})", "gmu"), function (all, start, first, n1, n2, prep) {
+      if (!name(n1) || !name(n2) || /^(?:He|She|They|We|I|It|Who|There|Then|Later|Also)$/.test(n1 + "") || n1 === n2) return all;
+      var verb = /\b(went|moved|emigrated|migrated|sailed|travelled|traveled|fled|returned|came|relocated|settled|headed)\b/i.exec(first)[1];
+      if (/^(?:in|at)$/i.test(prep)) verb = /^(?:went|returned|came|headed|fled)$/i.test(verb) ? "went to" : verb + " " + prep;   /* «and Dermot in Sydney»: moved in Sydney is not a sentence; he went there */
+      else verb = verb + " " + prep;
+      if (notes) notes.push("«and " + n2 + " " + prep + "…» has no verb of its own: «" + verb.replace(/ (?:to|in|at)$/, "") + "» is said of " + n2 + " too.");
+      return start + first + ". " + n2 + " " + verb + " ";
+    });
     return t;
   }
-
 
   /* A COUPLE NAMED AFTER THE WORD FOR THEM, AND WHAT IS SAID OF THEM: «Both my parents, Hedda and Ansel, were in Rijeka till 1964 when they emigrated to Toronto», «my parents Isolde and Osric
      took us from Split to Chicago». Each is a sentence of their own, the man first («they» is he, or she, in each). The same for grandparents. */

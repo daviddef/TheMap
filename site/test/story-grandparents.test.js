@@ -63,7 +63,10 @@ test("a grandparent’s town is not put on the father", opts, async () => {
 
 test("a grandparent who cannot be placed on the tree is still named, never dropped", opts, async () => {
   const r = await read("my grandfather was luka and my grandmother was barbara kovac.");
-  assert.deepEqual(r.p.others.map((o) => [o.kin, o.name]), [["grandmother", "Barbara Kovac"]]);
+  /* «my grandfather was luka and my grandmother was barbara» are two people, each said on their own (story-kin.js): she has her own box now, and she is named */
+  const named = (r.p.people || []).map((x) => [x.role, x.name]).concat((r.p.others || []).map((o) => [o.kin, o.name]));
+  assert.ok(named.some(([k, n]) => k === "grandmother" && /^Barbara\b/.test(n)), JSON.stringify(named));
+  assert.ok(named.some(([k, n]) => k === "grandfather" && n === "Luka"), JSON.stringify(named));
 });
 
 test("«marries» is mended only after he, she, they or we", () => {

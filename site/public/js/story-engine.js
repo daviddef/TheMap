@@ -1593,6 +1593,7 @@
       sent = cutRelative(sent).own;
       if (!sent.trim()) return;
       if (self.me && !/^\W*(?:(?:and|so|but|also)\s+)?i\b/i.test(sent)) return;
+      if (!self.me && /^\W*(?:(?:and|so|but|also|then|later)\s+)?(?:I|we)\s+(?:was|am|were|are|had|have|moved|came|left|grew|lived|married|got|went|met|never|also|still|then|later)\b/.test(sent)) return;   /* «I was born in Zadar in 1960»: the teller's own life, not the relation's */
       var pro = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(he|she)\b/i.exec(sent), kin = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(dad|father|mum|mom|mother)\b/i.exec(sent), op = NAMED_FIRST.exec(sent);
       if (pro) { if ((male && /^she$/i.test(pro[1])) || (female && /^he$/i.test(pro[1])) || !about) return; }
       else if (kin) about = /^(?:dad|father)$/i.test(kin[1]) ? rel === "father" : rel === "mother";
@@ -2100,6 +2101,9 @@
     if (viaSp && viaSp.index < rm.index && /\b(?:his|her|their)\s+$/i.test(t.slice(0, rm.index).slice(-8))) { rm = null; out.via = viaSp[1].toLowerCase(); }
     if (rm) { out.rel = rm[1].toLowerCase().replace(/ /g, "-"); out.rel = REL_ALIAS[out.rel] || out.rel; }
     { var cr = firstPerson ? composeRel(bothTold ? t.replace(SIDE_HALF, " ") : t) : ""; if (cr) out.rel = cr; }
+    /* «I was born in Zadar in 1960. My father Osric came from Split.»: the story is about the father, and the teller's own birth is not his (a year or a place of the teller's, drawn on the father) */
+    var tAll = t;   /* the family readers below still see the teller's own birth: «I was born in 1975» is the box of «you» */
+    if (out.rel && firstPerson) t = t.replace(/(^|[.!?]\s+|\n\s*)(?:(?:and|so|but)\s+)?(?:I|i)\s+was\s+born\b[^.!?\n]*(?:[.!?]+|(?=\n)|$)/g, "$1");
     var ft = S.fold(t), tokens = ft.split(" ").filter(Boolean);
     var starts = (function () { var at = [], n = 0; sentencesOf(t).forEach(function (x) { at.push(n); n += S.fold(x).split(" ").filter(Boolean).length; }); return n === tokens.length ? at : [0]; })();
     function sentStart(i) { var r = 0; for (var k = 0; k < starts.length && starts[k] <= i; k++) r = starts[k]; return r; }
@@ -2268,7 +2272,7 @@
     });
     /* a name the story gives a person ("my dad is Mirko", "his dad is Giovanni") is a person, never a place, unless a "from"/"in" comes before it */
     /* the partner's parents are found in the words as typed (the side relatives, «my mother-in-law», are lifted out of them above) and taken out of what the family readers see */
-    var theirs = ctx.map && ownHousehold(preSide), lawsAll = theirs ? readInLaws(preSide, ctx).list : [], lawText = theirs ? readInLaws(t, ctx).text : t;
+    var theirs = ctx.map && ownHousehold(preSide), lawsAll = theirs ? readInLaws(preSide, ctx).list : [], lawText = theirs ? readInLaws(tAll, ctx).text : tAll;
     var sides = ctx.map ? readSides(lawText, ctx, lawsAll, !ancestorTold(lawText)) : null, fam = sides && sides.fam, me = sides && sides.me, sought = ctx.map && !fam && !me ? readSought(t, ctx) : null, nameW = Object.create(null);
     [fam, me, sought].forEach(function (f) { if (f) Object.keys(f.people).forEach(function (k) { var pe = f.people[k]; [pe.given, pe.surname].forEach(function (n) { if (n) nameW[S.fold(n)] = 1; }); }); });
     if (spouse && spouse.given) nameW[S.fold(spouse.given)] = 1;
@@ -4095,8 +4099,9 @@
       var isMe = key === "ME" && !SO, told = key === "S" && !!me.partner;
       people.push({ role: role, rel: "", name: isMe ? teller : pe.name, given: isMe ? gname : pe.given, surname: isMe ? teller.split(" ").slice(1).join(" ") : pe.surname,
         givenWord: isMe ? gname : pe.given, place: place || null, presumed: false, occupation: pe.occ || "", label: key === "ME" && me.sought ? me.sought.label : label, events: evOf(pe), key: key, me: isMe, sought: key === "ME" && SO, unnamed: !(pe.name || (isMe && teller)), told: told });
-      if (key === "ME") return;
+      if (key === "ME" && (SO || !(pe.ev.born && pe.ev.born.place))) return;   /* the teller's own birthplace is a place of the story too: one line, «you», with it */
       var st = [], e = pe.ev;
+      if (key === "ME") { st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false }); kin.push({ key: key, name: "", label: "you", stops: st }); return; }
       if (e.born && e.born.place) st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false });
       else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, approx: false, nat: e.origin.nat });
       if (e.met && e.met.place && !st.some(function (x) { return x.row.i === e.met.place.row.i; })) st.push({ row: e.met.place.row, alts: e.met.place.alts, word: e.met.place.word, role: "lived", met: true, year: e.met.year, approx: false });

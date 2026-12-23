@@ -300,3 +300,14 @@ test("click path · the family tree is drawn, open, with no click, when two or m
   const host = doc.add("div", "sp-tree"); host.append(tree);
   for (let n = tree; n; n = n.parentNode) assert.notEqual(n.tagName, "DETAILS");
 });
+
+test("click path · where the Atlas holds a book for the place and year, the roadmap's first stop is that book, with the provider after it", () => {
+  const info = { name: "Testville", cc: "HR", lat: 45, lon: 15, href: "/place/testville/", cols: [{ title: "Testville baptisms 1850-1900", from: 1850, to: 1900, kinds: ["b"], url: "/volume/testville-b/", access: "free" }], neigh: [] };
+  const g = { people: [{ role: "self", name: "Ivo Test", events: [{ type: "born", year: 1880, place: "Testville", country: "Croatia" }, { type: "died", year: 1950 }] }], facts: { route: [{ info, year: 1880, role: "born" }], born: 1880 } };
+  const rm = Todo.roadmapOf(g, { ...DEPS, countries: { HR: "Croatia" } }, { info });
+  const birth = rm.steps.filter((r) => r.kind === "b")[0];
+  assert.equal(birth.sources[0].href, "/volume/testville-b/");
+  assert.ok(birth.sources[0].atlas && birth.sources[0].first);
+  assert.ok(birth.sources.length >= 2 && !birth.sources[1].atlas, "and a named first-stop source after the Atlas's book");
+  assert.equal(rm.steps[0].kind, "d", "the death is first, though no place is told for it");
+});

@@ -209,7 +209,8 @@
     function all(node, sel) { return node ? [].slice.call(node.querySelectorAll(sel)) : []; }
     function empty(id) { var n = $(id); if (n) n.textContent = ""; return n; }
     var still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    function show(node, where) { if (node && node.scrollIntoView) node.scrollIntoView({ behavior: still ? "auto" : "smooth", block: where || "start" }); }
+    function openUp(node) { for (var d = node && node.closest && node.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) d.open = true; }
+    function show(node, where) { openUp(node); if (node && node.scrollIntoView) node.scrollIntoView({ behavior: still ? "auto" : "smooth", block: where || "start" }); }
 
     /* what is chosen survives a redraw (typing redraws the page); a new story clears it */
     /* `three` is the person whose first searches are showing, by key; empty is the whole family's */
@@ -520,9 +521,56 @@
       show(card, "start"); card.setAttribute("tabindex", "-1"); if (card.focus) card.focus({ preventScroll: true });
     }
 
+    /* ---- the research roadmap ------------------------------------------------------------------------------------------------------------------
+       One ordered list, the most recent record first (the plan builds it: `plan.roadmap`). Each step is one record in plain words with its year, one line on why it comes here, one to three
+       named sources as links (the first marked), what it will give and what to carry on, «Found it» / «Nothing there», and what comes next. Only the first says «Do this now». Four show; the rest
+       are one tap behind «More steps». */
+    var RM_FINE = "Most recent first, because each record names the people and places the next one needs. A tick stays on this page only: it is gone if you reload or close it.";
+    function rmSource(x, atlas) {
+      var a = el("a", null, "sp-rm-src" + (x.first ? " is-first" : "")); a.href = x.href; if (/^https?:/.test(x.href)) { a.target = "_blank"; a.rel = "noopener"; }
+      var b = el("span", null, "sp-rm-src-b"), t = el("span", null, "sp-rm-src-t"); t.append(D.createTextNode(x.t));
+      if (x.first) t.append(el("span", "first stop", "sp-rm-first"));
+      b.append(t);
+      var say = String(x.say || ""), d = [x.meta, say.length > 190 ? say.slice(0, 189).replace(/\s+\S*$/, "") + "\u2026" : say].filter(Boolean).join(" \u00B7 "); if (d) b.append(el("span", d, "sp-rm-src-d"));
+      a.append(b, el("span", /^https?:/.test(x.href) ? "\u2197" : "\u203A", "sp-rm-arrow")); return a;
+    }
+    function rmStep(r, i) {
+      var m = mark(r.id), li = el("li", null, "sp-rm-step" + (i === 0 ? " is-now" : " is-later") + (m ? " is-" + m : "")), head = el("div", null, "sp-rm-head");
+      head.append(el("span", m === "found" ? "\u2713" : m === "nil" ? "\u2715" : String(r.n), "sp-rm-n"));
+      var what = el("div", null, "sp-rm-whatbox"), h = el("h3", null, "sp-rm-what"); h.append(D.createTextNode(r.what), el("span", ", " + r.yearText, "sp-rm-year")); what.append(h);
+      var when = r.place + (r.note ? " \u00B7 " + r.note : ""); what.append(el("p", when, "sp-rm-when"));
+      head.append(what, el("span", r.badge, "sp-rm-badge")); li.append(head);
+      li.append(el("p", r.why, "sp-rm-why"));
+      var go = el("div", null, "sp-rm-go"); r.sources.forEach(function (x) { go.append(rmSource(x)); }); li.append(go);
+      var learn = el("p", null, "sp-rm-learn"); learn.append(el("b", "You will learn: "), D.createTextNode(r.learn + ". "), el("b", "Write down: "), D.createTextNode(r.write + "."));
+      li.append(learn);
+      if (m === "nil") li.append(el("p", "Nothing there? Try the other sources here, every spelling of the name, and the years either side. A different register may hold it.", "sp-rm-nil"));
+      var tk = tickRow(r.id); tk.setAttribute("data-where", "three"); li.append(tk);
+      li.append(el("p", r.next, "sp-rm-then"));
+      return li;
+    }
+    function drawRoadmap(rm) {
+      var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
+      threeShow(true);
+      var steps = rm.steps, tried = steps.filter(function (r) { return mark(r.id); }).length;
+      if (done) done.textContent = tried + " of " + steps.length + " tried";
+      threeTitle("Your research roadmap");
+      var fine = $("sp-three-fine"); if (fine) fine.textContent = RM_FINE;
+      var who = $("sp-three-for"); if (who) { who.textContent = ""; who.hidden = true; }
+      var vis = rm.visible || 4;
+      steps.slice(0, vis).forEach(function (r, i) { list.append(rmStep(r, i)); });
+      if (steps.length > vis) {
+        var li = el("li", null, "sp-rm-moreli"), d = el("details", null, "sp-rm-more"), sm = el("summary", null, "sp-rm-more-s"), n = steps.length - vis;
+        sm.append(D.createTextNode("More steps"), el("small", " " + n + (n === 1 ? " step further back" : " steps further back"), "sp-rm-more-n")); d.append(sm);
+        var ol = el("ol", null, "sp-rm-more-l"); steps.slice(vis).forEach(function (r, i) { ol.append(rmStep(r, vis + i)); }); d.append(ol); li.append(d); list.append(li);
+        if (steps.slice(vis).some(function (r) { return mark(r.id); })) d.open = true;
+      }
+    }
+
     /* ---- the three to do first ------------------------------------------------------------------------------------------------------------- */
     function drawThree() {
       if (!plan) return;
+      if (plan.roadmap && plan.roadmap.steps && plan.roadmap.steps.length) { drawRoadmap(plan.roadmap); return; }
       var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
       var one = entries.filter(function (e) { return e.key === S.three; })[0] || null;
       var view = threeView(items, one), three = view.list;
@@ -593,7 +641,7 @@
       if (name === "times") return all(p, "#sp-moments li").length;
       return 0;
     }
-    function openShelf(name) { if (!have[name]) return; S.shelf = name; paintShelves(); }
+    function openShelf(name) { if (!have[name]) return; var f = $("sp-else"); if (f && f.tagName === "DETAILS") f.open = true; S.shelf = name; paintShelves(); }
     function wireTabs() {
       var bar = $("sp-tabs"); if (!bar || bar.raWired) return; bar.raWired = true;
       SHELVES.forEach(function (s) { var t = tabOf(s[0]); if (t) t.addEventListener("click", function () { openShelf(s[0]); }); });

@@ -57,7 +57,7 @@
       .map(function (p) { var txt = (p.name || "") + " " + (p.what || ""); return { p: p, score: (START_GOOD.test(txt) ? 4 : 0) + (p.kind === "national-archive" ? 1 : 0) - (START_OFF.test(txt) && !soldier ? 5 : 0) }; })
       .sort(function (a, b) { return b.score - a.score || ACC[a.p.access] - ACC[b.p.access]; }).filter(function (x, i) { return x.score > 0 || i < 2; }).slice(0, max || 3);
   }
-  function startSay(p, cname) { var say = String(p.what || "").split(/(?<=[.!?])\s+/)[0]; return say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere."; }
+  function startSay(p, cname) { var parts = String(p.what || "").split(/(?<=[.!?])\s+/), say = parts[0]; if (say && say.length < 70 && parts[1]) say += " " + parts[1]; return say ? clip(say, 220) : "A searchable " + (p.kind === "catalogue" ? "catalogue" : "index") + " for " + (cname || "the country") + ": it can show a record exists before you write anywhere."; }
   function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
   function has(v) { return v != null && v !== ""; }
   function inRing(pt, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1]; if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < (xj - xi) * (pt[0] - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -385,9 +385,9 @@
       S("National Archives: genealogy and census records", "https://www.archives.gov/research/genealogy", "bmda", "Federal census returns, passenger lists and naturalisation files. Birth, marriage and death entries are held by each state or county, so ask that office for the certificate.", { pid: "nara" })
     ],
     GB: [
-      S("ScotlandsPeople", "https://www.scotlandspeople.gov.uk/", "bmd", "Scotland's statutory registers (from 1855), old parish registers and censuses, searchable by name.", { state: "SCT" }),
+      S("ScotlandsPeople", "https://www.scotlandspeople.gov.uk/", "bmd", "Scotland's statutory registers, old parish registers and censuses, searchable by name.", { state: "SCT" }),
       S("Public Record Office of Northern Ireland", "https://www.proni.gov.uk/", "bmd", "The record office for the six counties: church registers and local records. Civil entries are held by the General Register Office for Northern Ireland.", { state: "NIR" }),
-      S("General Register Office: England and Wales", "https://www.gro.gov.uk/", "bmd", "The index of births, marriages and deaths from 1837: find the entry, then order the certificate by its reference.", { from: { all: 1837 }, state: "ENG" })
+      S("General Register Office: England and Wales", "https://www.gro.gov.uk/", "bmd", "The index of births, marriages and deaths for England and Wales: find the entry, then order the certificate by its reference.", { from: { all: 1837 }, state: "ENG" })
     ],
     CA: [S("Library and Archives Canada", "https://www.canada.ca/en/library-archives.html", "bmda", "Censuses, immigration and military records. Births, marriages and deaths are kept by each province: ask its vital-statistics office or archive for the entry.")],
     NZ: [S("Births, Deaths and Marriages Historical Records (New Zealand)", "https://www.bdmhistoricalrecords.dia.govt.nz/", "bmd", "The official online search of New Zealand's historical births, deaths and marriages.")],
@@ -435,7 +435,7 @@
   }
   function goStop(s, kind, o) {
     o = o || {}; var p = provOf(s.href, o.prov, true), pa = p || (s.pid && o.prov && o.prov[s.pid]) || null, href = (p && p.searchLink && fillLink(p.searchLink, o.names)) || s.href;
-    return { t: s.t, href: href, say: p ? startSay(p, "") : s.say, atlas: false, kind: kind, meta: metaOf(pa, kind), search: href !== s.href };
+    return { t: s.t, href: href, say: p && p.what ? startSay(p, "") : s.say, atlas: false, kind: kind, meta: metaOf(pa, kind), search: href !== s.href };
   }
   function goFor(kind, loc, year, o) {
     o = o || {}; var cc = (loc && (loc.cc || (loc.info && loc.info.cc))) || "", info = loc && loc.info || null, st = stateOf(cc, loc, o.text);
@@ -455,7 +455,7 @@
     if (!all.length && page) all.push(page);
     if (!all.length) return null;
     var out = all[0]; out = { t: out.t, href: out.href, say: out.say, atlas: out.atlas, kind: kind, meta: out.meta || "", more: all.slice(1, 3).map(function (x) { return { t: x.t, href: x.href, say: x.say, meta: x.meta || "", atlas: !!x.atlas }; }) };
-    if (!o.book && page && all[0] !== page && !out.more.some(function (x) { return x.href === page.href; })) out.more.push({ t: page.t, href: page.href, say: page.say });
+    if (!o.book && page && all[0] !== page && !out.more.some(function (x) { return x.href === page.href; })) out.more.push({ t: page.t, href: page.href, say: page.say, atlas: true });
     return out;
   }
   /* a country is not a parish: «In the parish of Ireland» is nonsense, and the United States, Australia and the like have no parish books to name */
@@ -892,7 +892,9 @@
       var gk = kind === "p" ? "m" : kind, near = year != null ? year : null;
       var go = goFor(gk, loc, near, { book: bk && bk.found ? { href: bk.href, title: bk.title } : null, text: deps.text, base: deps.base, prov: deps.provById, names: names && Object.assign({ year: near }, names) });
       if (!go) return;
-      var sources = [go].concat(go.more || []).slice(0, 3).map(function (x, i) { return { t: x.t, href: x.href, say: x.say, meta: x.meta || "", atlas: !!x.atlas, first: i === 0 }; });
+      /* the Atlas's own page for a place is the way in only when there is nothing better to open */
+      var pool = [go].concat(go.more || []), real = pool.filter(function (x) { return !(x.atlas && /^The Atlas.s page for/.test(x.t)); }); if (real.length) pool = real;
+      var sources = pool.slice(0, 3).map(function (x, i) { return { t: x.t, href: x.href, say: x.say, meta: x.meta || "", atlas: !!x.atlas, first: i === 0 }; });
       var cnm = cn[loc.cc] || (loc.info && loc.info.countryName) || "", cname = loc.info && loc.info.isCountry ? bare(loc.info.name) : bare(loc.name) + (cnm && fold(cnm) !== fold(bare(loc.name)) ? ", " + cnm : "");
       var note = "", country = loc.info && loc.info.isCountry;
       if (!at.told && (kind === "b" || kind === "p") && at.by == null) note = "No town is told. The story gives " + bare(loc.name) + " as the place " + pr.s + (pr.s === "they" ? " came" : pr.s === "you" ? " come" : " came") + " from.";
@@ -922,7 +924,7 @@
     rows.forEach(function (r) { if (r.key == null) r.key = r.kind === "m" ? (born != null ? born + 25 : 0) : 0; if (r.kind === "p") r.key = -5000; });
     rows.sort(function (a, b) { return b.key - a.key; });
     rows.forEach(function (r, i) {
-      r.n = i + 1; r.badge = i === 0 ? "Do this now" : "After step " + i;
+      r.n = i + 1; r.badge = i === 0 ? "Do this now" : "After step " + i; if (i > 0) r.sources = r.sources.slice(0, 2);
       r.yearText = r.yearText || (r.year != null ? (r.approx ? "about " : "") + r.year : "year not told");
       var nx = rows[i + 1]; r.next = nx ? "Next: step " + (i + 2) + ", " + nx.what.replace(/^./, function (c) { return c.toLowerCase(); }) + ", uses what you write down here." : "That is as far back as the story reaches. What you write down here starts the next generation.";
     });

@@ -12,13 +12,16 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (p) => fs.readFileSync(path.join(here, p), "utf8");
 const page = read("../src/pages/read.astro"), pg = read("../public/js/story-page.js"), voices = read("../public/js/story-voices.js"), fam = read("../public/js/story-family.js");
 
-test("Start here comes straight after the words, before the family; the chosen person follows it", () => {
-  const order = [...page.matchAll(/<section class="sp-sec[^"]*" id="(sp-[a-z]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order.slice(0, 3), ["sp-three", "sp-who", "sp-family"]);
+test("the roadmap comes straight after the words, then the family; the timeline and the shelves are folded rows below them", () => {
+  const order = [...page.matchAll(/<(section|details) class="sp-sec[^"]*" id="(sp-[a-z]+)"/g)].map((m) => m[2]);
+  assert.deepEqual(order.slice(0, 4), ["sp-three", "sp-family", "sp-who", "sp-else"]);
   assert.ok(page.indexOf('id="sp-chips"') < page.indexOf('id="sp-three"'), "under the box and its chips");
   assert.match(page, /class="sp-kicker"[^>]*>Start here</);
+  assert.match(page, /<details class="sp-sec sp-who sp-fold" id="sp-who" hidden>/, "the timeline, the map and each person are one folded row");
+  assert.match(page, /<details class="sp-sec sp-else sp-fold" id="sp-else" hidden>/, "so is everything else");
+  assert.match(page, /<section class="sp-sec sp-fam" id="sp-family"/, "the family is a plain section, never a fold");
   const rail = [...page.matchAll(/data-go="(sp-[a-z]+)"/g)].map((m) => m[1]);
-  assert.ok(rail.indexOf("sp-three") < rail.indexOf("sp-who") && rail.indexOf("sp-who") < rail.indexOf("sp-family"), "the rail follows the page");
+  assert.ok(rail.indexOf("sp-three") < rail.indexOf("sp-family") && rail.indexOf("sp-family") < rail.indexOf("sp-who"), "the rail follows the page");
 });
 
 test("the voices, the one page and Keep it are native details rows, shut until asked for; the family is NOT one: its tree is drawn, open, the moment two people are named", () => {

@@ -154,31 +154,108 @@ function stage(g, plan, o) {
 }
 const buttonsOf = (n, re) => n.querySelectorAll("button").filter((b) => re.test(b.textContent));
 
-test("click path · the cards the page draws carry the link, the place button goes to the place card (opened, in view), and the rail says what the heading says", async () => {
+const stepsOf = (s) => s.by["sp-three-list"].children.filter((li) => /\bsp-rm-step\b/.test(li.className));
+const ctl = (n) => n.querySelectorAll("a").length + n.querySelectorAll("button").length;
+
+test("click path · the page draws ONE roadmap: four steps, newest record first, each with real links, «Found it» and «Nothing there»; the rest one tap behind «More steps»", async () => {
   const { g, plan } = await walk(STORIES.ireland);
-  const s = stage(g, plan);
-  const lis = s.by["sp-three-list"].children;
-  assert.equal(lis.length, 2, "two cards");
-  assert.equal(s.by["sp-three-h"].textContent, "Do these two first");
-  assert.equal(s.link.textContent, "Do these two first", "the left-hand list says the same");
-  const links = (li) => li.querySelectorAll("a");
-  const a1 = links(lis[0])[0], a2 = links(lis[1])[0];
-  for (const a of [a1, a2]) { assert.match(a.href, /^https:\/\//); assert.equal(a.target, "_blank"); assert.match(a.rel, /noopener/); }
-  assert.match(a1.href, /irishgenealogy\.ie/); assert.match(a2.href, /bdm\.qld\.gov\.au/);
-  assert.doesNotMatch(s.by["sp-three-list"].textContent, /parish of Ireland/);
-  /* «Show me where» goes to the place card, opened and scrolled to; the person's panel is not the answer */
-  const btn = buttonsOf(lis[0], /^Show me where$/)[0];
-  assert.ok(btn, "the button is there because there is a place to go to");
-  btn.click();
-  assert.equal(s.cards.Ireland.c.scrolled, 1, "the place card is scrolled to");
-  assert.equal(s.cards.Ireland.fold.open, true, "and opened");
-  assert.equal(s.by["sp-who"].scrolled, 0, "and the person's panel was not the answer");
-  buttonsOf(lis[1], /^Show me where$/)[0].click();
-  assert.equal(s.cards.Brisbane.c.scrolled, 1);
-  /* with no card to go to, there is no button left to be a dead end */
-  const bare = stage(g, plan, { noCards: true });
-  assert.equal(bare.by["sp-three-list"].children.length, 2);
-  assert.equal(bare.by["sp-three-list"].children.every((li) => !buttonsOf(li, /Show me where/).length), true, "no place card, no «Show me where»");
+  const s = stage(g, plan), list = s.by["sp-three-list"];
+  const lis = stepsOf(s), kids = list.children;
+  assert.equal(s.by["sp-three-h"].textContent, "Your research roadmap");
+  assert.equal(s.link.textContent, "Your research roadmap", "the left-hand list says what the heading says");
+  assert.equal(lis.length, 4, "four steps show");
+  assert.equal(kids.length, 5, "and one row holds the rest");
+  const more = kids[4].querySelectorAll("details")[0];
+  assert.ok(more && /More steps/.test(more.querySelectorAll("summary")[0].textContent), "«More steps» is a native fold");
+  assert.equal(!!more.open, false, "shut until asked for");
+  const whats = lis.map((li) => li.querySelectorAll("h3")[0].textContent);
+  assert.deepEqual(whats.map((t) => t.replace(/,.*$/, "")), ["His death", "His arrival in Australia", "The marriage", "His birth"]);
+  assert.match(whats[0], /1982/); assert.match(whats[3], /1901/);
+  /* only the first says «do this now»; the others say after which */
+  const badge = (li) => li.querySelectorAll("span").filter((x) => /sp-rm-badge/.test(x.className))[0].textContent;
+  assert.deepEqual(lis.map(badge), ["Do this now", "After step 1", "After step 2", "After step 3"]);
+  for (const li of lis) {
+    const links = li.querySelectorAll("a");
+    assert.ok(links.length >= 1, "no step without a link to open");
+    for (const a of links) { assert.match(a.href, /^https:\/\//); assert.equal(a.target, "_blank"); assert.match(a.rel, /noopener/); }
+    assert.equal(buttonsOf(li, /^Found it$/).length, 1); assert.equal(buttonsOf(li, /^Nothing there$/).length, 1);
+    assert.match(li.textContent, /You will learn:/); assert.match(li.textContent, /Write down:/); assert.match(li.textContent, /Next:|as far back/);
+    assert.doesNotMatch(li.textContent, /parish of Ireland|Who to ask|The Atlas lists no/);
+  }
+  assert.ok(lis[0].querySelectorAll("a")[0].href.includes("familyhistory.bdm.qld.gov.au"), "the death in Brisbane: the Queensland index first");
+  assert.match(lis[0].textContent, /first stop/i);
+  assert.ok(lis[3].querySelectorAll("a").map((a) => a.href).some((u) => /nationalarchives\.ie\/collections\/search-the-census/.test(u)), "the 1901 birth: the free Irish census too");
+  /* a place that is not told is said to be worked out, and from what */
+  assert.match(lis[0].textContent, /The story has him in Brisbane by 1948/);
+  assert.match(lis[2].textContent, /The story has him in Ireland before the move in 1948/);
+  /* ticking keeps its behaviour: «Found it» marks the step, the count follows, and it survives the redraw */
+  buttonsOf(lis[0], /^Found it$/)[0].click();
+  assert.equal(s.by["sp-three-done"].textContent, "1 of 5 tried");
+  assert.match(stepsOf(s)[0].className, /is-found/);
+  buttonsOf(stepsOf(s)[1], /^Nothing there$/)[0].click();
+  assert.match(stepsOf(s)[1].textContent, /Nothing there\? Try the other sources/);
+  assert.equal(s.by["sp-three-done"].textContent, "2 of 5 tried");
+  /* there is no dead-end button left: «Show me where» is gone, every route is a link */
+  assert.equal(s.by["sp-three-list"].querySelectorAll("button").filter((b) => /Show me where/.test(b.textContent)).length, 0);
+});
+
+test("click path · the simplicity budget: the visible roadmap has few controls, no duplicate list of steps, and nothing hides behind hover", async () => {
+  const { g, plan } = await walk(STORIES.ireland);
+  const s = stage(g, plan), lis = stepsOf(s), visible = lis.reduce((n, li) => n + ctl(li), 0);
+  assert.equal(visible, 15, "controls in the four visible steps (links + buttons): " + visible);
+  assert.equal(ctl(lis[0]), 4, "the first step: two sources and two ticks, and nothing else (the Atlas's own page is offered only when there is nothing better)");
+  const keys = plan.roadmap.steps.map((r) => r.kind + "|" + r.year);
+  assert.equal(new Set(keys).size, keys.length, "no step twice");
+  assert.equal((page.match(/id="sp-three-list"/g) || []).length, 1, "one list of steps on the page");
+  assert.doesNotMatch(page + SRC("story-family.js"), /Do these (?:three|two) first"/, "no second list called «do these N first» is drawn once the roadmap exists");
+  const css = page.slice(page.indexOf("THE RESEARCH ROADMAP"), page.indexOf("the drawn family sits under"));
+  assert.doesNotMatch(css, /:hover[^{]*\{[^}]*(?:display|visibility|opacity)/, "nothing appears only on hover");
+  assert.match(css, /\.sp-rm-step \{[^}]*overflow-wrap: anywhere/, "long names wrap, so a phone does not scroll sideways");
+  assert.match(css, /\.sp-rm-src \{[^}]*min-height: 48px/, "a source is a big target");
+});
+
+/* ---- the order of the roadmap: back from the most recent told fact ------------------------------------------------------------------------ */
+test("click path · the order works backwards by the told dates, and a marriage after the move belongs to the new country", async () => {
+  const kinds = async (text) => (await walk(text)).plan.roadmap.steps.map((r) => r.kind + ":" + r.year + ":" + r.cc);
+  assert.deepEqual((await kinds(STORIES.ireland)).map((x) => x.split(":").slice(0, 2).join(":")), ["d:1982", "a:1948", "m:1935", "b:1901", "p:1876"]);
+  const later = await walk("My great-grandfather Tom Brennan was born in Cork in 1900. He moved to Boston in 1920, married there in 1925 and died in 1970.");
+  const st = later.plan.roadmap.steps;
+  assert.deepEqual(st.map((r) => r.kind), ["d", "m", "a", "b", "p"], "the marriage of 1925 is after the arrival of 1920, so it comes first");
+  assert.equal(st.filter((r) => r.kind === "m")[0].cc, "US", "and it is looked for in the United States");
+  assert.equal(st.filter((r) => r.kind === "b")[0].cc, "IE", "the birth in Ireland");
+  /* each of the others gives a roadmap with a named source on every step */
+  for (const name of ["texas", "knin", "udine", "ireland"]) {
+    const { plan } = await walk(STORIES[name]);
+    assert.ok(plan.roadmap.steps.length >= 3, name);
+    for (const r of plan.roadmap.steps) {
+      assert.ok(r.sources.length >= 1 && r.sources.length <= 3, `${name} · ${r.what}: sources ${r.sources.length}`);
+      assert.equal(r.sources.filter((x) => x.first).length, 1, "exactly one first stop");
+      for (const x of r.sources) assert.match(x.href, SOURCE_PATH, `${name} · ${r.what}: ${x.t}`);
+      assert.ok(r.learn && r.write && r.next && r.why);
+    }
+    assert.equal(plan.roadmap.steps[0].badge, "Do this now");
+  }
+});
+
+test("click path · the sources come from the Atlas's lists: access and the years held are read from the provider rows, a search link is used only when every blank is filled", async () => {
+  const { plan } = await walk(STORIES.ireland);
+  const birth = plan.roadmap.steps.filter((r) => r.kind === "b")[0].sources[0];
+  const row = provById.irishgenealogy, held = (row.holdings || []).filter((x) => /birth/i.test(x.what))[0];
+  assert.ok(held && held.from, "the provider row holds the year");
+  assert.ok(birth.meta.includes("from " + held.from) && /Free/.test(birth.meta), "so the card says it: " + birth.meta);
+  /* no year of a register is written in the page's own source table (the one year left is a census's own name) */
+  const says = [...SRC("story-todo.js").matchAll(/^\s+S\("[^"]+", "[^"]+", "[a-z]+", "([^"]*)"/gm)].map((m) => m[1]);
+  assert.ok(says.length > 15);
+  for (const t of says) assert.doesNotMatch(t.replace("in 1950", ""), /\b1[5-9]\d\d\b/, t);
+  /* a provider's own search link, when it has one */
+  const prov = { qldx: { id: "qldx", url: "https://www.familyhistory.bdm.qld.gov.au/", access: "index", what: "Queensland index.", searchLink: "https://www.familyhistory.bdm.qld.gov.au/search?s={surname}&g={given}&y={year}" } };
+  const named = Todo.goFor("d", { cc: "AU", name: "Brisbane", info: null }, 1982, { prov, names: { surname: "Brennan", given: "Tom", year: 1982 } });
+  assert.equal(named.href, "https://www.familyhistory.bdm.qld.gov.au/search?s=Brennan&g=Tom&y=1982");
+  const nameless = Todo.goFor("d", { cc: "AU", name: "Brisbane", info: null }, 1982, { prov, names: {} });
+  assert.equal(nameless.href, "https://www.familyhistory.bdm.qld.gov.au/", "an unfilled blank is never sent: the provider's page opens");
+  /* and a person who may be alive is never put in a link */
+  const alive = (await walk("My mother Mary Quinn was born in Cork in 1960. She moved to Boston in 1985.")).plan.roadmap;
+  for (const r of alive.steps) for (const x of r.sources) assert.doesNotMatch(x.href, /Quinn|Mary/);
 });
 
 test("click path · the step card under the timeline names where to go, and «More about this step» holds links and a plan B, not the nil statement", async () => {

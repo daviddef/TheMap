@@ -86,7 +86,7 @@ test("a person chosen on the family has their own first searches, and a heading 
 
 test("a tap on a person moves the list to them; «Show me where» and «the whole family» do not get in its way", () => {
   assert.match(famJs, /if \(!keep\) \{ S\.three = e\.key; drawThree\(\); \}/);
-  assert.match(famJs, /select\(e, true, t\.id, true\)/);
+  assert.match(famJs, /showPlace\(placeCard\(s\)\)/, "«Show me where» goes to the place the step is about, not to the person's synopsis");
   assert.match(famJs, /Show the whole family’s", "sp-ghost sp-three-all", function \(\) \{ S\.three = ""; drawThree\(\)/);
   for (const id of ["sp-three-h", "sp-three-for", "sp-three-fine"]) assert.ok(page.includes('id="' + id + '"'), id);
 });

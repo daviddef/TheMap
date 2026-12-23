@@ -21,9 +21,11 @@ test("Start here comes straight after the words, before the family; the chosen p
   assert.ok(rail.indexOf("sp-three") < rail.indexOf("sp-who") && rail.indexOf("sp-who") < rail.indexOf("sp-family"), "the rail follows the page");
 });
 
-test("the family, the voices, the one page and Keep it are native details rows, shut until asked for", () => {
-  assert.match(page, /<details class="sp-fold" id="sp-fold-family" data-fold="family">\s*<summary class="sp-fold-s"><h2 id="sp-family-h">/);
-  assert.doesNotMatch(page, /<details[^>]*id="sp-fold-family"[^>]*\sopen/, "shut when the page is drawn");
+test("the voices, the one page and Keep it are native details rows, shut until asked for; the family is NOT one: its tree is drawn, open, the moment two people are named", () => {
+  /* David, 23 Dec 2026: «why don't I see a family tree drawn in our story any more?» The family had been folded shut with the rest. It is the one row that is never folded. */
+  assert.doesNotMatch(page, /id="sp-fold-family"/, "no fold around the family");
+  assert.match(page, /<section class="sp-sec sp-fam" id="sp-family"[^>]*>\s*<h2 id="sp-family-h">/);
+  assert.doesNotMatch(page.slice(page.indexOf('id="sp-family"'), page.indexOf('id="sp-tree"')), /<details/, "nothing shut between the heading and the tree");
   assert.match(page, /<details class="sp-fold" id="sp-fold-keep" data-fold="keep">/);
   assert.match(voices, /foldRow\("voices", "Where the voices differ, and your page to keep"/);
   assert.match(voices, /foldRow\("onepage", "One page of this family, to view or send"/);

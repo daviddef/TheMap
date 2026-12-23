@@ -270,7 +270,7 @@
     var hit = covering(info, kind, w, spansOf);
     if (hit.length) {
       var h = hit[0];
-      return { found: true, href: h.c.url || info.href, text: "The Atlas lists " + (h.c.title ? "the book “" + String(h.c.title).replace(/\s+/g, " ").trim() + "”" : "a register") + (h.lo > w[0] || h.hi < w[1] ? " (it has only " + yrs([h.lo, h.hi]) + " of those years)" : "") + (hit.length > 1 ? ", and " + (hit.length - 1) + " more" : "") + "." };
+      return { found: true, href: h.c.url || info.href, title: h.c.title ? String(h.c.title).replace(/\s+/g, " ").trim() : "", text: "The Atlas lists " + (h.c.title ? "the book “" + String(h.c.title).replace(/\s+/g, " ").trim() + "”" : "a register") + (h.lo > w[0] || h.hi < w[1] ? " (it has only " + yrs([h.lo, h.hi]) + " of those years)" : "") + (hit.length > 1 ? ", and " + (hit.length - 1) + " more" : "") + "." };
     }
     var all = covering(info, kind, [0, 2100], spansOf), last = all.length ? Math.max.apply(null, all.map(function (x) { return x.hi; })) : null, first = all.length ? Math.min.apply(null, all.map(function (x) { return x.lo; })) : null;
     var near = (neighbours || (info && info.neigh) || []).filter(function (n) { return covering(n.info, kind, w, spansOf).length; }).slice(0, 3).map(function (n) { return n.info.name + " (" + Math.max(1, Math.round(n.km)) + " km)"; });
@@ -360,6 +360,83 @@
     var said = self.placeSaid || "";
     return (said === "from" ? "from " : said === "died" ? "died in " : "in ") + bare(self.place);
   }
+  /* WHERE TO GO FOR ONE EVENT. David (23 Dec 2026), on «Birth or baptism entry · 1901 · In the parish of Ireland … Who to ask: the civil registration office», with nothing to click: a card
+     that tells a person what to look for must also say ONE place to go, as a link that opens. So every birth, marriage, death and arrival step carries `go`: {t, href, say, atlas, more[]}.
+     The Atlas's own book comes first where it holds one that fits the years; otherwise the first-stop source for that country and kind of event (STOPS, each read on its own page and
+     already in the Atlas's provider list, or a registry's own page); with neither, the country's first-stop providers; and last, the Atlas's page for the place. Never nothing, and never a
+     source for a year it does not hold (`from`/`to`). A country's state registry is chosen only when the place is inside that state (stateOf). Pure; no person goes in. */
+  function S(t, href, kinds, say, o) { o = o || {}; return { t: t, href: href, kinds: kinds, say: say, from: o.from || {}, to: o.to == null ? null : o.to, state: o.state || "" }; }
+  var STOPS = {
+    IE: [
+      S("IrishGenealogy.ie: civil records", "https://www.irishgenealogy.ie/", "bmd", "Free civil registers on screen: births from 1864, marriages from 1845, deaths from 1864, and some church records. The newest years are held back (100, 75 and 50 years). Search the surname and the year.", { from: { b: 1864, m: 1845, d: 1864 } }),
+      S("National Library of Ireland: Catholic parish registers", "https://registers.nli.ie/", "bmd", "Every surviving Catholic parish register to 1880, photographed and free: baptisms, marriages and burials.", { to: 1880 }),
+      S("National Archives of Ireland: the census", "https://nationalarchives.ie/collections/search-the-census/", "bm", "The 1901 and 1911 censuses, free and by name: who was in the house on census night, with ages and birthplaces.", { to: 1911 })
+    ],
+    AU: [
+      S("Queensland Historical BDM Index", "https://www.familyhistory.bdm.qld.gov.au/", "bmd", "Queensland's historical births, deaths and marriages index: search the name to see whether an entry exists, then ask the registry for the certificate.", { state: "QLD" }),
+      S("NSW Births, Deaths and Marriages: family history", "https://familyhistory.bdm.nsw.gov.au/", "bmd", "New South Wales's historical index of births, deaths and marriages: search the name, then ask the registry for the certificate.", { state: "NSW" }),
+      S("Births, Deaths and Marriages Victoria", "https://www.bdm.vic.gov.au/", "bmd", "Victoria's registry, with its family-history search of births, deaths and marriages.", { state: "VIC" }),
+      S("National Archives of Australia: RecordSearch", "https://recordsearch.naa.gov.au/", "a", "Immigration and naturalisation files, service records and alien registration: search the name.")
+    ],
+    US: [
+      S("Texas Department of State Health Services: vital statistics", "https://www.dshs.texas.gov/vital-statistics", "bmd", "Texas keeps its state birth, marriage and death records here. Ask which years are open to the public and how to order one.", { state: "TX" }),
+      S("The 1950 census, free by name", "https://1950census.archives.gov/", "bm", "Free and searchable by name: the household, ages and birthplaces in 1950.", { from: { b: 1850, m: 1850 }, to: 1950 }),
+      S("National Archives: genealogy and census records", "https://www.archives.gov/research/genealogy", "bmda", "Federal census returns, passenger lists and naturalisation files. Birth, marriage and death entries are held by each state or county, so ask that office for the certificate.")
+    ],
+    GB: [
+      S("ScotlandsPeople", "https://www.scotlandspeople.gov.uk/", "bmd", "Scotland's statutory registers (from 1855), old parish registers and censuses, searchable by name.", { state: "SCT" }),
+      S("Public Record Office of Northern Ireland", "https://www.proni.gov.uk/", "bmd", "The record office for the six counties: church registers and local records. Civil entries are held by the General Register Office for Northern Ireland.", { state: "NIR" }),
+      S("General Register Office: England and Wales", "https://www.gro.gov.uk/", "bmd", "The index of births, marriages and deaths from 1837: find the entry, then order the certificate by its reference.", { from: { all: 1837 }, state: "ENG" })
+    ],
+    CA: [S("Library and Archives Canada", "https://www.canada.ca/en/library-archives.html", "bmda", "Censuses, immigration and military records. Births, marriages and deaths are kept by each province: ask its vital-statistics office or archive for the entry.")],
+    NZ: [S("Births, Deaths and Marriages Historical Records (New Zealand)", "https://www.bdmhistoricalrecords.dia.govt.nz/", "bmd", "The official online search of New Zealand's historical births, deaths and marriages.")],
+    IT: [S("Antenati: Italy's civil registers", "https://antenati.cultura.gov.it/", "bmd", "The Italian state archives' free portal: civil registers of births, marriages and deaths, searchable by place and year, and many images you can read now.")],
+    HR: [S("Croatian State Archives: search of the registers", "https://www.arhiv.hr/Pretraga-mati%C4%8Dnih-knjiga", "bmd", "The state archives' own search of its parish and civil registers (matične knjige): enter the place and the years, then the name.")],
+    AR: [
+      S("CEMLA: Buenos Aires arrival books", "https://search.cemla.com", "a", "The arrival books of the port of Buenos Aires, 1882–1960, indexed by passenger: search the surname.", { from: { a: 1882 }, to: 1960 }),
+      S("Archivo General de la Nación: arrivals", "https://www.argentina.gob.ar/interior/archivo-general-de-la-nacion/consulta-de-antecedentes-migratorios", "a", "Argentina's national archive offers a search of arrivals at the port of Buenos Aires, 1882–1937.", { from: { a: 1882 }, to: 1937 })
+    ]
+  };
+  /* the state or country-part a place is in, only where a registry of its own exists in STOPS and the place is plainly inside it: its name, or the state named in the story and the place within its box */
+  var BOX = { QLD: [-29.2, -9, 137.9, 153.7], NSW: [-37.6, -28.1, 140.9, 153.7], VIC: [-39.2, -33.9, 140.9, 150.1], TX: [25.8, 36.6, -106.7, -93.5] };
+  var CITY = { QLD: /^(brisbane|gold coast|cairns|townsville|toowoomba|ipswich|rockhampton|mackay|bundaberg)$/i, NSW: /^(sydney|newcastle|wollongong|parramatta|penrith|newtown)$/i, VIC: /^(melbourne|geelong|ballarat|bendigo)$/i, TX: /^(houston|dallas|san antonio|fort worth|el paso|corpus christi)$/i,
+    SCT: /^(edinburgh|glasgow|aberdeen|dundee|inverness|perth, scotland)$/i, NIR: /^(belfast|derry|londonderry|lisburn|newry)$/i };
+  var STATE_WORD = { QLD: /\bqueensland\b|,\s*qld\b/i, NSW: /\bnew south wales\b|,\s*nsw\b/i, VIC: /\bvictoria\b|,\s*vic\b/i, TX: /\btexas\b|,\s*tx\b/i, SCT: /\bscotland\b/i, NIR: /\bnorthern ireland\b/i };
+  function stateOf(cc, loc, text) {
+    var name = bare(loc && loc.name), i = loc && loc.info, t = String(text || ""), keys = cc === "AU" ? ["QLD", "NSW", "VIC"] : cc === "US" ? ["TX"] : cc === "GB" ? ["SCT", "NIR"] : [], k;
+    for (k = 0; k < keys.length; k++) if (CITY[keys[k]].test(name)) return keys[k];
+    for (k = 0; k < keys.length; k++) {
+      var b = BOX[keys[k]], inside = !b || !i || i.lat == null || (i.lat >= b[0] && i.lat <= b[1] && i.lon >= b[2] && i.lon <= b[3]);
+      if (STATE_WORD[keys[k]].test(t) && inside) return keys[k];
+    }
+    return cc === "GB" ? "ENG" : "";
+  }
+  function goStop(s, kind) { return { t: s.t, href: s.href, say: s.say, atlas: false, kind: kind }; }
+  function goFor(kind, loc, year, o) {
+    o = o || {}; var cc = (loc && (loc.cc || (loc.info && loc.info.cc))) || "", info = loc && loc.info || null, st = stateOf(cc, loc, o.text);
+    var here = (STOPS[cc] || []).filter(function (s) {
+      if (s.kinds.indexOf(kind) < 0 || (s.state && s.state !== st)) return false;
+      if (year == null) return true;
+      var from = s.from[kind] != null ? s.from[kind] : s.from.all, lo = from == null ? -Infinity : from;
+      return year >= lo && (s.to == null || year <= s.to);
+    }).map(function (s) { return goStop(s, kind); });
+    var first = [];
+    if (!here.length && info && (info.provs || []).length) first = starters(info.provs, false, 2, { lat: info.lat, lon: info.lon }, info.countryName || "").map(function (x) { return { t: x.p.name, href: x.p.url, say: startSay(x.p, info.countryName || ""), atlas: false, kind: kind }; });
+    var pageHref = info ? (info.isCountry && info.cc ? (o.base || "/") + "country/" + String(info.cc).toLowerCase() + "/" : info.href) : "";
+    var page = pageHref ? { t: "The Atlas\u2019s page for " + bare(info.name), href: pageHref, say: "Every register the Atlas lists for it, who holds it and what it costs, in one place.", atlas: true, kind: kind } : null;
+    var all = [];
+    if (o.book && o.book.href) all.push({ t: "The Atlas\u2019s " + (o.book.title ? "book \u201C" + clip(o.book.title, 70) + "\u201D" : "register"), href: o.book.href, say: "The Atlas lists a book that holds " + (year != null ? "the year (" + year + ")" : "these years") + ".", atlas: true, kind: kind });
+    all = all.concat(here, first);
+    if (!all.length && page) all.push(page);
+    if (!all.length) return null;
+    var out = all[0]; out = { t: out.t, href: out.href, say: out.say, atlas: out.atlas, kind: kind, more: all.slice(1, 3).map(function (x) { return { t: x.t, href: x.href, say: x.say }; }) };
+    if (!o.book && page && all[0] !== page && !out.more.some(function (x) { return x.href === page.href; })) out.more.push({ t: page.t, href: page.href, say: page.say });
+    return out;
+  }
+  /* a country is not a parish: «In the parish of Ireland» is nonsense, and the United States, Australia and the like have no parish books to name */
+  var NO_PARISH = /^(?:US|CA|AU|NZ|ZA)$/;
+  function inParish(at) { if (!at) return ""; var n = bare(at.name); return !at.isCountry && !NO_PARISH.test(at.cc || "") ? "the parish of " + n : n; }
+
   function recommend(g, deps, an, eras) {
     var f = (g && g.facts) || {}, people = (g && g.people) || [], info = an.info, spans = deps.spansOf, now = deps.year || new Date().getFullYear(), HR = info.cc === "HR";
     var one = function (role) { return people.filter(function (x) { return x.role === role; })[0]; };
@@ -367,7 +444,7 @@
     if (!self) return { people: [], home: [], open: [] };
     var told = /\b(1[6-9]\d\d|20[0-2]\d)\b/.exec(self.bornText || "");
     var r0 = (f.route || [])[0], born = f.born || (r0 && r0.role === "born" && r0.year) || (told ? Number(told[1]) : null);
-    var place = bare(an.village ? an.village.name : info.name), served = an.village ? "the parish that served " + place : "the parish of " + place;
+    var place = bare(an.village ? an.village.name : info.name), served = an.village ? "the parish that served " + place : inParish(info);
     var believed = f.sheet && f.sheet.origin && f.sheet.origin.believed;
     if (believed && fold(believed) === fold(place)) served += " (the believed village, not yet confirmed)";
     /* a village beside the town: its own neighbours first, then the town's, each once */
@@ -379,11 +456,17 @@
     var whose = self.me ? "your" : self.rel ? "your " + (self.parentSide ? (self.parentSide === "mother" ? "maternal " : "paternal ") : "") + String(self.rel).replace(/-/g, " ") : "the person in the story";
     var me = self.name || whose.replace(/^./, function (c) { return c.toUpperCase(); });
     /* `ev` says what a line is about (kind b/m/d or "a" arrival, the years, the place), so the page can draw the books against the years. It changes no wording. */
-    function step(title, why, o) { o = o || {}; var out = { title: clip(title, 140), why: clip(why, 300), detail: o.detail ? clip(o.detail, 800) : "", href: o.href || "", links: o.links || [] }; if (o.ev) out.ev = o.ev; return out; }
+    function evLoc(e) { return { cc: e.cc || (e.info && e.info.cc) || "", name: e.name || (e.info && e.info.name) || e.place || "", info: e.info || null }; }
+    function evYear(w) { return w && w[0] != null ? (w[0] === w[1] || w[1] == null ? w[0] : Math.round((w[0] + w[1]) / 2)) : null; }
+    function step(title, why, o) {
+      o = o || {}; var out = { title: clip(title, 140), why: clip(why, 300), detail: o.detail ? clip(o.detail, 800) : "", href: o.href || "", links: o.links || [] };
+      if (o.ev) { out.ev = o.ev; if (/^[bmda]$/.test(o.ev.kind || "")) out.go = goFor(o.ev.kind, evLoc(o.ev), evYear(o.ev.w), { book: o.href ? { href: o.href, title: o.bookTitle || "" } : null, text: deps.text, base: deps.base }); }
+      return out;
+    }
     function record(title, kind, w, why, extra, links, at) {
       var there = at && at !== info ? at : null, b = bookSay(there || info, kind, w, spans, there ? there.neigh || [] : nearby), after = !b.found && (there ? there.cc === "HR" : HR) && w[1] >= 1890 && w[0] < 1946 ? " In Croatia the church registers served as the official registers until May 1946, so ask which registry office or archive now holds the volume." : "";
       var l = (links || []).slice(); if (after) l.push({ t: "Source: State Archives in Varaždin", href: HR_CHURCH });
-      return step(title + (w && !w.shown ? " · " + (w.est ? "about " : "") + yrs(w) : ""), why, { detail: b.text + after + (extra ? " " + extra : ""), href: b.href, links: l,
+      return step(title + (w && !w.shown ? " · " + (w.est ? "about " : "") + yrs(w) : ""), why, { detail: b.text + after + (extra ? " " + extra : ""), href: b.href, bookTitle: b.title, links: l,
         ev: { kind: kind, w: [w[0], w[1]], est: !!w.est, info: there || info, near: there ? there.neigh || [] : nearby, vital: vitalLine(kind, there || info) } });
     }
     function est(a, b) { var w = [a, Math.min(b, now)]; w.est = true; return w; }
@@ -451,8 +534,8 @@
     function there(label, kind, year, loc, note) {
       var say = abroadSay(loc.cc, kind, year, matoGrosso([loc.info], year)), bk = loc.info && year != null ? bookSay(loc.info, kind, [year, year], spans, []) : null;
       return step(label + (year != null ? " · " + year : "") + " · " + placed(loc), (note ? note + " " : "") + (loc.told ? "" : "No place is told for it; the story has them in " + placed(loc) + " by then, so look there first. ") + READ_FOR[kind],
-        { detail: say.text + (bk && bk.found ? " " + bk.text : "") + " " + NIL_NEXT, href: bk && bk.found ? bk.href : "", links: say.links,
-          ev: { kind: kind, w: year != null ? [year, year] : null, info: loc.info, near: [], abroad: true, place: placed(loc) } });
+        { detail: say.text + (bk && bk.found ? " " + bk.text : "") + " " + NIL_NEXT, href: bk && bk.found ? bk.href : "", bookTitle: bk && bk.found ? bk.title : "", links: say.links,
+          ev: { kind: kind, w: year != null ? [year, year] : null, info: loc.info, cc: loc.cc, name: loc.name, near: [], abroad: true, place: placed(loc) } });
     }
     /* the person the story is about; a teller telling of themselves has their own papers at home, and the search starts a generation back */
     var own = [], birth = [], later = [], away = [], leads = [], lands = [], sheet = f.sheet || null;
@@ -510,7 +593,7 @@
       lands.slice(0, 3).forEach(function (x) {
         var say = arrivalSay(x.cc, x.by, austrian);
         away.push(step("Arrival in " + (cname(x.cc) || x.cc) + (x.by != null ? " · by " + x.by : ""), "An arrival paper can give age, nationality, the ship or port, and who travelled with them.",
-          { detail: say.text + " If nothing turns up: every spelling, the neighbouring countries’ ports, and companions from the same place.", links: say.links, ev: { kind: "a", w: x.by != null ? [x.by, x.by] : null, by: true, abroad: true, place: cname(x.cc) || x.cc } }));
+          { detail: say.text + " If nothing turns up: every spelling, the neighbouring countries’ ports, and companions from the same place.", links: say.links, ev: { kind: "a", w: x.by != null ? [x.by, x.by] : null, by: true, abroad: true, cc: x.cc, name: cname(x.cc) || x.cc, place: cname(x.cc) || x.cc } }));
       });
       if (lands.length) {
         var man = sheet ? sheet.sex === "M" : /(father|grandfather|brother|uncle|son)$/.test(self.rel || ""), navy = austrian && man && born && born < 1865;
@@ -564,13 +647,13 @@
     function elder(p, child, partner) {
       var who = named(p, p.label || p.role), steps = [], at = placeOf(p), childName = child && child !== self ? named(child, "their child") : "";
       var cb = child === self ? selfB : child ? toldWhen(child, "born") : null, d = toldWhen(p, "born") || (cb ? worked([cb.w[0] - 45, cb.w[1] - 17], "the birth of " + (childName || "their child")) : null);
-      if (at && d) steps.push(birthStep(p, d, at, "In the parish of " + bare(at.name) + ". It should name their parents, one generation further back."));
+      if (at && d) steps.push(birthStep(p, d, at, "In " + inParish(at) + ". It should name their parents, one generation further back."));
       else steps.push(step(at ? "Birth or baptism entry in " + bare(at.name) : "Where and when they were born", (at ? "No year is told for them or their child. " : "The story does not say where they came from, so no book is named yet. ") + (childName ? childName + "’s birth entry or certificate names them, and often where they were from." : "Their child’s birth certificate names them; ask the family."), {}));
       if (p.maiden) steps.push(maidenStep(p));
       if (partner && cb) {
         var pat = placeOf(/mother/.test(p.label || p.role) ? p : partner) || placeOf(/mother/.test(p.label || p.role) ? partner : p), mwin = est(cb.w[0] - 25, cb.w[1]);
         var title = "Marriage with " + named(partner, partner.label || partner.role), mwhy = "Before " + (childName || "their child") + " was born. It names both families.";
-        steps.push(pat ? record(title, "m", mwin, mwhy + " Start in the parish of " + bare(pat.name) + ".", "", [], pat) : step(title, mwhy + " The story does not say where either came from.", {}));
+        steps.push(pat ? record(title, "m", mwin, mwhy + " Start in " + inParish(pat) + ".", "", [], pat) : step(title, mwhy + " The story does not say where either came from.", {}));
       }
       var gone = ev(p, "died");
       /* a death with a year and no place is looked for where the story last has them by then: a grandfather who left for Brisbane in 1948 is not looked for in the parish he was born in */
@@ -602,7 +685,7 @@
       /* a wedding the story tells («married in Cape Town in 1971») is looked for in that year and there, never worked out again from the children */
       var tw = toldWed, wedStep = !tw ? record("Marriage entry", "m", pwin, "In " + served + (mo && !mo.place ? ", and in the mother’s own parish: the story does not say where she came from" : "") + ".", "Read it for both places of origin, both sets of parents and the witnesses.")
         : tw.loc && tw.loc.cc !== info.cc ? there("Marriage entry", "m", tw.year, tw.loc, "The story tells this wedding, so it is the first entry to find.")
-        : record("Marriage entry", "m", tw.year != null ? [tw.year, tw.year] : pwin, "In " + (tw.loc ? "the parish of " + bare(tw.loc.name) : served) + ". The story tells this wedding.", "Read it for both places of origin, both sets of parents and the witnesses.", [], tw.loc && tw.loc.info);
+        : record("Marriage entry", "m", tw.year != null ? [tw.year, tw.year] : pwin, "In " + (tw.loc ? inParish(tw.loc) : served) + ". The story tells this wedding.", "Read it for both places of origin, both sets of parents and the witnesses.", [], tw.loc && tw.loc.info);
       cards.push({ title: "The parents’ marriage: " + pair, why: tw ? "Told in the story" + (tw.year != null ? ": " + tw.year : "") + (tw.loc ? ", " + placed(tw.loc) : "") + "." : selfB ? "Before their first known child (" + (born || selfB.say) + "), and earlier if there were older children." : "The years are worked out from the parents’ own birth years.", steps: [wedStep], who: folks.slice() });
     }
     folks.forEach(function (p) {
@@ -616,7 +699,7 @@
         steps.push(step("Birth or baptism entry · " + (ww.est ? "about " : "") + yrs(ww), "The story does not say where " + (isMo ? "she" : p.role === "father" ? "he" : "this parent") + " was born. The marriage entry (" + [bare(toldWed.loc.name), toldWed.year].filter(Boolean).join(", ") + ") should say: find that first." + (told1 && alive(told1) ? " " + LIVING : ""), {}));
       } else if (d) {
         var mg = margin(d.w[1], (at || info).cc), w = d.w.slice(); w.est = !d.exact && !d.decade;
-        var where = isMo && !at ? "She may come from another parish, so finding nothing in this one says little." : at || p.place ? "In the parish of " + bare(at ? at.name : p.place) + "." : "In " + served + " first: the story does not say where " + (p.role === "parent" ? "this parent" : "he") + " was born.";
+        var where = isMo && !at ? "She may come from another parish, so finding nothing in this one says little." : at || p.place ? "In " + (at ? inParish(at) : bare(p.place)) + "." : "In " + served + " first: the story does not say where " + (p.role === "parent" ? "this parent" : "he") + " was born.";
         steps.push(record("Birth or baptism entry", "b", w, where + (told1 && alive(told1) && !(me2 && ev(p, "died")) ? " " + LIVING : ""), mg.say, mg.links, at));
       } else steps.push(step("Birth or baptism entry", "The child’s birth year would set the years to search.", {}));
       if (p.maiden) steps.push(maidenStep(p));
@@ -649,7 +732,7 @@
         /* who married where the family went is looked for there: with no birthplace told, the story gives no reason to assume the home parish */
         var abroadWed = !sat && !spouse.place && wedAt;
         if (abroadWed) st.push(step("Marriage entry" + (married && married.year ? " · " + married.year : "") + " · " + placed(wedAt), "The story does not say where they were born, so no home parish is assumed." + (sd && alive(sd) ? " " + LIVING : ""), { detail: "It is the marriage on " + (self.name || me) + "’s card: read it for this side’s birthplace and parents, then look for their baptism where it says.", links: abroadSay(wedAt.cc, "m", married && married.year || null, matoGrosso([wedAt.info], married && married.year)).links }));
-        else if (sd) st.push(birthStep(spouse, sd, sat, (sat ? "In the parish of " + bare(sat.name) + "." : "The story does not say where they were born: start in " + served + ".") + " It names the other family.", GOD));
+        else if (sd) st.push(birthStep(spouse, sd, sat, (sat ? "In " + inParish(sat) + "." : "The story does not say where they were born: start in " + served + ".") + " It names the other family.", GOD));
         if (spouse.maiden) st.push(maidenStep(spouse));
         var sg = ev(spouse, "died");
         if (sg && sg.year) st.push(record("Death or burial", "d", [sg.year, sg.year], "The entry or certificate and the grave.", "", [], sat));
@@ -772,9 +855,13 @@
     var others = [info].concat((f.route || []).map(function (r) { return r && r.info; }));
     (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { if (st && st.info && st.role !== "mention") others.push(st.info); }); });
     others.forEach(function (ri) {
-      var key = ri && ri.cc && ri.name ? ri.cc + "|" + ri.name : ""; if (!key || seenPl[key] || out.starts.length >= 6) return; seenPl[key] = 1;
+      var key = ri && ri.cc && ri.name ? ri.cc + "|" + ri.name : ""; if (!key || seenPl[key] || out.starts.length >= 10) return; seenPl[key] = 1;
       var cn = countries[ri.cc] || ri.countryName || ri.name, list = starters(ri.provs, soldier, 3, { lat: ri.lat, lon: ri.lon }, cn);
       if (list.length) out.starts.push({ cc: ri.cc, country: cn, place: ri.name, items: list.map(function (x, i) { return { title: x.p.name, say: startSay(x.p, cn), href: x.p.url, access: ACC_SAY[x.p.access] || "", first: i === 0 && x.score > 0 }; }) });
+      else {   /* a place the Atlas lists no first stop for still gets somewhere to go: the registry the table names for the country, or the Atlas's own page for it, never a bare heading */
+        var gg = goFor("b", { cc: ri.cc, name: ri.name, info: ri }, null, { base: base, text: deps.text });
+        if (gg) out.starts.push({ cc: ri.cc, country: cn, place: ri.name, items: [gg].concat(gg.more || []).slice(0, 2).map(function (x, i) { return { title: x.t, say: clip(String(x.say || "").split(/(?<=[.!?])\s+/)[0], 220), href: x.href, access: "", first: i === 0 && !x.atlas }; }) });
+      }
     });
     section("desk", "Start at your desk", desk);
 
@@ -1018,7 +1105,7 @@
     mount.append(el("p", "Worked out on this device from the Atlas's own files; nothing is sent anywhere. A line only appears where a file says it. Grey lines say what the Atlas does not hold. Cemetery positions: OpenStreetMap contributors (ODbL) and Wikidata (CC0).", "sp-fine"));
   }
 
-  var api = { build: build, cellsFor: cellsFor, cemeteriesFrom: cemeteriesFrom, loadCemeteries: loadCemeteries, render: render, asText: asText, anchorOf: anchorOf, pickRegion: pickRegion, recommend: recommend, bookSay: bookSay, yearsOf: yearsOf, erasFor: erasFor, draft: draft, hav: hav, inRing: inRing };
+  var api = { build: build, cellsFor: cellsFor, cemeteriesFrom: cemeteriesFrom, loadCemeteries: loadCemeteries, render: render, asText: asText, anchorOf: anchorOf, pickRegion: pickRegion, recommend: recommend, bookSay: bookSay, yearsOf: yearsOf, erasFor: erasFor, draft: draft, hav: hav, inRing: inRing, goFor: goFor, inParish: inParish, STOPS: STOPS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.raStoryTodo = api;
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this));

@@ -175,7 +175,7 @@
   /* ---- the map follows the person -------------------------------------------------------------------------------------------------------------- */
   function kinOf(f, p) {
     return ((f && f.kin) || []).filter(function (k) {
-      return (k.key && p.key && k.key === p.key) || (k.name && p.name && fold(k.name) === fold(p.name)) || (!p.key && k.label && p.role && new RegExp("\\b" + p.role + "\\b", "i").test(k.label));
+      return (k.key && p.key && k.key === p.key) || (k.keys && p.key && k.keys.indexOf(p.key) > -1) || (k.name && p.name && fold(k.name) === fold(p.name)) || (!p.key && k.label && p.role && new RegExp("\\b" + p.role + "\\b", "i").test(k.label));
     })[0] || null;
   }
   /* the person's own places as the journey reads them; null where the story's own route is theirs, or where it gives them no place */
@@ -184,7 +184,7 @@
     var k = kinOf(f, p), stops = k ? (k.stops || []).filter(function (s) { return s.info; }) : [];
     if (!stops.length) return null;
     var born = stops.filter(function (s) { return s.role === "born" && s.year != null; })[0];
-    return Object.assign({}, f, { route: stops.map(function (s) { return { info: s.info, year: s.year != null ? s.year : null, approx: !!s.approx, age: null, role: s.role, ev: s.ev, said: s.said, nat: s.nat }; }), kin: [], ancestors: [], from: null, to: null,
+    return Object.assign({}, f, { route: stops.map(function (s) { return { info: s.info, year: s.year != null ? s.year : null, until: s.until != null ? s.until : null, approx: !!s.approx, age: null, role: s.role, ev: s.ev, said: s.said, nat: s.nat }; }), kin: [], ancestors: [], from: null, to: null,
       born: born ? born.year : null, left: null, endYear: null, name: p.name, near: [] });
   }
 

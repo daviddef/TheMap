@@ -1488,6 +1488,70 @@
       (out.others || (out.others = [])).push({ poss: pro ? (pro === "she" ? "her" : "his") : m[1] && has(m[1]) ? m[1] + "'s" : "your family's", kin: pro ? (pro === "she" ? "later husband" : "later wife") : "spouse", name: w, born: null, died: null });
     }
   }
+  /* A GROUP FOR A SUBJECT: «Ivan and Robert who all remained in Senj until 1951 when they moved to Johannesburg and later to Brisbane», «They lived in Senj until 1951, then moved to Johannesburg», «The whole family stayed in
+     Osijek», «We stayed in Zadar», «The children stayed», «His wife and children moved». The places told in such a clause are the group's, not the one person's the story is about. Who is in it is read from the words:
+     «who all» is the children and the wife; «who» and «the children» the children; «his wife and children» them; «they», «we», «the family» everyone the story has named. A person who was already dead when
+     the clause begins is not in it. Where nobody named can carry it, the family or the children carry it, unnamed: it is never given to nobody, and never to the dead. First the words are found (findGroups, with the
+     places read), then who they are is settled (applyGroups, once the persons and their deaths are known). */
+  var G_VERB = /^(?:lived|live|living|remained|remain|remaining|stayed|stay|staying|settled|moved|move|moving|went|go|fled|flee|emigrated|migrated|relocated|left|leave|sailed|travelled|traveled|came|escaped|returned|resided|headed|departed|arrived|ended)$/;
+  var G_NOT = /^(?:met|married|wed|born|died|buried|baptised|baptized|divorced)$/;
+  var G_LEAD = /^(?:and|then|but|so|later|when|where|until|after|before|while|because|as|once|soon|eventually)$/;
+  var G_SUBJECTS = [[/^(?:the|their|our|his|her)\s+(?:whole\s+|entire\s+)?family\b/, "all"], [/^(?:everyone|everybody|all of them|the rest of the (?:family|household)|the whole household)\b/, "all"],
+    [/^(?:the|their|his|her)\s+(?:children|kids|sons|daughters)\b/, "kids"], [/^(?:(?:his|her|the)\s+)?(?:wife|widow)\s+and\s+(?:the\s+|their\s+|her\s+|his\s+)?(?:children|kids)\b/, "wifekids"]];
+  function findGroups(tokens, starts, stops, kidWords) {
+    var out = [], covered = 0;
+    function sentOf(i) { var r = 0; for (var k = 0; k < starts.length && starts[k] <= i; k++) r = k; return r; }
+    function sentEnd(si) { return si + 1 < starts.length ? starts[si + 1] : tokens.length; }
+    function hasVerb(a, b) { for (var k = a; k < b; k++) if (G_VERB.test(tokens[k])) return true; return false; }
+    function hasNot(a, b) { for (var k = a; k < b; k++) if (G_NOT.test(tokens[k])) return true; return false; }
+    for (var i = 0; i < tokens.length; i++) {
+      if (i < covered) continue;
+      var tk = tokens[i], kind = "", si = sentOf(i), lead = starts.indexOf(i) > -1 || G_LEAD.test(tokens[i - 1] || ""), after = 0;
+      if (tk === "who" && kidWords[tokens[i - 1]]) { var vi = i + 1 + (/^(?:all|both|then|later|also)$/.test(tokens[i + 1] || "") ? 1 : 0); if (G_VERB.test(tokens[vi] || "")) kind = tokens[i + 1] === "all" ? "allkids" : "kids"; }
+      else if ((tk === "they" || tk === "we") && lead) kind = "all";
+      else if (lead) {
+        var win = tokens.slice(i, i + 7).join(" ");
+        for (var gi = 0; gi < G_SUBJECTS.length && !kind; gi++) { var gm = G_SUBJECTS[gi][0].exec(win); if (gm) { after = i + gm[0].split(" ").length; if (hasVerb(after, Math.min(after + 3, sentEnd(si)))) kind = G_SUBJECTS[gi][1]; } }
+      }
+      if (!kind) continue;
+      var end = sentEnd(si);
+      while (end < tokens.length && /^(?:they|we|then they|then we|later they|later we|and they|and we)\b/.test(tokens.slice(end, end + 2).join(" "))) end = sentEnd(sentOf(end));   /* a sentence that goes on with «they» is the same group */
+      if (!hasVerb(i, end) || hasNot(i, end)) continue;
+      var mine = stops.filter(function (st) { return st.at >= i && st.at < end && !st.isCountry && !/^(?:born|father-from|mother-from)$/.test(st.role); });
+      if (!mine.length) continue;
+      out.push({ kind: kind, from: i, to: end, stops: mine }); covered = end;
+    }
+    return out;
+  }
+  function applyGroups(out, groups, viaFam) {
+    var people = out.people || [], self = people.filter(function (x) { return x.role === "self"; })[0]; if (!self || self.me || !groups.length) return;
+    var spouse = people.filter(function (x) { return x.role === "spouse"; })[0], kids = people.filter(function (x) { return x.role === "child" && x.ofSubject; });
+    if (spouse && !spouse.key && !viaFam) spouse.key = "SP";
+    function diedIn(pe) { var d = (pe.events || []).filter(function (e) { return e.type === "died" && e.year != null; })[0]; return d ? d.year : null; }
+    var moved = false, drop = [];
+    groups.forEach(function (g, gi) {
+      var yrs = []; g.stops.forEach(function (st) { if (st.until != null) yrs.push(st.until); if (st.year != null) yrs.push(st.year); });
+      var y0 = yrs.length ? Math.min.apply(null, yrs) : null, cand = g.kind === "kids" ? kids : g.kind === "allkids" || g.kind === "wifekids" ? kids.concat(spouse ? [spouse] : []) : [self].concat(spouse ? [spouse] : [], kids);
+      if (viaFam) cand = cand.filter(function (pe) { return pe !== spouse || !(out.kin || []).some(function (k) { return k.key === "S" && (k.stops || []).length; }); });   /* the family reader gave the wife her own line */
+      var members = cand.filter(function (pe) { var d = diedIn(pe); return d == null || y0 == null || d >= y0; });
+      var selfIn = members.indexOf(self) > -1, others = members.filter(function (pe) { return pe !== self; });
+      if (viaFam) (out.kin || []).forEach(function (k) { if (k.key !== "S") return; (k.stops || []).forEach(function (x) { g.stops.forEach(function (st) { if (x.row && st.row && x.row.i === st.row.i) { if (x.until == null && st.until != null) x.until = st.until; if (x.year == null && st.year != null && !st.fromUntil) x.year = st.year; } }); }); });   /* the wife's own line, from the family reader, takes the years the clause gave */
+      if (selfIn && !others.length) return;   /* the person the story is about, alone: their own route says it */
+      var named = others.filter(function (pe) { return pe.name; }).map(function (pe) { return String(pe.name).split(" ")[0]; });
+      var label = named.length ? named.length > 1 ? named.slice(0, -1).join(", ") + " and " + named[named.length - 1] : named[0] : g.kind === "kids" || g.kind === "wifekids" ? "the children" : "the family";
+      if (!selfIn) { g.stops.forEach(function (st) { st.of = "group"; drop.push(st); }); moved = true; }
+      (out.kin || (out.kin = [])).push({ key: "G" + (gi + 1), name: "", label: label, keys: others.map(function (pe) { return pe.key; }).filter(Boolean), stops: g.stops.map(function (st) { return Object.assign({}, st, { of: undefined }); }) });
+    });
+    if (moved) {
+      /* the places the group's clause told are taken off the one person's route: the same stops, or, where the family reader made its own, the same places that are not a birth or an origin */
+      var ids = Object.create(null); drop.forEach(function (st) { if (st.row) ids[st.row.i] = 1; });
+      var keep = function (x) { return drop.indexOf(x) < 0 && !(viaFam && x.row && ids[x.row.i] && !/^(?:born|origin)$/.test(x.role)); };
+      out.route = (out.route || []).filter(keep); out.stops = (out.stops || []).filter(keep);
+      if (out.route.length) { out.from = { row: out.route[0].row, alts: out.route[0].alts, word: out.route[0].word }; out.to = out.route.length > 1 ? { row: out.route[out.route.length - 1].row, alts: out.route[out.route.length - 1].alts, word: out.route[out.route.length - 1].word } : null; }
+      else { out.from = null; out.to = null; }
+      if (self.place && !keep(self.place)) self.place = out.route[0] || null;
+    }
+  }
   /* A DEATH BY VIOLENCE OR IN A WAR, AS PEOPLE TELL IT, WITH NO PLACE: «was in the war in 1946 and was shot by the partisans», «was killed in action in 1917», «was lost at sea», «perished in the camp», «fell in the
      war». The words are in this one list; the cause is the words themselves («shot by the partisans»), never worked out, and no place is made up for it. Where the sentence has one year and gives it to no other event
      (born, married, went, joined), it is the year of the death. «Disappeared» and «went missing» are NOT a death: they are kept as a line told, with their year. */
@@ -2439,6 +2503,9 @@
     })();
     /* the story itself says which namesake («near»): no «did you mean» for the others, which the place card lists with their distances */
     stops.forEach(function (st) { if (st.nearTo && st.row && st.row.nearPick) st.alts = []; });
+    var kidWords = { children: 1, kids: 1, sons: 1, daughters: 1, boys: 1, girls: 1, twins: 1 };
+    (out.kidsListed || []).forEach(function (k) { if (!k.of && k.name) kidWords[S.fold(k.name)] = 1; });
+    var groups = !me && !sought ? findGroups(tokens, starts, stops, kidWords) : [];   /* «Ivan and Robert who all remained in Senj», «they moved»: settled once the persons are known */
     var route = stops.filter(function (x) { return x.role !== "father-from" && x.role !== "mother-from" && x.of !== "spouse" && x.of !== "other"; });
     /* ages: "when he was 3 years old he moved to Harare" gives Harare age 3; a stop with no age sits between its neighbours */
     var AGE = /(?:(?:when|by the time) (?:he|she|they|i|we) (?:was|were|turned)|aged?|at the age of|at age|by the age of|at) (\d{1,2})(?: years?(?: old)?)?(?= |$)/g, am2, ages = [];
@@ -2600,6 +2667,7 @@
     countedSiblings(out, t);
     toldAlive(out, t);
     if (!fam && !me && !sought) ownEvents(out, t, ctx);
+    if (groups.length) applyGroups(out, groups, !!fam);
     namedSpouses(out, typed, ctx);
     namedOthers(out, typed, ctx);
     /* nor is the teller's own mother or father, once drawn: «married my mother Rosa» put her in her box and under «also named» too */
@@ -2818,7 +2886,7 @@
       pv.rows = hit.concat(pv.rows.filter(function (r) { return r.cc !== cc; }));
       delete atMap[at];
     });
-    var mode = "origin", pending = null, preYear = null, pendAge = null;
+    var mode = "origin", pending = null, preYear = null, pendAge = null, untilNext = null, untilLater = false;
     function place(c) { return { row: c.rows[0], alts: c.rows.slice(1, 6), word: c.word }; }
     for (var i = 0; i < ft.length; i++) {
       var tk = ft[i], c = atMap[i];
@@ -2830,10 +2898,17 @@
       if (opt && opt.met && tk === "met" && !c) { mode = "met"; if (!out.met) { out.met = { year: preYear, place: null }; preYear = null; } continue; }
       if (mode === "met" && tk === "from") { mode = "origin"; continue; }
       if (tk === "from" && mode === "died" && out.died.year != null && /^(?:was|is|were)$/.test(ft[i - 1] || "")) { mode = "origin"; continue; }
+      if (untilNext != null && UNTIL_LATER.test(tk)) untilLater = true;
       if (EV_MOVE.test(tk) && !c) { if (mode !== "move") { mode = "move"; pending = preYear; preYear = null; } continue; }   /* "by 1955 they were living in Salisbury": the year came before the verb */
       if (mode === "died" && EV_CAUSE.test(tk) && (out.died.place || out.died.year != null)) { out.died.cause = ft.slice(i + 1).join(" "); break; }
       if (/^(1[4-9][0-9]{2}|20[0-2][0-9])$/.test(tk)) {
         var y = Number(tk);
+        /* «lived in Senj until 1951 when they moved to Johannesburg»: the year they left Senj, and the year they reached the next place unless that has a year of its own or is «later» */
+        if (mode === "move" && out.moves.length && UNTIL_YEAR.test(ft.slice(Math.max(0, i - 6), i).join(" ") + " ")) {
+          var lastMove = out.moves[out.moves.length - 1]; if (lastMove.until == null) lastMove.until = y;
+          untilNext = y; untilLater = false; continue;
+        }
+        if (mode === "move" && out.moves.length && out.moves[out.moves.length - 1].fromUntil) { out.moves[out.moves.length - 1].year = y; out.moves[out.moves.length - 1].fromUntil = false; continue; }   /* the next place's own year wins over the year they left */
         if (mode === "born") { if (out.born.year == null) out.born.year = y; } else if (mode === "died") { if (out.died.year == null) out.died.year = y; } else if (mode === "married") out.married.year = y;
         else if (mode === "met") { if (out.met.year == null) out.met.year = y; }
         else if (mode === "move") { if (out.moves.length && out.moves[out.moves.length - 1].year == null) out.moves[out.moves.length - 1].year = y; else pending = y; }
@@ -2847,7 +2922,7 @@
       if (mode === "born") { if (!out.born.place) out.born.place = pl; }
       else if (mode === "died") { if (!out.died.place) out.died.place = pl; }
       else if (mode === "married") { if (!out.married.place) out.married.place = pl; }
-      else if (mode === "move") { out.moves.push({ place: pl, year: pending, age: pendAge }); pending = null; pendAge = null; }
+      else if (mode === "move") { var mvYear = pending, fromUntil = false; if (mvYear == null && untilNext != null && !untilLater) { mvYear = untilNext; fromUntil = true; } untilNext = null; out.moves.push({ place: pl, year: mvYear, age: pendAge, fromUntil: fromUntil }); pending = null; pendAge = null; }
       else if (mode === "met" && !out.met.place) out.met.place = pl;
       else if (!out.origin) out.origin = pl;
     }
@@ -4018,7 +4093,7 @@
       else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, approx: false, nat: e.origin.nat });
       if (e.met && e.met.place && !st.some(function (x) { return x.row.i === e.met.place.row.i; })) st.push({ row: e.met.place.row, alts: e.met.place.alts, word: e.met.place.word, role: "lived", met: true, year: e.met.year, approx: false });
       if (e.married && e.married.place && (key === "F" || key === "M")) st.push({ row: e.married.place.row, alts: e.married.place.alts, word: e.married.place.word, role: "married", year: e.married.year, approx: false });
-      e.moves.forEach(function (mv) { st.push({ row: mv.place.row, alts: mv.place.alts, word: mv.place.word, role: "move", year: mv.year, approx: false }); });
+      e.moves.forEach(function (mv) { st.push({ row: mv.place.row, alts: mv.place.alts, word: mv.place.word, role: "move", year: mv.year, until: mv.until != null ? mv.until : undefined, approx: false }); });
       /* where they died is a place on their line, with the year they died told for it: "my father died in 1999 in Brisbane" */
       if (e.died && e.died.place) { var dsame = st.filter(function (x) { return x.row.i === e.died.place.row.i; })[0]; if (dsame) (dsame.ev = dsame.ev || []).push({ type: "died", year: e.died.year }); else st.push({ row: e.died.place.row, alts: e.died.place.alts, word: e.died.place.word, role: "move", year: e.died.year, approx: false, ev: [{ type: "died", year: e.died.year }] }); }
       if (st.length) kin.push({ key: key, name: pe.name, label: label, stops: st });
@@ -4068,10 +4143,10 @@
     Object.keys(P).forEach(function (k) { natOrigin(P[k].ev, ctx); });
     (fam.loose || []).forEach(function (g) { natOrigin(g.ev, ctx); });
     var rs = [];
-    function add(pl, role, yr) { if (pl) rs.push({ row: pl.row, alts: pl.alts, word: pl.word, role: role, age: null, year: yr == null ? null : yr, approx: false, told: yr != null, nat: pl.nat }); }
+    function add(pl, role, yr, until) { if (pl) rs.push({ row: pl.row, alts: pl.alts, word: pl.word, role: role, age: null, year: yr == null ? null : yr, until: until != null ? until : undefined, approx: false, told: yr != null, nat: pl.nat }); }
     if (ev.born && ev.born.place) add(ev.born.place, "born", ev.born.year);
     if (ev.origin && !ev.origin.nat && !(rs[0] && rs[0].row.i === ev.origin.row.i)) add(ev.origin, "origin");   /* where they are from is not a move */
-    ev.moves.forEach(function (mv) { if (rs.length && rs[rs.length - 1].row.i === mv.place.row.i) return; add(mv.place, "move", mv.year); rs[rs.length - 1].mvAge = mv.age == null ? null : mv.age; });
+    ev.moves.forEach(function (mv) { if (rs.length && rs[rs.length - 1].row.i === mv.place.row.i) return; add(mv.place, "move", mv.year, mv.until); rs[rs.length - 1].mvAge = mv.age == null ? null : mv.age; });
     /* the meeting goes where its year puts it: after where they began, before any later move */
     function putMet(list, met, stop) {
       if (list.some(function (x) { return x.row.i === met.place.row.i; })) return;
@@ -4774,7 +4849,7 @@
           searched: parsed.searched || [], sheet: parsed.sheet ? Object.assign({}, parsed.sheet, { areaStop: undefined, areaInfo: parsed.sheet.areaStop ? infos[parsed.sheet.areaStop.row.i] : null }) : null,
           route: route.map(function (x) { return { info: infos[x.row.i], age: x.age, year: x.year, until: x.until != null ? x.until : null, approx: x.approx, yearTold: x.yearTold, role: x.role, said: x.said, nat: x.nat, country: x.country, ev: x.ev, nearInfo: x.nearTo && x.nearTo.row ? infos[x.nearTo.row.i] : undefined, alts: (x.alts || []).slice(0, 3).map(function (r) { return { n: r.n, cc: r.cc }; }) }; }),
           bornApprox: !!parsed.bornApprox, endYear: parsed.endYear != null ? parsed.endYear : null,
-          kin: (parsed.kin || []).map(function (k) { return { key: k.key, name: k.name, label: k.label, stops: k.stops.filter(function (x) { return infos[x.row.i]; }).map(function (x) { return { info: infos[x.row.i], year: x.year, until: x.until != null ? x.until : null, role: x.role, said: x.said, nat: x.nat, ev: x.ev }; }) }; }).filter(function (k) { return k.stops.length; }),
+          kin: (parsed.kin || []).map(function (k) { return { key: k.key, keys: k.keys || null, name: k.name, label: k.label, stops: k.stops.filter(function (x) { return infos[x.row.i]; }).map(function (x) { return { info: infos[x.row.i], year: x.year, until: x.until != null ? x.until : null, role: x.role, said: x.said, nat: x.nat, ev: x.ev }; }) }; }).filter(function (k) { return k.stops.length; }),
           ancestors: anc.map(function (x) { return { info: infos[x.row.i], who: x.role === "mother-from" ? "mother" : "father" }; }),
           near: near.map(function (n) { return { word: n.word, anchor: infos[n.anchor.i], pick: n.pick, auto: n.auto, level: n.level, byReader: n.byReader, searched: n.searched, options: n.options.map(function (o) { return { info: infos[o.row.i], km: o.km, dir: o.dir }; }) }; }) };
         var labels = {}; (data.languages || []).forEach(function (l) { labels[l.key] = l.label; });
@@ -6007,7 +6082,7 @@
       if (sg.length) c.append(el("div", "The name above is the record’s. Suggested, not yet seen in a record: " + sg.join(" · "), "lf-card-forms lf-card-suggested"));
       var hasBorn = (pe.events || []).some(function (e) { return e.type === "born" && e.place; });
       /* the places told of this person, in order, from the reading of the family (what used to be a row of pills under the story box) */
-      var kinRoute = (opts && opts.kin || []).filter(function (k) { return (k.key && pe.key && k.key === pe.key) || (!pe.key && k.label && new RegExp("\\b" + pe.role + "\\b", "i").test(k.label)); })[0], rs = kinRoute ? (kinRoute.stops || []).filter(function (x) { return x.info; }) : [];
+      var kinRoute = (opts && opts.kin || []).filter(function (k) { return (k.key && pe.key && k.key === pe.key) || (k.keys && pe.key && k.keys.indexOf(pe.key) > -1) || (!pe.key && k.label && new RegExp("\\b" + pe.role + "\\b", "i").test(k.label)); })[0], rs = kinRoute ? (kinRoute.stops || []).filter(function (x) { return x.info; }) : [];
       if (pe.name) c.setAttribute("data-person", shownName(pe));
       var jline = pe.empty ? "" : personLine(pe, rs); if (jline) c.setAttribute("data-journey", jline);
       /* THE FLAG OF THE TIME, AT BIRTH AND AT DEATH. David: «could we add the flag of the country in here, the flag at the time of that persons birth and death.» The

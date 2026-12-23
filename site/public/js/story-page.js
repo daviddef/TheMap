@@ -30,8 +30,8 @@
   function tellable(p) { return placed(p) || !!(p && (p.people || []).some(function (x) { return x.name && !x.me; })); }
   function say(m, bad) { status.textContent = m || ""; status.className = "sp-status" + (bad ? " bad" : ""); }
   /* what a button said it did (a picture read, a failure) stays until the reader types or starts over: the page re-reads the story straight after, and must not wipe it */
-  var hold = null;
-  function sayDone() { if (hold) say(hold.m, hold.bad); else say(""); }
+  var hold = null, unplacedMsg = "";
+  function sayDone() { if (hold) say(hold.m, hold.bad); else say(unplacedMsg); }
 
   /* ---- the sections and the rail --------------------------------------------------------------------------------------------- */
   var rail = $("sp-rail");
@@ -369,12 +369,9 @@
     say("Reading the Atlas…");
     LD.gather(parsed).then(function (g) { sayDone(); last = g; drawAll(g); }).catch(function () { say("Some Atlas files did not load. Check your connection.", true); });
   }
-  function lede(f) {
-    var bits = (f.route || []).filter(function (x) { return x.info; }).map(function (x, i) {
-      var a = x.age > 0 ? (x.approx ? " at about age " : " at age ") + x.age : "";   /* an age of 0 is "no age told", not a newborn */
-      return (i === 0 ? (x.said === "born" ? "born in " : x.said === "from" ? "from " : x.said === "lived" ? "lived in " : "in ") : i === f.route.length - 1 ? "arriving in " : "then ") + x.info.name + (i ? a : "");
-    });
-    return bits.length ? bits.join(", ") + ". Change the words below and everything on this page follows." : "";
+  function lede(f, people) {
+    var l = E.lede ? E.lede(f, people, $("sp-text") && $("sp-text").value) : "";
+    return l ? l + " Change the words below and everything on this page follows." : "";
   }
   /* "What was going on" is matched to years. With ages only there is nothing to match yet: say so, and say what fills it. */
   function settingNote(g) {
@@ -420,7 +417,7 @@
   function drawAll(g) {
     var f = g.facts;
     $("sp-title").textContent = f.name ? f.name + "’s story" : "Their story";
-    $("sp-lede").textContent = lede(f) || LEDE0;   /* never the last story's route when this one tells none */
+    $("sp-lede").textContent = lede(f, g.people) || LEDE0;   /* never the last story's route when this one tells none */
     rail.hidden = false;
     var here = placed(Object.assign({}, f, { people: g.people }));
     secShow("sp-places", here);
@@ -448,6 +445,7 @@
     J.clear(); Jm.clear(); last = null; lastPlan = null; mapDrawn = ""; nearC = null; nearShown = false; paintNear(); journeyDrawn = null; todoTok++; if (F) F.clear(); rail.hidden = true; [].forEach.call(rail.querySelectorAll("a.sub:not(.psub)"), function (x) { x.remove(); });
     ["sp-places", "sp-who", "sp-family", "sp-three", "sp-else", "sp-keep"].forEach(function (id) { secShow(id, false); });
     $("sp-ai-out").hidden = true; $("sp-ai-out").textContent = ""; $("sp-title").textContent = "Tell us what you know";
+    $("sp-lede").textContent = LEDE0;   /* the last story's route must not stay under «Tell us what you know» */
   }
 
   /* ---- the first steps (from the Atlas's own plan) ------------------------------------------------------------------------- */
@@ -859,6 +857,7 @@
       if (sig === lastSig || !tellable(p)) {
         if (status.textContent === "Reading your story…") sayDone();
         if (!tellable(p) && sig !== lastSig) { lastSig = ""; clearReport(); }
+        if (!tellable(p)) $("sp-lede").textContent = (E.untold ? E.untold(t, d) : "") || LEDE0;
         return;
       }
       lastSig = sig;
@@ -880,6 +879,7 @@
       var C = window.raStoryCheck, cn = {}; Object.keys(d.countries || {}).forEach(function (k) { cn[S.fold(d.countries[k])] = 1; });
       if (C && tellable(p)) r = C.check(t, p, { countries: d.countries, isPlace: function (k) { return !!(d.map[k] && d.map[k].length) || !!cn[k]; }, isGiven: function (k) { return !!(d.given && d.given[k]); } });
     } catch (e) { r = null; }
+    unplacedMsg = E.unplacedNote ? E.unplacedNote(t, r) : "";
     var first = r && r.confidence === "low" ? r.problems.filter(function (x) { return x.severity !== "info"; })[0] : null;
     box.textContent = "";
     var withPics = files.length > 0;

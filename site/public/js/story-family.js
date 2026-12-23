@@ -402,11 +402,13 @@
     function noBook(s, c, x) {
       var box = el("div", null, "sp-nobook"), w = writeTo(), ask = el("p", null, "sp-ask-line");
       ask.append(el("b", "Who to ask: "));
-      if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
+      var vo = (s.ev && s.ev.vital) || "";
+      if (vo) ask.append(D.createTextNode(vo));
+      else if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
       else if (w) { if (w.href && /^(https?:\/\/|\/)/.test(w.href)) ask.append(link(w.title, w.href)); else ask.append(D.createTextNode(w.title)); }
       else ask.append(D.createTextNode("the older relatives first; the plan names no archive for this yet."));
       box.append(ask);
-      if (!(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
+      if (!vo && !(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
       var more = el("details", null, "sp-more"), sm = el("summary", "More about this step");
       more.append(sm);
       function part(head, text) { var d = el("div", null, "sp-more-c"); d.append(el("h4", head), el("p", text)); more.append(d); }

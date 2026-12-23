@@ -462,7 +462,7 @@
      Alexandria, Virginia"), is the state, which says which of the same-named places was meant. A name the index holds as a state of this size and
      nothing else follows a place and a comma only as that. */
   /* A NAME THAT IS ALSO A GIVEN NAME (Sydney, Paris, Florence, Lincoln) BESIDE PLACES IN A LIST is a place: «Perth, Sydney and Melbourne», «Lyon, Paris and Marseille», «visited Sydney, Perth and Melbourne». Its neighbour in the list, joined by a comma, «and», «or» or «then», is a place that is not a given name. */
-  function placeList(c, cands, tokens, isGivenWord) {
+  function placeList(c, cands, tokens, isGivenWord, starts) {
     if (c.word.indexOf(" ") > -1 || REL.test(tokens[c.at - 1] || "") || /^(?:named|called|mr|mrs|miss|ms|dr|uncle|aunt|auntie|cousin|brother|sister|saint|st|sir|lady|lord|nurse|captain|father|mother)$/.test(tokens[c.at - 1] || "")) return false;
     var JOIN = /^(?:and|or|then|to|via|also|&)$/;
     function placeLike(x) { return x === c || (!x.country && x.rows.length > 0 && !STOP[x.word] && !COMMON[x.word]); }
@@ -470,7 +470,7 @@
     var seq = cands.filter(placeLike).sort(function (a, b) { return a.at - b.at; }), k = seq.indexOf(c); if (k < 0) return false;
     /* the chain of places this one belongs to: each next place straight after the last, or after one «and»/«or»/«then» */
     var lo = k, hi = k, joined = false;
-    function link(a, b) { var end = a.at + a.word.split(" ").length, gap = b.at - end; if (gap === 0) return 1; if (gap === 1 && JOIN.test(tokens[end] || "")) return 2; return 0; }
+    function link(a, b) { var end = a.at + a.word.split(" ").length, gap = b.at - end; if ((starts || []).indexOf(b.at) > -1 && b.at > 0) return 0; if (gap === 0) return 1;   /* a new sentence ends the list: «then Gary Indiana. Anna was born» */ if (gap === 1 && JOIN.test(tokens[end] || "")) return 2; return 0; }
     while (lo > 0 && link(seq[lo - 1], seq[lo])) { if (link(seq[lo - 1], seq[lo]) === 2) joined = true; lo--; }
     while (hi < seq.length - 1 && link(seq[hi], seq[hi + 1])) { if (link(seq[hi], seq[hi + 1]) === 2) joined = true; hi++; }
     if (!(hi > lo && (joined || hi - lo >= 2))) return false;
@@ -550,6 +550,7 @@
         for (var k = i - 1; k >= 0 && !found; k--) {
           var c = cueOf(tk[k]);
           if (c === "moved" && /^(?:to|into)$/.test(tk[k]) && tk[k - 1] === "born") continue;
+          if (c === "moved" && k === i - 1 && /^(?:left|leaving|quit|departed)$/.test(tk[k])) { found = "from"; break; }   /* «left Dalmatia for Chile»: Dalmatia is where they set out from, Chile where they went */
           if (c) { found = c; if (c === "lived" && /\bborn (?:and )?(?:bred )?$/.test(tk.slice(Math.max(0, k - 3), k).join(" ") + " ")) out.born = true; }
         }
         for (var q = i + ws.length; q < tk.length && !found; q++) { var c2 = cueOf(tk[q]); if (c2 && c2 !== "moved" && c2 !== "from") found = c2; }
@@ -687,7 +688,10 @@
     var paired = [];
     pairsOf(t, countries, map).forEach(function (pc) { if (!(map[pc.town] || []).some(function (r) { return r.cc === pc.cc && fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === pc.town; })) paired.push({ ph: pc.town, ccs: [pc.cc], town: true }); });
     while ((m = pr.exec(t))) {
-      var comma = m[2].indexOf(",") > -1, fx = fold(m[1]), fy = fold(m[3]), rx = map[fx], ry = map[fy]; if (!rx || !ry) continue;
+      var comma = m[2].indexOf(",") > -1, fx = fold(m[1]), fy = fold(m[3]), rx = map[fx], ry = map[fy];
+      /* «then Gary Indiana», «worked in Gary, Indiana»: a name after a place word and before a US state is that state's town, though it is also a given name and the index holds no town of it */
+      if (!rx && ry && fx.indexOf(" ") < 0 && ry.every(function (r) { return r.cc === "US"; }) && ry.some(function (r) { return S.fold(r.n) === fy && (r.v || 0) >= 500; }) && /\b(?:in|at|to|from|near|then|and|via)\s*,?\s*$/i.test(t.slice(Math.max(0, m.index - 14), m.index))) { want.push({ ph: fx, ccs: ["US"], town: true }); continue; }
+      if (!rx || !ry) continue;
       var ccs = []; ry.forEach(function (r) { if (r.cc && ccs.indexOf(r.cc) < 0) ccs.push(r.cc); });
       if (comma && ccs.length && !rx.some(function (r) { return ccs.indexOf(r.cc) > -1; })) want.push({ ph: fx, ccs: ccs });
       /* "Springfield, Illinois" / "Springfield Illinois": the index holds one Springfield in the US and not necessarily that one; a US state after a town asks for
@@ -1504,6 +1508,44 @@
     t = t.replace(/\b(?:South|North|Central|Latin)[ -]Americ(?:a|an)\b/g, "the continent");   /* a continent is no one place: «South America» was read as South Dakota */
     return t;
   }
+  /* THE COMMON WORDS OF A LIFE IN CROATIAN AND ITALIAN, put into the words the reader already reads. «Moj djed je rođen u Senju 1890. i otišao u Ameriku 1912.» and «Mio nonno è nato a Udine nel 1920 ed
+     emigrato a Buenos Aires nel 1948» are read as «my grandfather was born in Senj 1890 and moved to America 1912». Only the small closed set of words for born, went to, died, married, lived, the
+     family words and the countries named most is changed, and only when the text carries one of the telling words, so an English story is never touched. Names and places are left exactly as written. */
+  var GLOSS_HR = /(?:^|[^\p{L}])(?:ro[dđ]en[a]?|ro[dđ]ena|ro[dđ]eni|otišao|otišla|otišli|umro|umrla|preminuo|preminula|odselio|odselila|iselio|iselila|doselio|doselila|emigrirao|emigrirala|oženio|udala)(?![\p{L}])/iu;
+  var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|morto|morta|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|trasferito|trasferita|partito|partita)(?![\p{L}])/u;
+  var HR_COUNTRY = { "ameriku": "America", "americi": "America", "amerika": "America", "australiju": "Australia", "australiji": "Australia", "australija": "Australia", "kanadu": "Canada", "kanadi": "Canada", "njemačku": "Germany", "njemačkoj": "Germany", "italiju": "Italy", "italiji": "Italy",
+    "francusku": "France", "francuskoj": "France", "argentinu": "Argentina", "argentini": "Argentina", "čile": "Chile", "čileu": "Chile", "švedsku": "Sweden", "švicarsku": "Switzerland", "novi zeland": "New Zealand", "novom zelandu": "New Zealand", "brazil": "Brazil", "brazilu": "Brazil", "venecuelu": "Venezuela", "peru": "Peru", "urugvaj": "Uruguay", "južnu afriku": "South Africa" };
+  var IT_COUNTRY = { "america": "America", "australia": "Australia", "canada": "Canada", "argentina": "Argentina", "brasile": "Brazil", "germania": "Germany", "francia": "France", "svizzera": "Switzerland", "belgio": "Belgium", "venezuela": "Venezuela", "uruguay": "Uruguay", "cile": "Chile", "stati uniti": "United States" };
+  function glossForeign(text) {
+    var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t);
+    if (!hr && !it) return t;
+    var U = "\\p{Lu}", W = "[\\p{L}'\u2019-]";
+    function put(re, to) { t = t.replace(re, to); }
+    if (hr) {
+      put(/(\b(?:1[5-9]\d\d|20[0-2]\d))\.?(?:\s+godine)?\.?(?=\s+(?:i|te|pa|a|ali|pa)\s)/giu, "$1");   /* «1890. i otišao»: the dot is a Croatian ordinal, not a full stop */
+      put(/\b(?:moj|moja|moje|mojeg|mojega)\s+/giu, "my ");
+      [["pradjed|pradjeda|prađed|prađeda", "great-grandfather"], ["prabaka|prabake", "great-grandmother"], ["djed|djeda|didi|dida", "grandfather"], ["baka|bake|nona", "grandmother"], ["otac|oca|tata|tate", "father"], ["majka|majke|mama|mame", "mother"], ["brat|brata", "brother"], ["sestra|sestre", "sister"], ["stric|strica|ujak|ujaka", "uncle"], ["teta|tete", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
+      put(/\b(?:je\s+)?ro[dđ]en[ai]?\b/giu, "was born"); put(/\bro[dđ]ena\b/giu, "was born");
+      put(/\b(?:je\s+)?(?:otišao|otišla|otišli|odselio|odselila|iselio|iselila|doselio|doselila|preselio|preselila|emigrirao|emigrirala|došao|došla)\s+(?:se\s+)?(?:u|na|za)\s+(?=\p{Lu})/giu, "moved to ");
+      put(/\b(?:je\s+)?(?:umro|umrla|preminuo|preminula)\b/giu, "died");
+      put(/\b(?:je\s+)?(?:oženio|oženila)\s+se\b/giu, "married"); put(/\budala\s+se\b/giu, "married");
+      put(/\b(?:je\s+)?(?:živio|živjela|živjeli)\b/giu, "lived");
+      put(/\b(?:iz|Iz)\s+(?=\p{Lu})/gu, "from "); put(/(?<![\p{L}])[uU]\s+(?=\p{Lu})/gu, "in ");
+      put(/(?<![\p{L}])godine\b/giu, "");
+      Object.keys(HR_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])" + k + "(?![\\p{L}])", "giu"), HR_COUNTRY[k]); });
+    } else {
+      put(/\b(?:mio|mia|miei)\s+/giu, "my ");
+      [["bisnonno", "great-grandfather"], ["bisnonna", "great-grandmother"], ["nonno", "grandfather"], ["nonna", "grandmother"], ["padre|papà|papa|babbo", "father"], ["madre|mamma", "mother"], ["fratello", "brother"], ["sorella", "sister"], ["zio", "uncle"], ["zia", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
+      put(/\b(?:è|e'|era)\s+(?:nato|nata)\s+/giu, "was born "); put(/\b(?:nato|nata)\s+/giu, "born ");
+      put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigrato|emigrata|trasferito|trasferita|partito|partita)\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
+      put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigr[oò]|si\s+trasfer[ìi]|part[ìi])\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
+      put(/\b(?:è\s+)?(?:morto|morta|mor[ìi])\b/giu, "died"); put(/\b(?:si\s+sposò|si\s+è\s+sposato|si\s+è\s+sposata)\b/giu, "married");
+      put(/\b(?:ha\s+)?(?:vissuto|vissuta|visse)\b/giu, "lived");
+      put(/(?<![\p{L}])(?:a|in|ad)\s+(?=\p{Lu})/gu, "in "); put(/(?<![\p{L}])(?:da|di)\s+(?=\p{Lu})/gu, "from "); put(/(?<![\p{L}])nel(?:l[ao'])?\s+(?=\d{4}\b)/giu, "in ");
+      Object.keys(IT_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])in\\s+" + k + "(?![\\p{L}])", "giu"), "in " + IT_COUNTRY[k]); });
+    }
+    return t.replace(/\s{2,}/g, " ");
+  }
   /* CROATIAN, SLOVENE AND POLISH PLACES IN THE CASE A SENTENCE PUTS THEM IN: «u Senju» (in Senj), «iz Rijeke» (from Rijeka), «u Zagrebu», «w Krakowie», «v Ljubljani». The word after u / iz / od / do / kod / w / v / z that the
      index does not hold, but holds once the ending is taken off or changed, is read as that place. Only the ending is changed: nothing is guessed that the index does not already hold. */
   function nominative(text, ctx) {
@@ -1623,7 +1665,7 @@
     return out;
   }
   function parseStory0(text, ctx, attached) {
-    text = nominative(cleanInput(text), ctx);
+    text = glossForeign(nominative(cleanInput(text), ctx));
     var sheet = readSheet(text, ctx), looked = searchedOf(sheet ? sheet.text : text);
     text = sheet ? sheet.narrative : looked.text;
     var map = ctx && ctx.map, held = [], re = new RegExp("[,(]\\s*born\\s+" + MD_NAME + "(?!\\s*\\d|\\s+\\p{Lu})", "gu"), m;
@@ -1987,7 +2029,8 @@
     function markedOnly(w) {
       if (!(ctx.map && ctx.map[w] && ctx.map[w].length)) return false;
       var seenAt = 0, bare = false;
-      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i)) bare = true; });
+      function usState(x) { var r = ctx.map[x]; return !!r && r.length > 0 && r.every(function (q) { return q.cc === "US"; }) && r.some(function (q) { return S.fold(q.n) === x && (q.v || 0) >= 500; }); }
+      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i) && !(/^(?:then|and|via)$/.test(tokens[i - 1] || "") && usState(tokens[i + 1] || ""))) bare = true; });   /* «then Gary Indiana»: a town and its state */
       return seenAt > 0 && !bare;
     }
     gv = gv.filter(function (g) { return !markedOnly(g.word); });
@@ -2119,7 +2162,7 @@
     var rolesFor = cands.map(function (c) {
       var p1 = tokens[c.at - 1] || "", p2 = tokens[c.at - 2] || "", isGiven = !!gset[c.word] || !!nameW[c.word];
       var role = PLACE_BEFORE[p1] || ((p1 === "in" && p2 === "born") ? "from" : (p1 === "in" && /^(settled|arrived|lived|living|came|went|emigrated|moved)$/.test(p2)) ? "to" : "");
-      var drop = (isGiven && !role && !listTail(c, cands, t) && !stateTail(c, cands, t) && !placeList(c, cands, tokens, function (w) { return !!gset[w] || !!nameW[w]; }) && !(c.word.indexOf(" ") < 0 && (/^(?:in|at|near|from|to|into|nach|aus|von|iz|u|nel|nella)$/.test(p1) || forPlace(tokens, c.at)) && ctx.map && ctx.map[c.word] && ctx.map[c.word].length)) || (c.word.indexOf(" ") < 0 && (STOP[c.word] || COMMON[c.word] || REL.test(c.word))) || notPlace(c, tokens, ci, ctx);
+      var drop = (isGiven && !role && !listTail(c, cands, t) && !stateTail(c, cands, t) && !(c.word.indexOf(" ") < 0 && /^(?:then|and|via)$/.test(p1) && usStateWord(ctx, tokens[c.at + 1])) && !placeList(c, cands, tokens, function (w) { return !!gset[w] || !!nameW[w]; }, starts) && !(c.word.indexOf(" ") < 0 && (/^(?:in|at|near|from|to|into|nach|aus|von|iz|u|nel|nella)$/.test(p1) || forPlace(tokens, c.at)) && ctx.map && ctx.map[c.word] && ctx.map[c.word].length)) || (c.word.indexOf(" ") < 0 && (STOP[c.word] || COMMON[c.word] || REL.test(c.word))) || notPlace(c, tokens, ci, ctx);
       return { c: c, role: role, drop: drop };
     }).filter(function (x) { return !x.drop; });
     function pick(x) { return x ? { row: x.c.rows[0], alts: x.c.rows.slice(1, 6), word: x.c.word } : null; }
@@ -2453,12 +2496,34 @@
       });
       if (extra.length) (out.kin || (out.kin = [])).push({ key: "X", name: "", label: "also named in the story", stops: extra });
     })();
+    bindNamed(out, typed);
     markSaid(out, typed);
     sibSaid(out);
     if (god.list.length) out.godparents = godLabels(out, god.list);
     return out;
   }
 
+  /* A NAME TOLD BESIDE WHAT THE PERSON IS ("His daughter, Anna Petrov, my grandmother, was born in 1921") IS THAT PERSON. The name was kept under "also named in the story" while the
+     grandmother's own box said "Name not given". The two are one person when the name is written next to the same relation as the unnamed box ("Anna Petrov, my grandmother"), or
+     when exactly one unnamed box shares the year of birth the name was told with. Nothing is bound on a guess: two candidates, or none, leave the name where it was. */
+  function bindNamed(out, typed) {
+    if (!out || !out.others || !out.others.length || !out.people) return;
+    var KINW2 = /^(?:great[- ])*grand(?:father|mother)$|^(?:father|mother|uncle|aunt|brother|sister|son|daughter|wife|husband)$/;
+    function kinOf(pe) { var r = String(pe.rel || "").replace(/^your\s+/, ""); if (r) return S.fold(r); var k = String(pe.role || ""); return /^(?:grandfather|grandmother|father|mother)$/.test(k) ? k : ""; }
+    function unnamed(pe) { return !pe.name && pe.role !== "spouse" && !pe.me; }
+    out.others = out.others.filter(function (o) {
+      if (!o.name || o.inTree) return true;
+      var esc = String(o.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), at = new RegExp(esc + "\\s*,?\\s*(?:my|our)\\s+((?:great[- ])*grand(?:father|mother)|father|mother|uncle|aunt|brother|sister|wife|husband)\\b", "i").exec(typed || "");
+      var cands = (out.people || []).filter(unnamed);
+      var pick = null;
+      if (at) { var want = S.fold(at[1]); var w = cands.filter(function (pe) { return kinOf(pe) === want; }); if (w.length === 1) pick = w[0]; }
+      if (!pick && o.born != null) { var by = cands.filter(function (pe) { return (pe.events || []).some(function (e) { return e.type === "born" && e.year === o.born; }); }); if (by.length === 1) pick = by[0]; }
+      if (!pick) return true;
+      var parts = String(o.name).split(/\s+/);
+      pick.name = o.name; pick.given = parts[0]; pick.surname = parts.slice(1).join(" "); pick.unnamed = false;
+      return false;
+    });
+  }
   /* ---- THE FAMILY AS TOLD ----------------------------------------------------------------------------------------------
      "my father is Mirko from Senj, he moved to Crikvenica then Harare ... he married my mother Elena in 1975 in Johannesburg and died in 2026
      in Brisbane. His mother was Milica born in London in 1928 and father was Mirko born in Beijing in 1914. His father's father was Stipe."
@@ -2564,6 +2629,8 @@
 
   var LINE_OF = /\b(?:long\s+line\s+of|line\s+of\s+\p{L}+|originally\s+(?:came|cam|from)|family\s+(?:line|were|was)\s+from)\b/iu;
   /* What one person's stretch of the story says of them. Returns {origin, born:{year,place}, died:{year,place,cause}, married:{year,place,spouse}, moves:[{place,year}]}. */
+  /* a word the index holds as a US state (indiana, ohio): «then Gary Indiana» is a town and its state, though Gary is also a given name */
+  function usStateWord(ctx, w) { var r = ctx && ctx.map && w ? ctx.map[w] : null; return !!r && r.length > 0 && r.every(function (q) { return q.cc === "US"; }) && r.some(function (q) { return S.fold(q.n) === w && (q.v || 0) >= 500; }); }
   function readEvents(text, ctx, opt) {
     var out = { origin: null, born: null, died: null, married: null, met: null, moves: [] };
     text = String(text || "").replace(/\b(left|leaving|sailed|departed|emigrated)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
@@ -2583,7 +2650,7 @@
       if (KINW.test(p1) && c.word.indexOf(" ") < 0 && ci.capAt[c.at] && ci.capAt[c.at].cap) return;                                              /* "his mother Nora": a person */
       var one = c.word.indexOf(" ") < 0;
       var bornThere = /^(?:in|at|near)$/.test(p1) && (/^(?:born|died|lived|lives|live|living|buried|settled|baptised|baptized)$/.test(ft[c.at - 2] || "") || (/^(?:1[5-9]|20)\d\d$/.test(ft[c.at - 2] || "") && /\b(?:born|died|passed|moved|married|met)\b/.test(ft.slice(Math.max(0, c.at - 6), c.at - 2).join(" "))));
-      if ((gset[c.word] && !role && !bornThere) || (one && (STOP[c.word] || COMMON[c.word] || REL.test(c.word) || EV_BORN.test(c.word) || EV_DIED.test(c.word) || EV_WED.test(c.word) || EV_MOVE.test(c.word) || EV_CAUSE.test(c.word)))) return;
+      if ((gset[c.word] && !role && !bornThere && !(one && /^(?:then|and|via)$/.test(p1) && usStateWord(ctx, ft[c.at + 1]))) || (one && (STOP[c.word] || COMMON[c.word] || REL.test(c.word) || EV_BORN.test(c.word) || EV_DIED.test(c.word) || EV_WED.test(c.word) || EV_MOVE.test(c.word) || EV_CAUSE.test(c.word)))) return;
       atMap[c.at] = c;
     });
     /* "Senj Croatia", "Cork, Ireland": a country written right after a place says which place was meant; it is not a second place */
@@ -5792,7 +5859,7 @@
       }
       if (pe.bornText && !bornSaid) c.append(el("div", "Born " + pe.bornText, "lf-card-place lf-card-born"));
       (pe.events || []).forEach(function (e) {
-        var t = e.type === "told" ? e.text : e.type === "alive" ? "Alive " + (e.approx ? "about " : "in ") + e.year : (e.type === "born" ? "Born" : e.type === "married" ? "Married" : e.type === "lived" ? (e.said === "lived" ? "Lived" : e.said === "moved" ? "Moved" : "In") : "Died") + (e.year != null ? " " + e.year : "") + (e.place ? (e.year != null ? ", " : " in ") + e.place : "") + (e.cause ? " (" + e.cause + ")" : "");
+        var t = e.type === "told" ? e.text : e.type === "alive" ? "Alive " + (e.approx ? "about " : "in ") + e.year : (e.type === "born" ? "Born" : e.type === "married" ? "Married" : e.type === "lived" ? (e.said === "lived" ? "Lived" : e.said === "moved" ? "Moved" : "In") : "Died") + (e.year != null ? " " + e.year : "") + (e.place ? (e.year != null ? ", " : e.type === "lived" && !/^(?:lived|moved)$/.test(e.said || "") ? " " : " in ") + e.place : "") + (e.cause ? " (" + e.cause + ")" : "");
         if (pe.maiden && e.type === "told" && S.fold(e.text) === S.fold("Born " + pe.maiden)) return;   /* it heads the box now */
         if (e.type === "born" && pe.bornText && !e.place) return;
         if (e.type === "born" && yearSaid) return;
@@ -6001,6 +6068,81 @@
     });
     box.append(row); return box;
   }
-  api.shortBook = shortBook; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
+  /* THE ONE LINE UNDER THE TITLE: what the story tells of the person, in the direction it was told. Each place keeps the word the story gave it (born in, from, lived in, died in, moved to),
+     so a death is never an "arrival" and an origin is never a destination. Two or more places of origin are two family lines (my mother's father came from Cork and my father's mother from
+     Lviv), not one journey, and are said as that. When the story names no route for the person, each family member's own stops are said under their own label. Invented: no fact is added. */
+  function ledeStops(stops, born) {
+    var list = (stops || []).filter(function (x) { return x && x.info && x.role !== "mention"; });
+    if (!list.length) return "";
+    function yr(x) { return x.year != null && !(born != null && x.year === born && x.said !== "born" && x.role !== "born") ? " in " + x.year : ""; }   /* the year of a birth is not the year of a death or a move */
+    function age(x) { return x.age > 0 ? (x.approx ? " at about age " : " at age ") + x.age : ""; }
+    var origins = list.filter(function (x) { return !x.fam && (x.said === "from" || x.role === "origin"); }), seenO = Object.create(null);
+    origins = origins.filter(function (x) { var k = x.info.name; if (seenO[k]) return false; seenO[k] = 1; return true; });
+    if (origins.length >= 2) {
+      var rest = list.filter(function (x) { return origins.indexOf(x) < 0 && !seenO[x.info.name]; }).map(function (x) { return (x.said === "died" ? "died in " : x.said === "born" ? "born in " : x.said === "lived" ? "lived in " : "in ") + x.info.name + yr(x); });
+      var names = origins.map(function (x) { return x.info.name; }), lst = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+      return "places of origin told: " + lst + " (two family lines, not one journey)" + (rest.length ? "; " + rest.join(", ") : "");
+    }
+    var out = "", prev = "", famFrom = false, also = [];
+    list.forEach(function (x) {
+      var n = x.info.name, kind = x.said === "born" || (x.role === "born" && !x.said) ? "born" : x.said === "died" ? "died" : x.said === "from" || x.role === "origin" ? "from" : x.said === "lived" ? "lived" : x.said === "married" ? "married" : x.said === "moved" ? "moved" : "none", seg;
+      if (famFrom && (kind === "moved" || kind === "none")) { also.push(n + yr(x)); return; }   /* after «born in X, family from Y», a further place is not told to be this person's move */
+      if (kind === "born") seg = "born in " + n + yr(x);
+      else if (kind === "died") seg = "died in " + n + yr(x);
+      else if (kind === "from") { famFrom = !!(x.fam || prev === "born"); seg = (famFrom ? "family from " : "from ") + n; }
+      else if (kind === "lived") seg = "lived in " + n + yr(x);
+      else if (kind === "married") seg = "married in " + n + yr(x);
+      else if (kind === "none") seg = "in " + n + yr(x) + age(x);
+      else seg = !prev ? "moved to " + n + yr(x) + age(x) : prev === "from" ? "to " + n + yr(x) + age(x) : "then moved to " + n + yr(x) + age(x);
+      out += !out ? seg : prev === "from" && kind === "moved" ? " " + seg : ", " + seg;
+      prev = kind;
+    });
+    if (also.length) out += "; also told: " + also.join(", ");
+    return out;
+  }
+  function ledeOf(f, people, text) {
+    f = f || {};
+    if (/\badopt(?:ed|ion|ive)\b|\b(?:birth|biological|natural)\s+(?:mother|father|parents?)\b/i.test(String(text || ""))) { var a0 = (f.route || []).filter(function (x) { return x.info; })[0]; return "An adoption story" + (a0 ? ": " + a0.info.name + (a0.year != null ? ", " + a0.year : "") : "") + ". Adoption records are usually sealed or restricted; the first step below says who to ask."; }
+    /* a birth the story puts in a place comes first, and a "came from" somewhere else is then the family's, not a place the person set out from */
+    var route = f.route || [], self = (people || []).filter(function (x) { return x.role === "self"; })[0], be = self && (self.events || []).filter(function (e) { return e.type === "born" && e.place; })[0];
+    if (be && route.length && !route.some(function (x) { return x.said === "born" || x.role === "born"; })) {
+      var bn = String(be.place).split(",")[0];
+      route = [{ info: { name: bn }, said: "born", year: be.year != null ? be.year : null }].concat(route.filter(function (x) { return x.info && x.info.name !== bn; }).map(function (x) { return x.said === "from" || x.role === "origin" ? Object.assign({}, x, { fam: true }) : x; }));
+    }
+    var line = ledeStops(route, f.born), who = f.name ? "" : f.rel ? "Your " + String(f.rel) + ": " : "";
+    if (line) return (who && !/^places of origin/.test(line) ? who + line : cap1(line)) + ".";
+    var bits = [];
+    (f.kin || []).forEach(function (k) { var l = ledeStops(k.stops, null); if (l && bits.length < 3) bits.push(cap1(k.label || "family") + ": " + l); });
+    return bits.length ? bits.join("; ") + "." : "";
+  }
+  function cap1(x) { return String(x).charAt(0).toUpperCase() + String(x).slice(1); }
+  /* WORDS THAT TELL NOTHING YET: a lone surname, a lone first name, a word the Atlas does not know. Say what the page saw and what to add, instead of nothing. */
+  function untold(t, d) {
+    t = String(t || "").trim(); if (!t) return "";
+    var ws = t.split(/\s+/);
+    if (ws.length <= 3) {
+      var w = ws[ws.length - 1].replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""), f = S.fold(w);
+      if (/^\p{Lu}\p{L}{2,}$/u.test(w) && ws.length === 1) {
+        if (d && d.given && d.given[f]) return "\u201c" + w + "\u201d reads as a first name. Add where and when they lived, for example \u201c" + w + " was born in Senj in 1890\u201d.";
+        return "\u201c" + w + "\u201d looks like a surname. Add a place and a year, for example \u201c" + w + " from Senj, born 1890\u201d, or look the name up on the Surnames page.";
+      }
+      if (ws.length === 1) return "I could not read \u201c" + w + "\u201d as a name or a place. Check the spelling, or add where someone was born or lived.";
+    }
+    return "I could not find a place or a person to follow in these words yet. Add where someone was born or lived, for example \u201cborn in Senj, Croatia\u201d.";
+  }
+  /* PLACES AND NAMES THE ATLAS DID NOT RECOGNISE, said in the status line: «Xyzzyville» after «born in» is left off the map and the plan, and a reader should be told so and what to do. */
+  function unplacedNote(t, r) {
+    var list = [];
+    ((r && r.problems) || []).forEach(function (x) {
+      if (!/^unread-(?:name|place)$/.test(x.code) || !x.span || !x.words || !x.words[0]) return;
+      var before = String(t || "").slice(Math.max(0, x.span[0] - 12), x.span[0]);
+      if ((x.code === "unread-place" || /\b(?:in|at|from|to|near|into)\s+$/i.test(before)) && list.indexOf(x.words[0]) < 0) list.push(x.words[0]);
+    });
+    if (!list.length) return "";
+    var q = list.slice(0, 3).map(function (w) { return "\u201c" + w + "\u201d"; }), nm = q.length === 1 ? q[0] : q.slice(0, -1).join(", ") + " and " + q[q.length - 1];
+    return "I did not recognise " + nm + " as a place, so " + (q.length === 1 ? "it is" : "they are") + " left off the map and the plan. Check the spelling, or add the country or region (for example \u201c" + list[0] + ", Ohio\u201d); the rest is read as written.";
+  }
+  api.untold = untold; api.unplacedNote = unplacedNote;
+  api.shortBook = shortBook; api.lede = ledeOf; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
   api.createLoader = createLoader; api.createJourney = createJourney; api.el = el;
 })();

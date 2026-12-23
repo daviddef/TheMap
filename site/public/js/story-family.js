@@ -72,7 +72,7 @@
     return {
       list: list,
       title: n === 1 ? "Do this first" : n === 2 ? "Do these two first" : n === 3 ? "Do these three first" : "What to do first",
-      fine: (one ? "The searches most likely to fill in this person. " : "The three searches most likely to move the family on. ") + THREE_FINE,
+      fine: (one ? "The searches most likely to fill in this person. " : (n === 1 ? "The search" : n === 2 ? "The two searches" : "The three searches") + " most likely to move the family on. ") + THREE_FINE,
       none: !one || n ? "" : stepsOf(one.items).length ? "There is no record search to put first for them yet. What the plan does suggest is under their name below."
         : "The plan suggests nothing for them yet. Add where they were born or lived, and a rough year."
     };
@@ -188,7 +188,15 @@
       born: born ? born.year : null, left: null, endYear: null, name: p.name, near: [] });
   }
 
-  var pure = { isAbout: isAbout, assign: assign, nameOf: nameOf, helpsOf: helpsOf, stepsOf: stepsOf, lifeLine: lifeLine, yearLabel: yearLabel, chooseThree: chooseThree, threeView: threeView, chart: chart, barSay: barSay, mapSay: mapSay, stack: stack, searchedFor: searchedFor, fallback: fallback, tells: tells, mapFacts: mapFacts, WEB_KINDS: WEB_KINDS };
+  /* The detail line of a step minus what only said the Atlas holds nothing (the card now names where to go instead) and minus the «If nothing turns up» tail (it is shown under its own head). */
+  function usefulDetail(step) {
+    var d = String(step.detail || "").replace(/\s*If nothing turns up:.*$/, "");
+    return d.split(/(?<=[.!?])\s+/).filter(function (t) {
+      return t && !/^The Atlas lists no (?:birth|marriage|death|burial|baptism)/.test(t) && !/^It lists none for the neighbouring places either/.test(t) && !/^Ask for both the civil entry and the parish register of the place: the Atlas has not checked/.test(t)
+        && !/^The Atlas lists no neighbouring birth book/.test(t);
+    }).join(" ").trim();
+  }
+  var pure = { usefulDetail: usefulDetail, isAbout: isAbout, assign: assign, nameOf: nameOf, helpsOf: helpsOf, stepsOf: stepsOf, lifeLine: lifeLine, yearLabel: yearLabel, chooseThree: chooseThree, threeView: threeView, chart: chart, barSay: barSay, mapSay: mapSay, stack: stack, searchedFor: searchedFor, fallback: fallback, tells: tells, mapFacts: mapFacts, WEB_KINDS: WEB_KINDS };
 
   /* ==== the page ============================================================================================================================== */
   /* o: { doc, spansOf, onPerson(person|null, mode), sections: id -> element } */
@@ -201,7 +209,8 @@
     function all(node, sel) { return node ? [].slice.call(node.querySelectorAll(sel)) : []; }
     function empty(id) { var n = $(id); if (n) n.textContent = ""; return n; }
     var still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    function show(node, where) { if (node && node.scrollIntoView) node.scrollIntoView({ behavior: still ? "auto" : "smooth", block: where || "start" }); }
+    function openUp(node) { for (var d = node && node.closest && node.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) d.open = true; }
+    function show(node, where) { openUp(node); if (node && node.scrollIntoView) node.scrollIntoView({ behavior: still ? "auto" : "smooth", block: where || "start" }); }
 
     /* what is chosen survives a redraw (typing redraws the page); a new story clears it */
     /* `three` is the person whose first searches are showing, by key; empty is the whole family's */
@@ -403,23 +412,28 @@
     function firstSentence(t) { t = String(t || ""); var m = /^(.+?[.!?])(?=\s|$)/.exec(t); var one = m ? m[1] : t; return one.length > 170 ? one.slice(0, 169).replace(/\s+\S*$/, "") + "…" : one; }
     function next(s) { var c = chart(s, o.spansOf, g && g.facts && g.facts.searched), p = el("p", null, "sp-next"); p.append(el("b", "Next: "), D.createTextNode(fallback(s, c && c.near))); return p; }
     function noBook(s, c, x) {
-      var box = el("div", null, "sp-nobook"), w = writeTo(), ask = el("p", null, "sp-ask-line");
-      ask.append(el("b", "Who to ask: "));
-      var vo = (s.ev && s.ev.vital) || "";
-      if (vo) ask.append(D.createTextNode(vo));
-      else if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
-      else if (w) { if (w.href && /^(https?:\/\/|\/)/.test(w.href)) ask.append(link(w.title, w.href)); else ask.append(D.createTextNode(w.title)); }
-      else ask.append(D.createTextNode("the older relatives first; the plan names no archive for this yet."));
-      box.append(ask);
-      if (!vo && !(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
-      var more = el("details", null, "sp-more"), sm = el("summary", "More about this step");
-      more.append(sm);
-      function part(head, text) { var d = el("div", null, "sp-more-c"); d.append(el("h4", head), el("p", text)); more.append(d); }
+      var box = el("div", null, "sp-nobook"), w = writeTo(), gb = goBlock(s.go, true);
+      if (gb) {
+        box.append(gb);
+        if (w && !(s.ev && s.ev.abroad) && w.draft) box.append(button("Open the request letter", "sp-ghost", openLetter));
+      } else {
+        /* a step that is not a record search (whether they are alive, a descendants' list): the relatives, and the archive the plan names, if it names one */
+        var ask = el("p", null, "sp-ask-line"); ask.append(el("b", "Who to ask: "));
+        if (w) { if (w.href && /^(https?:\/\/|\/)/.test(w.href)) ask.append(link(w.title, w.href)); else ask.append(D.createTextNode(w.title)); }
+        else ask.append(D.createTextNode("the older relatives first; the plan names no archive for this yet."));
+        box.append(ask);
+        if (w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
+      }
+      var parts = [], more = el("details", null, "sp-more"), sm = el("summary", "More about this step");
+      function part(head, text, links) { var d = el("div", null, "sp-more-c"); d.append(el("h4", head)); if (text) d.append(el("p", text)); (links || []).forEach(function (l) { var p = el("p"); p.append(link(l.t + (/^https?:/.test(l.href) ? " \u2197" : ""), l.href), D.createTextNode(l.say ? ": " + firstSentence(l.say) : "")); d.append(p); }); parts.push(d); }
       part("What it may tell you", tells(s));
       var first = firstSentence(s.why), rest = s.why ? String(s.why).slice(first.length).replace(/^…?\s+/, "").trim() : "";
       if (rest && !/…$/.test(first)) part("Why this step", rest); else if (rest) part("Why this step", s.why);
-      if (s.detail) part("Where to look", s.detail);
+      var near = c && c.near && c.near.length ? "The Atlas lists no book of its own here for these years. Neighbouring places with one: " + c.near.slice(0, 3).join(", ") + ". A neighbour\u2019s book is a lead, not proof the family used it." : "";
+      var det = usefulDetail(s), more2 = ((s.go && s.go.more) || []).filter(function (l) { return l && l.href; });
+      if (near || det || more2.length) part("Where else to look", [det, near].filter(Boolean).join(" "), more2);
       part("If there is nothing", fallback(s, c && c.near));
+      more.append(sm); parts.forEach(function (d) { more.append(d); });
       box.append(more);
       return box;
     }
@@ -480,17 +494,90 @@
       var sec = $("sp-three"); if (sec) sec.hidden = !on;
       var a = D.querySelector('#sp-rail [data-go="sp-three"]'); if (a) a.hidden = !on;
     }
+    /* the left-hand list, the heading and the cards say the same number: one text, set in one place */
+    function threeTitle(text) {
+      var head = $("sp-three-h"); if (head) head.textContent = text;
+      var a = D.querySelector('#sp-rail [data-go="sp-three"]'); if (a) a.textContent = text;
+    }
+    /* WHERE TO GO, as a link that opens: the step's first stop (a named source or the Atlas's own book), drawn the same in the card and under the timeline. `full` adds the whole sentence about it. */
+    function goBlock(go, full) {
+      if (!go || !go.href || !/^(https?:\/\/|\/)/.test(go.href)) return null;
+      var box = el("div", null, "sp-go"), lead = el("p", null, "sp-go-l"), ext = /^https?:/.test(go.href);
+      lead.append(el("b", go.atlas ? "Open: " : "Go to: "), link(go.t + (ext ? " \u2197" : ""), go.href, "sp-go-a"));
+      box.append(lead);
+      if (go.say) box.append(el("p", full ? go.say : firstSentence(go.say), "sp-go-say"));
+      return box;
+    }
+    /* the card of the place a step is about, on the Church books shelf (its sources and books are there) */
+    function placeCard(s) {
+      var e = s && s.ev; if (!e) return null;
+      var nm = (e.info && e.info.name) || e.name || "", cc = (e.info && e.info.cc) || e.cc || "", cards = all($("sp-stops"), ".lf-stop");
+      return cards.filter(function (c) { return nm && c.getAttribute("data-place") === nm; })[0] || cards.filter(function (c) { return cc && c.getAttribute("data-cc") === cc; })[0] || null;
+    }
+    function showPlace(card) {
+      if (!card) return;
+      openShelf("books"); var fold = card.querySelector(".sp-place-fold"); if (fold) fold.open = true;
+      card.classList.add("is-look"); setTimeout(function () { card.classList.remove("is-look"); }, 2600);
+      show(card, "start"); card.setAttribute("tabindex", "-1"); if (card.focus) card.focus({ preventScroll: true });
+    }
+
+    /* ---- the research roadmap ------------------------------------------------------------------------------------------------------------------
+       One ordered list, the most recent record first (the plan builds it: `plan.roadmap`). Each step is one record in plain words with its year, one line on why it comes here, one to three
+       named sources as links (the first marked), what it will give and what to carry on, «Found it» / «Nothing there», and what comes next. Only the first says «Do this now». Four show; the rest
+       are one tap behind «More steps». */
+    var RM_FINE = "Most recent first, because each record names the people and places the next one needs. A tick stays on this page only: it is gone if you reload or close it.";
+    function rmSource(x, atlas) {
+      var a = el("a", null, "sp-rm-src" + (x.first ? " is-first" : "")); a.href = x.href; if (/^https?:/.test(x.href)) { a.target = "_blank"; a.rel = "noopener"; }
+      var b = el("span", null, "sp-rm-src-b"), t = el("span", null, "sp-rm-src-t"); t.append(D.createTextNode(x.t));
+      if (x.first) t.append(el("span", "first stop", "sp-rm-first"));
+      b.append(t);
+      var say = String(x.say || ""), low = say.toLowerCase(), meta = String(x.meta || "").split(" \u00B7 ").filter(function (m) { return low.indexOf(m.toLowerCase().replace(/^index: /, "")) < 0; }).join(" \u00B7 "), d = [meta, say.length > 190 ? say.slice(0, 189).replace(/\s+\S*$/, "") + "\u2026" : say].filter(Boolean).join(" \u00B7 "); if (d) b.append(el("span", d, "sp-rm-src-d"));
+      a.append(b, el("span", /^https?:/.test(x.href) ? "\u2197" : "\u203A", "sp-rm-arrow")); return a;
+    }
+    function rmStep(r, i) {
+      var m = mark(r.id), li = el("li", null, "sp-rm-step" + (i === 0 ? " is-now" : " is-later") + (m ? " is-" + m : "")), head = el("div", null, "sp-rm-head");
+      head.append(el("span", m === "found" ? "\u2713" : m === "nil" ? "\u2715" : String(r.n), "sp-rm-n"));
+      var what = el("div", null, "sp-rm-whatbox"), h = el("h3", null, "sp-rm-what"); h.append(D.createTextNode(r.what), el("span", ", " + r.yearText, "sp-rm-year")); what.append(h);
+      var when = r.place + (r.note ? " \u00B7 " + r.note : ""); what.append(el("p", when, "sp-rm-when"));
+      head.append(what, el("span", r.badge, "sp-rm-badge")); li.append(head);
+      li.append(el("p", r.why, "sp-rm-why"));
+      var go = el("div", null, "sp-rm-go"); r.sources.forEach(function (x) { go.append(rmSource(x)); }); li.append(go);
+      var learn = el("p", null, "sp-rm-learn"); learn.append(el("b", "You will learn: "), D.createTextNode(r.learn + ". "), el("b", "Write down: "), D.createTextNode(r.write + "."));
+      li.append(learn);
+      if (m === "nil") li.append(el("p", "Nothing there? Try the other sources here, every spelling of the name, and the years either side. A different register may hold it.", "sp-rm-nil"));
+      var tk = tickRow(r.id); tk.setAttribute("data-where", "three"); li.append(tk);
+      li.append(el("p", r.next, "sp-rm-then"));
+      return li;
+    }
+    function drawRoadmap(rm) {
+      var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
+      threeShow(true);
+      var steps = rm.steps, tried = steps.filter(function (r) { return mark(r.id); }).length;
+      if (done) done.textContent = tried + " of " + steps.length + " tried";
+      threeTitle("Your research roadmap");
+      var fine = $("sp-three-fine"); if (fine) fine.textContent = RM_FINE;
+      var who = $("sp-three-for"); if (who) { who.textContent = ""; who.hidden = true; }
+      var vis = rm.visible || 4;
+      steps.slice(0, vis).forEach(function (r, i) { list.append(rmStep(r, i)); });
+      if (steps.length > vis) {
+        var li = el("li", null, "sp-rm-moreli"), d = el("details", null, "sp-rm-more"), sm = el("summary", null, "sp-rm-more-s"), n = steps.length - vis;
+        sm.append(D.createTextNode("More steps"), el("small", " " + n + (n === 1 ? " step further back" : " steps further back"), "sp-rm-more-n")); d.append(sm);
+        var ol = el("ol", null, "sp-rm-more-l"); steps.slice(vis).forEach(function (r, i) { ol.append(rmStep(r, vis + i)); }); d.append(ol); li.append(d); list.append(li);
+        if (steps.slice(vis).some(function (r) { return mark(r.id); })) d.open = true;
+      }
+    }
 
     /* ---- the three to do first ------------------------------------------------------------------------------------------------------------- */
     function drawThree() {
       if (!plan) return;
+      if (plan.roadmap && plan.roadmap.steps && plan.roadmap.steps.length) { drawRoadmap(plan.roadmap); return; }
       var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
       var one = entries.filter(function (e) { return e.key === S.three; })[0] || null;
       var view = threeView(items, one), three = view.list;
       threeShow(!!(three.length || one));
       var tried = three.filter(function (t) { return mark(t.id); }).length;
       if (done) done.textContent = three.length ? tried + " of " + three.length + " tried" : "";
-      var head = $("sp-three-h"); if (head) head.textContent = view.title;
+      var head = $("sp-three-h"); threeTitle(view.title);
       var fine = $("sp-three-fine"); if (fine) fine.textContent = view.fine;
       var who = empty("sp-three-for");
       if (who) {
@@ -508,12 +595,10 @@
         if (t.helps.length) { var p = el("p", null, "sp-three-helps"); p.append(el("span", "Helps")); t.helps.forEach(function (n) { p.append(el("b", n)); }); li.append(p); }
         else li.append(el("p", t.item.title, "sp-three-helps"));
         var why = String(s.why || ""); li.append(el("p", why.length > 150 ? why.slice(0, 149).replace(/\s+\S*$/, "") + "…" : why, "sp-three-why"));
+        var gb = goBlock(s.go, false); if (gb) li.append(gb);
         if (m === "nil") li.append(next(s));
-        li.append(button("Show me where", "sp-three-show", function () {
-          var e = one && one.items.indexOf(t.item) > -1 ? one : entries.filter(function (x) { return x.items.indexOf(t.item) > -1; })[0];
-          if (!e) return;
-          select(e, true, t.id, true); var who = $("sp-who"); show(who); var b = who && who.querySelector('.sp-life-ev[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true });
-        }));
+        var pc = placeCard(s);
+        if (pc) li.append(button("Show me where", "sp-three-show", function () { showPlace(placeCard(s)); }));
         var tk = tickRow(t.id); tk.setAttribute("data-where", "three"); li.append(tk);
         list.append(li);
       });
@@ -556,7 +641,7 @@
       if (name === "times") return all(p, "#sp-moments li").length;
       return 0;
     }
-    function openShelf(name) { if (!have[name]) return; S.shelf = name; paintShelves(); }
+    function openShelf(name) { if (!have[name]) return; var f = $("sp-else"); if (f && f.tagName === "DETAILS") f.open = true; S.shelf = name; paintShelves(); }
     function wireTabs() {
       var bar = $("sp-tabs"); if (!bar || bar.raWired) return; bar.raWired = true;
       SHELVES.forEach(function (s) { var t = tabOf(s[0]); if (t) t.addEventListener("click", function () { openShelf(s[0]); }); });

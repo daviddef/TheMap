@@ -54,3 +54,40 @@ test("1c · a place or an ordinary word after a role is not taken for a name", a
   const r = await page("In Senj, my father was a fisherman. Sadly, my father died in 1946.");
   assert.ok(!names(r.g).some((n) => /Senj|Sadly|In/.test(n)), JSON.stringify(names(r.g)));
 });
+
+/* ---- 2 · children listed by name are the parent's children ---- */
+const kids = (g) => g.people.filter((x) => x.role === "child" && x.ofSubject);
+const kidNames = (g) => kids(g).map((x) => x.name);
+test("2 · «My mother Anna had three children: Ivan, Robert and Maria.»", async () => {
+  const r = await page("My mother Anna had three children: Ivan, Robert and Maria.");
+  assert.equal(box(r.g, "mother").name, "Anna");
+  assert.deepEqual(kidNames(r.g), ["Ivan", "Robert", "Maria"]);
+  assert.deepEqual((r.g.others || []).filter((o) => /child|son|daughter/.test(o.kin) && !o.inTree), [], "none left under «also named» as well");
+  unaccused(r, "Ivan", "Robert", "Maria");
+});
+test("2b · «My father Peter left behind two sons, Ivan and Robert.»: sons of Peter", async () => {
+  const r = await page("My father Peter left behind two sons, Ivan and Robert.");
+  assert.equal(box(r.g, "father").name, "Peter");
+  assert.deepEqual(kids(r.g).map((x) => [x.name, x.label]), [["Ivan", "son"], ["Robert", "son"]]);
+  assert.equal(r.doubts.length, 0, JSON.stringify(r.doubts));
+});
+test("2c · every way of listing: had / has / raised / leaves / with N / named / called / were / sons A and B", async () => {
+  const cases = [
+    ["My grandmother Lidwina raised four daughters, Gisela, Hedda, Fenella and Ysolde.", ["Gisela", "Hedda", "Fenella", "Ysolde"]],
+    ["My father Osric has two children named Ivan and Robert.", ["Ivan", "Robert"]],
+    ["My mother Wilhelmina had children called Ivan, Robert and Maria.", ["Ivan", "Robert", "Maria"]],
+    ["My father Osric and his wife had five children. The children were Ivan, Robert, Maria, Hedda and Gisela.", ["Ivan", "Robert", "Maria", "Hedda", "Gisela"]],
+    ["My father Osric leaves sons Ivan and Robert.", ["Ivan", "Robert"]],
+    ["My mother Hedda, with three kids, Ivan, Robert and Maria, lived in Knin.", ["Ivan", "Robert", "Maria"]],
+  ];
+  for (const [s, want] of cases) { const r = await page(s); assert.deepEqual(kidNames(r.g), want, s + " -> " + JSON.stringify(r.g.people.map((x) => [x.role, x.name]))); unaccused(r, ...want); }
+});
+test("2d · a count with no names stays the old «unnamed children», and nobody is invented", async () => {
+  const r = await page("My father Osric had three children.");
+  assert.deepEqual(kidNames(r.g), []);
+  assert.equal((r.g.others || []).filter((o) => /child/.test(o.kin) && !o.name).length, 3);
+});
+test("2e · the teller's own children are not the parent's: «I have two children, Ivan and Robert» keeps its reading", async () => {
+  const r = await page("My father Osric was born in Zadar. I have two children, Ivan and Robert.");
+  assert.deepEqual(kids(r.g), []);
+});

@@ -77,6 +77,19 @@
     });
   }
 
+  /* «MY GRANDFATHER OTTOKAR AND MY GRANDMOTHER HANNELORE CAME FROM GRAZ», «my Opa Ottokar and Oma Hannelore settled in Chicago», «my Grandad Ezekiel and Granny Isolde were from Galway»: two named grandparents, said of
+     together, are «my grandparents Ottokar and Hannelore», the form the reader already reads as two people (the second name was lost). The grandfather's name goes first, whichever way the couple was written. */
+  function coupleNamed(text, notes) {
+    var M = "grand(?:father|pa|dad|ad)|opa|nonno|pop|pops|poppy|abuelo", F = "grand(?:mother|ma|mom|mum)|granny|gran|nan|nana|nanna|oma|nonna|abuela", NAME = "(\\p{Lu}[\\p{L}'\u2019-]+)", V = "(?:came|come|were|are|moved|emigrated|migrated|relocated|lived|settled|went|left|sailed|arrived|returned|travelled|traveled|fled|escaped|stayed|remained|from|both)";
+    var re = new RegExp("(^|[.!?\\n][ \\t]*)((?:(?:and|then|later|so)[ \\t]+)?)my[ \\t]+(?:(" + M + ")[ \\t]+" + NAME + "[ \\t]+and[ \\t]+(?:my[ \\t]+)?(?:" + F + ")|(" + F + ")[ \\t]+" + NAME + "[ \\t]+and[ \\t]+(?:my[ \\t]+)?(?:" + M + "))[ \\t]+" + NAME + "(?=[ \\t]+" + V + "\\b)", "giu");
+    return text.replace(re, function (all, start, lead, m1, n1, f2, n2, tail) {
+      var grandfather = m1 ? n1 : tail, grandmother = m1 ? tail : n2;
+      if (!m1) { grandfather = tail; grandmother = n2; }
+      notes.push("\u00ab" + all.replace(/^[.!?\s]+/, "").trim() + "\u00bb is said of both: your grandfather " + grandfather + " and your grandmother " + grandmother + ".");
+      return start + lead + "My grandparents " + grandfather + " and " + grandmother;
+    });
+  }
+
   /* «dob 1924», «b. 1924», «my grandfather's date of birth is 1924»: said as «born», which is the word the reader knows (and the full stop of «b.» no longer ends the sentence) */
   function birthWords(text, notes) {
     var DOB = "(?:date\\s+of\\s+birth|d\\.o\\.b\\.?|dob\\b|birth\\s*date|birth\\s+year|year\\s+of\\s+birth)";
@@ -529,10 +542,10 @@
   function rewrite(text, isGiven, takesWhole) {
     isGiven = isGiven || function () { return false; };
     if (takesWhole) {
-      var said = [], plain = everyday(mendKin(birthWords(genealogy(String(text || ""), isGiven, said), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
+      var said = [], plain = everyday(mendKin(birthWords(genealogy(coupleNamed(String(text || ""), said), isGiven, said), said), said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
       if (takesWhole(plain)) return { text: plain, changed: plain !== String(text || ""), notes: said };
     }
-    var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(genealogy(String(text || ""), isGiven, notes), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
+    var notes = [], mended = chains(bothParents(appose(listed(everyday(mendKin(birthWords(genealogy(coupleNamed(String(text || ""), notes), isGiven, notes), notes), notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
     function lastSubjectPoss() { return !subj ? "" : subj.self ? "my" : MALE.test(subj.kin) ? "his" : "her"; }
 
     src.forEach(function (raw) {

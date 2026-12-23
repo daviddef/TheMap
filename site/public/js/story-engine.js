@@ -1517,6 +1517,8 @@
       var end = sentEnd(si);
       while (end < tokens.length && /^(?:they|we|then they|then we|later they|later we|and they|and we)\b/.test(tokens.slice(end, end + 2).join(" "))) end = sentEnd(sentOf(end));   /* a sentence that goes on with «they» is the same group */
       if (!hasVerb(i, end) || hasNot(i, end)) continue;
+      /* «a son, Evander, who remained in Knin until 1948 when they left for Vancouver»: the son alone remained, but «they» who left are the son and the mother he stayed with */
+      if (kind === "kids" && tokens[i] === "who") for (var ti = i + 1; ti < end; ti++) if (tokens[ti] === "they" && /^(?:when|then|and|until|before|after)$/.test(tokens[ti - 1] || "")) { kind = "allkids"; break; }
       var mine = stops.filter(function (st) { return st.at >= i && st.at < end && !st.isCountry && !/^(?:born|father-from|mother-from)$/.test(st.role); });
       if (!mine.length) continue;
       out.push({ kind: kind, from: i, to: end, stops: mine }); covered = end;
@@ -3311,12 +3313,14 @@
     { re: new RegExp("\\b(their|his|her|our)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&))", "giu"), poss: "" },
     { re: new RegExp("\\bone of\\s+(?:the\\s+)?(" + KID_NUM + ")\\s+(children|kids|siblings|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "" },
     { re: new RegExp("\\b(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?:named|called)\\s+", "giu"), poss: "their" },
-    { re: new RegExp("\\b(?:and|plus|including)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "their" }   /* «leaving his wife Brunhilde and two daughters, Hedda and Gisela» */
+    { re: new RegExp("\\b(?:and|plus|including)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "their" },   /* «leaving his wife Brunhilde and two daughters, Hedda and Gisela» */
+    /* one child, named, after a verb of leaving in the same sentence: «left a wife, Philomena, and a son, Evander, who remained in Knin». The empty group keeps the count and the noun where the others have them. */
+    { re: new RegExp("(?<=\\b(?:left|leaving|leaves?|survived\\s+by)\\b[^.;!?]*)\\b(?:and\\s+)?(?:an?|one)\\s+()(son|daughter|child)\\s*,\\s*", "giu"), poss: "their" }
   ];
   var KID_NUMV = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   function listedKids(text, ctx) {
     var out = [], rest = String(text || ""), count = 0, told = 0, seen = Object.create(null);
-    function ok(w) { var f = S.fold(w); return w.length > 1 && (/^\p{Lu}/u.test(w) || lowerGiven(w)) && !STOP[f] && !MONTHS[f] && !REL.test(w) && !KINW.test(f) && !ADVERBISH.test(f) && !(ctx && ctx.map && ctx.map[f] && ctx.map[f].length && !(ctx.given && ctx.given[f])); }
+    function ok(w) { var f = S.fold(w); return w.length > 1 && (/^\p{Lu}/u.test(w) || lowerGiven(w)) && !STOP[f] && !MONTHS[f] && !REL.test(w) && !KINW.test(f) && !ADVERBISH.test(f) && !(strongPlace(ctx, f) && !(ctx && ctx.given && ctx.given[f])); }   /* inside a list of children, a capitalised word is a child's name unless the Atlas holds it as a real place: Eulalia, Fenwick and Mihael are tiny namesakes of villages */
     /* «john, Susan and my mother Mary»: a first name typed in lower case is still a child's name when the Atlas lists it as a given name (never a place or an ordinary word) */
     function lowerGiven(w) { return !!(ctx && ctx.given) && /^\p{Ll}[\p{L}'\u2019-]+$/u.test(w) && S.givenIn(w, ctx.given, ctx.skip).length > 0 && !(ctx.map && ctx.map[S.fold(w)] && ctx.map[S.fold(w)].length && !ctx.given[S.fold(w)]); }
     KID_RES.forEach(function (R, ri) {

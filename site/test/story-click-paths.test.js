@@ -207,7 +207,9 @@ test("click path · the simplicity budget: the visible roadmap has few controls,
   const keys = plan.roadmap.steps.map((r) => r.kind + "|" + r.year);
   assert.equal(new Set(keys).size, keys.length, "no step twice");
   assert.equal((page.match(/id="sp-three-list"/g) || []).length, 1, "one list of steps on the page");
-  assert.doesNotMatch(page + SRC("story-family.js"), /Do these (?:three|two) first"/, "no second list called «do these N first» is drawn once the roadmap exists");
+  assert.doesNotMatch(page, /Do these (?:three|two|\w+) first/, "the page's own text no longer promises a count");
+  assert.match(SRC("story-family.js"), /if \(plan\.roadmap && plan\.roadmap\.steps && plan\.roadmap\.steps\.length\) \{ drawRoadmap\(plan\.roadmap\); return; \}/, "once the roadmap exists the old list is not drawn (it stays only for a story with no dated event)");
+  assert.equal(stepsOf(s).length + 1, s.by["sp-three-list"].children.length, "and the list holds only roadmap steps and the one «More steps» row");
   const css = page.slice(page.indexOf("THE RESEARCH ROADMAP"), page.indexOf("the drawn family sits under"));
   assert.doesNotMatch(css, /:hover[^{]*\{[^}]*(?:display|visibility|opacity)/, "nothing appears only on hover");
   assert.match(css, /\.sp-rm-step \{[^}]*overflow-wrap: anywhere/, "long names wrap, so a phone does not scroll sideways");

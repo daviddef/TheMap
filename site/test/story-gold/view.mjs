@@ -1,0 +1,93 @@
+/* WHAT THE READER SAYS, AS ONE PLAIN SHAPE. The page keeps a person in several places (the boxes in g.people, the single-subject route in facts.route, the kin stops in facts.kin, the
+   "also named" list, the children listed, the siblings). This folds them into one list of persons, each with events of one small vocabulary, so a gold story's truth can be compared to
+   what the reader holds without knowing where the reader keeps it.
+
+   person  { name, given (first word, folded), role, src, events: [ { kind, year, place, cause } ] }
+   kinds   born | died | married | lived | moved-to (arrived there) | origin (from there / left there) | other
+   cards   the place cards the page would draw (names with country)
+   It reads nothing the page does not show; it changes nothing in the reader. */
+import { readStory } from "../story-fuzz/score.mjs";
+import * as h from "../plan/harness.mjs";
+
+export const fold = (s) => h.A.fold(String(s == null ? "" : s));
+
+/* the page's role words, folded to the truth's vocabulary */
+export function normRole(r) {
+  r = String(r || "").toLowerCase().replace(/^your\s+/, "").replace(/^(?:their|his|her)\s+/, "");
+  if (/great/.test(r) && /grand/.test(r)) return /mother|ma\b/.test(r) ? "great-grandmother" : "great-grandfather";
+  if (/step/.test(r)) return /mother|mum|mom/.test(r) ? "stepmother" : /father|dad/.test(r) ? "stepfather" : "step";
+  if (/half/.test(r)) return "half";
+  if (/adopt/.test(r)) return "adoptive";
+  if (/brother or sister|aunt|uncle|psib/.test(r)) return "psib";
+  if (/grandmother|grandma/.test(r)) return "grandmother";
+  if (/grandfather|grandpa/.test(r)) return "grandfather";
+  if (/mother|mum|mom/.test(r)) return "mother";
+  if (/father|dad/.test(r)) return "father";
+  if (/sister|brother|sibling/.test(r)) return "sibling";
+  if (/wife|husband|spouse|partner/.test(r)) return "spouse";
+  if (/child|son|daughter|kid/.test(r)) return "child";
+  if (/^self$|^me$|^you$/.test(r)) return "self";
+  return r || "?";
+}
+/* the truth's relation words, folded the same way (uncle/aunt are "psib": the page cannot tell them from a sibling's line) */
+export const truthRole = (r) => normRole(r === "uncle" || r === "aunt" || r === "great-uncle" || r === "great-aunt" ? "psib" : r === "brother" || r === "sister" ? "sibling" : r === "son" || r === "daughter" ? "child" : r === "wife" || r === "husband" ? "spouse" : r);
+
+const placeName = (pl) => { if (!pl) return ""; if (typeof pl === "string") return pl; return pl.row ? pl.row.n : pl.n || pl.name || ""; };
+const cleanPlace = (s) => String(s || "").replace(/\s*\([^)]*\)/g, "").trim();
+
+function boxKind(e) {
+  const said = e.said || "";
+  if (/disappear|vanish|missing/.test((e.type || "") + " " + (e.cause || "") + " " + said)) return "disappeared";
+  if (e.type === "born" || (e.type === "lived" && /born/.test(said))) return "born";
+  if (e.type === "died") return "died";
+  if (e.type === "married") return "married";
+  if (e.type === "lived") return /moved/.test(said) ? "moved-to" : /^from$/.test(said) ? "origin" : "lived";
+  return "other";
+}
+function stopKind(s) {
+  const said = s.said || "", role = s.role || "";
+  if (said === "born" || role === "born") return "born";
+  if (said === "died") return "died";
+  if (said === "married") return "married";
+  if (said === "from" || role === "origin") return "origin";
+  if (role === "move" || said === "moved") return "moved-to";
+  if (said === "lived" || role === "lived") return "lived";
+  return "other";
+}
+
+export function view(r) {
+  const g = r.g, p = r.p, persons = [];
+  const mk = (name, role, src) => { const n = String(name || "").trim(); const o = { name: n, given: fold(n).split(" ")[0] || "", role, src, events: [] }; persons.push(o); return o; };
+  const addEv = (o, ev) => { if (!o.events.some((x) => x.kind === ev.kind && fold(x.place) === fold(ev.place) && x.year === ev.year)) o.events.push(ev); };
+  const byKey = new Map();
+  (g.people || []).forEach((b) => {
+    if (b.me || b.key === "ME") return;
+    const o = mk(b.name, normRole(b.label || (b.role === "self" ? b.rel : b.role)), "box"); byKey.set(b.key, o);
+    (b.events || []).forEach((e) => addEv(o, { kind: boxKind(e), year: e.year || null, place: cleanPlace(placeName(e.place)), cause: e.cause || "" }));
+  });
+  /* a story about ONE person is drawn as a route; the person is facts.name / facts.rel */
+  const f = g.facts || {};
+  if ((f.route || []).length) {
+    let o = persons.find((x) => x.src === "box" && ((f.name && x.given === fold(f.name).split(" ")[0]) || (!f.name && x.role === normRole(f.rel))));
+    if (!o) o = mk(f.name || "", normRole(f.rel), "route");
+    f.route.forEach((s) => addEv(o, { kind: stopKind(s), year: s.year || null, place: cleanPlace(s.info ? s.info.name : ""), cause: "" }));
+  }
+  (f.kin || []).forEach((k) => {
+    let o = byKey.get(k.key) || persons.find((x) => x.src === "box" && ((k.name && x.given === fold(k.name).split(" ")[0]) || (!k.name && !x.name && x.role === normRole(k.label))));
+    if (!o) o = mk(k.name || "", normRole(k.label), "kin");
+    (k.stops || []).forEach((s) => addEv(o, { kind: stopKind(s), year: s.year || null, place: cleanPlace(s.info ? s.info.name : ""), cause: "" }));
+  });
+  (g.others || p.others || []).forEach((x) => mk(x.name, normRole(x.kin), "other"));
+  (f.siblings || []).forEach((x) => mk(x.name, normRole(x.rel || x.label || "sibling"), "sib"));
+  (p.kidsListed || []).forEach((x) => mk(x.name, "child", "kid"));
+  const cards = r.cards.map((c) => ({ name: c.name, cc: c.cc }));
+  /* the page keeps ONE death clause and the «hard times» items for the whole story, not one cause per person: the words of both, for a cause to be found in */
+  const life = (p && p.life) || {}, causes = [life.died && life.died.cause, life.died && life.died.clause].concat(((life.groups || []).flatMap((x) => x.items || []))).filter(Boolean).join(" | ");
+  return { persons, cards, line: r.line || "", unplaced: r.unplaced || "", doubt: r.doubt ? (r.doubt.what || "") : "", tellable: r.tellable, untold: r.untold || "", causes, plan: r.plan || "" };
+}
+
+export async function readView(text) {
+  const r = await readStory(text, { plan: true });
+  if (r.error) return { error: r.error, persons: [], cards: [], line: "", unplaced: "", doubt: "", causes: "", plan: "" };
+  return view(r);
+}

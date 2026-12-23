@@ -1488,11 +1488,38 @@
       (out.others || (out.others = [])).push({ poss: pro ? (pro === "she" ? "her" : "his") : m[1] && has(m[1]) ? m[1] + "'s" : "your family's", kin: pro ? (pro === "she" ? "later husband" : "later wife") : "spouse", name: w, born: null, died: null });
     }
   }
+  /* A DEATH BY VIOLENCE OR IN A WAR, AS PEOPLE TELL IT, WITH NO PLACE: «was in the war in 1946 and was shot by the partisans», «was killed in action in 1917», «was lost at sea», «perished in the camp», «fell in the
+     war». The words are in this one list; the cause is the words themselves («shot by the partisans»), never worked out, and no place is made up for it. Where the sentence has one year and gives it to no other event
+     (born, married, went, joined), it is the year of the death. «Disappeared» and «went missing» are NOT a death: they are kept as a line told, with their year. */
+  var VIOLENT_VERB = "shot|executed|hanged|hung|murdered|killed|slain|massacred|gassed|bombed|stabbed|lynched|drowned|beheaded|tortured|starved";
+  var VIOLENT_RES = [
+    new RegExp("\\b(?:was|were|got|is|been)\\s+(?:(?:\\p{L}+ly|also|later|then|finally)\\s+)?((?:" + VIOLENT_VERB + ")\\b(?!\\s+in\\s+(?:the\\s+)?(?:leg|arm|foot|hand|shoulder|back|knee|hip|stomach|chest|head|face|eye|side)\\b)(?!\\s+(?:but|and\\s+(?:survived|recovered|escaped|lived))))", "iu"),
+    /\b(died\s+(?:in\s+action|in\s+battle|in\s+(?:the\s+)?(?:war|fighting|camps?|uprising)|fighting|at\s+the\s+front))\b/i,
+    /\b(fell\s+in\s+(?:the\s+)?(?:war|battle|fighting|action))\b/i,
+    /\b((?:was\s+)?lost\s+at\s+sea)\b/i,
+    /\b(perished)\b/i
+  ];
+  var VIOLENT_TAIL = /^(?:\s+dead)?(?:\s+by\s+(?:the\s+|a\s+|an\s+)?[\p{L}'\u2019-]+(?:\s+[\p{L}'\u2019-]+)?(?=\s+(?:in|at|on|near|during|and|but|then|when|while|after|before)\b|\s*[,.;!?]|$)|\s+(?:in|during)\s+(?:the\s+)?(?:war|wars|battle|action|camps?|fighting|uprising|revolt|massacre|bombing|fire|flood|earthquake|accident|siege)\b|\s+at\s+(?:sea|the\s+front)\b)?/iu;
+  var DISAPPEARED = /\b(?:disappeared|vanished|went\s+missing|was\s+missing|missing\s+in\s+action)\b/i;
+  var NOT_DEATH_YEAR = /\b(?:born|birth|married|wed|joined|enlisted|conscripted|drafted|went|left|emigrated|moved|arrived|came|since|from|until|till)\s+(?:\p{L}+\s+){0,5}$/iu;
+  function violentDeath(sent) {
+    sent = String(sent || ""); var hit = null, i;
+    for (i = 0; i < VIOLENT_RES.length && !hit; i++) {
+      var m = VIOLENT_RES[i].exec(sent); if (!m) continue;
+      var from = m.index + m[0].indexOf(m[1]), tail = VIOLENT_TAIL.exec(sent.slice(from + m[1].length));
+      hit = { at: from, end: from + m[1].length + (tail ? tail[0].length : 0), cause: (m[1] + (tail ? tail[0] : "")).replace(/^was\s+/i, "").replace(/\s+/g, " ").replace(/\b(Action|War|Wars|Battle|Camps?|Fighting|Uprising|Revolt|Massacre|Bombing|Fire|Flood|Earthquake|Accident|Siege|Sea|Front)\b/g, function (w) { return w.toLowerCase(); }).trim() };   /* a word the place finder capitalised («in Action») is a word, not a town */
+    }
+    if (!hit) return null;
+    var yrs = [], re = /\b(1[4-9]\d\d|20[0-2]\d)\b/g, y; while ((y = re.exec(sent))) yrs.push({ y: Number(y[1]), at: y.index });
+    var after = yrs.filter(function (q) { return q.at >= hit.at; })[0], before = yrs.filter(function (q) { return q.at < hit.at && !NOT_DEATH_YEAR.test(sent.slice(Math.max(0, q.at - 40), q.at)); }).pop();
+    hit.year = after ? after.y : before ? before.y : null;
+    return hit;
+  }
   function ownEvents(out, t, ctx) {
     var self = (out.people || []).filter(function (x) { return x.role === "self"; })[0]; if (!self || !ctx.map) return;
     var rel = String(self.rel || ""), first = S.fold(String(self.given || self.name || "").split(" ")[0]);
     var male = /(?:father|uncle|brother|husband|dad|son|pa|pop|nonno|dida|opa|grandad)$/.test(rel), female = /(?:mother|aunt|sister|wife|mum|daughter|nan|gran|nonna|baka|oma)$/.test(rel);
-    var got = { born: null, died: null, married: null }, about = true;
+    var got = { born: null, died: null, married: null }, about = true, gone = "";
     mainSentences(t).split(/[.!?]+(?:\s+|$)|\n+/).forEach(function (sent) {
       sent = cutRelative(sent).own;
       if (!sent.trim()) return;
@@ -1505,8 +1532,12 @@
       if (!about) return;
       sent = sent.split(/\b(?:who\s+|and\s+)?had\s+(?:a|an|one|two|three|\d+)\s+(?:sons?|daughters?|child|children)\b|,?\s+who\s+(?=(?:died|was|had|married)\b)/i)[0];
       var own = sent.split(/(?:,|;|\band\b|\bbut\b)\s*(?=(?:my|his|her|their)\s+(?:great[- ]*)*(?:grand)?(?:father|mother|dad|mum|mom|wife|husband|partner|brother|sister|son|daughter|uncle|aunt)\b)/i)[0];
-      var e = readEvents(own, ctx);
-      ["born", "died", "married"].forEach(function (k) { if (e[k] && e[k].year != null && !got[k]) got[k] = e[k]; });
+      var e = readEvents(own, ctx), vd = violentDeath(own);
+      if (vd) {   /* a death by violence or in a war: the year and the cause as told, and the place only if the words gave one */
+        if (!e.died) e.died = { year: vd.year, place: null, cause: vd.cause };
+        else { if (e.died.year == null) e.died.year = vd.year; if (!e.died.cause) e.died.cause = vd.cause; if (e.died.place && vd.cause.toLowerCase().indexOf(String(e.died.place.word || "").toLowerCase()) > -1) e.died.place = null; }   /* «died in action»: action is no place */
+      } else if (DISAPPEARED.test(own) && !e.died && !gone) { var dy = /\b(1[4-9]\d\d|20[0-2]\d)\b/.exec(own); gone = "Disappeared" + (dy ? " in " + dy[1] : ""); }
+      ["born", "died", "married"].forEach(function (k) { if (e[k] && (e[k].year != null || (k === "died" && e[k].cause)) && !got[k]) got[k] = e[k]; });
     });
     var ev = self.events || (self.events = []);
     ["born", "married", "died"].forEach(function (k) {
@@ -1516,6 +1547,7 @@
       if (had) { if (had.year == null) had.year = g.year; return; }
       ev.push({ type: k, year: g.year, place: g.place || null, cause: g.cause || "" });
     });
+    if (gone && !ev.some(function (x) { return x.type === "told" && x.text === gone; })) ev.push({ type: "told", text: gone });   /* disappeared is not a death */
     if (!self.name && !self.me) {
       var nm = /\b[Mm]y\s+(?:(?:great|step)[- ]*)*(?:uncle|aunt|aunty|grandfather|grandmother|father|mother|dad|mum)\s+(\p{Lu}[\p{Ll}'\u2019-]+)(?=\s+(?:married|was|born|moved|came|left|lived|died|went|served|worked|emigrated)\b)/u.exec(t);
       if (nm && !STOP[S.fold(nm[1])] && !COMMON[S.fold(nm[1])] && !MONTHS[S.fold(nm[1])]) { self.name = self.given = self.givenWord = nm[1]; delete self.unnamed; if (!out.name) out.name = out.givenWord = nm[1]; }

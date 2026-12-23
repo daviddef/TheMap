@@ -669,6 +669,12 @@
     t = t.replace(/\b(?:an?\s+|the\s+)?(?:(?:small|little|tiny|mountain|farming|fishing)\s+){0,2}(?:village|town|hamlet|place|suburb|parish)\s+(?:just\s+)?(?:near|outside(?:\s+of)?|close\s+to)\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s*,?\s+(?:called|named)\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)/gu, "$2 near $1");
     return t;
   }
+  /* A WORD THE GAZETTEER AND THE SURNAME FILES ARE NEVER ASKED FOR: «grandfather», «my», «was», «1905». The one list is in shard-key.js (window.raNeverLookup), shared with the
+     search box's own suggestions; here a phrase is turned away only when EVERY word of it is on the list, so «Mother Lode» and «Father Island» are still looked up. */
+  function neverAsked(ph) {
+    var f = typeof window !== "undefined" && window.raNeverLookup;
+    return !!f && String(ph || "").split(" ").filter(Boolean).every(function (w) { return f(w); });
+  }
   function gazWants(text, map, given, countries) {
     var fold = S.fold, want = [], t = cleanInput(text);   /* the same text the reader will read: normalised, no zero-width marks, no address numbers */
     t = repairCase(t, { map: map, given: given, countries: countries });   /* typed without capitals («moved to perth australia») it is looked up as if it had them, or the gazetteer is never asked */
@@ -710,7 +716,7 @@
     var seen = Object.create(null);
     var listed = readSheet(t, { given: given });
     if (listed) [listed.from && listed.from.believed, listed.from && listed.from.parishWritten, listed.area, listed.birthplace].forEach(function (x) { var f = x ? fold(x) : ""; if (f && !map[f]) paired.push({ ph: f, ccs: null }); });
-    return asked.concat(paired, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
+    return asked.concat(paired, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
   }
   /* one gazetteer row as a place row; `alt` is how many other names the gazetteer lists for it: a city has many, a village few, and among namesakes that is the importance */
   function gazRow(ph, r) { return { i: "g-" + ph.replace(/ /g, "-") + "-" + String(r[3]).toLowerCase() + "-" + Math.round(r[1] * 100), n: r[0], y: r[1], x: r[2], cc: r[3], c: 0, gaz: 1, alt: (r[4] || []).length }; }
@@ -4541,43 +4547,61 @@
   /* the reader's tap on another «X near Y»: the page that holds the card or the map hears it, remembers it and reads the story again */
   function nearPick(from, word, id) { if (from && from.dispatchEvent) from.dispatchEvent(new CustomEvent("ra-near-pick", { bubbles: true, detail: { word: word, id: id } })); }
 
-  function createLoader(BASE) {
+  function createLoader(BASE, opts) {
     var data = null, loading = null, cache = Object.create(null);
     function getJSON(path) { if (cache[path]) return cache[path]; return (cache[path] = fetch(BASE + path).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); }).catch(function (e) { delete cache[path]; throw e; })); }
+    /* EVERY FILE THE READER NEEDS IS ASKED FOR AT ONCE. They were asked for one after another (the index, then its cells, then the quiet places, then the doubts,
+       then the given names, then the aliases): six round trips in a row, which on a slow line is most of the wait. Only the cells have to follow the index, because
+       the index names them. The same files, the same bytes and the same rows in the same order; only the waiting is shared. */
+    var loadSay = null, filesIn = 0, filesAll = 0;
+    function counted(p) { filesAll++; return p.then(function (v) { filesIn++; if (loadSay) loadSay(filesIn, filesAll); return v; }, function (e) { filesIn++; if (loadSay) loadSay(filesIn, filesAll); throw e; }); }
     function load() {
       if (data) return Promise.resolve(data);
       if (loading) return loading;
-      loading = getJSON("index.json").then(function (d) {
+      var quietP = counted(getJSON("index-quiet.json")).catch(function () { return null; }), doubtP = counted(getJSON("place-doubt.json")).catch(function () { return {}; }),
+        givenP = counted(getJSON("given-names.json")).catch(function () { return { rows: [] }; }), aliasP = counted(getJSON("place-aliases.json")).catch(function () { return null; }),
+        pointsP = counted(getJSON("country-points.json")).catch(function () { return null; });
+      loading = counted(getJSON("index.json")).then(function (d) {
         var rows = d.places.slice(), tail = d.tail && d.tail.cells ? Object.keys(d.tail.cells) : [];
-        return Promise.all(tail.map(function (k) { return getJSON(d.tail.dir + k + ".json").then(function (c) { rows = rows.concat(c.places || []); }).catch(function () {}); }))
-          .then(function () { return getJSON("index-quiet.json").then(function (q) { rows = rows.concat(q.places || []); }).catch(function () {}); })
-          .then(function () { return getJSON("place-doubt.json").catch(function () { return {}; }); })
-          .then(function (dq) { rows.forEach(function (r) { if (dq[r.i]) r.dq = dq[r.i]; }); return getJSON("given-names.json").catch(function () { return { rows: [] }; }); })
-          .then(function (g) {
-            return Promise.all([getJSON("place-aliases.json").catch(function () { return null; }), getJSON("country-points.json").catch(function () { return null; })]).then(function (x) {
-              var al = x[0], cp = x[1], givenRows = g.rows || [], given = S.buildGiven(givenRows), map = S.buildMap(rows);
-              if (al && al.aliases) aliasMerge(map, rows, al.aliases, given);
-              if (cp && cp.countries) countryPoints(map, cp.countries);
-              data = { rows: rows, countries: d.countries || {}, givenRows: givenRows, languages: g.languages || [], given: given, map: map, skip: Object.create(null) };
-              return data;
-            });
-          });
+        return Promise.all([Promise.all(tail.map(function (k) { return counted(getJSON(d.tail.dir + k + ".json")).then(function (c) { return c.places || []; }).catch(function () { return []; }); })), quietP, doubtP, givenP, aliasP, pointsP]).then(function (x) {
+          x[0].forEach(function (cell) { rows = rows.concat(cell); });
+          rows = rows.concat((x[1] && x[1].places) || []);
+          var dq = x[2] || {}, g = x[3] || { rows: [] }, al = x[4], cp = x[5];
+          rows.forEach(function (r) { if (dq[r.i]) r.dq = dq[r.i]; });
+          var givenRows = g.rows || [], given = S.buildGiven(givenRows), map = S.buildMap(rows);
+          if (al && al.aliases) aliasMerge(map, rows, al.aliases, given);
+          if (cp && cp.countries) countryPoints(map, cp.countries);
+          data = { rows: rows, countries: d.countries || {}, givenRows: givenRows, languages: g.languages || [], given: given, map: map, skip: Object.create(null) };
+          return data;
+        });
       }).catch(function (e) { loading = null; throw e; });
       return loading;
     }
     /* A place the story names that the Atlas's own list does not hold ("Gornji Rukavac", a village) may still be in the worldwide gazetteer, which
        the search box already reads. Only a name that follows in / at / from / near / to is looked up, so a surname is never taken for a village,
        and only an exact name (or one of its other names) counts. The rows found are added to the map the reader parses with. */
-    var gazDone = Object.create(null);
-    function resolveMissing(text) {
+    var gazDone = Object.create(null), LOOKUP_MS = (opts && opts.lookupMs) || 8000;
+    /* a lookup that does not come back in LOOKUP_MS (8 s) is given up on, and said so, instead of the reader waiting for it */
+    function within(p, ms) {
+      return new Promise(function (ok, fail) {
+        var t = setTimeout(function () { fail({ timeout: true }); }, ms);
+        p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); fail(e); });
+      });
+    }
+    /* `onWord`, if given, is told as each name is looked up: {type: "look" | "found" | "fail", ph, n, timeout}. Each is told as soon as ITS file is in, so the page can show the
+       first place while the slowest is still on its way. */
+    function resolveMissing(text, onWord) {
+      var say = typeof onWord === "function" ? onWord : function () {};
       return load().then(function (d) {
         var want = gazWants(text, d.map, d.given, d.countries).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (gazDone[k]) return false; gazDone[k] = 1; return true; });
         if (!want.length || !window.raShardKey) return d;
-        return getJSON("shards.json").catch(function () { return {}; }).then(function (info) {
+        want.forEach(function (w) { say({ type: "look", ph: w.ph, near: !!w.near }); });
+        var forget = function (w) { delete gazDone[w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : "")]; };
+        return within(getJSON("shards.json"), LOOKUP_MS).catch(function () { return {}; }).then(function (info) {
           return Promise.all(want.map(function (w) {
             var key = window.raShardKey(w.ph, info.g || {});
-            if (!key) return null;
-            return getJSON("g/" + encodeURIComponent(key) + ".json").then(function (rows) { gazMerge(d.map, w, rows); }).catch(function () { delete gazDone[w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : "")]; return null; });
+            if (!key) { say({ type: "found", ph: w.ph, n: 0 }); return null; }
+            return within(getJSON("g/" + encodeURIComponent(key) + ".json"), LOOKUP_MS).then(function (rows) { say({ type: "found", ph: w.ph, n: gazMerge(d.map, w, rows) }); }).catch(function (e) { forget(w); say({ type: "fail", ph: w.ph, timeout: !!(e && e.timeout) }); return null; });
           }));
         }).then(function () { return d; });
       });
@@ -4602,10 +4626,18 @@
       });
     }
     /* Everything a plan needs for one parsed story: both places with their files, the sources of the arrival country, the events. */
+    /* NO SURNAME FILE FOR A WORD THAT CANNOT BE ONE (the list is shard-key.js's): a role, a pronoun, a preposition, a number, a verb of the story; and a word typed in
+       lower case that is an ordinary English word (then, born, county, a month) unless it is written with a capital or follows a name. «my» asked for /s/myg. */
+    function notSurname(name, f) {
+      var lower = String(name) === String(name).toLowerCase(), words = String(f).split(" ").filter(Boolean), nl = typeof window !== "undefined" && window.raNeverLookup;
+      if (!words.length) return true;
+      if (nl && words.every(function (w) { return nl(w, !lower); })) return true;   /* written with a capital, only a pronoun, an article or a number is turned away */
+      return lower && words.every(function (w) { return !!(STOP[w] || COMMON[w] || NUMW[w] || MONTHS[w]); });
+    }
     function surname(name) {
       if (!name) return Promise.resolve(null);
       var fold = window.raFold || S.fold, f = fold(name);
-      var shard = getJSON("shards.json").catch(function () { return {}; }).then(function (info) {
+      var shard = notSurname(name, f) ? Promise.resolve(null) : getJSON("shards.json").catch(function () { return {}; }).then(function (info) {
         if (!window.raShardKey) return null;
         var key = window.raShardKey(f, info.s || {});
         return key ? getJSON("s/" + encodeURIComponent(key) + ".json").then(function (rows) { return rows.filter(function (r) { return fold(r.n) === f; })[0] || null; }).catch(function () { return null; }) : null;
@@ -4687,7 +4719,7 @@
         return { facts: facts, plan: buildPlan(facts), mort: r[2], names: { people: out, suggested: suggested, census: censusFor(r[7], censused, facts.route, r[0]) }, people: out, others: parsed.others || [], life: parsed.life || null };
       });
     }
-    return { getJSON: getJSON, load: load, resolveMissing: resolveMissing, placeInfo: placeInfo, gather: gather, surname: surname };
+    return { getJSON: getJSON, load: load, loaded: function () { return data; }, watchLoad: function (fn) { loadSay = fn; if (fn && filesAll) fn(filesIn, filesAll); }, resolveMissing: resolveMissing, placeInfo: placeInfo, gather: gather, surname: surname };
   }
 
   /* The journey: a year slider, play button and captions for who held each place in each year, a still list of what changed, and a
@@ -6254,6 +6286,77 @@
     var q = list.slice(0, 3).map(function (w) { return "\u201c" + w + "\u201d"; }), nm = q.length === 1 ? q[0] : q.slice(0, -1).join(", ") + " and " + q[q.length - 1];
     return "I did not recognise " + nm + " as a place, so " + (q.length === 1 ? "it is" : "they are") + " left off the map and the plan. Check the spelling, or add the country or region (for example \u201c" + list[0] + ", Ohio\u201d); the rest is read as written.";
   }
+  /* ---- WHAT THE READER HAS FOUND SO FAR, A LINE AT A TIME ------------------------------------------------------------------------
+     David: «is there a way to show "thinking" better?». The box said one line, «Reading what you wrote…», for as long as the read took. This is the list that replaces it. Every line is a
+     real result the moment it is known, never an animation: who the story is about (read from the words alone, nothing downloaded), the file of names and places while it is coming in, each
+     given name with the other ways it is written, and each place as it is looked up, one by one. A lookup that does not come back is a line that says so, and the read goes on with what it
+     has. People come before places whatever the order they arrive in. Pure: the page draws `lines()`, the tests read it. */
+  var PROG_RANK = { who: 0, data: 1, name: 2, place: 3 };
+  function createReadProgress(onChange) {
+    var items = [], seq = 0, over = false;
+    function find(key) { for (var i = 0; i < items.length; i++) if (items[i].key === key) return items[i]; return null; }
+    function tell() { if (typeof onChange === "function") onChange(self); }
+    var self = {
+      /* state: "wait" (being looked up), "done", "note" (done, with something to choose), "fail" (could not be done: the page says so) */
+      set: function (key, kind, text, state, order) {
+        var it = find(key);
+        if (!it) { it = { key: key, kind: kind, seq: seq++, order: order == null ? 0 : order }; items.push(it); }
+        else if (order != null) it.order = order;
+        if (it.text === text && it.state === (state || "done")) return self;
+        it.text = text; it.state = state || "done"; tell(); return self;
+      },
+      drop: function (key) { var n = items.length; items = items.filter(function (x) { return x.key !== key; }); if (items.length !== n) tell(); return self; },
+      has: function (key) { return !!find(key); },
+      lines: function () {
+        return items.slice().sort(function (a, b) { return (PROG_RANK[a.kind] - PROG_RANK[b.kind]) || (a.order - b.order) || (a.seq - b.seq); })
+          .map(function (x) { return { key: x.key, kind: x.kind, text: x.text, state: x.state }; });
+      },
+      failed: function () { return items.filter(function (x) { return x.state === "fail"; }).map(function (x) { return x.text; }); },
+      /* the read is over: a line still waiting is told as not looked up, never left spinning */
+      finish: function () { over = true; items.forEach(function (x) { if (x.state === "wait") { x.state = "fail"; x.text = x.text.replace(/^Looking up (.*?)…$/, "Did not finish looking up $1"); } }); tell(); return self; },
+      over: function () { return over; }
+    };
+    return self;
+  }
+  /* «Reading: your grandfather», from the words alone: the relation to the teller, read the way the reader reads it, with no file downloaded */
+  function quickRelation(text) {
+    var t = String(text || "");
+    if (!/\b(?:my|our|me|mine|we)\b/i.test(t) && !/\bI\b/.test(t)) return "";
+    var cr = composeRel(t); if (cr) return cr;
+    var m = REL.exec(t); if (!m) return "";
+    var r = m[1].toLowerCase().replace(/ /g, "-"); return REL_ALIAS[r] || r;
+  }
+  function progressWho(rel) { return rel ? "Reading: your " + String(rel).replace(/^your\s+/, "") : ""; }
+  /* «Josip: a given name (also written Joseph, Giuseppe, Josef)», from the catalogue the reader holds; a name it does not hold is said so, and kept as written */
+  function progressName(word, given, labels) {
+    var w = String(word || "").trim(); if (!w) return "";
+    var hit = given ? S.givenIn(w, given, null) : [];
+    if (!hit.length) return w + ": not in the Atlas\u2019s given names; kept as you wrote it";
+    var row = hit[0].row, seen = Object.create(null), forms = [], me = S.fold(w); seen[me] = 1;
+    function add(f) { var k = S.fold(f); if (k && !seen[k]) { seen[k] = 1; forms.push(f); } }
+    /* the forms a family researcher meets first: English, Italian and German, then the register languages, then the rest as the catalogue lists them */
+    var ORDER = ["english", "italian", "german", "latin", "croatian", "hungarian", "venetian", "french", "spanish", "polish"];
+    function rank(g) { var k = ORDER.indexOf(g.lang); return k < 0 ? 99 : k; }
+    var groups = givenGroups(row, labels).sort(function (a, b) { return rank(a) - rank(b); });
+    groups.forEach(function (g) { g.forms.forEach(add); });
+    add(row.canon);
+    return w + ": a given name" + (forms.length ? " (also written " + forms.slice(0, 3).join(", ") + (forms.length > 3 ? ", \u2026" : "") + ")" : "");
+  }
+  /* a place the reader has settled on, and the other places of that name it did not take */
+  function progressPlace(word, row, alts, countries) {
+    var lab = function (r) { var c = countries && countries[r.cc]; return String(r.n).replace(/\s*\([^)]*\)\s*$/, "") + (c ? ", " + c : ""); };
+    var out = lab(row), others = [], seenL = Object.create(null); seenL[out] = 1;
+    /* a place told by an older name («Gallignana») is said with the name the Atlas files it under */
+    var typed = String(word || "").trim(), nm = String(row.n).replace(/\s*\([^)]*\)\s*$/, "");
+    if (typed && S.fold(typed) !== S.fold(nm)) out = typed + " \u2192 " + out;
+    (alts || []).forEach(function (r) { var l = lab(r); if (!seenL[l]) { seenL[l] = 1; others.push(l); } });
+    if (!others.length) return out;
+    var more = others.slice(0, 3).join("; ");
+    return out + " (also " + more + (others.length > 3 ? "; \u2026" : "") + ": tap to choose)";
+  }
+  function progressUnknown(word) { return "\u201c" + word + "\u201d: not a place the Atlas knows; left off the map"; }
+  function progressFailed(word, timeout) { return "Could not look up " + word + " just now" + (timeout ? " (it took too long)" : "") + ": showing what is read so far"; }
+  api.readProgress = createReadProgress; api.quickRelation = quickRelation; api.progressWho = progressWho; api.progressName = progressName; api.progressPlace = progressPlace; api.progressUnknown = progressUnknown; api.progressFailed = progressFailed; api.neverAsked = neverAsked;
   api.untold = untold; api.unplacedNote = unplacedNote;
   api.shortBook = shortBook; api.lede = ledeOf; api.fold = foldMemory; api.personLine = personLine; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
   api.createLoader = createLoader; api.createJourney = createJourney; api.el = el;

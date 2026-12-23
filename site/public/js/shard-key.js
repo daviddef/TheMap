@@ -63,6 +63,30 @@
       .normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   };
 
+  /* WORDS THAT ARE NEVER ASKED FOR, ONE LIST. A sentence typed into the box reached the shard files word by word: «grandfather» went to /g/ (a gazetteer
+     file of 135 KB) and «my grandfather …» to /s/myg (a surname file) for words that can be neither a place nor a surname. Two kinds of word are here:
+     the people a story is about (grandfather, aunt, children, family), and the small words round them (pronouns, articles, prepositions, numbers, the
+     verbs that tell what happened). The story reader (story-engine.js: the gazetteer lookup and the surname lookup) and raShardKey below both read THIS
+     list, so the home box, the suggestions under it and the /read/ page agree. It is a rule for a SENTENCE: one word typed alone («Son», a town in
+     Norway; «Born», a surname) is still looked up as it always was, and a capitalised unknown word («Paris», «Knin», «Žubrinić») is never on it. */
+  var NEVER = Object.create(null);
+  ("grandfather grandmother grandparent grandparents grandson granddaughter grandchild grandchildren grandpa grandma grandad granny nana nan nonno nonna oma opa " +
+   "mother father mum mom mam mama dad papa uncle aunt auntie sister brother wife husband cousin nephew niece son daughter child children kid kids parent parents " +
+   "family sibling siblings relative relatives ancestor ancestors baby widow widower fiance fiancee stepfather stepmother stepson stepdaughter godfather godmother " +
+   "i me my mine myself we us our ours you your yours he him his she her hers they them their theirs it its who whom whose which what that this these those " +
+   "a an the and or but so then also when while if than as not no yes " +
+   "in at on of to from by with for near into onto about around after before during until since between through over under via toward towards within without across along against among beyond inside outside off up down out upon per " +
+   "born died dead death married wed buried baptised baptized christened emigrated immigrated migrated arrived left moved lived settled came went was were is are be been being had has have did does " +
+   "worked served sailed travelled traveled returned retired divorced widowed lost found told said called named known").split(" ").forEach(function (w) { NEVER[w] = 1; });
+  var NUMW = Object.create(null);
+  "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand first second third fourth fifth".split(" ").forEach(function (w) { NUMW[w] = 1; });
+  /* the first word of a longer query that no surname begins with: the story's own pronouns and articles. «my grandfather was Josip…» is not asked of /s/. */
+  var LEAD = Object.create(null);
+  "i me my mine we us our you your he him his she her they them their its it the this that these those and but was were is are who".split(" ").forEach(function (w) { LEAD[w] = 1; });
+  /* `w` is one word, already folded. A number or a year is never a place or a name either. `strict` asks the narrower question: is it a word that is no name EVEN WRITTEN WITH A
+     CAPITAL (a pronoun, an article, a number), as opposed to one that is only none when it is written in lower case («born», «county», «son»). */
+  window.raNeverLookup = function (w, strict) { w = String(w || ""); return strict ? !!(LEAD[w] || NUMW[w] || /\d/.test(w)) : !!(NEVER[w] || NUMW[w] || /\d/.test(w)); };
+
   /* The first n alphanumerics anywhere in the string, or "" if there are
      fewer than n of them. build.py's run_key, character for character. */
   function runKey(s, n) {
@@ -95,7 +119,11 @@
     }
 
     var src = String(folded || "");
-    if (!info.byword) return resolve(src);
+    /* A SENTENCE IS NOT A NAME. A surname query of several words whose first word is a pronoun or an article («my grandfather …») is asked of no surname file; and where
+       the gazetteer picks a word to key on, the words of the story list above are passed over, so a sentence cannot make it ask for «grandfather». One word
+       typed alone is not touched. */
+    var ws = src.split(/\s+/).filter(Boolean);
+    if (!info.byword) return ws.length > 1 && LEAD[ws[0]] ? "" : resolve(src);
 
     /* BY WORD, FOR THE GAZETTEER ONLY, because its forms are single words: a
        place is indexed under every word of every spelling it has. So every
@@ -105,9 +133,10 @@
        first because the longest word is the most distinctive; a word too
        short to make a key is skipped, and if none of them can, the whole
        string is tried the way a surname would be. */
-    var words = src.split(/\s+/).filter(Boolean).sort(function (a, b) {
+    var words = ws.filter(function (w) { return ws.length < 2 || !window.raNeverLookup(w); }).sort(function (a, b) {
       return b.length - a.length;
     });
+    if (!words.length) return "";
     for (var i = 0; i < words.length; i++) {
       var k = resolve(words[i]);
       if (k && fat.indexOf(k) < 0) return k;

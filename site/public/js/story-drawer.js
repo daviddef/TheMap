@@ -32,24 +32,35 @@
   /* The first read waits for three scripts one after another, and the engine alone is 600 KB: on a phone that is seconds of a box that seems to do nothing.
      So they are put on their way the moment the search box is clicked, and are already here when a story is pasted. Only the download starts early:
      they still run in the same order, and nothing runs until a story is read. */
-  var warmed = false;
+  var warmed = false, SCRIPTS = [["raAtlasSummary", "atlas-summary.js", true], ["raShardKey", "shard-key.js", false], ["raStory", "story-engine.js", true], ["raMainSearch", "main-search-kit.js", false]];
   function warm() {
     if (warmed) return; warmed = true;
-    [["raAtlasSummary", "atlas-summary.js"], ["raShardKey", "shard-key.js"], ["raStory", "story-engine.js"]].forEach(function (x) {
+    /* SCRIPTS: atlas-summary.js, shard-key.js, story-engine.js, main-search-kit.js */
+    SCRIPTS.forEach(function (x) {
       if (window[x[0]]) return;
       var l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = BASE + "js/" + x[1]; document.head.appendChild(l);
     });
   }
+  /* The four scripts are asked for AT ONCE and still run in this order (a script put in the page by hand with async off runs in the order it was put there, however the downloads
+     finish). They were fetched one after another, each waiting for the one before it to arrive and run: four round trips for what is one. The shard-key and search-kit scripts are
+     helps, not needs: a read goes on without them. */
+  function loadAll() {
+    return Promise.all(SCRIPTS.map(function (x) {
+      if (window[x[0]]) return null;
+      return new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = BASE + "js/" + x[1]; s.async = false; s.onload = ok; s.onerror = function () { x[2] ? fail(new Error(x[1])) : ok(); }; document.head.appendChild(s); });
+    }));
+  }
   function ensure() {
     if (started) return started;
-    started = (window.raAtlasSummary ? Promise.resolve() : loadScript("atlas-summary.js")).then(function () { return window.raShardKey ? null : loadScript("shard-key.js").catch(function () {}); }).then(function () { return window.raStory ? null : loadScript("story-engine.js"); })
-      .then(function () { return window.raMainSearch ? null : loadScript("main-search-kit.js").catch(function () {}); })
-      .then(function () { api = init(); return api; }).catch(function (e) { started = null; throw e; });
+    started = loadAll().then(function () { api = init(); return api; }).catch(function (e) { started = null; throw e; });
     return started;
   }
   /* The one box: the search box on the map (unified-search.js) hands a typed story, pictures or a clear to the same reader the panel uses. */
   window.raStoryBox = {
-    start: function (t) { return ensure().then(function (a) { a.setText(t); }); },
+    /* resolves when the read has settled what it found (the chips are drawn), not when the text is handed over: the search box shows its progress until then */
+    start: function (t) { return ensure().then(function (a) { return a.setText(t); }); },
+    /* the reader's files, asked for now (a story is being typed) so the first read finds them here: the scripts, then the file of names and places */
+    prime: function () { return ensure().then(function (a) { return a.prime(); }); },
     addFiles: function (fl) { var snap = [].slice.call(fl || []); return ensure().then(function (a) { a.addFiles(snap); }); },   /* copied now: the live list is empty by the time ensure() resolves */
     clear: function () { return started ? started.then(function (a) { a.clear(); }) : Promise.resolve(); },
     open: function () { open(); },
@@ -272,11 +283,62 @@
     /* «X near Y»: the X the reader tapped on the card or the map, by the word typed; the story is read again with it */
     var nearPicks = {};
     document.addEventListener("ra-near-pick", function (e) { if (!e.detail) return; nearPicks[e.detail.word] = e.detail.id; lastSig = ""; run(); });
+    /* WHAT THE READER HAS FOUND, AS IT FINDS IT. One list per read (E.readProgress): who it is about, the given names, each place as it is looked up. The search box draws it
+       (unified-search.js listens for «ra-story-progress»), so the wait is a list that fills in, each line a real result the moment it is known. */
+    var runTok = 0, RP = null;
+    function publish(P) {
+      if (P !== RP) return;   /* a newer read has begun: this one's lines are no longer the page's */
+      window.raStoryProgress = P;
+      try { document.dispatchEvent(new CustomEvent("ra-story-progress", { detail: { lines: P.lines(), over: P.over(), failed: P.failed() } })); } catch (e) { /* no document */ }
+    }
+    function shownWord(t, ph) { var m = new RegExp("(?:^|[^\\p{L}])(" + ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + ")(?![\\p{L}])", "iu").exec(t); return m ? m[1].replace(/\s+/g, " ") : ph.replace(/(^| )(\p{L})/gu, function (x, a, b) { return a + b.toUpperCase(); }); }
+    function labelsOf(d) { var l = {}; (d.languages || []).forEach(function (x) { l[x.key] = x.label; }); return l; }
+    /* the people and places a read has so far (the same parse the page does at the end, on what the Atlas already holds), put on the list. `pend` is the names still being looked up. */
+    function showSoFar(P, d, t, pend, failed) {
+      var p;
+      try { p = E.parseStory(t, { map: d.map, given: d.given, skip: d.skip, countries: d.countries, pick: nearPicks }, files.length ? "photo" : null); } catch (e) { return null; }
+      var rel = p.rel || (p.people && p.people[0] && p.people[0].rel) || "";
+      if (rel) P.set("who", "who", E.progressWho(rel), "done");
+      var seenG = Object.create(null);
+      (p.people || []).forEach(function (pe, i) { var g = pe.givenWord || pe.given; if (!g || seenG[S.fold(g)]) return; seenG[S.fold(g)] = 1; P.set("name:" + S.fold(g), "name", E.progressName(g, d.given, labelsOf(d)), "done", i); });
+      var stops = (p.stops && p.stops.length ? p.stops : (p.route || [])).filter(function (x) { return x && x.row && x.word; }), mine = Object.create(null);
+      stops.forEach(function (st, i) {
+        var k = "place:" + S.fold(st.word); if (mine[k]) return; mine[k] = 1;
+        var order = t.toLowerCase().indexOf(String(st.word).toLowerCase()); if (order < 0) order = 1e5 + i;
+        if (pend[S.fold(st.word)] === "look") P.set(k, "place", "Looking up " + shownWord(t, S.fold(st.word)) + "\u2026", "wait", order);
+        else P.set(k, "place", E.progressPlace(st.word, st.row, st.alts, d.countries), (st.alts && st.alts.length) ? "note" : "done", order);
+      });
+      Object.keys(pend).forEach(function (ph) {
+        var k = "place:" + ph; if (mine[k]) return;
+        var order = t.toLowerCase().indexOf(ph); if (order < 0) order = 1e5;
+        if (pend[ph] === "look") P.set(k, "place", "Looking up " + shownWord(t, ph) + "\u2026", "wait", order);
+        else if (pend[ph] === "none") P.set(k, "place", E.progressUnknown(shownWord(t, ph)), "note", order);
+        else if (pend[ph] === "fail" || pend[ph] === "slow") P.set(k, "place", E.progressFailed(shownWord(t, ph), pend[ph] === "slow"), "fail", order);
+      });
+      return p;
+    }
+    /* `through` is called when the read has settled and the chips are drawn; the box's progress lines are finished there, so none is left saying «Looking up…» */
     function run() {
       var t = text.value;
       var clr = $(".sd-clear"); if (clr) clr.hidden = !t.trim() && !files.length;
       if (t.trim().length > 12) status.textContent = "Reading your story\u2026";
-      LD.resolveMissing(t).catch(function () { return LD.load(); }).then(function (d) {
+      var my0 = ++runTok, P = RP = E.readProgress(function (x) { publish(x); }), pend = Object.create(null);
+      if (E.progressWho) { var w0 = E.progressWho(E.quickRelation(t)); if (w0) P.set("who", "who", w0, "done"); }
+      if (!LD.loaded()) {
+        P.set("data", "data", "Loading the Atlas\u2019s names and places\u2026", "wait");
+        /* a real count: the files of the Atlas's places and names that have arrived, of those asked for (the cells are counted once the index says how many) */
+        var cntT = 0; LD.watchLoad(function (n, all) { var now = Date.now(); if (now - cntT < 120 && n < all) return; cntT = now; if (my0 === runTok && P.has("data")) P.set("data", "data", "Loading the Atlas\u2019s names and places\u2026 (" + n + " of " + all + " files)", "wait"); });
+      }
+      function finish() { P.finish(); }
+      return LD.load().then(function (d0) {
+        P.drop("data"); if (my0 === runTok) showSoFar(P, d0, t, pend);
+        return LD.resolveMissing(t, function (ev) {
+          if (my0 !== runTok) return;
+          pend[ev.ph] = ev.type === "look" ? "look" : ev.type === "found" ? (ev.n ? "found" : "none") : (ev.timeout ? "slow" : "fail");
+          if (ev.type === "found" && ev.n) delete pend[ev.ph];
+          showSoFar(P, d0, t, pend);
+        });
+      }).catch(function () { return LD.load(); }).then(function (d) {
         data = d;
         var attached = files.length ? "photo" : null;
         var p = E.parseStory(t, { map: d.map, given: d.given, skip: d.skip, countries: d.countries, pick: nearPicks }, attached);
@@ -285,7 +347,7 @@
         if (window.raMainSearch && [].concat(p.stops || [], p.route || []).some(function (st) { return st && st.row && st.row.gaz; })) {
           if (!regs) {
             if (!regAsk) { regAsk = true; fetch(BASE + "regions.json").then(function (r) { return r.json(); }).then(function (j) { regs = j.regions || []; }).catch(function () { regs = []; }).then(function () { lastSig = ""; run(); }); }
-            return;
+            finish(); return;
           }
           var made = Object.create(null);
           [].concat(p.stops || [], p.route || []).forEach(function (st) {
@@ -301,16 +363,17 @@
         }
         parsedNow = p;
         drawChips(p);
+        finish();
         var sig = [(p.near || []).map(function (n) { return n.word + n.pick + n.level + n.options.length; }).join(","), (p.route || []).map(function (x) { return x.row.i + ":" + x.age; }).join(","), p.left, p.born, p.name, (p.people || []).map(function (x) { return x.name; }).join(","), p.holds].join("|");
         if (sig === lastSig || !tellable(p)) { if (status.textContent === "Reading your story\u2026") status.textContent = ""; if (!tellable(p) && sig !== lastSig) { lastSig = ""; J.clear(); showDock(false); dropKeyPlaces(); report.hidden = true; planBox.hidden = true; fam.hidden = true; addBar.hidden = true; } return; }
         lastSig = sig;
-        var my = ++token; status.textContent = "Reading the Atlas…";
+        var my = ++token; status.textContent = "Reading the Atlas\u2026";
         LD.gather(p).then(function (g) {
           if (my !== token) return;
           status.textContent = ""; last = g;
           showDock(true); drawAll(g); setTimeout(dockSize, 60);
         }).catch(function (e) { if (window.console) console.error("story draw", e); status.textContent = "Some Atlas files did not load. Check your connection."; });
-      }).catch(function (e) { if (window.console) console.error("story read", e); status.textContent = "The Atlas files did not load. Check your connection."; });
+      }).catch(function (e) { finish(); if (window.console) console.error("story read", e); status.textContent = "The Atlas files did not load. Check your connection."; });
     }
     var stopItems = [];
     /* The map's right-hand pane ("Visiting") is for one place at a time. While a story is on the map it lists the story's own places in
@@ -490,7 +553,8 @@
     if (text.value) run();
     return {
       run: run,
-      setText: function (t) { text.value = String(t || "").slice(0, 2000); if (!announced) { announced = true; try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } } run(); },
+      prime: function () { return LD.load().catch(function () { return null; }); },
+      setText: function (t) { text.value = String(t || "").slice(0, 2000); if (!announced) { announced = true; try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } } return run(); },
       addFiles: function (fl) { try { document.dispatchEvent(new CustomEvent("ra-story-start")); } catch (e) { /* no document */ } addFiles(fl); },
       clear: function () { $(".sd-clear").click(); },
       pictures: function () { return files; },

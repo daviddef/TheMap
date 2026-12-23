@@ -405,7 +405,7 @@
     /* C3a: EVERY «Born in», «From», «Lived in», «Died in» and «Married in» a box can show has its own word in a sentence that names the place. A birth also needs that
        word to be the one that governs the place: «born in 1920, later lived in X» does not make X the birthplace. */
     (function () {
-      var SUP = { born: /^(?:born|b|birth|birthplace|nee)$/, from: /^(?:from|native|hails|hailed|originally|originated)$/, lived: /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt)$/,
+      var SUP = { born: /^(?:born|b|birth|birthplace|nee)$/, from: /^(?:from|native|hails|hailed|originally|originated)$/, lived: /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt|remained|remaining|remains|remain)$/,
         died: /^(?:died|d|dies|dying|death|buried|killed|murdered|executed|drowned|perished|passed)$/, married: /^(?:married|marry|wed|wedded|wedding)$/ }, OTHERV = /^(?:lived|lives|living|resided|settled|died|buried|moved|went|emigrated|migrated|came|sailed|worked|married)$/;
       var SAY = { born: "Born in", from: "From", lived: "Lived in", died: "Died in", married: "Married in" };
       var ss = text.replace(/\b(b|d|m|c|ca|st|mt|dr|fr|sr|jr|mr|mrs|ms)\./gi, "$1 ").split(/(?<=[.!?;])\s+|\n+/).map(function (x) { return fold(x).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" "); }), done = {};

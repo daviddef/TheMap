@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as h from "./plan/harness.mjs";
+import { fakeDom } from "./fakedom.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const load = (f, deps) => { const m = { exports: {}, deps }; new Function("module", fs.readFileSync(path.join(here, "../public/js", f), "utf8"))(m); return m.exports; };
@@ -210,4 +211,110 @@ test("4d · «we» after the father's death: the journey is the family's, never 
 test("4e · a pronoun that is not a move changes nothing: «they met in Chicago», «they married in Zadar»", async () => {
   const r = await page("My grandfather Tomas was born in Cork and my grandmother Lidwina in Zadar. They met in Chicago in 1950.");
   assert.deepEqual(groupOf(r.f), []);
+});
+
+test("4f · the person boxes for the named people show the journey: the page's own tree draws it on Bertrand's and Hedda's cards", async () => {
+  const r = await page(OWNER);
+  const doc = fakeDom(), win = { raFold: h.A.fold, raAtlasSummary: h.A };
+  new Function("window", "document", "CustomEvent", fs.readFileSync(path.join(here, "../public/js/story-engine.js"), "utf8"))(win, doc, function () {});
+  const tree = win.raStory.treeBlock(r.g.people, r.g.facts.rel, { siblings: r.g.facts.siblings, kin: r.g.facts.kin, base: "/" });
+  const cards = tree.querySelectorAll("div").filter((n) => n.hasAttribute("data-person"));
+  const journeys = Object.fromEntries(cards.map((c) => [c.getAttribute("data-person"), c.getAttribute("data-journey")]));
+  assert.match(journeys.Bertrand, /^Lived in Senj until 1951, then moved to Johannesburg, then moved to Brisbane/, JSON.stringify(journeys));
+  assert.equal(journeys.Hedda, journeys.Bertrand);
+  assert.equal(journeys.Wilhelmina, journeys.Bertrand, "and the wife, who is part of «who all»");
+  assert.match(journeys.Osric || "", /died 1946/i, "Osric's card says his death and no journey: " + journeys.Osric);
+  assert.doesNotMatch(journeys.Osric || "", /Senj|Johannesburg/);
+});
+
+/* ---- 6 · the doubt must not accuse a child that was read ---- */
+test("6 · «I did not place Robert in the family» is gone once Robert is a child; a name that really is not placed is still said", async () => {
+  const r = await page("My father Osric left behind 2 children, Ivan and Robert.");
+  assert.deepEqual(kidNames(r.g), ["Ivan", "Robert"]);
+  assert.equal(r.doubts.length, 0, JSON.stringify(r.doubts));
+  assert.equal(r.check.confidence, "high");
+  unaccused(r, "Robert", "Ivan");
+  /* the check still says it when a name is truly unread: a person named in passing, with no word for who they are */
+  const lost = await page("My father Osric was born in Zadar. Wystan Gollancz wrote to him about a plot of land.");
+  assert.ok(lost.check.problems.some((x) => x.code === "unread-name"), JSON.stringify(lost.check.problems));
+  /* the same sentence before the fix said: «I did not place “Robert” in the family» (checked on a story of this very shape) */
+  const w = await page("My father Peter left behind two sons, Ivan and Robert.");
+  assert.doesNotMatch(JSON.stringify(w.check.problems) + w.note, /did not place/);
+});
+test("6b · «Lived in» is supported by «remained»: the check does not say the words do not say it", async () => {
+  const r = await page(OWNER);
+  assert.equal(r.check.confidence, "high");
+  assert.deepEqual(r.check.problems.filter((x) => x.severity !== "info"), [], JSON.stringify(r.check.problems));
+});
+
+/* ---- the twelve probes, each as the page reads it ---- */
+const read = async (s) => { const r = await page(s); return Object.assign(r, { who: r.g.people.map((x) => (x.role === "self" ? x.rel : x.role) + ":" + (x.name || "?")), kids: kids(r.g).map((x) => x.name), gl: groupOf(r.f).map((k) => k.label + " | " + gline(k).join(", ")) }); };
+test("probe 1 · the owner's story, invented names", async () => {
+  const r = await read(OWNER);
+  assert.deepEqual(r.who, ["father:Osric", "spouse:Wilhelmina", "child:Bertrand", "child:Hedda"]);
+  assert.deepEqual(evs(box(r.g, "father")), ["died 1946"]); assert.equal(died(box(r.g, "father"))[0].cause, "shot by the partisans");
+  assert.deepEqual(r.gl, ["Bertrand, Hedda and Wilhelmina | Senj until 1951 (lived), Johannesburg 1951 (moved), Brisbane (moved)"]);
+  assert.equal(r.line, "Bertrand, Hedda and Wilhelmina: lived in Senj until 1951, then moved to Johannesburg, then moved to Brisbane.");
+  assert.equal(r.doubts.length, 0);
+});
+test("probe 2 · «My mother Anna had three children: Ivan, Robert and Maria.»", async () => {
+  const r = await read("My mother Anna had three children: Ivan, Robert and Maria.");
+  assert.deepEqual(r.who, ["mother:Anna", "child:Ivan", "child:Robert", "child:Maria"]); assert.equal(r.doubts.length, 0);
+});
+test("probe 3 · «My father Peter left behind two sons, Ivan and Robert.»", async () => {
+  const r = await read("My father Peter left behind two sons, Ivan and Robert.");
+  assert.deepEqual(r.who, ["father:Peter", "child:Ivan", "child:Robert"]); assert.deepEqual(kids(r.g).map((x) => x.label), ["son", "son"]); assert.equal(r.doubts.length, 0);
+});
+test("probe 4 · «My father Peter was shot by the partisans in 1946. His wife was Hedviga.»", async () => {
+  const r = await read("My father Peter was shot by the partisans in 1946. His wife was Hedviga.");
+  assert.deepEqual(r.who, ["father:Peter", "spouse:Hedviga"]);
+  const d = died(box(r.g, "father")); assert.deepEqual([d.length, d[0].year, d[0].cause, d[0].place], [1, 1946, "shot by the partisans", ""]);
+  assert.equal(r.line, "", "no place told, so no journey line"); assert.equal(r.doubts.length, 0);
+});
+test("probe 5 · «My father Peter and his wife Hedviga had two children, Ivan and Robert. They lived in Senj until 1951, then moved to Johannesburg.»", async () => {
+  const r = await read("My father Peter and his wife Hedviga had two children, Ivan and Robert. They lived in Senj until 1951, then moved to Johannesburg.");
+  assert.deepEqual(r.who, ["father:Peter", "spouse:Hedviga", "child:Ivan", "child:Robert"]);
+  assert.deepEqual(route(r.f), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)"]);
+  assert.equal(r.line, "Lived in Senj until 1951, then moved to Johannesburg.");
+  assert.deepEqual(r.gl, ["Ivan and Robert | Senj until 1951 (lived), Johannesburg 1951 (moved)"]); assert.equal(r.doubts.length, 0);
+});
+test("probe 6 · «My grandmother Maria stayed in Zadar till 1947, then went to Trieste and later to Sydney.»", async () => {
+  const r = await read("My grandmother Maria stayed in Zadar till 1947, then went to Trieste and later to Sydney.");
+  assert.deepEqual(r.who, ["grandmother:Maria"]); assert.deepEqual(route(r.f), ["Zadar until 1947 (lived)", "Trieste 1947 (moved)", "Sydney (moved)"]);
+  assert.equal(r.line, "Lived in Zadar until 1947, then moved to Trieste, then moved to Sydney.");
+});
+test("probe 7 · «We lived in Knin up to 1991 when we fled to Belgrade.»", async () => {
+  const r = await read("We lived in Knin up to 1991 when we fled to Belgrade.");
+  assert.deepEqual(r.who, []); assert.deepEqual(route(r.f), ["Knin until 1991 (lived)", "Belgrade 1991 (moved)"]);
+  assert.equal(r.line, "Lived in Knin until 1991, then moved to Belgrade."); assert.deepEqual(r.gl, [], "nobody named to give it to: it stays the story's");
+});
+test("probe 8 · «My uncle Osric disappeared in 1944.» is not a death", async () => {
+  const r = await read("My uncle Osric disappeared in 1944.");
+  assert.deepEqual(r.who, ["uncle:Osric"]); assert.deepEqual(died(box(r.g, "uncle")), []); assert.deepEqual(evs(box(r.g, "uncle")).filter((x) => !/^told/.test(x)), []);
+  assert.deepEqual(box(r.g, "uncle").events.map((e) => e.text), ["Disappeared in 1944"]); assert.equal(r.doubts.length, 0);
+});
+test("probe 9 · «My grandfather, Tomas, was killed in action in 1917 at Gorizia, leaving a wife, Lidwina, and four children.»", async () => {
+  const r = await read("My grandfather, Tomas, was killed in action in 1917 at Gorizia, leaving a wife, Lidwina, and four children.");
+  assert.deepEqual(r.who, ["grandfather:Tomas", "spouse:Lidwina", "child:?", "child:?", "child:?", "child:?"]);
+  const d = died(box(r.g, "grandfather")); assert.deepEqual([d[0].year, d[0].place, d[0].cause], [1917, "Gorizia", "killed in action"]);
+  assert.equal(r.line, "Died in Gorizia in 1917."); assert.equal(r.doubts.length, 0);
+});
+test("probe 10 · «My grandmother Lidwina lived in Fiume until 1945 when she moved to Trieste, and later to Perth. She had four children, Eadric, Fenella, Wystan and Ysolde, who all stayed with her.»", async () => {
+  const r = await read("My grandmother Lidwina lived in Fiume until 1945 when she moved to Trieste, and later to Perth. She had four children, Eadric, Fenella, Wystan and Ysolde, who all stayed with her.");
+  assert.deepEqual(r.who, ["grandmother:Lidwina", "child:Eadric", "child:Fenella", "child:Wystan", "child:Ysolde"]);
+  assert.deepEqual(route(r.f), ["Rijeka until 1945 (lived)", "Trieste 1945 (moved)", "Perth (moved)"]); assert.equal(r.doubts.length, 0);
+});
+test("probe 11 · «My mother's father Ottokar was drowned at sea in 1938, leaving his wife Brunhilde and two daughters, Hedda and Gisela, who remained in Split till 1948 and then moved to Rome and later to Melbourne.»", async () => {
+  const r = await read("My mother's father Ottokar was drowned at sea in 1938, leaving his wife Brunhilde and two daughters, Hedda and Gisela, who remained in Split till 1948 and then moved to Rome and later to Melbourne.");
+  assert.deepEqual(r.who, ["grandfather:Ottokar", "spouse:Brunhilde", "child:Hedda", "child:Gisela"]);
+  const d = died(box(r.g, "grandfather"))[0]; assert.deepEqual([d.year, d.cause, d.place], [1938, "drowned at sea", ""]);
+  assert.deepEqual(r.gl, ["Hedda and Gisela | Split until 1948 (lived), Rome 1948 (moved), Melbourne (moved)"]); assert.deepEqual(route(r.f), []);
+  assert.equal(r.doubts.length, 0);
+});
+test("probe 12 · «My great-uncle Hrothgar, who raised three sons, Ivan, Tomas and Peter, was executed in 1943 in Zagreb. The family stayed in Osijek until 1950 when they sailed to Buenos Aires.»", async () => {
+  const r = await read("My great-uncle Hrothgar, who raised three sons, Ivan, Tomas and Peter, was executed in 1943 in Zagreb. The family stayed in Osijek until 1950 when they sailed to Buenos Aires.");
+  assert.deepEqual(r.who, ["great-uncle:Hrothgar"]);
+  const d = died(box(r.g, "great-uncle"))[0]; assert.deepEqual([d.year, d.place, d.cause], [1943, "Zagreb", "executed"]);
+  assert.deepEqual(r.gl, ["the family | Osijek until 1950 (lived), Buenos Aires 1950 (moved)"], "not the dead man's journey");
+  assert.deepEqual(route(r.f), ["Zagreb 1943 (died)"]); assert.equal(r.doubts.length, 0);
 });

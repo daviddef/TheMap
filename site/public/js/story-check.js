@@ -40,6 +40,7 @@
   }
 
   /* words that are capitalised without being somebody's name */
+  var ORGWORD = /^(?:navy|army|marines?|regiment|brigade|division|corps|battalion|company|church|society|bank|university|college|hospital|guard|police|railways?|force|forces|fleet|legion|artillery|infantry|cavalry|militia|parliament|congress)$/;
   var COMMON = {};
   ("i i'm i've i'd i'll im ive my me we our us you your he she it they them their his her its the a an and but or so if then than that this these those there here when while where what which who whom whose how why not no yes " +
    "all any some many much most more less few one two three four five six seven eight nine ten also just only even still yet again once twice very too as at by for from in into of off on onto out over to up with without about after before " +
@@ -217,6 +218,9 @@
       /* a place that is said not to have been gone to, or only planned: the reader leaves it out on purpose */
       if (/\b(?:never|not|no|n['\u2019]t|nor|planned|plan|planning|wanted|want|hoped|hope|meant|intended|dreamed|instead of|rather than|thought about|talked of|might have|would have|could have)\b[^.!?;]{0,45}$/i.test(text.slice(Math.max(0, tk.s - 60), tk.s))) continue;
       if (parts.every(function (w) { return fuzzyRead(w); })) continue;
+      /* «served in the Royal Navy», «joined the Union Army», «sang in the Methodist Church»: a body of people, not a place that was left off the map */
+      if (parts.some(function (w) { return ORGWORD.test(w); })) continue;
+      var nxo = toks[a + parts.length]; if (nxo && ORGWORD.test(nxo.f) && /^\s+$/.test(text.slice(toks[a + parts.length - 1].e, nxo.s))) continue;
       var shown = text.slice(tk.s, tkEnd.e);
       var ambiguous = parts.length === 1 && (isGiven(tk.f) || tk.start);
       if (said[ph2]) continue; said[ph2] = 1;

@@ -79,3 +79,15 @@ test("a name whose place has no books says why the map is bare, above the fold, 
   const i = src.indexOf('class="ra-nodots');
   assert.ok(i > -1 && src.indexOf('<details class="ra-juris ra-alsopl', i - 400) > i, "the note comes before the fold");
 });
+
+// The plan's chips were still twelve on the live site after the cap inside namePlan was lifted: the list handed to it had
+// already been cut to twelve by the cap on the per-country source lists. The plan takes the list from before that cut.
+test("the plan is given every country; only the per-country source lists stop at twelve", () => {
+  const cut = src.indexOf("order = order.slice(0, 12);");
+  const all = src.indexOf("var orderAll = order.slice();");
+  assert.ok(all > -1 && all < cut, "the full list is kept before the cut to twelve");
+  assert.match(src, /var planCC = orderAll\.filter\(function \(cc\) \{ return cc && natProviders\(cc\)\.length; \}\);/);
+  assert.match(src, /h\.push\(namePlan\(planCC, term\)\);/, "the plan reads the full list");
+  assert.match(src, /var withSrc = order\.filter\(/, "the folded lists are still the capped ones");
+  assert.match(src, /withSrc\.forEach\(function \(cc, i\) \{/);
+});

@@ -35,12 +35,14 @@
 
   /* ---- the sections and the rail --------------------------------------------------------------------------------------------- */
   var rail = $("sp-rail");
+  [].forEach.call(document.querySelectorAll("details.sp-fold[data-fold]"), function (d) { if (E.fold) E.fold(d, d.getAttribute("data-fold")); });   /* the folded rows remember if they were open, this session */
   function secShow(id, on) {
     var sec = $(id), a = rail.querySelector('[data-go="' + id + '"]');
     if (sec) sec.hidden = !on; if (a) a.hidden = !on;
   }
   function goTo(id) {
     var t = $(id); if (!t) return;
+    for (var dd = t.parentElement && t.parentElement.closest("details:not([open])"); dd; dd = dd.parentElement && dd.parentElement.closest("details:not([open])")) dd.open = true;   /* a folded row (the family, keep it) opens for what it holds */
     if (F) F.reveal(t);   /* a shelf is opened, a person's box chosen, before the page moves to it */
     t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: t.classList.contains("lf-card") ? "center" : "start" });
     if (t.classList.contains("lf-card")) { t.classList.add("lf-card-hit"); setTimeout(function () { t.classList.remove("lf-card-hit"); }, 1600); }
@@ -426,6 +428,10 @@
     var nb = E.namesBlock(g.names, BASE), nbox = $("sp-namesbox"); nbox.textContent = "";
     if (nb) { nbox.append(nb); [].forEach.call(nb.querySelectorAll("details:not(.lf-cn-more):not(.lf-cn-around)"), function (d) { d.open = true; }); }
     var tr = E.treeBlock(g.people, f.rel, { onEdit: editBox, kin: f.kin, base: BASE, siblings: f.siblings, godparents: f.godparents, teller: f.teller }), ob = E.othersBlock(g.others, f.siblings), tbox = $("sp-tree"); tbox.textContent = ""; secShow("sp-family", !!(tr || ob)); if (tr) tbox.append(tr); if (ob) tbox.append(ob); E.linkPeople(tr, nb); peopleRail();
+    (function () {   /* the folded row says who is in it, in one line */
+      var n = $("sp-fold-family-n"), cards = tr ? [].map.call(tr.querySelectorAll(".lf-card[data-person]"), function (c) { return c.getAttribute("data-person"); }) : [];
+      if (n) n.textContent = cards.length ? cards.length + (cards.length === 1 ? " person: " : " people: ") + cards.slice(0, 4).join(", ") + (cards.length > 4 ? "\u2026" : "") : "";
+    })();
     secShow("sp-three", here); secShow("sp-keep", here);
     mapDrawn = ""; nearC = null; nearShown = false; paintNear(); $("sp-map-near").hidden = true; $("sp-moments").textContent = ""; $("sp-mapnote").textContent = ""; $("sp-cap").textContent = "";
     if (!here) J.clear();

@@ -5812,6 +5812,7 @@
       /* the places told of this person, in order, from the reading of the family (what used to be a row of pills under the story box) */
       var kinRoute = (opts && opts.kin || []).filter(function (k) { return (k.key && pe.key && k.key === pe.key) || (!pe.key && k.label && new RegExp("\\b" + pe.role + "\\b", "i").test(k.label)); })[0], rs = kinRoute ? (kinRoute.stops || []).filter(function (x) { return x.info; }) : [];
       if (pe.name) c.setAttribute("data-person", shownName(pe));
+      var jline = pe.empty ? "" : personLine(pe, rs); if (jline) c.setAttribute("data-journey", jline);
       /* THE FLAG OF THE TIME, AT BIRTH AND AT DEATH. David: «could we add the flag of the country in here, the flag at the time of that persons birth and death.» The
          flag is the Atlas's flag history of the country the place is in today (flagAt on its era rows), picked for the year told. With no year told it is today's flag,
          drawn faint and said so, because a flag of "now" must not read as a flag of "then". */
@@ -6068,6 +6069,15 @@
     });
     box.append(row); return box;
   }
+  /* A FOLDED ROW REMEMBERS WHETHER IT WAS OPEN, FOR THIS TAB'S SESSION: a native <details> whose open state is kept under a key in sessionStorage, restored when the row is drawn again. Nothing leaves the browser. */
+  var FOLD_KEY = "ra-story-fold";
+  function foldState() { try { return JSON.parse(sessionStorage.getItem(FOLD_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function foldMemory(d, key) {
+    if (!d || !key) return d;
+    if (foldState()[key]) d.open = true;
+    d.addEventListener("toggle", function () { var st = foldState(); st[key] = d.open ? 1 : 0; try { sessionStorage.setItem(FOLD_KEY, JSON.stringify(st)); } catch (e) { /* a private window: it is just not remembered */ } });
+    return d;
+  }
   /* THE ONE LINE UNDER THE TITLE: what the story tells of the person, in the direction it was told. Each place keeps the word the story gave it (born in, from, lived in, died in, moved to),
      so a death is never an "arrival" and an origin is never a destination. Two or more places of origin are two family lines (my mother's father came from Cork and my father's mother from
      Lviv), not one journey, and are said as that. When the story names no route for the person, each family member's own stops are said under their own label. Invented: no fact is added. */
@@ -6100,6 +6110,25 @@
     if (also.length) out += "; also told: " + also.join(", ");
     return out;
   }
+  /* ONE SHORT JOURNEY LINE FOR A PERSON'S CARD: where they started and where they went, then when they were born and died, each with the word the story gave it («from Ireland to Brisbane in 1948 · born 1901 ·
+     died 1982»). It replaces the separate route, birth and death lines the box used to stack; those stay in the person's own panel. Nothing is added to what the person's events and places already say. */
+  function personLine(pe, rs) {
+    if (!pe) return "";
+    var evs = pe.events || [], b = evs.filter(function (e) { return e.type === "born"; })[0], d = evs.filter(function (e) { return e.type === "died"; })[0];
+    var stops = (rs || []).filter(function (x) { return x && x.info && x.role !== "mention"; });
+    var route = stops.length ? ledeStops(stops, b && b.year != null ? b.year : null) : "";
+    var parts = [];
+    if (!route && pe.place) {
+      var w = typeof pe.place === "string" ? pe.place : pe.place.word, nm = String(w || "").replace(/(^|[\s-])(\p{Ll})/gu, function (m0, a, c) { return a + c.toUpperCase(); }), said = typeof pe.place === "string" ? pe.placeSaid || "" : pe.place.said || "";
+      if (nm && !(b && b.place)) parts.push((said === "born" ? "born in " : said === "from" ? "from " : said === "lived" ? "lived in " : said === "died" ? "died in " : "in ") + nm);
+    } else if (route) parts.push(route);
+    var hasBorn = /(?:^|, )born in /.test(route), hasDied = /(?:^|, )died in /.test(route);
+    if (b && !hasBorn) parts.push("born " + [b.year != null ? (b.approx ? "about " : "") + b.year : "", b.place ? "in " + b.place : ""].filter(Boolean).join(" ").replace(/^(\d{3,4}) in /, "$1 in ") || "born");
+    else if (!b && pe.bornText) parts.push("born " + pe.bornText);
+    if (d && !hasDied) parts.push("died" + (d.year != null ? " " + d.year : "") + (d.place ? " in " + d.place : "") + (d.cause ? " (" + d.cause + ")" : ""));
+    var out = parts.filter(Boolean).join(" \u00b7 ");
+    return out ? cap1(out) : "";
+  }
   function ledeOf(f, people, text) {
     f = f || {};
     if (/\badopt(?:ed|ion|ive)\b|\b(?:birth|biological|natural)\s+(?:mother|father|parents?)\b/i.test(String(text || ""))) { var a0 = (f.route || []).filter(function (x) { return x.info; })[0]; return "An adoption story" + (a0 ? ": " + a0.info.name + (a0.year != null ? ", " + a0.year : "") : "") + ". Adoption records are usually sealed or restricted; the first step below says who to ask."; }
@@ -6112,7 +6141,7 @@
     var line = ledeStops(route, f.born), who = f.name ? "" : f.rel ? "Your " + String(f.rel) + ": " : "";
     if (line) return (who && !/^places of origin/.test(line) ? who + line : cap1(line)) + ".";
     var bits = [];
-    (f.kin || []).forEach(function (k) { var l = ledeStops(k.stops, null); if (l && bits.length < 3) bits.push(cap1(k.label || "family") + ": " + l); });
+    (f.kin || []).forEach(function (k) { var l = ledeStops(k.stops, null); if (!l || bits.length >= 3) return; var lb = k.label || "family"; bits.push((bits.length ? lb.charAt(0).toLowerCase() + lb.slice(1) : cap1(lb)) + ": " + l); });
     return bits.length ? bits.join("; ") + "." : "";
   }
   function cap1(x) { return String(x).charAt(0).toUpperCase() + String(x).slice(1); }
@@ -6143,6 +6172,6 @@
     return "I did not recognise " + nm + " as a place, so " + (q.length === 1 ? "it is" : "they are") + " left off the map and the plan. Check the spelling, or add the country or region (for example \u201c" + list[0] + ", Ohio\u201d); the rest is read as written.";
   }
   api.untold = untold; api.unplacedNote = unplacedNote;
-  api.shortBook = shortBook; api.lede = ledeOf; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
+  api.shortBook = shortBook; api.lede = ledeOf; api.fold = foldMemory; api.personLine = personLine; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
   api.createLoader = createLoader; api.createJourney = createJourney; api.el = el;
 })();

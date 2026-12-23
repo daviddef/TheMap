@@ -229,11 +229,14 @@
           if (!line && n.classList && n.classList.contains("lf-card-place")) { line = n; return; }
           facts.append(n);
         });
+        /* ONE JOURNEY LINE for the box (from → to, born, died): the separate route, birth and death lines move to the person's own panel, flags and all */
+        var jt = c.getAttribute("data-journey"), journey = null;
+        if (jt) { journey = el("div", jt, "sp-fam-journey"); if (line) { c.insertBefore(journey, line); facts.append(line); line = null; } else c.insertBefore(journey, facts.parentNode === c ? facts : null); if (born) { facts.append(born); born = null; } if (died) { facts.append(died); died = null; } }
         if (born) c.insertBefore(born, line);
         if (wed) c.append(wed);
         if (died && line && /\bDied\b/.test(line.textContent)) facts.append(died); else if (died) c.append(died);
         /* where the story gives no line about them the box says nothing: the family reading can know less than the words do, so it must not claim nothing was told */
-        if (!line && p.empty) c.append(el("div", "Add what you know about them", "sp-fam-line"));
+        if (!line && !journey && p.empty) c.append(el("div", "Add what you know about them", "sp-fam-line"));
         var pick = button(null, "sp-fam-pick"); pick.setAttribute("aria-pressed", "false");
         while (nameEl && nameEl.firstChild) pick.append(nameEl.firstChild);
         if (nameEl) nameEl.append(pick);

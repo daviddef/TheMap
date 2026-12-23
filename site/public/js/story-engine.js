@@ -1362,6 +1362,8 @@
   /* A SURNAME TYPED IN LOWER CASE, «i am peter horvat, my father was mirko horvat»: both lost it, because a surname was read only with a capital. The word straight after a
      given name, said of the teller, a parent or a partner, is their surname when the story writes it more than once (or the teller gives it as their own); it gets its
      capital everywhere, and the rest of the reading goes on as if it had been typed that way. */
+  /* a word the Atlas holds as a real place (a shelf of books, a known population), not one of the thousands of tiny namesakes: never taken for somebody's name beside a relation */
+  function strongPlace(ctx, f) { var rows = ctx && ctx.map && ctx.map[f]; return !!rows && rows.some(function (r) { return r.c > 0 || r.al || r.exo || (r.v || 0) >= 500; }); }
   function plainWord(f) { return !f || STOP[f] || COMMON[f] || MONTHS[f] || OCC[f] || KINW.test(f) || REL.test(f) || ADVERBISH.test(f) || CONNECT.test(f) || EV_BORN.test(f) || EV_DIED.test(f) || EV_WED.test(f) || EV_MOVE.test(f) || EV_CAUSE.test(f) || !!DEMONYM[f]; }
   function caseSurnames(t, ctx) {
     if (!ctx || !ctx.given) return t;
@@ -2175,6 +2177,14 @@
       kw = kw.replace(/^(?:his|her|their) /, "");
       if (!kinName && out.rel && (out.rel === kw || REL_ALIAS[kw] === out.rel || KINC[kw] === out.rel) && !STOP[S.fold(nm)] && !MONTHS[S.fold(nm)] && !ADVERBISH.test(S.fold(nm))) kinName = nm;   /* a capital right after «my mum» is a name, even «Peg» or «Will» */
     });
+    /* «Lidwina, my grandmother, lived in Zadar»: a name written straight before «, my grandmother» is hers, the same as «my grandmother Lidwina». Not a place, not an ordinary word. */
+    if (!kinName && firstPerson && out.rel) {
+      var apr = /(?:^|[.!?;]\s+|\n\s*|\band\s+)(\p{Lu}[\p{L}'\u2019-]+)\s*,\s*(?:my|our)\s+(?:late\s+)?(\p{L}[\p{L}-]*(?:\s+\p{L}[\p{L}-]*)?)(?=\s*[,.;]|\s+(?:was|is|had|who|lived|moved|came|died|born|left|married|went)\b)/gu, apm;
+      while (!kinName && (apm = apr.exec(t))) {
+        var apf = S.fold(apm[1]), apk = apm[2].toLowerCase().replace(/\s+/g, "-");
+        if ((out.rel === apk || REL_ALIAS[apk] === out.rel || KINC[apk] === out.rel) && !plainWord(apf) && !strongPlace(ctx, apf)) { kinName = apm[1]; nameW[apf] = 1; }
+      }
+    }
     var theirDad = /\b[Mm]y\s+(?:dad|father|mum|mom|mother)['\u2019]s\s+(father|dad|mother|mum|mom)\s*,?\s+(?:(?:was|is|named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+)/u.exec(t);
     if (!kinName && theirDad && out.rel === (/^(?:father|dad)$/.test(theirDad[1]) ? "grandfather" : "grandmother")) {
       var tf = S.fold(theirDad[2]); if (!STOP[tf] && !COMMON[tf] && !MONTHS[tf] && !ADVERBISH.test(tf) && !(ctx.map && ctx.map[tf] && !(ctx.given && ctx.given[tf]))) { kinName = theirDad[2]; nameW[tf] = 1; } }
@@ -2183,6 +2193,12 @@
     if (kinName) { var ksm = new RegExp("\\b" + kinName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+((?:(?:" + PARTICLES + ")\\s+)*\\p{Lu}[\\p{L}'\u2019-]+)", "u").exec(t);
       if (ksm) { var kw0 = ksm[1].split(/\s+/), kl = kw0[kw0.length - 1], kf = S.fold(kl); if (!STOP[kf] && !MONTHS[kf] && !REL.test(kl) && !KINW.test(kf) && !ADVERBISH.test(kf) && !EV_BORN.test(kf) && !EV_DIED.test(kf) && !EV_WED.test(kf) && !EV_MOVE.test(kf)) kinSur = ksm[1]; } }
     var ci = capInfo(t, tokens);
+    /* A NAME THE CATALOGUE DOES NOT HOLD STILL BELONGS TO THE RELATION IT WAS WRITTEN BESIDE. «My father Osric was shot in 1946. He left behind two children, Ivan and Robert» named the
+       father Ivan, the first name the catalogue knew, and lost Osric. The word right after «my father» (or before «, my father,») is his name; a known name later in the text does not take the role. */
+    if (kinName && out.name && S.fold(String(out.givenWord || "").split(" ")[0]) !== S.fold(String(kinName).split(" ")[0]) && !(ctx.given && S.givenIn(kinName, ctx.given, ctx.skip).length)) {
+      out.given = ""; out.givenWord = ""; out.name = "";
+      if (!/\b(?:sur|family|last)\s?names?\b/i.test(tg)) out.surname = "";
+    }
     if (!out.name && kinName) { out.givenWord = kinName; out.name = kinName; if (kinSur && !out.surname) { out.surname = kinSur; out.name = kinName + " " + kinSur; } }
     /* the place finder gives a word once, at its first place in the text; for a name that is also a person's ("My father Sydney lived in Sydney") the
        place is the occurrence a place marker stands before */

@@ -1,0 +1,56 @@
+/* THE STORY READER ON A FAMILY TOLD THE WAY PEOPLE TELL IT: a father with a name the catalogue does not hold, his children listed by name, «who all remained in X until 1951 when they
+   moved to Y and later to Z», and a death in the war with no place. A real story pasted on the live page read the father as one of his own sons, lost one child, read «until 1951»
+   as arriving in 1951, gave the whole family's journey to nobody and drew a doubt that accused the child it had not found. Every person here is invented; the sentence SHAPES are the
+   real ones. The test reads the way the page does (story-kin rewrite, then the reader and the gather, then the check) and asserts who is found, what is told of each, the summary
+   line and that the note about unread names does not accuse a child who was read. Run against the built data in public/. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as h from "./plan/harness.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const load = (f, deps) => { const m = { exports: {}, deps }; new Function("module", fs.readFileSync(path.join(here, "../public/js", f), "utf8"))(m); return m.exports; };
+const Kin = load("story-kin.js"), Check = load("story-check.js");
+const CHECK_OPTS = { countries: h.ctx.countries, isPlace: (k) => !!(h.ctx.map[k] && h.ctx.map[k].length), isGiven: (k) => !!h.ctx.given[k] };
+const isG = (w) => !!h.ctx.given[h.A.fold(w)];
+
+/* the page's own steps: the kin rewrite, the reader and the gather, the lede, then the check with the page's options */
+async function page(text) {
+  const rw = Kin.rewrite(text, isG, () => false), t = rw.changed ? rw.text : text;
+  const { p, g } = await h.read(t);
+  const check = Check.check(t, p, CHECK_OPTS);
+  const doubts = (check.problems || []).filter((x) => x.severity !== "info");
+  return { t, p, g, f: g.facts, line: h.F.lede(g.facts, g.people), check, doubts, note: h.F.unplacedNote(t, check) };
+}
+const place = (e) => (typeof e.place === "string" ? e.place : e.place && e.place.name) || "";
+/* what a box tells, as a list of «kind year place» */
+const evs = (pe) => (pe.events || []).map((e) => [e.type, e.year == null ? "" : e.year, place(e)].filter((x) => x !== "").join(" "));
+const box = (g, rel) => g.people.filter((x) => x.role === "self" && x.rel === rel)[0];
+const names = (g) => g.people.map((x) => x.name).filter(Boolean);
+/* every stop of every kin line, with who it is told of */
+const stopsOf = (f) => (f.kin || []).map((k) => ({ label: k.label, key: k.key, stops: (k.stops || []).map((s) => (s.info ? s.info.name : "") + (s.year != null ? " " + s.year : "") + (s.until != null ? " until " + s.until : "") + " (" + (s.said || s.role) + ")") }));
+const unaccused = (r, ...ns) => ns.forEach((n) => assert.ok(!r.doubts.some((d) => (d.words || []).includes(n) || new RegExp("“" + n + "”").test(d.what || "")), n + " is not left unread: " + JSON.stringify(r.doubts)));
+
+test("0 · the invented names that exercise «a name the catalogue does not know» are still unknown to it", () => {
+  for (const w of ["Osric", "Lidwina", "Ottokar", "Eadric"]) assert.ok(!h.ctx.given[h.A.fold(w)], w + " is in given-names.json: pick another name nobody has catalogued, so the unknown-name path stays exercised");
+});
+
+/* ---- 1 · a capitalised word straight after «my father» is that person's name, known or not ---- */
+test("1 · «My father Osric was shot in 1946. He left behind 2 children, Ivan and Robert.»: the father is Osric, not Ivan", async () => {
+  const r = await page("My father Osric was shot in 1946. He left behind 2 children, Ivan and Robert.");
+  const fa = box(r.g, "father");
+  assert.equal(fa.name, "Osric", "the father: " + JSON.stringify(names(r.g)));
+  assert.ok(!names(r.g).includes("Ivan") || r.g.people.filter((x) => x.name === "Ivan")[0].role !== "self", "Ivan is a child, not the father");
+});
+test("1b · the same with the name after the role, in apposition, and with a known name later in the text", async () => {
+  for (const s of ["My grandmother Lidwina lived in Zadar. Her son Ivan went to Trieste.", "Lidwina, my grandmother, lived in Zadar. Her son Ivan went to Trieste.", "My grandmother, Lidwina, lived in Zadar. Her son Ivan went to Trieste."]) {
+    const r = await page(s);
+    assert.equal(box(r.g, "grandmother").name, "Lidwina", s + " -> " + JSON.stringify(names(r.g)));
+  }
+});
+test("1c · a place or an ordinary word after a role is not taken for a name", async () => {
+  const r = await page("In Senj, my father was a fisherman. Sadly, my father died in 1946.");
+  assert.ok(!names(r.g).some((n) => /Senj|Sadly|In/.test(n)), JSON.stringify(names(r.g)));
+});

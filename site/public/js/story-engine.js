@@ -538,6 +538,11 @@
     ["lived", /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt)$/], ["from", /^(?:from|native|hails|hailed|originally|originated)$/],
     ["moved", /^(?:moved|move|went|came|come|emigrated|migrated|sailed|arrived|travelled|traveled|left|returned|relocated|to|into|fled|followed)$/]];
   function cueOf(w) { for (var i = 0; i < CUES.length; i++) if (CUES[i][1].test(w)) return CUES[i][0]; return ""; }
+  /* THE WAYS OF SAYING A DEATH THAT ARE NOT THE WORD «died». «Passed away in Cork», «laid to rest in Cork», «lost his life in Cork» say where a person died as plainly as «died in Cork»;
+     read as no cue at all, the place was kept as a residence («In Cork.») or dropped from the person's box. Each is read as «died» for the place that follows (not «passed on the farm
+     to his son», not «passed through Cork», not «my deceased grandfather lived in Cork»: the phrase must lead to «in», «at» or «near», or end the clause). */
+  var DYING = /\b(?:passed\s+away|passed\s+on(?=\s+(?:\p{L}+ly\s+)?(?:in|at|near)\b|\s*(?:[,.;!?]|$))|passed(?=\s+(?:\p{L}+ly\s+)?(?:in|at|near)\b)|laid\s+to\s+rest|lost\s+(?:his|her|their)\s+life|decease[ds]?(?=\s+(?:\p{L}+ly\s+)?(?:in|at|near)\b))/giu;
+  function dyingAsDied(text) { return String(text || "").replace(DYING, "died"); }
   function placeCues(sents, word) {
     var out = Object.create(null), ws = S.fold(String(word || "")).split(" ").filter(Boolean);
     if (!ws.length) return out;
@@ -566,12 +571,12 @@
   }
   /* every place on the reading is given its word */
   function markSaid(out, typed) {
-    var sents = sentencesOf(typed).map(function (x) { return S.fold(x).split(" ").filter(Boolean); });
+    var sents = sentencesOf(dyingAsDied(typed)).map(function (x) { return S.fold(x).split(" ").filter(Boolean); });
     /* a person's place takes its word from what was said of THEM: «my mother was from Cork» is not «born in» because someone else was born there */
     function mark(st) {
       if (!st || !st.word) return;
       if (st.met) { st.said = ""; return; }   /* where they met is not where they were born, lived or married */
-      var own = st.heard ? placeCues(sentencesOf(st.heard).map(function (x) { return S.fold(x).split(" ").filter(Boolean); }), st.word) : null;
+      var own = st.heard ? placeCues(sentencesOf(dyingAsDied(st.heard)).map(function (x) { return S.fold(x).split(" ").filter(Boolean); }), st.word) : null;
       st.said = saidOf(st.role, own && own.seen ? own : placeCues(sents, st.word));
     }
     (out.stops || []).forEach(mark); (out.route || []).forEach(mark);
@@ -680,7 +685,7 @@
       var members = []; while ((lm = lre.exec(rest))) { members.push({ w: fold(lm[1]), and: /\b(?:and|or)\b/.test(lm[0]) }); rest = rest.slice(lm[0].length); }
       if (members.length >= 2 || (members.length === 1 && members[0].and)) members.forEach(function (mm) { var lph = mm.w; if (!map[lph]) want.push({ ph: lph, ccs: null }); else if (thin(map[lph]) || partialOnly(map[lph], lph) || (weak(map[lph]) && hasOwn(map[lph], lph))) want.push({ ph: lph, ccs: null, more: true }); });
     }
-    var low = /\b(?:born\s+in|died\s+in|lived\s+in|moved\s+to|came\s+from|comes\s+from|was\s+from|is\s+from|(?:born|died|married|met|moved|buried)\s+in\s+(?:1[5-9]|20)\d\d\s+(?:in|at))\s+(\p{Ll}[\p{L}'\u2019-]{3,})/gu;
+    var low = /\b(?:born\s+in|died\s+(?:\p{L}+ly\s+)?in|passed\s+away\s+(?:\p{L}+ly\s+)?in|lived\s+in|moved\s+to|came\s+from|comes\s+from|was\s+from|is\s+from|(?:born|died|married|met|moved|buried)\s+in\s+(?:1[5-9]|20)\d\d\s+(?:in|at))\s+(\p{Ll}[\p{L}'\u2019-]{3,})/gu;
     while ((m = low.exec(t))) { var lw = fold(m[1]); if (!map[lw] && !STOP[lw] && !COMMON[lw] && !OCC[lw] && !MONTHS[lw] && !(given && given[lw])) want.push({ ph: lw, ccs: null }); }
     var sl = new RegExp(SLAV_PREP.source, "gu");
     while ((m = sl.exec(t))) { var sf = fold(m[3]); if ((map[sf] && map[sf].length) || (given && given[sf])) continue; stemsOf(sf).slice(0, 3).forEach(function (c) { if (!map[c]) want.push({ ph: c, ccs: null }); }); }
@@ -2633,7 +2638,7 @@
   function usStateWord(ctx, w) { var r = ctx && ctx.map && w ? ctx.map[w] : null; return !!r && r.length > 0 && r.every(function (q) { return q.cc === "US"; }) && r.some(function (q) { return S.fold(q.n) === w && (q.v || 0) >= 500; }); }
   function readEvents(text, ctx, opt) {
     var out = { origin: null, born: null, died: null, married: null, met: null, moves: [] };
-    text = String(text || "").replace(/\b(left|leaving|sailed|departed|emigrated)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
+    text = dyingAsDied(String(text || "").replace(/\b(left|leaving|sailed|departed|emigrated)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to "));
     var ft = S.fold(text).split(" ").filter(Boolean); if (!ft.length) return out;
     /* a sentence kept whole opens with the person's own name («ann was ...»), which is set aside first */
     var own = opt && opt.who ? text.replace(new RegExp("^\\W*(?:(?:and|but|also)\\s+)?" + trEsc(opt.who) + "(?:\\s+[\\p{L}'\u2019-]+)??(?=\\s*,?\\s+(?:was|is|of)(?![\\p{L}]))", "iu"), "") : text;

@@ -422,6 +422,9 @@
     var p1 = tokens[c.at - 1] || "", single = c.word.indexOf(" ") < 0, ca = ci.capAt[c.at], pa = ci.capAt[c.at - 1], marked = PREP_PLACE.test(p1);
     if (single && /^(?:flu|influenza|fever|plague|pox|cholera|war|famine|epidemic|pandemic|virus|disease|measles|typhus|typhoid|civil|inquisition|armada)$/.test(tokens[c.at + 1] || "")) return true;   /* "Spanish flu" is not Spanish Wells */
     if (single && (MONTHS[c.word] || NUMW[c.word])) return true;
+    /* «lived in Senj until 1951»: a word that joins the sentence is never a stop of the journey, whatever the map says of it and however it is cased («Senj Until 1951» as a clause is cut out). Only a capitalised
+       word straight after in / at / from, where a place stands, may still be one. */
+    if (single && S.CONNECTIVE && S.CONNECTIVE[c.word] && !(ca && ca.cap && !ca.init && marked)) return true;
     if (single && (OCC[c.word] || LC[c.word]) && !(ca && ca.cap && !ca.init && marked)) return true;
     if (single && ci.mixed && ca && !ca.cap && !marked) return true;
     if (single && ca && ca.cap && !ca.cm && pa && pa.cap && !marked && !PLACE_BEFORE[p1] && ctx && ctx.given && ctx.given[p1]) return true;   /* «Sydney, Perth»: a comma between them makes two places, not a first name and a surname */

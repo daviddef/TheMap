@@ -29,9 +29,15 @@
      the whole of `q`, or on a single word of it when `q` is short, never on any word of a long list ("bronx the", "county iredell"). */
   /* "Gornji" is Upper, "Donji" Lower, "Veliki" Great: half the villages in Croatia start with one, so on its own it names no place ("Gornji Rukavac" is not Gornji Draganec). */
   var QUALIFIER = { gornji: 1, gornja: 1, gornje: 1, donji: 1, donja: 1, donje: 1, veliki: 1, velika: 1, veliko: 1, mali: 1, mala: 1, malo: 1, novi: 1, nova: 1, stari: 1, stara: 1, srednji: 1, sredn: 1, upper: 1, lower: 1, little: 1, great: 1, grand: 1, grosse: 1, gross: 1, klein: 1, ober: 1, unter: 1, nieder: 1, saint: 1, santa: 1, santo: 1 };
+  /* WORDS THAT JOIN A SENTENCE, NEVER NAME A PLACE. The gazetteer writes an old name's note into a name of another script («Городківка (Халаїмгородок until 1946)»); folded to Latin letters the row
+     is «until 1946» and its older-names line «(халаімгородок 1946) until городківка», and the word «until» would answer to that Ukrainian village in every sentence that has it («lived in Senj until
+     1951» drew a stop there). A key made only of these words and numbers is never given to a row. «Till» is left out: it is a real village (Till, Kleve). */
+  var CONNECTIVE = Object.create(null);
+  "until unto upon onto since through throughout because although though whether either neither however therefore whereas within without between among against toward towards beyond across".split(" ").forEach(function (w) { CONNECTIVE[w] = 1; });
+  function onlyConnectives(k) { return k.split(" ").every(function (w) { return CONNECTIVE[w] || /^\d+$/.test(w); }); }
   function buildMap(rows) {
     var map = Object.create(null);
-    function add(k, r) { if (!k) return; (map[k] || (map[k] = [])).push(r); }
+    function add(k, r) { if (!k || onlyConnectives(k)) return; (map[k] || (map[k] = [])).push(r); }
     rows.forEach(function (r) {
       add(fold(r.n), r);
       var bare = r.n.indexOf("(") > 0 ? fold(r.n.replace(/\s*\([^)]*\)/g, "")) : "";
@@ -245,7 +251,7 @@
 
   var api = { fold: fold, serves: serves, yearIn: yearIn, buildMap: buildMap, candidates: candidates, eraAt: eraAt, volumesCovering: volumesCovering,
               neighbours: neighbours, pickVolumes: pickVolumes, eventsAt: eventsAt, buildGiven: buildGiven, givenIn: givenIn, kindsOf: kindsOf, inRing: inRing,
-              languageIn: languageIn, flagAt: flagAt, nationFlags: nationFlags, aroundYear: aroundYear, volumeId: volumeId };
+              languageIn: languageIn, flagAt: flagAt, nationFlags: nationFlags, aroundYear: aroundYear, volumeId: volumeId, CONNECTIVE: CONNECTIVE };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   window.raAtlasSummary = api;
 

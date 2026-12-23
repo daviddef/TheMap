@@ -60,7 +60,9 @@ test("«N more countries» counts different countries, not rows (a country can h
 
 test("the heading and the fold use those helpers, and the plan no longer stops at three", () => {
   assert.match(src, /var nccs = nameCountries\(nrow\)\.length;/);
-  assert.match(src, /moreCountries\(rows, 4, 14\) \+ " " \+ T\("more countries"\)/);
+  // the bars now list every country in one closed fold (no «9 more countries» inside it, no cap of fourteen rows)
+  assert.doesNotMatch(src, /moreCountries\(rows, 4, 14\) \+ " " \+ T\("more countries"\)/);
+  assert.match(src, /rows\.forEach\(function \(row, ri\) \{/);
   assert.match(src, /ccs = ccs\.slice\(0, 40\); if \(!ccs\.length\) return "";/);
   assert.ok(!/ccs = ccs\.slice\(0, 3\)/.test(src), "the cap of three is gone");
   assert.match(src, /\.ra-plan-c\) \{[^}]*flex-wrap: wrap/, "the chips wrap on a narrow screen");
@@ -73,11 +75,13 @@ test("coordinates name their hemisphere: 88.57°W, not -88.57°E", () => {
   assert.ok(!/toFixed\(2\) \+ "\\u00b0E"/.test(src), "no coordinate is printed with a bare «°E»");
 });
 
-test("a name whose place has no books says why the map is bare, above the fold, and leaves the counter alone", () => {
-  assert.match(src, /exactPl && !nearestBooks\(top\[1\], top\[2\], 4\)\.some\(function \(x\) \{ return x\.d < 1\.5 && fold\(x\.p\.n\) === fold\(top\[0\]\); \}\)\)\s*h\.push\('<p class="ra-nodots ra-who">'/);
+test("a name whose place has no books does not send the map there; the note is inside the place's fold and the counter is left alone", () => {
+  // moved by the answer-first panel: the map keeps the name's countries (surnLeads), and the line that used to sit above the answer is the first line inside «It is also a place»
+  assert.match(src, /var noOwnDots = exactPl && !nearestBooks\(top\[1\], top\[2\], 4\)\.some\(function \(x\) \{ return x\.d < 1\.5 && fold\(x\.p\.n\) === fold\(top\[0\]\); \}\);/);
   assert.match(src, /places shown/, "the counter is still there");
   const i = src.indexOf('class="ra-nodots');
-  assert.ok(i > -1 && src.indexOf('<details class="ra-juris ra-alsopl', i - 400) > i, "the note comes before the fold");
+  assert.ok(i > -1 && src.lastIndexOf('<details class="ra-juris ra-alsopl', i) > i - 700, "the note comes after the fold opens, so it is folded");
+  assert.match(src, /if \(noOwnDots\)\s*h\.push\('<p class="ra-nodots ra-who">'/);
 });
 
 // The plan's chips were still twelve on the live site after the cap inside namePlan was lifted: the list handed to it had
@@ -86,7 +90,8 @@ test("the plan is given every country; only the per-country source lists stop at
   const cut = src.indexOf("order = order.slice(0, 12);");
   const all = src.indexOf("var orderAll = order.slice();");
   assert.ok(all > -1 && all < cut, "the full list is kept before the cut to twelve");
-  assert.match(src, /var planCC = orderAll\.filter\(function \(cc\) \{ return cc && natProviders\(cc\)\.length; \}\);/);
+  // the plan's list is every country the name is in (the heading's own count), strongest first; only a given name with a surname keeps the old list
+  assert.match(src, /var planCC = tailName \? orderAll\.filter\(function \(cc\) \{ return cc && natProviders\(cc\)\.length; \}\) : nameRank\(names\[0\]\);/);
   assert.match(src, /h\.push\(namePlan\(planCC, term\)\);/, "the plan reads the full list");
   assert.match(src, /var withSrc = order\.filter\(/, "the folded lists are still the capped ones");
   assert.match(src, /withSrc\.forEach\(function \(cc, i\) \{/);

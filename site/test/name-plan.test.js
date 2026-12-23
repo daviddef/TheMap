@@ -34,10 +34,11 @@ test("the plan says it is an order to try things in, not a ranking", () => {
   assert.match(src, /not a ranking of which is best/);
 });
 
-test("the surname header drops an empty label and folds countries past the fourth", () => {
+test("the surname header drops an empty label, and the bars list every country in the card's one fold", () => {
   assert.match(src, /:global\(\.ra-surn > \.lab\) \{ display: none; \}/);
   assert.match(src, /\.ra-surn:has\(> \.ra-tw\) > \.ra-tw\) \{ display: contents; \}/, "the chips and the origin share a row");
-  assert.match(src, /if \(ri === 4\) wh\.push\('<details class="ra-tw-more">/);
+  assert.doesNotMatch(src, /if \(ri === 4\) wh\.push\('<details class="ra-tw-more">/, "no second fold inside the fold");
+  assert.match(src, /class="ra-area-g ra-nm-fold ra-nm-about"/);
 });
 
 test("the next ten are siblings of the first ten, so they keep the list's own row style", () => {

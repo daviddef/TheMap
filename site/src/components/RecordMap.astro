@@ -312,6 +312,7 @@ try {
       <output id="ra-yout" class="mono" for="ra-year ra-year2">any year</output>
     </span>
     </div>
+    <div class="ra-mapnote" id="ra-mapnote" role="status" hidden></div>
     <div class="ra-loading" id="ra-loading">
       <span class="ra-loading-b"></span>
       <span id="ra-loading-t" data-i18n>Loading the atlas&hellip;</span>
@@ -1023,6 +1024,136 @@ window.addEventListener("load", async function () {
     var box = b.closest(".ra-plan"); if (!box) return;
     box.querySelectorAll(".ra-plan-chip").forEach(function (x) { x.classList.toggle("on", x === b); });
     box.querySelectorAll(".ra-plan-cc").forEach(function (x) { x.hidden = x.getAttribute("data-cc") !== b.getAttribute("data-cc"); });
+  });
+
+  /* THE ANSWER FIRST, ONE PATH, THE DETAIL FOLDED. David, on a search for Farley: the panel was a wall (language chips, an origin line marked STRONG, four country
+     bars, «9 more countries», «Where to read 35», «What to do, in order», thirteen chips and «Start here 30: try your name in each») and the map beside it was blank.
+     A person with a surname needs ONE plain sentence about it and ONE place to start. This builds that: the sentence (from the data already on the name), the
+     chooser (a chip for every country the name is in, the strongest first), and for the chosen country three steps that each name a place to go and link to it.
+     Everything the old panel showed is still there, in folds after this. */
+  var ACC_PLAIN = { free: "Free", account: "Free account needed", index: "Free index", paid: "Paid", mixed: "Part free", onsite: "On paper: you ask the holder", catalogue: "A catalogue: you ask the holder", unsurveyed: "Not yet checked" };
+  var THE_CC = { US: 1, GB: 1, NL: 1, PH: 1, AE: 1, BS: 1, GM: 1, CZ: 1, DO: 1, CF: 1, CD: 1, CG: 1, KM: 1, MH: 1, SB: 1, SC: 1, MV: 1 };
+  function theCC(cc) { return (THE_CC[cc] ? "the " : "") + (CNAME[cc] || cc); }
+  /* THE COUNTRIES, STRONGEST FIRST. The origin country when the atlas calls it fair or strong, then by how many decades of records name the name there, then by
+     what a register counted, then by name. The same list is the chips, the sentence and the fold, so the three agree on how many there are. */
+  function nameRank(r) {
+    var og = r && r.or && r.or.c >= 2 ? r.or.cc : "";
+    var dec = function (cc) { var s = {}; [(r.tl || {})[cc], (r.tla || {})[cc]].forEach(function (a) { (a || []).forEach(function (d) { s[d] = 1; }); }); return Object.keys(s).length; };
+    var reg = function (cc) { var n = 0; (r.countries || []).forEach(function (c) { if (c.cc === cc && c.n && c.n > n) n = c.n; }); return n; };
+    return nameCountries(r).sort(function (a, b) {
+      return ((b === og) - (a === og)) || (dec(b) - dec(a)) || (reg(b) - reg(a)) || ((CNAME[a] || a) < (CNAME[b] || b) ? -1 : 1);
+    });
+  }
+  /* WHAT THE NAME IS, IN THE WORDS OF THE SOURCES THAT SAID IT: the language of the name and what it is from. Nothing is made up; a name with neither gets no clause. */
+  function nameLead(r) {
+    var lang = ((r.ctx && r.ctx.lang) || [])[0] || ((r.wk && r.wk.langs) || [])[0] || "", from = "";
+    if (r.wk && r.wk.from) Object.keys(r.wk.from).some(function (k) { var v = r.wk.from[k]; if (v && v.length) { from = v[0]; return true; } return false; });
+    if (!from && r.wk && r.wk.etymon && r.wk.etymon.length) from = r.wk.etymon[0].lang || "";
+    if (fold(from) === fold(lang)) from = "";
+    return { lang: lang, from: from };
+  }
+  function nameSentence(r, ranked) {
+    var l = nameLead(r), nm = r.n, art = /^[aeiou]/i.test(l.lang) ? "an" : "a";
+    var s1 = nm + " " + T("is") + " " + (l.lang ? art + " " + l.lang + " " + T("name") : T("a surname")) + (l.from ? ", " + T("from") + " " + l.from : "") + ".";
+    var top = ranked.slice(0, 3), names = top.map(theCC);
+    var list = names.length > 2 ? names.slice(0, -1).join(", ") + " " + T("and") + " " + names[names.length - 1] : names.join(" " + T("and") + " ");
+    var s2 = !top.length ? T("No country is recorded for it here yet.")
+      : T("The records here carry it") + (top.length > 1 ? " " + T("most") : "") + " " + T("in") + " " + list + ".";
+    return { s1: s1, s2: s2, top: top, lang: l.lang, from: l.from };
+  }
+  /* THE BOOKS OF A COUNTRY, as places: the ones with the most catalogued volumes. */
+  function booksFor(cc) {
+    if (!cc) return [];
+    return markers.filter(function (m) { var p = m._p; return p && p.cc === cc && p.v > 0; })
+      .map(function (m) { return m._p; }).sort(function (a, b) { return b.v - a.v || String(a.n).localeCompare(String(b.n)); }).slice(0, 3);
+  }
+  /* THREE STEPS FOR ONE COUNTRY, EACH WITH A PLACE TO GO AND A LINK THAT OPENS. 1: the first free source searched by name. 2: the country's books in this
+     atlas. 3: the next source in the plan's own order. Whatever is missing falls through to the next candidate, and the last fallback is this atlas's own page
+     for the name, so a step never lacks a target. Not a ranking of which is best: an order to try things in. */
+  function nameSteps(cc, nm, r) {
+    var st = planSteps(cc), where = cc ? theCC(cc) : T("the world"), used = {}, out = [];
+    var web = function (p) { return /^https:\/\//.test(p.url || "") ? p.url : ""; };
+    var src = function (p, why) {
+      var page = BASE + "archive/" + p.id + "/", go = planSearchUrl(p, nm), href = go || web(p) || page;
+      used[p.id] = 1;
+      return { href: href, ext: href !== page, title: (go ? T("Search") + " " + nm + " " + T("on") + " " + p.name : T("Open") + " " + p.name),
+               why: (ACC_PLAIN[p.access] || "") + (why ? ". " + why : ""), about: page, more: [] };
+    };
+    /* A FIRST STOP FOR ANYBODY: not a memorial list or a statistics table, which answer one narrow question, when there is a general source to start with. */
+    var general = function (p) { return p.kind !== "memorial" && p.kind !== "statistics" && p.kind !== "catalogue"; };
+    var p1 = st[0].filter(general)[0] || st[1].filter(general)[0] || st[0][0] || st[1][0] || st[2][0] || st[3][0];
+    if (p1) out.push(src(p1, T("It searches by name, so it can give you a place and a year to look for.")));
+    var bk = booksFor(cc);
+    out.push(cc ? { href: BASE + "country/" + cc.toLowerCase() + "/", ext: false, title: T("Open the books held for") + " " + where,
+                    why: bk.length ? T("The places with the most catalogued books. This does not say the name is in them: open one, then look for the years the name was there.") : T("This atlas's page for the country: its archives and what is catalogued."),
+                    about: "", more: bk.map(function (p) { return { t: p.n + " \u00b7 " + p.v.toLocaleString() + " " + (p.v === 1 ? T("book") : T("books")), href: BASE + "place/" + p.i + "/" }; }) }
+                 : { href: BASE + "countries/", ext: false, title: T("Choose a country on the Atlas's countries page"), why: T("Each country page lists its archives and what is catalogued."), about: "", more: [] });
+    var pool = [[st[1], T("Register images, free to see, once a name search has given you a place and a year.")],
+                [st[0], T("Another source searched by name.")],
+                [st[2], T("Other people's trees. Check what they say against the record.")],
+                [st[3], T("On paper in a building: write to ask. The pencil beside it on the Atlas page drafts the letter.")]];
+    var p3 = null, w3 = "";
+    pool.some(function (e) { var f = e[0].filter(function (p) { return !used[p.id]; })[0]; if (f) { p3 = f; w3 = e[1]; return true; } return false; });
+    if (p3) out.push(src(p3, w3));
+    else {
+      var slug = nameSlug(nm);
+      out.push({ href: r && r.pg && slug ? BASE + "surname/" + slug + "/" : BASE + "surname/?q=" + encodeURIComponent(nm), ext: false,
+                 title: T("Read what the registers say about") + " " + nm, why: T("Its spellings, the countries and the years, on this atlas's own page."), about: "", more: [] });
+    }
+    return out;
+  }
+  function nameLine(r, cc) {
+    var ds = {}, n = 0;
+    [(r.tl || {})[cc], (r.tla || {})[cc]].forEach(function (a) { (a || []).forEach(function (d) { ds[d] = 1; }); });
+    var k = Object.keys(ds).map(Number).sort(function (a, b) { return a - b; });
+    (r.countries || []).forEach(function (c) { if (c.cc === cc && c.n && c.n > n) n = c.n; });
+    var s = k.length ? T("The records here place") + " " + r.n + " " + T("there from the") + " " + k[0] + "s" + (k.length > 1 ? " " + T("to the") + " " + k[k.length - 1] + "s" : "") + "."
+                     : T("The records here name") + " " + r.n + " " + T("there but give no dates.");
+    if (n) s += " " + T("A national register counted") + " " + n.toLocaleString() + ".";
+    return s;
+  }
+  function nameAnswer(r, ccs, term) {
+    if (!r) return "";
+    var s = nameSentence(r, ccs), first = ccs[0] || "";
+    var h = ['<section class="ra-ans" data-ans="1" aria-label="' + esc(T("Where to start with") + " " + r.n) + '">'];
+    h.push('<p class="ra-ans-s"><b>' + esc(r.n) + "</b> " + esc(s.s1.slice(r.n.length + 1)) + " " +
+           (s.top.length ? esc(T("The records here carry it") + (s.top.length > 1 ? " " + T("most") : "") + " " + T("in")) + " " +
+             s.top.map(function (cc, i) { return (i && i === s.top.length - 1 ? esc(T("and")) + " " : "") + '<span class="ra-ans-c' + (cc === first ? " on" : "") + '" data-cc="' + esc(cc) + '">' + esc(theCC(cc)) + "</span>" + (i < s.top.length - 2 ? "," : ""); }).join(" ") + "."
+             : esc(s.s2)) +
+           (ccs.length > 3 ? " " + esc(T("It is recorded in") + " " + ccs.length + " " + T("countries in all") + ".") : "") +
+           '<span class="ra-ans-pick" hidden> ' + esc(T("Looking at")) + ' <b class="ra-ans-c on"></b>.</span></p>');
+    if (ccs.length) {
+      h.push('<p class="ra-ans-q" id="ra-ans-q">' + esc(T("Where is your family from?")) + ' <span class="ra-ans-cnt">' + ccs.length + " " + esc(T(ccs.length === 1 ? "country" : "countries")) + "</span></p>");
+      h.push('<div class="ra-ans-chips" role="group" aria-labelledby="ra-ans-q">' + ccs.map(function (cc, i) {
+        return '<button type="button" class="ra-plan-chip ra-ans-chip' + (i ? "" : " on") + '" data-cc="' + esc(cc) + '" aria-pressed="' + (i ? "false" : "true") + '">' + esc(CNAME[cc] || cc) + "</button>"; }).join("") + "</div>");
+    }
+    (ccs.length ? ccs : [""]).forEach(function (cc, i) {
+      var steps = nameSteps(cc, r.n, r);
+      h.push('<div class="ra-ans-for" data-cc="' + esc(cc) + '"' + (i ? " hidden" : "") + ">");
+      h.push('<p class="ra-ans-h">' + esc(T("Where to start in") + " ") + "<b>" + esc(cc ? theCC(cc) : T("the world")) + "</b>" + (cc ? '<span class="ra-ans-ln"> ' + esc(nameLine(r, cc)) + "</span>" : "") + "</p><ol>");
+      steps.forEach(function (x, k) {
+        h.push('<li class="ra-ans-st"><span class="ra-plan-n">' + (k + 1) + '</span><div class="ra-ans-b"><a class="ra-ans-t" target="_blank" rel="noopener" href="' + esc(x.href) + '">' + esc(x.title) + (x.ext ? " \u2197" : "") + "</a>" +
+               '<span class="ra-ans-w">' + esc(x.why) + "</span>" +
+               (x.more.length ? '<span class="ra-ans-m">' + x.more.map(function (m) { return '<a target="_blank" rel="noopener" href="' + esc(m.href) + '">' + esc(m.t) + "</a>"; }).join("") + "</span>" : "") +
+               (x.about ? '<span class="ra-ans-m"><a target="_blank" rel="noopener" href="' + esc(x.about) + '">' + esc(T("About this source")) + "</a></span>" : "") + "</div></li>");
+      });
+      h.push("</ol></div>");
+    });
+    h.push("</section>");
+    return h.join("");
+  }
+  document.addEventListener("click", function (ev) {
+    var ac = ev.target.closest && ev.target.closest(".ra-ans-chip"); if (!ac) return;
+    var box = ac.closest(".ra-ans"); if (!box) return;
+    var cc = ac.getAttribute("data-cc");
+    box.querySelectorAll(".ra-ans-chip").forEach(function (x) { var on = x === ac; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+    box.querySelectorAll(".ra-ans-for").forEach(function (x) { x.hidden = x.getAttribute("data-cc") !== cc; });
+    var inS = false;
+    box.querySelectorAll(".ra-ans-c[data-cc]").forEach(function (x) { var on = x.getAttribute("data-cc") === cc; if (on) inS = true; x.classList.toggle("on", on); });
+    var pk = box.querySelector(".ra-ans-pick");
+    if (pk) { pk.hidden = inS; if (!inS) pk.querySelector("b").textContent = ac.textContent; }
+    var pl = panel.querySelector('.ra-plan .ra-plan-chip[data-cc="' + cc + '"]'); if (pl) pl.click();   /* the full plan in its fold follows */
+    if (typeof nameMapTarget === "function") nameMapTarget(cc);
   });
   function countrySources(cc, hint, heading, lat, lon, id, noWw) {
     if (!cc) return "";
@@ -5920,10 +6051,49 @@ window.addEventListener("load", async function () {
      on it — an answer that looks like an answer and is not one. */
   var hubCCs = null;
 
+  /* A SURNAME'S MAP IS NEVER BLANK WITHOUT SAYING WHY. «0 of 58,928 places shown» under a name is correct (no place is called that) and looks broken. While a surname's answer is on screen and the
+     filter shows nothing, a note on the map says so and offers one tap: the places with books in the country chosen in the answer. `showCC` is that tap; it lasts until the words typed change. */
+  var nameMap = null, showCC = null, showCCFor = "";
+  function mapNoteSync() {
+    var el = document.getElementById("ra-mapnote"); if (!el) return;
+    var shown = +count.getAttribute("data-shown") || 0;
+    if (!nameMap || (!showCC && shown > 0)) { el.hidden = true; el.innerHTML = ""; return; }
+    var cn = nameMap.cc ? (CNAME[nameMap.cc] || nameMap.cc) : "";
+    el.innerHTML = showCC
+      ? "<span>" + esc(T("Showing the places with books in") + " " + (CNAME[showCC] || showCC) + ".") + '</span> <button type="button" class="ra-mapnote-go" data-act="back">' + esc(T("Back to the name")) + "</button>"
+      : "<span>" + esc(T("No place on this map is called") + " \u201c" + nameMap.name + "\u201d " + T("and has books, so there are no dots. The shaded countries are where the name is found.")) + "</span>" +
+        (cn ? ' <button type="button" class="ra-mapnote-go" data-act="show">' + esc(T("Show the places with books in") + " " + cn) + "</button>" : "");
+    el.hidden = false;
+  }
+  function nameMapTarget(cc) {
+    if (!nameMap) return;
+    nameMap.cc = cc;
+    if (showCC) { showCC = cc; apply(true); nameMapFit(cc); }
+    mapNoteSync();
+  }
+  function nameMapFit(cc) {
+    outline(cc).then(function (c) {
+      if (showCC !== cc) return;
+      if (c && c.box) map.fitBounds(L.latLngBounds([c.box[0], c.box[1]], [c.box[2], c.box[3]]), { padding: [30, 30], maxZoom: 7 });
+      else {   /* no outline to frame: the places themselves */
+        var pts = markers.filter(function (m) { return m._p && m._p.cc === cc && m._p.y != null; }).map(function (m) { return [m._p.y, m._p.x]; });
+        if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 7 });
+      }
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var g = ev.target.closest && ev.target.closest(".ra-mapnote-go"); if (!g || !nameMap) return;
+    ev.preventDefault();
+    if (g.getAttribute("data-act") === "show" && nameMap.cc) { showCC = nameMap.cc; showCCFor = nameMap.t; apply(true); nameMapFit(showCC); }
+    else { showCC = null; apply(true); }
+    mapNoteSync();
+  });
+
   function keep(p) {
     if (hubCCs && !hubCCs[p.cc]) return false;
+    if (showCC && p.cc !== showCC) return false;
     if (off[RANK[p.a]]) return false;
-    var t = qPlace || fold(yearsIn(qbox.value).text);
+    var t = showCC ? "" : (qPlace || fold(yearsIn(qbox.value).text));
     /* `q` now holds only the forms that are NOT the place's own name, so the
        name itself is folded here rather than shipped 2,128 times. */
     /* THE BLOB IS MATCHED ON WHOLE WORDS. `q` holds a place's other names
@@ -6043,6 +6213,8 @@ window.addEventListener("load", async function () {
     var t = fold(yearsIn(qbox.value).text);
     if (qbox.value.trim()) typedFor = qbox.value.trim();
     searchHit = false;
+    if (showCC && showCCFor !== t) showCC = null;
+    if (nameMap && nameMap.t !== t) nameMap = null;
     /* The lighting belongs to the query that produced it, and nothing else. */
     if (litFor !== null && litFor !== t) { clearLit(); syncCountryDots(); }
     /* THE STRIP BELONGS TO THE SEARCH THAT BUILT IT. Typing runs a search per
@@ -6119,6 +6291,7 @@ window.addEventListener("load", async function () {
         "Clear the year</a> to see all " + TOTAL_PLACES.toLocaleString() + " places.";
     }
 
+    mapNoteSync();
     if (!t) {
       /* Clearing the box clears the map with it. Anything drawn to answer a
          search is an answer to a question nobody is asking any more. */
@@ -6755,7 +6928,7 @@ window.addEventListener("load", async function () {
            Falco is Italian and first attested in Germany. */
         var og = r.or;
         if (og) {
-          var CONF = { 3: T("strong"), 2: T("fair"), 1: T("a lead") };
+          var CONF = { 3: T("strong evidence"), 2: T("fair evidence"), 1: T("a lead, not proof") };
           var why = [];
           if (og.s != null && og.t)
             why.push(Math.round(og.s * 100) + "% " +
@@ -6805,8 +6978,7 @@ window.addEventListener("load", async function () {
             "</span></p>");
         }
         /* FOUR COUNTRIES SHOW, THE REST FOLD. David: «so many things put in front of me ... real estate and visuals could be better». A name in ten countries drew ten bars before anything else; the four strongest are enough to read the shape, and the others are one click away on the same scale. */
-        rows.slice(0, 14).forEach(function (row, ri) {
-          if (ri === 4) wh.push('<details class="ra-tw-more"><summary>' + esc(moreCountries(rows, 4, 14) + " " + T("more countries")) + "</summary>");
+        rows.forEach(function (row, ri) {
           var f0 = CC2FLAG && CC2FLAG[row.cc];
           /* NO DATES IS A FINDING, AND IT IS WRITTEN OUT. The row exists
              because a register or an archive names this surname in this
@@ -6849,7 +7021,7 @@ window.addEventListener("load", async function () {
                   '" title="' + esc(isAr
                      ? T("Counted in a family archive held here")
                      : T("People notable enough for an encyclopaedia")) + '">' +
-                  (isAr ? esc(T("archive")) : esc(T("notable"))) + "</span>" +
+                  (isAr ? esc(T("family archives")) : esc(T("notable people"))) + "</span>" +
                   '<span class="ra-tw-band">');
           /* PLACED ON THE SCALE, NOT GROWN INTO IT. The first version used
              flex-grow, the way the ground band does, and it broke in a way
@@ -6890,10 +7062,6 @@ window.addEventListener("load", async function () {
           });
           wh.push("</span></div>");
         });
-        if (rows.length > 4) wh.push("</details>");
-        if (moreCountries(rows, 14, rows.length))
-          wh.push('<p class="cap">' + esc(T("and") + " " + moreCountries(rows, 14, rows.length) + " " +
-                  T("more countries")) + "</p>");
         if (cc0.length)
           wh.push('<p class="ra-tw-axis"><span>' + lo + "s</span><span>" + hi +
                   "s</span></p>");
@@ -6902,10 +7070,10 @@ window.addEventListener("load", async function () {
         /* THE CAPTION NAMED ONE SOURCE AND THERE ARE NOW TWO, with different
            biases, and saying so is the whole reason they are drawn apart. */
         how.push('<p class="cap ra-tw-c2">' + esc(T("Rows marked ") ) +
-                '<b>' + esc(T("notable")) + "</b>" +
+                '<b>' + esc(T("notable people")) + "</b>" +
                 esc(T(" are people notable enough for an encyclopaedia — not a " +
                       "census, and thin before 1900. Rows marked ")) +
-                '<b>' + esc(T("archive")) + "</b>" +
+                '<b>' + esc(T("family archives")) + "</b>" +
                 esc(T(" are counts of ordinary people from this project's own " +
                       "family archives, which reach further back and only where " +
                       "a family has been researched. Both are evidence that the " +
@@ -7898,6 +8066,7 @@ window.addEventListener("load", async function () {
       h.push('<div class="ra-nc ra-forms"><div class="ra-nc-u"><h4>' + esc(T("Forms to try")) + "<span>" + esc(T("by rule")) + '</span></h4><p class="ra-nc-n">' +
              esc(T("A name is written as it sounded to the clerk. These are the usual ways a name like this is respelt when it crosses a border. None is known to be your family's until a record shows it.")) +
              '</p><p class="ra-nc-f">' + rf.slice(0, 10).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p></div></div>");
+    var placeLeads = false;   /* a place typed in full that has books of its own still comes before the name's answer */
     var placeAt = h.length;   /* where a place typed in full goes: after the heading, before the surname card */
     if (names.length) {
       if (tailName) {
@@ -7907,7 +8076,8 @@ window.addEventListener("load", async function () {
         if (!tcard || tcard.indexOf(T("Surname") + "</span>") < 0)
           h.push('<div class="ra-nc"><div class="ra-nc-u"><h4>' + esc(tailSur) + "<span>" + esc(T("Surname")) + "</span></h4></div></div>");
       }
-      h.push(renderSurnames(names, tailName ? "" : term));
+      var surnCard = renderSurnames(names, tailName ? "" : term);   /* the name's own card: folded under the answer when the name is a surname on its own (see the end of this branch) */
+      h.push(surnCard);
       /* The strongest evidence for a country wins its outline. A name in both
          a register and an archive is drawn as a register — the stronger claim
          is the true one, and the panel lists both anyway. */
@@ -7969,7 +8139,11 @@ window.addEventListener("load", async function () {
       }
       lit.forEach(function (c) { litCC[c.cc] = 1; });
       syncCountryDots();
-      showCountries(lit, stale, undefined, !!(hits.length && !exact && fold(hits[0][0]) === f));
+      /* A SURNAME WHOSE SAME-NAMED PLACE HAS NO BOOKS DOES NOT SEND THE MAP TO THE PLACE. «Farley» flew to a village in a forest with no dot of its own, «0 of 58,928
+         places shown», and left the countries the name is in unframed. The place is still listed in its fold; the map shows the name's countries. */
+      var surnLeads = !!(!tailName && names.length && hits.length && fold(hits[0][0]) === f &&
+                         !nearestBooks(hits[0][1], hits[0][2], 4).some(function (x) { return x.d < 1.5 && fold(x.p.n) === fold(hits[0][0]); }));
+      showCountries(lit, stale, undefined, !!(hits.length && !exact && fold(hits[0][0]) === f && !surnLeads));
 
       /* And where a state counted by town rather than by country, draw
          the towns. Belgium is the only one, and the panel says so — a
@@ -8153,17 +8327,18 @@ window.addEventListener("load", async function () {
     }
     if (hits.length) {
       var top = hits[0];
-      gmark = L.circleMarker([top[1], top[2]], {
+      var flyOff = !!(typeof surnLeads !== "undefined" && surnLeads);
+      if (!flyOff) gmark = L.circleMarker([top[1], top[2]], {
         radius: 9, color: "var(--accent)", weight: 2, opacity: .9,
         fillColor: "#8E6FA8", fillOpacity: .35, dashArray: "3 3"
       }).addTo(map);
       /* Only fly to a place when the place is what was asked for. A surname
          that happens to begin with the letters of a village is not a request
          to go to the village, and the map jumping there buries the answer. */
-      if (!names.length || fold(top[0]) === f)
+      if (!flyOff && (!names.length || fold(top[0]) === f))
         map.setView([top[1], top[2]], Math.max(map.getZoom(), 8));
       /* WITH A SURNAME ALSO ANSWERING, SOMETHING LATER REFITS THE MAP (the countries the name is in), so the place asks once more when that has settled. */
-      if (names.length && fold(top[0]) === f)
+      if (!flyOff && names.length && fold(top[0]) === f)
         setTimeout(function () { if (!stale()) map.setView([top[1], top[2]], Math.max(map.getZoom(), 8)); }, 900);
       if (!names.length) h.push(gazPlaceCards(hits));
       else {
@@ -8171,11 +8346,13 @@ window.addEventListener("load", async function () {
       /* FOLDED SHUT UNDER A NAME. David chose a surname and the first screen was five villages of that name. The heading says how many there are; one tap opens them,
          with the ground history of the first when the words are exactly its name. */
       /* A MAP THAT FLEW SOMEWHERE AND DREW NOTHING SAYS WHY. The name's place has no books catalogued under it, so it is not among the dots, the counter reads «0 of N places shown» and the satellite view is bare. One line, above the fold, in the place's own words; the counter stays. */
-      if (exactPl && !nearestBooks(top[1], top[2], 4).some(function (x) { return x.d < 1.5 && fold(x.p.n) === fold(top[0]); }))
-        h.push('<p class="ra-nodots ra-who">' + esc(T("The map has moved to") + " " + top[0] + ", " + (CNAME[top[3]] || top[3]) + ". " +
-               T("No books are catalogued under that name, so it has no dot of its own.")) + "</p>");
+      var noOwnDots = exactPl && !nearestBooks(top[1], top[2], 4).some(function (x) { return x.d < 1.5 && fold(x.p.n) === fold(top[0]); });
       h.push('<details class="ra-juris ra-alsopl' + (exactPl ? " ra-isplace" : "") + '"><summary class="lab">' + (exactPl ? "It is also a place" : "That name is a place") +
              ' <span class="ra-alsopl-n">' + Math.min(5, hits.length) + "</span></summary>");
+      /* THE NOTE IS INSIDE THE FOLD, NOT ABOVE THE ANSWER: the map keeps the name's countries and does not fly to a place with no books of its own. */
+      if (noOwnDots)
+        h.push('<p class="ra-nodots ra-who">' + esc(top[0] + ", " + (CNAME[top[3]] || top[3]) + ": " +
+               T("No books are catalogued under that name, so it has no dot of its own. The map shows the countries the name is in instead.")) + "</p>");
       /* TWO PLACES CAN SHARE A NAME AND OFTEN DO. Croatia has two Lovinacs,
          forty kilometres apart, and the panel printed them as two identical
          lines — «Lovinac — Croatia» twice, with nothing to say which was
@@ -8247,7 +8424,7 @@ window.addEventListener("load", async function () {
         try { var heldTop = heldBy({ lat: top[1], lon: top[2], country: top[3], region: null }); if (heldTop) h.push(heldTop); } catch (e) { /* none */ }
       }
       h.push("</details>");
-      if (exactPl) { var blk = h.splice(hmark); h.splice(placeAt, 0, blk.join("")); }
+      if (exactPl) { var blk = h.splice(hmark); h.splice(placeAt, 0, blk.join("")); placeLeads = !noOwnDots; }
       }
     }
     /* Only worth printing when it adds something. Typing "Ireland" and being
@@ -8421,15 +8598,15 @@ window.addEventListener("load", async function () {
                          places: cv.places, inDec: inDec, decs: decs });
           });
           if (vAny) {
-            h.push('<div class="at-sec at-sec-wide"><div class="lab">' +
-                   esc(T("The volumes that could hold") + " " + (canon || term)) +
-                   "</div>");
+            h.push('<details class="ra-area-g ra-nm-fold ra-nm-vols"><summary><i style="background:#5B7A8C"></i>' +
+                   esc(T("The volumes that could hold") + " " + (canon || term)) + " <b>" + vrows.length + "</b></summary>" +
+                   '<div class="at-sec at-sec-wide">');
             h.push('<p class="at-sub">' + esc(T("No volume in this atlas is " +
                    "indexed by who is written inside it, so this is what " +
                    "stands in each country the name is attested in — not a " +
                    "claim that the name is in any of it.")) + "</p>");
             h.push('<ul class="at-films ra-vol">');
-            vrows.slice(0, 12).forEach(function (v) {
+            vrows.forEach(function (v) {
               var f = CC2FLAG && CC2FLAG[v.cc];
               h.push('<li><span class="ra-tw-f">' +
                      (f && f.flag ? '<svg viewBox="0 0 300 200" aria-hidden="true">' +
@@ -8450,10 +8627,7 @@ window.addEventListener("load", async function () {
                          "</span>") + "</li>");
             });
             h.push("</ul>");
-            if (vrows.length > 12)
-              h.push('<p class="at-sub">' + esc(T("and") + " " +
-                     (vrows.length - 12) + " " + T("more countries")) + "</p>");
-            h.push("</div>");
+            h.push("</div></details>");
           }
         }
         /* AND THE FULL PER-COUNTRY BLOCKS A PLACE GETS. David: «surely we can
@@ -8470,9 +8644,12 @@ window.addEventListener("load", async function () {
            side, which is what .at-body is for and what the place answer
            already does with its three source columns. */
         var withSrc = order.filter(function (cc) { return cc && natProviders(cc).length; });
-        var planCC = orderAll.filter(function (cc) { return cc && natProviders(cc).length; });
+        /* EVERY COUNTRY THE NAME IS IN, THE SAME LIST AS THE HEADING'S COUNT AND THE ANSWER'S CHIPS (a country with no archive of its own still gets its steps from the worldwide sources). A given name with a surname keeps the old list. */
+        var planCC = tailName ? orderAll.filter(function (cc) { return cc && natProviders(cc).length; }) : nameRank(names[0]);
         /* THE PLAN FIRST, THE FULL LISTS AFTER IT IN ONE FOLD. A reader starting from nothing gets steps of ten; the per-country lists stay, closed, for the one who wants them all. */
+        if (!tailName) h.push('<details class="ra-area-g ra-nm-fold ra-nm-steps"><summary><i style="background:#2F6B5A"></i>' + esc(T("All the steps, by kind of source")) + "</summary>");
         h.push(namePlan(planCC, term));
+        if (!tailName) h.push("</details>");
         h.push('<details class="ra-area-g ra-plan-all"><summary><i style="background:#5B7A8C"></i>' + esc(T("All the sources, by country")) + "</summary>");
         withSrc.forEach(function (cc, i) {
           /* THE WORLDWIDE SOURCES ONCE, AFTER THE LAST COUNTRY. David, on a name attested in ten countries: «Sources that cover everywhere 49» came back
@@ -8486,7 +8663,16 @@ window.addEventListener("load", async function () {
                "this name is attested in yet — which is exactly the kind of gap worth " +
                "telling us about.</p>");
       }
+      /* THE ANSWER LEADS AND THE REST IS FOLDED. The sentence, the chooser and three steps come straight after the heading (after the place, when a place of that name has books of its own); the name's card — language, origin, the bars for every country — is one closed fold, and the volumes, the full plan and every country's sources are the folds after it. Nothing is dropped. */
+      if (!tailName && names[0]) {
+        var ansCC = nameRank(names[0]), ci = h.indexOf(surnCard);
+        if (ci > -1) h[ci] = '<details class="ra-area-g ra-nm-fold ra-nm-about"><summary><i style="background:#5B7A8C"></i>' + esc(T("Where the name was, and when")) +
+                             (ansCC.length ? " <b>" + ansCC.length + " " + esc(T(ansCC.length === 1 ? "country" : "countries")) + "</b>" : "") + "</summary>" + surnCard + "</details>";
+        h.splice(placeAt + (placeLeads ? 1 : 0), 0, nameAnswer(names[0], ansCC, term));
+        nameMap = { t: fold(yearsIn(qbox.value).text), cc: ansCC[0] || "", name: names[0].n, ccs: ansCC };
+      }
       panel.innerHTML = h.join(""); try { bandsInit(panel); } catch (e) { /* the strip stays unwired */ }
+      if (!tailName && names[0]) mapNoteSync();
       return;
     }
     /* IT IS A DIFFERENT SENTENCE WHEN THE PLACE WAS FOUND. «No places of that
@@ -13022,6 +13208,32 @@ window.addEventListener("load", async function () {
     :global(.ra-area-g > ul > li[data-src] > .ra-plan-go) { flex: none; font-size: 11px; padding: 2px 8px; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--accent); text-decoration: none; white-space: nowrap; }
   :global(.ra-plan-next) { font: inherit; font-size: 12px; margin: 4px 0 2px 2px; padding: 4px 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
   :global(.ra-plan-how) { margin-top: 10px; }
+  /* THE ANSWER FIRST (a surname): one sentence, one chooser, three steps; everything else is a closed fold after it. */
+  :global(.ra-ans) { margin: 6px 0 10px; padding: 0 0 4px; }
+  :global(.ra-ans-s) { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+  :global(.ra-ans-c) { border-bottom: 1px dotted var(--rule-strong); }
+  :global(.ra-ans-c.on) { font-weight: 600; border-bottom: 2px solid var(--accent); }
+  :global(.ra-ans-q) { margin: 0 0 4px; font-weight: 600; font-size: 13.5px; }
+  :global(.ra-ans-cnt) { font-weight: 400; font-size: 12px; color: var(--ink-3); margin-left: 6px; }
+  :global(.ra-ans-chips) { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  :global(.ra-ans-chip) { min-height: 32px; }
+  :global(.ra-ans-for[hidden]) { display: none; }
+  :global(.ra-ans-h) { margin: 0 0 6px; font-size: 13.5px; }
+  :global(.ra-ans-ln) { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  :global(.ra-ans-for > ol) { list-style: none; margin: 0; padding: 0; }
+  :global(.ra-ans-st) { display: flex; gap: 0; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--rule); }
+  :global(.ra-ans-st .ra-plan-n) { margin-top: 1px; }
+  :global(.ra-ans-b) { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  :global(.ra-ans-t) { font-weight: 600; font-size: 13.5px; color: var(--accent); text-decoration: none; }
+  :global(.ra-ans-t:hover), :global(.ra-ans-t:focus-visible) { text-decoration: underline; }
+  :global(.ra-ans-w) { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+  :global(.ra-ans-m) { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+  :global(.ra-ans-m a) { color: var(--accent); }
+  @media (pointer: coarse) { :global(.ra-ans-chip) { min-height: 40px; padding: 6px 14px; } :global(.ra-ans-m a) { padding: 4px 0; } }
+  :global(.ra-nm-fold) { margin: 6px 0; }
+  .ra-mapnote { position: absolute; z-index: 950; right: 64px; bottom: 40px; width: min(340px, calc(100% - 84px)); padding: 8px 12px; border-radius: 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--rule-strong); box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 12.5px; line-height: 1.4; }
+  .ra-mapnote[hidden] { display: none; }
+  :global(.ra-mapnote-go) { display: block; margin-top: 6px; font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; min-height: 36px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--panel); cursor: pointer; }
   :global(.ra-area-cov > .at-sub) { margin: 4px 0 2px; font-size: 12px; }
   :global(.ra-area-cov .ra-area-p small) { white-space: normal; text-align: right; }
   @media (prefers-reduced-motion: reduce) { :global(.ra-chev) { transition: none; } }

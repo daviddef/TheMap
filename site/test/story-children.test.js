@@ -158,3 +158,56 @@ test("5c · a place the story gives the death is kept; «shot in the leg» is no
   assert.deepEqual(died(box(gone.g, "uncle")), [], "not a death");
   assert.ok((box(gone.g, "uncle").events || []).some((e) => e.type === "told" && /disappeared in 1944/i.test(e.text)), JSON.stringify(box(gone.g, "uncle").events));
 });
+
+/* ---- 4 · «who all remained», «they moved», «the family stayed»: the moves belong to the people just named as a group ---- */
+const OWNER = "My father Osric was in the war in 1946 and was shot by the partisans. His wife was Wilhelmina and he left behind 2 children, Bertrand and Hedda who all remained in Senj, Croatia until 1951 when they moved to Johannesburg and later to Brisbane, Australia.";
+const groupOf = (f) => (f.kin || []).filter((k) => /^G/.test(k.key || ""));
+const gline = (k) => (k.stops || []).map((s) => s.info.name + (s.year != null ? " " + s.year : "") + (s.until != null ? " until " + s.until : "") + " (" + s.said + ")");
+test("4 · the whole story: Osric died in 1946 in the war; his wife and his children Bertrand and Hedda stayed in Senj until 1951, then Johannesburg, later Brisbane", async () => {
+  const r = await page(OWNER);
+  const fa = box(r.g, "father");
+  assert.equal(fa.name, "Osric");
+  assert.deepEqual(evs(fa), ["died 1946"], "his box: a death in 1946 and no place");
+  assert.equal(died(fa)[0].cause, "shot by the partisans");
+  assert.deepEqual(r.f.route, [], "none of the journey is Osric's: he was dead in 1946");
+  const wife = r.g.people.filter((x) => x.role === "spouse")[0];
+  assert.equal(wife.name, "Wilhelmina");
+  assert.deepEqual(kids(r.g).map((x) => [x.name, x.label]), [["Bertrand", "child"], ["Hedda", "child"]]);
+  const g = groupOf(r.f);
+  assert.equal(g.length, 1, JSON.stringify(stopsOf(r.f)));
+  assert.deepEqual(gline(g[0]), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)", "Brisbane (moved)"]);
+  assert.match(g[0].label, /Bertrand/); assert.match(g[0].label, /Hedda/); assert.match(g[0].label, /Wilhelmina/);
+  /* every box of the group carries it: the cards find it by key */
+  const mine = new Set(kids(r.g).map((x) => x.key).concat([wife.key]));
+  assert.ok(mine.size === 3 && [...mine].every((k) => k && (g[0].keys || []).includes(k)), "the group's keys: " + JSON.stringify(g[0].keys) + " vs " + JSON.stringify([...mine]));
+  assert.equal(r.line, "Bertrand, Hedda and Wilhelmina: lived in Senj until 1951, then moved to Johannesburg, then moved to Brisbane.");
+  assert.doesNotMatch(r.line, /Moved to Senj in 1951/);
+  assert.ok(!r.g.people.some((x) => /^(?:you|me)$/i.test(x.name || "") || x.me), "the teller is not placed among them");
+});
+test("4b · «They lived in Senj until 1951, then moved to Johannesburg.» after a couple and their named children: the couple's own route stays, and the children carry it too", async () => {
+  const r = await page("My father Osric and his wife Wilhelmina had two children, Bertrand and Hedda. They lived in Senj until 1951, then moved to Johannesburg.");
+  assert.deepEqual(route(r.f), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)"]);
+  const g = groupOf(r.f);
+  assert.equal(g.length, 1);
+  assert.deepEqual(gline(g[0]), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)"]);
+  assert.ok(["Bertrand", "Hedda"].every((n) => g[0].label.includes(n)), g[0].label);
+  const wife = (r.f.kin || []).filter((k) => k.key === "S")[0];
+  assert.deepEqual(gline(wife), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)"], "the wife has it too");
+});
+test("4c · «the children» and «his wife and children» as the subject: the dead father is not on their journey", async () => {
+  const a = await page("My grandfather Tomas was killed in action in 1917, leaving a wife, Lidwina, and four children. His wife and children moved to Trieste in 1920.");
+  assert.deepEqual(route(a.f), [], "Tomas died in 1917");
+  assert.deepEqual(groupOf(a.f).map(gline), [["Trieste 1920 (moved)"]]);
+  const b = await page("My father Osric left behind two sons, Bertrand and Ottokar. The sons stayed in Zadar till 1948, then went to Rome.");
+  assert.deepEqual(groupOf(b.f).map(gline), [["Zadar until 1948 (lived)", "Rome 1948 (moved)"]]);
+});
+test("4d · «we» after the father's death: the journey is the family's, never the dead father's", async () => {
+  const r = await page("My father Osric died in 1946. We stayed in Zadar until 1951 when we moved to Rome.");
+  assert.deepEqual(route(r.f), []);
+  assert.deepEqual(groupOf(r.f).map(gline), [["Zadar until 1951 (lived)", "Rome 1951 (moved)"]]);
+  assert.match(groupOf(r.f)[0].label, /family/i);
+});
+test("4e · a pronoun that is not a move changes nothing: «they met in Chicago», «they married in Zadar»", async () => {
+  const r = await page("My grandfather Tomas was born in Cork and my grandmother Lidwina in Zadar. They met in Chicago in 1950.");
+  assert.deepEqual(groupOf(r.f), []);
+});

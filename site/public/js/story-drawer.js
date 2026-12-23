@@ -151,7 +151,7 @@
     dock.querySelector(".sdk-x").addEventListener("click", function () { showDock(false); });
     window.addEventListener("resize", dockSize);
     refit = function () { if (last && !dock.hidden) paint(last); };
-    var regs = null, regAsk = false;
+    var regs = null, regAsk = null;
     var files = [], ov = Object.create(null), lastSig = "", parsedNow = null, token = 0, shown = Object.create(null), last = null;
 
     function getMap() {
@@ -306,7 +306,7 @@
         var k = "place:" + S.fold(st.word); if (mine[k]) return; mine[k] = 1;
         var order = t.toLowerCase().indexOf(String(st.word).toLowerCase()); if (order < 0) order = 1e5 + i;
         if (pend[S.fold(st.word)] === "look") P.set(k, "place", "Looking up " + shownWord(t, S.fold(st.word)) + "\u2026", "wait", order);
-        else P.set(k, "place", E.progressPlace(st.word, st.row, st.alts, d.countries), (st.alts && st.alts.length) ? "note" : "done", order);
+        else P.set(k, "place", E.progressPlace(shownWord(t, S.fold(st.word)), st.row, st.alts, d.countries), (st.alts && st.alts.length) ? "note" : "done", order);
       });
       Object.keys(pend).forEach(function (ph) {
         var k = "place:" + ph; if (mine[k]) return;
@@ -327,17 +327,19 @@
       if (!LD.loaded()) {
         P.set("data", "data", "Loading the Atlas\u2019s names and places\u2026", "wait");
         /* a real count: the files of the Atlas's places and names that have arrived, of those asked for (the cells are counted once the index says how many) */
-        var cntT = 0; LD.watchLoad(function (n, all) { var now = Date.now(); if (now - cntT < 120 && n < all) return; cntT = now; if (my0 === runTok && P.has("data")) P.set("data", "data", "Loading the Atlas\u2019s names and places\u2026 (" + n + " of " + all + " files)", "wait"); });
+        var cntT = 0; LD.watchLoad(function (n, all) { var now = Date.now(); if (now - cntT < 120 && n < all) return; cntT = now; if (my0 === runTok && P.has("data")) P.set("data", "data", n >= all && all > 6 ? "Setting up the places and names for reading\u2026" : "Loading the Atlas\u2019s names and places\u2026 (" + n + " of " + all + " files)", "wait"); });
       }
       function finish() { P.finish(); }
       return LD.load().then(function (d0) {
-        P.drop("data"); if (my0 === runTok) showSoFar(P, d0, t, pend);
+        P.drop("data");
+        var told = false;
+        /* the lookups are begun first and tell what they are looking up before anything is drawn, so a name is never shown as settled and then taken back */
         return LD.resolveMissing(t, function (ev) {
           if (my0 !== runTok) return;
           pend[ev.ph] = ev.type === "look" ? "look" : ev.type === "found" ? (ev.n ? "found" : "none") : (ev.timeout ? "slow" : "fail");
           if (ev.type === "found" && ev.n) delete pend[ev.ph];
-          showSoFar(P, d0, t, pend);
-        });
+          told = true; showSoFar(P, d0, t, pend);
+        }).then(function (d) { if (!told && my0 === runTok) showSoFar(P, d0, t, pend); return d; });
       }).catch(function () { return LD.load(); }).then(function (d) {
         data = d;
         var attached = files.length ? "photo" : null;
@@ -346,8 +348,11 @@
            village and the story gives no sign of that village's country, a region of the same name elsewhere is the better reading; the village stays one tap away. */
         if (window.raMainSearch && [].concat(p.stops || [], p.route || []).some(function (st) { return st && st.row && st.row.gaz; })) {
           if (!regs) {
-            if (!regAsk) { regAsk = true; fetch(BASE + "regions.json").then(function (r) { return r.json(); }).then(function (j) { regs = j.regions || []; }).catch(function () { regs = []; }).then(function () { lastSig = ""; run(); }); }
-            finish(); return;
+            /* the regions file is needed before the card can be drawn: the read waits for it (and reads again) instead of ending with nothing on the card */
+            var first = !regAsk;
+            if (first) regAsk = fetch(BASE + "regions.json").then(function (r) { return r.json(); }).then(function (j) { regs = j.regions || []; }).catch(function () { regs = []; });
+            P.set("regions", "place", "Checking which of these places is the one you mean\u2026", "wait", 1e6);
+            return regAsk.then(function () { if (first) { lastSig = ""; return run(); } });
           }
           var made = Object.create(null);
           [].concat(p.stops || [], p.route || []).forEach(function (st) {

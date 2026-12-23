@@ -6344,7 +6344,7 @@
   }
   /* a place the reader has settled on, and the other places of that name it did not take */
   function progressPlace(word, row, alts, countries) {
-    var lab = function (r) { var c = countries && countries[r.cc]; return String(r.n).replace(/\s*\([^)]*\)\s*$/, "") + (c ? ", " + c : ""); };
+    var lab = function (r) { var c = countries && countries[r.cc], n = String(r.n).replace(/\s*\([^)]*\)\s*$/, ""); return n + (c && S.fold(c) !== S.fold(n) ? ", " + c : ""); };   /* a country is not said twice */
     var out = lab(row), others = [], seenL = Object.create(null); seenL[out] = 1;
     /* a place told by an older name («Gallignana») is said with the name the Atlas files it under */
     var typed = String(word || "").trim(), nm = String(row.n).replace(/\s*\([^)]*\)\s*$/, "");

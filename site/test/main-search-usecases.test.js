@@ -119,7 +119,7 @@ test("the story card asks for both, before it draws its chips", () => {
   assert.match(DRAWER, /window\.raMainSearch\.regionPick\(st\.row, t, regs, d\.countries, d\.rows\)/);
   assert.match(DRAWER, /KT\.journeyWords\(text\.value/);
   assert.match(DRAWER, /rl = "origin"/);
-  assert.match(DRAWER, /loadScript\("main-search-kit\.js"\)/, "the card works on a page that did not load the kit");
+  assert.match(DRAWER, /\["raMainSearch", "main-search-kit\.js", false\]/, "the card works on a page that did not load the kit: the drawer asks for it with the reader's other scripts, and goes on without it if it cannot");
   assert.ok(DRAWER.indexOf("regionPick") < DRAWER.indexOf("var o2 = !(p.near"), "a reader's own pick of the village (ov) is applied after, so it stands");
   assert.doesNotMatch(read("../public/js/story-engine.js"), /raMainSearch/, "the story engine is not touched by this");
 });

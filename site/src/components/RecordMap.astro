@@ -8979,6 +8979,10 @@ window.addEventListener("load", async function () {
 
   function sugFor(raw) {
     var term = (raw || "").trim();
+    /* A STORY IS NOT A SEARCH (unified-search.js decides what reads as one). Tapping back into a box that holds «my grandfather was Josip from Paris.» handed the whole sentence to
+       the suggestions, which asked the gazetteer for a 135 KB file for «grandfather» and the surname files for «my grandfather …»: two downloads for words no place or name is written as,
+       in front of the reader that was about to need the line. */
+    if (window.raLooksLikeStory && window.raLooksLikeStory(term)) { sugTerm = null; sugHide(); return; }
     var f = fold(term);
     sugTerm = term;
     if (f.length < 2 || !idx.places) { sugHide(); return; }
@@ -11356,7 +11360,9 @@ window.addEventListener("load", async function () {
     var want = cellsInView(ringOn ? 1 : 0);
     for (var i = 0; i < want.length && tailInFlight < TAIL_PARALLEL; i++)
       fetchCell(want[i]);
-    if (tailInFlight >= TAIL_PARALLEL || !bgTail) return;
+    /* WHILE A STORY IS BEING READ the sweep of the rest of the world waits (window.raReaderBusy, set by unified-search.js): the reader asks for the same cells itself, and the two
+       were queued side by side. It starts again, nearest the view first, the moment the read has settled (window.raDrainTail). */
+    if (tailInFlight >= TAIL_PARALLEL || !bgTail || window.raReaderBusy) return;
     /* Then the remainder, nearest the view first, so nothing is left unfetched. A pan or a zoom calls this again, so the queue is
        always ordered from where the reader now is, and nothing far away is requested ahead of what is near. */
     var rest = [], b = map.getBounds(), cy = (b.getSouth() + b.getNorth()) / 2, cx = (b.getWest() + b.getEast()) / 2;
@@ -11379,6 +11385,7 @@ window.addEventListener("load", async function () {
      whole atlas (focuses or types in the box, touches the bar: filters, the year, views; presses a key; or arrives by a link that names a search, a place or a
      filter), and otherwise when the browser is idle after six seconds. */
   var bgTail = false, ringOn = false;
+  window.raDrainTail = function () { drainTail(); };
   function wantAll() { if (bgTail) return; bgTail = true; ringOn = true; drainTail(); }
   if (TAIL) {
     map.on("moveend zoomend", function () { drainTail(); });

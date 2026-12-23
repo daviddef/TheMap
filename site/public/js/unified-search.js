@@ -80,12 +80,23 @@
     "#ra-pills .rs-b:hover,#ra-pills .rs-b:focus-visible{border-color:var(--accent,#1f5c6b);outline:none}" +
     "#ra-pills .rs-b.p{background:var(--accent,#1f5c6b);border-color:var(--accent,#1f5c6b);color:#fff;font-weight:600}" +
     "#ra-pills .rs-b.g{border-color:transparent;background:none;color:var(--ink-3,#666)}" +
-    "#ra-pills .rs-read{height:3px;margin:0;background:linear-gradient(90deg,transparent,var(--accent,#1f5c6b),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:ra-rs-slide 1.1s linear infinite}" +
-    "@keyframes ra-rs-slide{from{background-position:-40% 0}to{background-position:140% 0}}" +
+    /* what the reader has found so far, a line at a time: a tick for a result, a still dot for a lookup in hand, a bang for one that failed */
+    "#ra-pills .rs-prog{list-style:none;margin:0;padding:0 14px 12px 36px;display:grid;gap:6px}" +
+    "#ra-pills .rs-pl{position:relative;font:400 13.5px/1.4 var(--sans,system-ui,sans-serif);color:var(--ink-2,#444);overflow-wrap:anywhere}" +
+    "#ra-pills .rs-pl:before{content:'\\2713';position:absolute;left:-19px;top:0;width:14px;text-align:center;color:var(--accent,#1f5c6b);font-weight:700}" +
+    "#ra-pills .rs-pl.wait{color:var(--ink-3,#666)}" +
+    "#ra-pills .rs-pl.wait:before{content:'';left:-16px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--accent,#1f5c6b);opacity:.6;animation:ra-rs-pulse 1.3s ease-in-out infinite}" +
+    "#ra-pills .rs-pl.note:before{content:'\\2713'}" +
+    "#ra-pills .rs-pl.fail{color:var(--brick,#b3452e)}" +
+    "#ra-pills .rs-pl.fail:before{content:'!';color:var(--brick,#b3452e)}" +
+    "#ra-pills .rs-pl.pop{animation:ra-pl-in .25s ease-out both}" +
+    "@keyframes ra-pl-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}" +
+    "@keyframes ra-rs-pulse{50%{opacity:.15}}" +
+    ".ra-rs-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
     "@keyframes ra-pill-in{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}" +
     "#ra-pills .ra-pill.pop{animation:ra-pill-in .3s ease-out both;animation-delay:var(--d,0ms)}" +
     "@media (max-width:560px){#ra-pills .rs-sec{grid-template-columns:1fr;gap:4px}}" +
-    "@media (prefers-reduced-motion:reduce){#ra-pills .ra-pill.pop,#ra-pills .rs-read{animation:none}}";
+    "@media (prefers-reduced-motion:reduce){#ra-pills .ra-pill.pop,#ra-pills .rs-pl.pop,#ra-pills .rs-pl.wait:before{animation:none}}";
   document.head.appendChild(css);
 
   /* the "+" for a photo or a document */
@@ -113,7 +124,47 @@
   }, true);
   q.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing && (!e.shiftKey || !looksLikeStory(q.value))) e.preventDefault(); }, true);
   window.addEventListener("resize", grow);
-  var fromBox = false, tmr = null, thinking = false, storyMode = false, lastText = "", thinkTmr = null, lastLen = 0;
+  var fromBox = false, tmr = null, thinking = false, storyMode = false, lastText = "", thinkTmr = null, lastLen = 0, prog = null, held = false, holdT = 0;
+  /* THE MAP STEPS ASIDE WHILE THE STORY IS READ. The reader and the map's background tiles were asking for files at the same moment, and on a phone the tiles (an Esri picture
+     each) won. From the first words of a story until its read has settled (and never for more than 8 s), the base map's tiles that have not arrived yet are put on hold, and the
+     map's sweep of the rest of the world waits; then they go on. The tiles already on the screen stay, nothing is asked for twice that was not asked for before (a tile put on hold
+     is asked for again once, where it was only half through), and a touch on the map lets everything go at once. Leaflet's own tile update is what is held; nothing of ours replaces it. */
+  function holdMap(on) {
+    var m = window.raHomeMap, L = window.L;
+    window.raReaderBusy = !!on;
+    clearTimeout(holdT);
+    if (on) holdT = setTimeout(function () { holdMap(false); }, 8000);
+    if (on === held) return; held = !!on;
+    try {
+      if (m && L && m.eachLayer) m.eachLayer(function (l) {
+        if (!(l instanceof L.GridLayer) || !l._tiles) return;
+        if (on && !l.__raHeld) {
+          l.__raHeld = true; l._update = function () { /* held: no new tile is asked for */ };
+          l.__raStash = [];
+          Object.keys(l._tiles).forEach(function (k) { var im = l._tiles[k] && l._tiles[k].el; if (im && im.tagName === "IMG" && !im.complete && im.getAttribute("src")) { l.__raStash.push([im, im.getAttribute("src")]); im.removeAttribute("src"); } });
+        } else if (!on && l.__raHeld) {
+          l.__raHeld = false; delete l._update;
+          (l.__raStash || []).forEach(function (x) { if (x[0].isConnected && !x[0].getAttribute("src")) x[0].setAttribute("src", x[1]); }); l.__raStash = null;
+          try { l._update(); } catch (e) { /* the layer went with the map */ }
+        }
+      });
+    } catch (e) { /* a map that is not Leaflet's: nothing held */ }
+    if (!on && window.raDrainTail) window.raDrainTail();
+  }
+  document.addEventListener("pointerdown", function (e) { if (held && e.target && e.target.closest && e.target.closest("#ra-map .leaflet-container, .leaflet-container")) holdMap(false); }, true);
+  /* what the reader tells as it goes (story-drawer.js): lines that fill in. A screen reader hears each line once, as it is finished, in one polite announcement. */
+  var live = document.createElement("div"); live.className = "ra-rs-live"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite"); live.setAttribute("aria-atomic", "true");
+  var said = Object.create(null), sayT = 0, sayQ = [];
+  function announce(lines) {
+    lines.forEach(function (l) { if (l.state === "wait") return; var k = l.key + "|" + l.text; if (!said[k]) { said[k] = 1; sayQ.push(l.text); } });
+    if (!sayQ.length) return;
+    clearTimeout(sayT); sayT = setTimeout(function () { live.textContent = sayQ.join(". "); sayQ = []; }, 700);
+  }
+  document.addEventListener("ra-story-progress", function (e) {
+    prog = e.detail || null;
+    if (prog && prog.lines) announce(prog.lines);
+    if (thinking) mirror();
+  });
   /* The place search runs on its own timers for whatever was typed before this turned into a story ("my n", "my na"). Empty the box for one
      beat so the map's own search clears itself, stop its pending timers, and put the story back. */
   var resetting = false;
@@ -141,21 +192,23 @@
   }
   /* "Reading what you wrote…" is for a read that is really taking time: it is shown only if the read is still going after 0.4 s, never on a key press.
      It used to appear on every key while no card was showing and vanish when the read found nothing, so the box below it jumped up and down. */
-  function readDone() { clearTimeout(thinkTmr); thinking = false; show(); }
+  function readDone() { clearTimeout(thinkTmr); thinking = false; holdMap(false); show(); }
   function read(force) {
     clearTimeout(tmr); var t = q.value.trim(); if (!t || !window.raStoryBox || !looksLikeStory(t)) return;
     if (t === lastText && !force) return;   /* the same words as the last read: nothing new to understand, so nothing to redraw */
-    lastText = t; fromBox = true;
+    lastText = t; fromBox = true; prog = null; said = Object.create(null);
     /* the first read downloads the reader (600 KB), which can take seconds on a phone: say so at once. Once it is here a read is quick, and the card only shows if it drags past 0.4 s. */
     if (pills.hidden || !pills.children.length) { clearTimeout(thinkTmr); thinkTmr = setTimeout(function () { thinking = true; mirror(); }, window.raStory ? 400 : 0); }
+    holdMap(true);
     window.raStoryBox.start(t).then(readDone).catch(readDone);
   }
   q.addEventListener("input", function (e) {
     if (resetting) return;   /* our own empty value for the map's search, not typing */
+    if (window.raStoryBox && window.raStoryBox.warm) window.raStoryBox.warm();   /* the first key: the reader's scripts start on their way (focus did it already where there was a focus) */
     var grew = q.value.length - lastLen; lastLen = q.value.length;
     if (looksLikeStory(q.value)) {
       e.stopImmediatePropagation();
-      if (!storyMode) { storyMode = true; resetSearch(); }
+      if (!storyMode) { storyMode = true; resetSearch(); if (window.raStoryBox && window.raStoryBox.prime) { holdMap(true); window.raStoryBox.prime().catch(function () { /* the read tells it */ }); } }   /* a story: its files come in while it is typed */
       if (compact) compact = false;   /* typing opens the card again */
       doorsSync();
       clearTimeout(q._t); clearTimeout(q._tf); clearTimeout(q._r);
@@ -181,7 +234,7 @@
   /* the pills: what the reader understood, under the box, mirrored from the panel's own pills so each one still works */
   var pills = document.createElement("div"); pills.id = "ra-pills"; pills.hidden = true; pills.setAttribute("aria-label", "What the story says");
   var barRow = find.closest(".ra-bar-row") || find.parentNode;
-  barRow.parentNode.insertBefore(pills, barRow.nextSibling);
+  barRow.parentNode.insertBefore(pills, barRow.nextSibling); barRow.parentNode.insertBefore(live, pills);
   var src = null, mo = null, seenPills = Object.create(null);
   /* The card shows what the reader understood in sections (who, journey, also, work, heard) instead of one wrapped row of pills. Every chip is
      still the panel's own chip: pressing it presses that one, so it still opens the same place picker or the same "heard" list. */
@@ -207,7 +260,15 @@
       seenPills = Object.create(null);
       if (thinking) {
         var tk = mk("div", "rs-top"); tk.append(mk("span", "rs-dot"), (function () { var d = mk("div", "rs-sum"); d.append(mk("b", null, "Reading what you wrote…")); return d; })());
-        pills.append(tk, mk("div", "rs-read")); pills.hidden = false;
+        pills.append(tk);
+        /* the lines the reader has found so far; before the reader itself is here, the one thing that is true: it is being fetched */
+        var pl = prog && prog.lines && prog.lines.length ? prog.lines : (window.raStory ? [] : [{ key: "ready", state: "wait", text: "Getting the reader ready\u2026" }]);
+        if (pl.length) {
+          var ul = mk("ul", "rs-prog");
+          pl.forEach(function (l) { var li = mk("li", "rs-pl " + l.state, l.text), k = "L|" + l.key + "|" + l.text; if (!seenPills[k]) { seenPills[k] = 1; li.classList.add("pop"); } ul.append(li); });
+          pills.append(ul);
+        }
+        pills.hidden = false;
       } else pills.hidden = true;
       return;
     }
@@ -224,6 +285,8 @@
       else if (/\bwarn\b/.test(c.className)) check.push(ch);
       else who.push(ch);
     });
+    /* a lookup that did not come back is said on the card, not only while it was waited for */
+    if (prog && prog.failed && prog.failed.length) prog.failed.forEach(function (m) { check.push(mk("span", "ra-pill warn", m)); });
     var name = st.name || "", places = trip.length + also.length;
     var summary = [trip.length ? trip.map(function (x) { return x.textContent.replace(/^(?:from|to)\s+/i, "").replace(/,.*$/, ""); }).join(" → ") : "", also.length ? "also " + also.map(function (x) { return x.textContent.replace(/^in\s+/i, "").replace(/,.*$/, ""); }).join(", ") : ""].filter(Boolean).join(" · ") || (places ? "" : "no places read yet");
     var top = mk("div", "rs-top"); top.setAttribute("role", "button"); top.tabIndex = 0; top.setAttribute("aria-expanded", String(!compact));

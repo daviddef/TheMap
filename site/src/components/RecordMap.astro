@@ -482,6 +482,7 @@ try {
 <script is:inline src={base.replace(/\/$/, "") + "/js/shard-key.js"}></script>
 <script is:inline src={base.replace(/\/$/, "") + "/js/surname-rules.js"}></script>
 <script is:inline src={base.replace(/\/$/, "") + "/js/name-lead.js"}></script>
+<script is:inline src={base.replace(/\/$/, "") + "/js/main-search-kit.js"}></script>
 {/* WHICH BASEMAP OPENS, DECIDED BEFORE THE MAP IS BUILT. A small classic script, so the answer (the reader's own choice, else the
     theme's default: Night dots in dark theme) is known when the first tile is asked for and the light map never flashes up first. */}
 <script is:inline src={base.replace(/\/$/, "") + "/js/basemaps.js"}></script>
@@ -5751,6 +5752,15 @@ window.addEventListener("load", async function () {
       yon.checked = false; year = 0; yearUI();
       return;
     }
+    /* «1905» typed: the year is the question, so the Year control takes it and the box is emptied (a year left in the box would filter place names by it) */
+    var yt = ev.target.closest && ev.target.closest(".ra-year-to");
+    if (yt) {
+      ev.preventDefault();
+      var ya = Math.max(1500, +yt.getAttribute("data-a")), yb = Math.min(2026, +yt.getAttribute("data-b"));
+      qbox.value = ""; setQ("q", ""); yin.value = ya; yin2.value = yb; yon.checked = true; readRange(); yearUI(); apply();
+      yin.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (!ev.target.classList || !ev.target.classList.contains("ra-setyear")) return;
     ev.preventDefault();
     yon.checked = true; year = parseInt(yin.value, 10); yearUI();
@@ -6126,6 +6136,16 @@ window.addEventListener("load", async function () {
       litCC = null;
       return;
     }
+    /* A COUNTRY TYPED IS THE COUNTRY (13 Dec 2026). «Croatia» framed one forest circle in Lika at zoom 11 and the panel said «No volumes recorded here yet»,
+       because every place in Croatia carries the country's name in its search words, and a lone match is opened as a place. A country's own name, in
+       full, is answered by the country: its card (archives, collections, its page) and its outline, the same answer a click on its marker gives. */
+    var ctryExact = (!qPlace && !qName && window.raMainSearch) ? window.raMainSearch.countryNamed(t, cpts) : null;
+    if (ctryExact) {
+      if (noFrame) return;
+      unplaced = null;
+      elsewhere(yearsIn(qbox.value).text || qbox.value.trim()).then(function () { sameNameNote(ctryExact, t); });
+      return;
+    }
     /* THE QUIET DOTS CAN BE WHAT MAKES «A NAME, IN A PLACE» SPLITTABLE. Typed the moment the map is ready, «Blazevic Gracisce» cannot be
        split yet (Gračišće is in the half still arriving), so the panel was answered for the whole string, and when the place landed
        this pass skipped the panel to leave the map where the reader put it: the fallback «The place is here. The volumes are not.»
@@ -6188,10 +6208,14 @@ window.addEventListener("load", async function () {
         empty.hidden = true; panel.hidden = false; retireVisit();
         /* THE MATCHES IN THE CARD'S OWN FOLD, A TO Z. David: «can we neaten the search up». A bare list of twelve in no order, then «and N more», is replaced by the
            fold every card uses: all of them (up to 60), by name, each opening its card in the panel. */
-        var some = vis.slice().sort(function (x, y) { return String(x._p.n).localeCompare(String(y._p.n)); }).slice(0, 60);
+        /* THE PLACE NAMED EXACTLY WHAT WAS TYPED COMES FIRST (13 Dec 2026: «Fiume» listed Castellafiume and Crni Lug above Fiume); the rest keep A to Z. */
+        var some = vis.slice().sort(function (x, y) { return String(x._p.n).localeCompare(String(y._p.n)); });
+        if (window.raMainSearch) some = window.raMainSearch.exactFirst(some, t, function (m) { return m._p.n; });
+        some = some.slice(0, 60);
         var hh = ['<div class="at-h"><h3>' + esc(qbox.value.trim()) + "</h3>" +
                   '<span class="at-n">' + vis.length.toLocaleString() + " " + esc(T("places")) + "</span></div>"];
         hh.push('<p class="at-sub">' + esc(T("The map is framed on them. Narrow the name, or open one.")) + "</p>");
+        hh.push('<p class="at-sub ra-old" hidden></p><div class="ra-gn-slot"></div>');   /* filled when the old-name and given-name catalogues answer: see enrichList() */
         hh.push('<div class="ra-area ra-area-solo"><details class="ra-area-g ra-area-near" open><summary><i style="background:#2F6B5A"></i>' + esc(T("Places that match")) + " <b>" + vis.length.toLocaleString() + "</b></summary><ul>");
         some.forEach(function (m) {
           var p = m._p, n = (p.v || 0) || (p.c || 0);
@@ -6202,6 +6226,7 @@ window.addEventListener("load", async function () {
         if (vis.length > some.length)
           hh.push('<p class="at-sub">' + esc(T("and")) + " " + (vis.length - some.length).toLocaleString() + " " + esc(T("more on the map. Narrow the name to reach them.")) + "</p>");
         panel.innerHTML = hh.join("");
+        enrichList(vis, t, qbox.value.trim());
         return;
       }
     }
@@ -7571,6 +7596,74 @@ window.addEventListener("load", async function () {
     return h.join("");
   }
   function cap1(x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; }
+  /* ---- WHAT A TYPED WORD ALSO IS: a given name, an old name, a country that is also a place (13 Dec 2026) ----------------------------------------
+     «Ivan» listed 68 places and said nothing of the name; «Fiume» did not say it is Rijeka's old name; «Luxembourg» is a country and a city. The decisions are
+     in js/main-search-kit.js (pure, tested); this fetches the catalogues and writes the lines. Never a person: a name and its forms, nothing more. */
+  var givenCat = null, listTok = 0;
+  function givenCatalogue() {
+    if (givenCat) return givenCat;
+    return (givenCat = fetch(BASE + "given-names.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      return g && window.raMainSearch ? { g: g, gi: window.raMainSearch.givenIndex(g) } : null;
+    }).catch(function () { return null; }));
+  }
+  /* «Ivan is also written Johann, Giovanni, Zuane, Joannes…», from the given-name catalogue, with the way on to the Names page; "" when the word is no catalogued name */
+  async function givenCardFor(raw) {
+    var w = String(raw || "").trim();
+    if (!window.raMainSearch || !/^[^\s,;:\d]{3,}$/.test(w)) return "";
+    var c = await givenCatalogue(); if (!c) return "";
+    var i = c.gi[window.raMainSearch.fold(w)]; if (i == null) return "";
+    var forms = window.raMainSearch.givenForms(c.g.rows[i], w, 6); if (!forms.length) return "";
+    return '<div class="ra-nc ra-gn"><p class="ra-nc-k">' + esc(T("This is also a given name")) + '</p><p class="ra-nc-n"><b>' + esc(cap1(w)) + "</b> " + esc(T("is also written")) +
+      '</p><p class="ra-nc-f">' + forms.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "<span>\u2026</span></p>" +
+      '<p class="ra-nc-o"><a href="' + esc(BASE + "your-name/?q=" + encodeURIComponent(w)) + '">' + esc(T("Every spelling, in every language")) + " \u2192</a></p></div>";
+  }
+  /* the old-name sentence and the given-name card under a list of several places */
+  async function enrichList(vis, t, raw) {
+    var kit = window.raMainSearch; if (!kit) return;
+    var mine = ++listTok, gslot = panel.querySelector(".ra-gn-slot"), oslot = panel.querySelector(".ra-old");
+    if (oslot) {
+      var cand = vis.filter(function (m) { return m._p.q && wordHit(m._p.q, t) && !kit.exactOnly([m._p], t, function (p) { return p.n; }).length; }).slice(0, 6);
+      var ds = await Promise.all(cand.map(function (m) {
+        var id = m._p.i; if (cache[id]) return cache[id];
+        return fetch(DETAIL + id + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) cache[id] = d; return d; }).catch(function () { return null; });
+      }));
+      if (mine !== listTok) return;
+      for (var i = 0; i < ds.length; i++) {
+        var d = ds[i], ln = d && kit.oldNameLine(t, d.name || cand[i]._p.n, d.named);
+        if (!ln) continue;
+        oslot.hidden = false;
+        oslot.innerHTML = "<b>" + esc(ln.name) + "</b> " + esc(T("was the name of")) + ' <a class="ra-near" href="#" data-i="' + esc(String(cand[i]._p.i)) + '" data-n="' + esc(ln.place) + '">' + esc(ln.place) + "</a>" +
+          (ln.years ? " " + esc(ln.years) : "") + (ln.dated ? "" : " <small>" + esc(T("(no dates catalogued yet)")) + "</small>") + ".";
+        break;
+      }
+    }
+    if (gslot) {
+      var card = await givenCardFor(raw);
+      if (mine !== listTok || !card) return;
+      gslot.innerHTML = card;
+    }
+  }
+  /* a country that is also a place of that name: one line under the country's heading */
+  function sameNameNote(c, t) {
+    if (!window.raMainSearch || panel.hidden) return;
+    var hd = panel.querySelector(".at-h"); if (!hd || !hd.querySelector("h3") || fold(hd.querySelector("h3").textContent) !== fold(c.n) || panel.querySelector(".ra-same")) return;
+    var same = window.raMainSearch.exactOnly(markers.map(function (m) { return m._p; }), t, function (p) { return p.n; }).filter(function (p) { return (p.v || 0) || (p.c || 0); }).slice(0, 4);   /* only a place with books: a bare namesake is noise */
+    if (!same.length) return;
+    hd.insertAdjacentHTML("afterend", '<p class="at-sub ra-same">' + esc(T("Also a place of this name:")) + " " + same.map(function (p) {
+      return '<a class="ra-near" href="#" data-i="' + esc(String(p.i)) + '" data-n="' + esc(p.n) + '">' + esc(p.n) + "</a>"; }).join(" \u00b7 ") + "</p>");
+  }
+  /* what a search that found nothing says: a year, a word that is no name, or a name that may be a real place this map lacks */
+  function deadEndHtml(de, term) {
+    var raw = esc(yearsIn(term).text || term);
+    if (de.kind === "year") {
+      var yl = de.years[0] === de.years[1] ? String(de.years[0]) : de.years[0] + "\u2013" + de.years[1];
+      return '<p class="at-what"><b>' + raw + " " + esc(T("is a year, not a place.")) + "</b> " + esc(T("The map can show only the places whose records cover it.")) + "</p>" +
+        '<p class="at-go"><a href="#" class="ra-year-to" data-a="' + de.years[0] + '" data-b="' + de.years[1] + '">' + esc(T("Show only the places that can answer for")) + " " + esc(yl) + " \u2192</a></p>";
+    }
+    return '<p class="at-what"><b>' + esc(T("Nothing on this map matches")) + " \u201c" + raw + "\u201d.</b> " + esc(T("Check the spelling, or try it another way:")) + "</p>" +
+      '<ul class="at-films ra-next"><li>' + esc(T("As a surname:")) + ' <a href="' + esc(BASE + "your-name/?q=" + encodeURIComponent(yearsIn(term).text || term)) + '">' + esc(T("the Names page checks every spelling")) + "</a></li>" +
+      "<li>" + esc(T("As a story:")) + ' <a href="' + esc(BASE + "read/") + '">' + esc(T("tell what you know on the Read page, even in a few words")) + "</a></li></ul>";
+  }
   async function elsewhere(term, exact) {
     bothFor = null;
     var mine = ++searchTok;
@@ -7619,9 +7712,11 @@ window.addEventListener("load", async function () {
       communeLayer.clearLayers();
       litCC = null;
       openCountry(hitCC);
-      showCountries([{ cc: hitCC.cc, how: "register" }], function () {
+      /* THE COUNTRY IS FRAMED EVEN WHEN ITS OUTLINE DID NOT ARRIVE: the outline decides the view, and without it the map stayed wherever the last search left it */
+      await showCountries([{ cc: hitCC.cc, how: "register" }], function () {
         return mine !== searchTok;
       });
+      if (mine === searchTok && !ctryLayer.getLayers().length && hitCC.y != null) map.setView([hitCC.y, hitCC.x], 5);
       return;
     }
     var stale = function () { return mine !== searchTok; };
@@ -8400,7 +8495,10 @@ window.addEventListener("load", async function () {
        shelf and the gazetteer answer different questions — does this map hold
        volumes here, and does this place exist — and only the first is «no». */
     var ncard = (!hits.length && !(names && names.length)) ? await nameCardFor(term) : "";
+    if (!ncard && !hits.length && !(names && names.length)) ncard = await givenCardFor(yearsIn(term).text || term);   /* one word that is a given name: its forms */
     if (stale()) return;
+    var de = hits.length || !window.raMainSearch ? { kind: "place" } : window.raMainSearch.deadEnd(yearsIn(term).text || term);
+    if (de.kind !== "place") cover = [];   /* a year or a mash of letters is reached by nobody's catalogue */
     if (hits.length && !(names && names.length)) { panel.innerHTML = h.join(""); try { bandsInit(panel); } catch (e) { /* the strip stays unwired */ } return; }   /* a place: its card above says all of it */
     if (ncard) { h.push(ncard); h.push('<p class="at-sub">' + esc(T("No place on the map is called that.")) + "</p>"); }
     else h.push(hits.length
@@ -8409,6 +8507,7 @@ window.addEventListener("load", async function () {
         "— the shelf stands in 95 countries and only 46 of them have a place " +
         "somebody has read volume by volume. <b>That is a gap in this map, " +
         "not a gap in the record.</b></p>"
+      : de.kind !== "place" ? deadEndHtml(de, term)
       : '<p class="at-what"><b>No places of that name here yet.</b> The shelf stands in ' +
         "95 countries, but only 46 of them have a place somebody has actually walked " +
         "volume by volume — the rest are districts, correctly placed and unread. " +
@@ -8426,7 +8525,7 @@ window.addEventListener("load", async function () {
       h.push("</div>");
       h.push('<p class="at-sub">Switch on <b>The archives</b> above to see the ones that have ' +
              "a building.</p>");
-    } else if (!ncard) {
+    } else if (!ncard && de.kind === "place") {
       h.push('<p class="at-sub">Nothing in this map reaches it either — which is exactly the ' +
              "kind of gap worth telling us about.</p>");
     }

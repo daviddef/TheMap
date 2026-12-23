@@ -9,9 +9,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(here, "../src/components/RecordMap.astro"), "utf8");
 
 test("the name panel puts the plan first and keeps every country's list in one closed fold", () => {
-  assert.match(src, /h\.push\(namePlan\(withSrc, term\)\);/);
+  assert.match(src, /h\.push\(namePlan\(planCC, term\)\);/);
   assert.match(src, /class="ra-area-g ra-plan-all"><summary>/);
-  const i = src.indexOf("h.push(namePlan(withSrc, term));"), j = src.indexOf("T(\"The sources for\") + \" \" + (CNAME[cc] || cc), undefined", i);
+  const i = src.indexOf("h.push(namePlan(planCC, term));"), j = src.indexOf("T(\"The sources for\") + \" \" + (CNAME[cc] || cc), undefined", i);
   assert.ok(i > 0 && j > i, "the per-country folds are still there, after the plan");
 });
 

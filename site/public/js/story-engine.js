@@ -330,6 +330,9 @@
   /* ---- reading a story out of free text ---------------------------------------------------------------------------------- */
 
   var REL = /\b(great[- ]great[- ]grand(?:father|mother|parent)|great[- ]grand(?:father|mother|parent)|grand(?:father|mother|parent)|great[- ](?:uncle|aunt)|father|mother|uncle|aunt|brother|sister|ancestor|relative|nonno|nonna|granny|grandad|granddad|grandma|grandpa|gramps|gran|nan|nana|nanna|nanny|oma|opa|djed|baka|abuelo|abuela|babcia|dziadek|bubbe|zayde|farfar|morfar|farmor|mormor|bunica|dad|mum|mom|mam|mama|mamma|papa)\b/i;
+  /* THE WORDS THAT MAKE A YEAR THE YEAR THEY LEFT: «until 1951», «till 1947», «up to 1991», «up until 1950», «before leaving in 1951». The moves and the delays that follow it: «when they moved», «then went», «and later to» (later is not said to be that year). */
+  var UNTIL_YEAR = /(?:\b(?:until|till|til|untill|up to|up until|through|before (?:(?:they|we|he|she|i) )?(?:leaving|left|moving|moved|emigrating|emigrated|departing|departed)(?: in| by)?) )$/;
+  var UNTIL_MOVES = /^(?:when|then|moved|went|left|fled|emigrated|migrated|relocated|sailed|travelled|traveled|came|escaped|departed|headed|go|goes|move|leave|leaves|leaving|moving|moves|returned)$/, UNTIL_LATER = /^(?:later|eventually|after|afterwards|years|months|decades|some|many|several|another)$/;
   var YEAR_CUE = /^(?:died|d|dies|death|buried|burial|married|m|left|moved|emigrated|migrated|arrived|returned|settled|sailed|baptised|baptized|christened|widowed|divorced|deported|enlisted|retired|came)$/;
   var REL_ALIAS = { nonno: "grandfather", grandad: "grandfather", granddad: "grandfather", grandpa: "grandfather", gramps: "grandfather", opa: "grandfather", djed: "grandfather", abuelo: "grandfather", dziadek: "grandfather", zayde: "grandfather", farfar: "grandfather", morfar: "grandfather", nonna: "grandmother", granny: "grandmother", grandma: "grandmother", gran: "grandmother", nan: "grandmother", nana: "grandmother", nanna: "grandmother", nanny: "grandmother", oma: "grandmother", baka: "grandmother", abuela: "grandmother", babcia: "grandmother", bubbe: "grandmother", farmor: "grandmother", mormor: "grandmother", bunica: "grandmother", dad: "father", papa: "father", mum: "mother", mom: "mother", mam: "mother", mama: "mother", mamma: "mother" };
   /* WHO THE PERSON IS TO THE TELLER, when a word alone does not say: «my mother's father» is a grandfather, «my dad's dad» too, «my great-great-grandmother's sister» a great-great-great-aunt, «my 3x great-grandfather»
@@ -535,7 +538,7 @@
      «near X» only places the village, and «They lived in Drežnik» is never a birth. For each sentence that names the place, the last such word before it decides. */
   function sentencesOf(text) { return String(text || "").replace(/\b(b|d|m|c|ca|st|mt|dr|fr|sr|jr|mr|mrs|ms)\./gi, "$1 ").split(/(?<=[.!?;])\s+|\n+/); }
   var CUES = [["born", /^(?:born|b|birth|birthplace|nee)$/], ["died", /^(?:died|d|dies|dying|death|buried|killed|murdered|executed|drowned|perished)$/], ["married", /^(?:married|marry|wed|wedded|wedding)$/],
-    ["lived", /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt)$/], ["from", /^(?:from|native|hails|hailed|originally|originated)$/],
+    ["lived", /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt|remained|remaining|remains|remain)$/], ["from", /^(?:from|native|hails|hailed|originally|originated)$/],
     ["moved", /^(?:moved|move|went|came|come|emigrated|migrated|sailed|arrived|travelled|traveled|left|returned|relocated|to|into|fled|followed)$/]];
   function cueOf(w) { for (var i = 0; i < CUES.length; i++) if (CUES[i][1].test(w)) return CUES[i][0]; return ""; }
   /* THE WAYS OF SAYING A DEATH THAT ARE NOT THE WORD «died». «Passed away in Cork», «laid to rest in Cork», «lost his life in Cork» say where a person died as plainly as «died in Cork»;
@@ -578,6 +581,7 @@
       if (st.met) { st.said = ""; return; }   /* where they met is not where they were born, lived or married */
       var own = st.heard ? placeCues(sentencesOf(dyingAsDied(st.heard)).map(function (x) { return S.fold(x).split(" ").filter(Boolean); }), st.word) : null;
       st.said = saidOf(st.role, own && own.seen ? own : placeCues(sents, st.word));
+      if (!st.said && st.until != null) st.said = "lived";   /* «was in Zadar until 1950»: a stay, whatever the verb */
     }
     (out.stops || []).forEach(mark); (out.route || []).forEach(mark);
     (out.kin || []).forEach(function (k) { (k.stops || []).forEach(mark); });
@@ -2282,6 +2286,18 @@
       /* «Born 1880 in Senj, died 1950 in Rijeka», «Born: 1880, Senj  Died: 1950, Rijeka»: a year right after an event word ("died 1950", "married in 1950") belongs to the place told AFTER it,
          not to the place told before the event word. «Senj 1880 - Rijeka 1950» (the year right after its place) is unchanged. */
       var cue = YEAR_CUE.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && YEAR_CUE.test(tokens[i - 2] || ""));
+      /* «remained in Senj until 1951 when they moved to Johannesburg»: the year is when they LEFT Senj, which is when they reached Johannesburg; it is not a year they were in Senj, nor the year they came */
+      if (UNTIL_YEAR.test(tokens.slice(Math.max(0, i - 6), i).join(" ") + " ")) {
+        var gone = null; stops.forEach(function (st) { if (sentStart(st.at) === ys0 && st.at + st.len <= i && i - (st.at + st.len) <= 6 && !st.isCountry) gone = st; });
+        if (gone) {
+          if (gone.until == null) { gone.until = Number(w); gone.untilTold = true; }
+          var nxt = null; stops.forEach(function (st) { if (!nxt && st.at > i && st.at - i <= 12 && !st.isCountry && (sentStart(st.at) === ys0 || /^(?:then|afterwards)$/.test(tokens[sentStart(st.at)] || ""))) nxt = st; });   /* in the same sentence, or the next one when it opens with «Then» */
+          var between = nxt ? tokens.slice(i + 1, nxt.at) : [];
+          var ownYear = nxt && tokens.slice(nxt.at + nxt.len, nxt.at + nxt.len + 5).some(function (x, k) { return /^(?:1[4-9][0-9]{2}|20[0-2][0-9])$/.test(x) && sentStart(nxt.at + nxt.len + k) === ys0; });
+          if (nxt && nxt.year == null && !ownYear && between.some(function (x) { return UNTIL_MOVES.test(x); }) && !between.some(function (x) { return UNTIL_LATER.test(x); })) { nxt.year = Number(w); nxt.yearTold = true; nxt.fromUntil = true; }
+        }
+        return;
+      }
       var own = (cue && after && after.at - i <= 3) ? after : (before || after); if (own) { own.year = Number(w); own.yearTold = true; }
     });
     /* THE SUBJECTS OF THE STORY («my wife», «my mother's father»), by where they stand in the words: two people's stops are never one stop, however alike the places */
@@ -4724,9 +4740,9 @@
           providers: to ? provs.filter(function (p) { return (p.countries || []).indexOf(to.cc) > -1; }) : (from ? provs.filter(function (p) { return (p.countries || []).indexOf(from.cc) > -1; }) : []),
           given: parsed.given && data.given ? (parsed.sheet ? givenOfAny([parsed.givenWord].concat(parsed.sheet.sugGiven), data.given) : S.givenIn(parsed.givenWord || parsed.given, data.given, null)) : [],
           searched: parsed.searched || [], sheet: parsed.sheet ? Object.assign({}, parsed.sheet, { areaStop: undefined, areaInfo: parsed.sheet.areaStop ? infos[parsed.sheet.areaStop.row.i] : null }) : null,
-          route: route.map(function (x) { return { info: infos[x.row.i], age: x.age, year: x.year, approx: x.approx, yearTold: x.yearTold, role: x.role, said: x.said, nat: x.nat, country: x.country, ev: x.ev, nearInfo: x.nearTo && x.nearTo.row ? infos[x.nearTo.row.i] : undefined, alts: (x.alts || []).slice(0, 3).map(function (r) { return { n: r.n, cc: r.cc }; }) }; }),
+          route: route.map(function (x) { return { info: infos[x.row.i], age: x.age, year: x.year, until: x.until != null ? x.until : null, approx: x.approx, yearTold: x.yearTold, role: x.role, said: x.said, nat: x.nat, country: x.country, ev: x.ev, nearInfo: x.nearTo && x.nearTo.row ? infos[x.nearTo.row.i] : undefined, alts: (x.alts || []).slice(0, 3).map(function (r) { return { n: r.n, cc: r.cc }; }) }; }),
           bornApprox: !!parsed.bornApprox, endYear: parsed.endYear != null ? parsed.endYear : null,
-          kin: (parsed.kin || []).map(function (k) { return { key: k.key, name: k.name, label: k.label, stops: k.stops.filter(function (x) { return infos[x.row.i]; }).map(function (x) { return { info: infos[x.row.i], year: x.year, role: x.role, said: x.said, nat: x.nat, ev: x.ev }; }) }; }).filter(function (k) { return k.stops.length; }),
+          kin: (parsed.kin || []).map(function (k) { return { key: k.key, name: k.name, label: k.label, stops: k.stops.filter(function (x) { return infos[x.row.i]; }).map(function (x) { return { info: infos[x.row.i], year: x.year, until: x.until != null ? x.until : null, role: x.role, said: x.said, nat: x.nat, ev: x.ev }; }) }; }).filter(function (k) { return k.stops.length; }),
           ancestors: anc.map(function (x) { return { info: infos[x.row.i], who: x.role === "mother-from" ? "mother" : "father" }; }),
           near: near.map(function (n) { return { word: n.word, anchor: infos[n.anchor.i], pick: n.pick, auto: n.auto, level: n.level, byReader: n.byReader, searched: n.searched, options: n.options.map(function (o) { return { info: infos[o.row.i], km: o.km, dir: o.dir }; }) }; }) };
         var labels = {}; (data.languages || []).forEach(function (l) { labels[l.key] = l.label; });
@@ -6233,7 +6249,11 @@
   function ledeStops(stops, born) {
     var list = (stops || []).filter(function (x) { return x && x.info && x.role !== "mention"; });
     if (!list.length) return "";
-    function yr(x) { return x.year != null && !(born != null && x.year === born && x.said !== "born" && x.role !== "born") ? " in " + x.year : ""; }   /* the year of a birth is not the year of a death or a move */
+    var prevUntil = null;   /* «lived in Senj until 1951, then moved to Johannesburg»: the year they left is the year they came, said once */
+    function yr(x) {
+      var y = x.year != null && !(born != null && x.year === born && x.said !== "born" && x.role !== "born") && x.year !== prevUntil ? " in " + x.year : "", u = x.until != null ? " until " + x.until : "";
+      return y && u ? y + "," + u : y || u;   /* the year of a birth is not the year of a death or a move */
+    }
     function age(x) { return x.age > 0 ? (x.approx ? " at about age " : " at age ") + x.age : ""; }
     var origins = list.filter(function (x) { return !x.fam && (x.said === "from" || x.role === "origin"); }), seenO = Object.create(null);
     origins = origins.filter(function (x) { var k = x.info.name; if (seenO[k]) return false; seenO[k] = 1; return true; });
@@ -6254,7 +6274,7 @@
       else if (kind === "none") seg = "in " + n + yr(x) + age(x);
       else seg = !prev ? "moved to " + n + yr(x) + age(x) : prev === "from" ? "to " + n + yr(x) + age(x) : "then moved to " + n + yr(x) + age(x);
       out += !out ? seg : prev === "from" && kind === "moved" ? " " + seg : ", " + seg;
-      prev = kind;
+      prev = kind; prevUntil = x.until != null ? x.until : null;
     });
     if (also.length) out += "; also told: " + also.join(", ");
     return out;

@@ -9,7 +9,7 @@
           2 + death told before birth, whole sentence blocks in another order, missing accents, some lower-casing.
           3 + typos in places and names, run-on text without full stops, more lower-casing and chatter. */
 import { accepted } from "./places.mjs";
-import { T, ROLEWORDS, POSS, SIDE, OCC, WARS, FAITH } from "./templates.mjs";
+import { T, ROLEWORDS, POSS, SIDE, OCC, WARS, FAITH, WIDE } from "./templates.mjs";
 import { Rng, placeById } from "./model.mjs";
 
 const key = (r) => (r ? (r.hamlet ? "h:" + r.hamlet : r.id) : null);
@@ -62,6 +62,7 @@ function years(lang, y, style) {
 
 /* ---------- the plan ---------- */
 export function plan(fam, opts = {}) {
+  if (fam.wide) return planWide(fam, opts);      /* the new constructions: see planWide below; the old shapes take the code that follows, unchanged */
   const lang = opts.lang || fam.lang, noise = opts.noise ?? 0, selfContained = !!opts.selfContained;
   const rng = new Rng((fam.seed * 2654435761 + noise * 977 + lang.charCodeAt(0) * 31 + (selfContained ? 5 : 0)) >>> 0);
   const tpl = T[lang], ctx = tpl.ctx;
@@ -296,6 +297,7 @@ function compose(P, all, variant) {
     if (canJoin) { text = text.replace(/\.$/, ""); s = LEAD.test(s) ? lowFirst(s) : s; }
     text += sep + s;
   });
+  if (lay.noPeriods) text = text.replace(/\.(\s|$)/g, "$1");
   if (lay.lowerAll || variant.lowerAll) text = text.toLowerCase();
   if (variant.upperFirst) text = text.replace(/(^|[.!?]\s+|\n)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
   if (lay.noMarks || variant.noMarks) text = stripMarks(text);
@@ -307,7 +309,7 @@ export function ledger(P, segs) {
   const persons = {}, events = [], decoys = [], hamlets = new Set(), faith = new Set(); let adoption = null;
   const fam = P.fam;
   for (const s of segs) for (const f of s.facts) {
-    if (f.k === "person") { const o = persons[f.pid] || (persons[f.pid] = { pid: f.pid, role: f.role, side: f.side || null, given: null, surname: null, named: false, nameCorrupt: false, kid: !!f.kid }); if (f.named && f.given) { o.named = true; o.given = f.given; o.surname = f.surname || o.surname; o.nameCorrupt = o.nameCorrupt || !!f.nameCorrupt; } }
+    if (f.k === "person") { const o = persons[f.pid] || (persons[f.pid] = { pid: f.pid, role: f.role, side: f.side || null, given: null, surname: null, named: false, nameCorrupt: false, kid: !!f.kid }); if (f.named && f.given) { o.named = true; o.given = f.given; o.surname = f.surname || o.surname; o.nameCorrupt = o.nameCorrupt || !!f.nameCorrupt; if (f.unknown !== undefined) o.unknown = f.unknown; } }
     else if (f.k === "ev") { events.push(f); if (f.pl && f.pl.startsWith("h:")) hamlets.add(f.pl.slice(2)); if (f.from && f.from.startsWith("h:")) hamlets.add(f.from.slice(2)); if (f.to && f.to.startsWith("h:")) hamlets.add(f.to.slice(2)); }
     else if (f.k === "decoy") decoys.push(f);
     else if (f.k === "faith") faith.add(f.faith);
@@ -320,3 +322,103 @@ export function ledger(P, segs) {
 /* ---------- the one entry point ---------- */
 export function makeStory(fam, opts = {}) { const P = plan(fam, opts); const out = layout(P, {}); out.plan = P; return out; }
 export { accepted };
+
+
+/* ======================= THE WIDE TELLING (new constructions) =======================
+   A wide family (model.mjs makeWideFamily) is told in whole sentences with their own subject, each carrying its facts; the same layout, compose and ledger as the old stories read them.
+   New ledger kinds: «stayed» (pl, until = the year they left: the year is a DEPARTURE, never an arrival), «died» with a cause and no place, «disappeared», «intended» (a place named as
+   where someone said they were going, never reached). Persons carry unknown = true when their given name is one the catalogue does not hold. */
+const COUNTRY = { HR: "Croatia", IE: "Ireland", IT: "Italy", DE: "Germany", AT: "Austria", PL: "Poland", AU: "Australia", CA: "Canada", AR: "Argentina", ZA: "South Africa", NZ: "New Zealand" };
+const WORDN = ["", "", "two", "three", "four", "five"];
+function planWide(fam, opts = {}) {
+  const noise = opts.noise ?? 0, W = fam.W, rng = new Rng((fam.seed * 2654435761 + noise * 977 + 55) >>> 0);
+  const P = { lang: "en", noise, selfContained: !!opts.selfContained, fam, units: [], loose: [], rng, tail: [], head: [] };
+  const tpl = T.en, head = W.head, sp = W.spouse, kids = W.kids, he = head.sex === "m" ? "he" : "she", His = head.sex === "m" ? "His" : "Her", Heu = head.sex === "m" ? "He" : "She";
+  const pl = (ref, qual) => { const o = placeById(ref.id), q = qual && COUNTRY[o.cc] && W.qualify ? ", " + COUNTRY[o.cc] : ""; return { text: o.en + q, key: ref.id, qual: !!q }; };
+  const list = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0]);
+  let mentioned = false;
+  /* the first mention is «My father Osric»; later sentences may say «He» (a template that puts the subject in the middle takes the lower-case «my father Osric») */
+  const NP = (mid) => { const full = "My " + ROLEWORDS.en[head.role][0] + (head.name && W.nameHead ? " " + head.name.given : ""); if (mid) { mentioned = true; return full.replace(/^My /, "my "); } if (mentioned && rng.chance(0.6)) return Heu; mentioned = true; return full; };
+  const pfact = (pid, role, nm) => ({ k: "person", pid, role, side: null, named: !!nm, given: nm ? nm.given : null, surname: null, nameCorrupt: false, unknown: !!(nm && nm.unknown) });
+  const headF = () => pfact("h", head.role, W.nameHead ? head.name : null), spF = () => pfact("sp", "spouse", sp.name), kidF = (k, i) => pfact("k" + i, "child", k.name);
+  const ev = (pid, kind, o = {}) => Object.assign({ k: "ev", pid, kind, pl: null, from: null, to: null, year: null, exact: false, qual: false, corrupt: false }, o);
+  const push = (text, facts, kind) => P.loose.push({ text, facts, after: null, kind });
+  const fill = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (v[k] == null ? m : v[k]));
+  const pick = (a) => rng.pick(a);
+  const yearOf = (y) => ({ text: String(y), year: y, exact: true });
+  const X = pl(W.origin, true), Z = pl(W.dest1, true), Wd = pl(W.dest2, true), Y = W.untilYear, ns = kids.map((k) => k.name.given);
+  const count = kids.length, nTok = W.count ? String(count) : WORDN[count] || String(count);
+  const kidsTxt = () => `${nTok} children, ${list(ns)}`;
+  const laterTxt = (withLater) => (withLater ? fill(pick(WIDE.later), { W: Wd.text }) : "");
+  /* the stay-then-move facts for a set of members */
+  const stayFacts = (pids, withLater) => pids.flatMap((pid) => [ev(pid, "stayed", { pl: X.key, year: null, until: Y, qual: X.qual }), ev(pid, "moved", { from: X.key, to: Z.key, year: Y, exact: true, qual: Z.qual })].concat(withLater ? [ev(pid, "moved", { from: Z.key, to: Wd.key, year: null, exact: false, qual: Wd.qual })] : []));
+  const kidIds = kids.map((k, i) => "k" + i), kidFacts = () => kids.map(kidF);
+  const bornSentence = () => { const b = pl(W.origin, false); push(`${NP()} was born in ${b.text} in ${W.early}.`, [headF(), ev("h", "born", { pl: b.key, year: W.early, exact: true })], "born"); };
+
+  switch (fam.shape) {
+    case "kidslist": {
+      if (W.withBorn) bornSentence();
+      if (W.withMarried) push(`${NP()} married ${sp.name.given} in ${W.early + 24}.`, [headF(), spF(), ev("h", "married", { year: W.early + 24, exact: true })], "married");
+      const sexes = new Set(kids.map((k) => k.sex)), ky = sexes.size === 1 ? (kids[0].sex === "m" ? "sons" : "daughters") : null;
+      const kt = ky && rng.chance(0.4) ? pick(WIDE.kidsKind) : pick(WIDE.kids), t = fill(kt, { S: NP(/^The children of/.test(kt)), n: nTok, ky, names: list(ns) });
+      push(t, [headF()].concat(kidFacts()), "kids");
+      if (W.kidMove) { const Zk = pl(W.dest1, false); push(`${ns[0]} moved to ${Zk.text} in ${W.early + 45}.`, [kidF(kids[0], 0), ev("k0", "moved", { to: Zk.key, year: W.early + 45, exact: true })], "kidmove"); }
+      break;
+    }
+    case "untilmove": {
+      if (W.withBorn) bornSentence();
+      const later = W.later, g = W.group;
+      if (g === "he") push(`${NP()} ${pick(WIDE.stay)} ${X.text} ${pick(WIDE.until)} ${Y} when ${he} ${pick(WIDE.move)} ${Z.text}${laterTxt(later)}.`, [headF()].concat(stayFacts(["h"], later)), "until");
+      else if (g === "whoall") push(fill(pick(WIDE.kidsRel), { S: NP(), kids: kidsTxt(), who: pick(WIDE.who), stay: pick(WIDE.stay), X: X.text, until: pick(WIDE.until), Y, move: pick(WIDE.move), Z: Z.text, later: laterTxt(later) }).replace(" and they all", ", and they all").replace(" and they ", ", and they ").replace(",, ", ", "), [headF()].concat(kidFacts(), stayFacts(kidIds, later)), "untilkids");
+      else {
+        const kt = pick(WIDE.kids);
+        push(fill(kt, { S: NP(/^The children of/.test(kt)), n: nTok, names: list(ns) }), [headF()].concat(kidFacts()), "kids");
+        const subj = g === "family" ? "The family" : "They all";
+        push(`${subj} ${pick(WIDE.stay).replace(/^were in$/, "lived in")} ${X.text} ${pick(WIDE.until)} ${Y} when ${g === "family" ? "they" : "they"} ${pick(WIDE.move)} ${Z.text}${laterTxt(later)}.`, stayFacts(["h"].concat(kidIds), later), "until");
+      }
+      break;
+    }
+    case "owner": {
+      const d = W.death % 3, dthF = (cause, decoy) => [headF(), ev("h", "died", { cause })].concat(decoy ? [{ k: "decoy", text: decoy, kind: "org" }] : []);
+      let t1, f1;
+      if (d === 0) { t1 = fill(pick(WIDE.warThenShot), { S: NP(), Y: W.early + 20 }); f1 = dthF("shot", /partisans/.test(t1) ? "the partisans" : null); }
+      else { const o = pick(WIDE.deathNoPlace); t1 = fill(o.t, { S: NP() }); f1 = dthF(o.cause, o.decoy); }
+      push(t1, f1, "death");
+      const tw = fill(pick(WIDE.wife), { His, he, He: Heu, sp: sp.name.given, kids: kidsTxt() }), rest = ` ${pick(WIDE.who)} ${pick(WIDE.stay)} ${X.text} ${pick(WIDE.until)} ${Y} when they ${pick(WIDE.move)} ${Z.text}${laterTxt(W.later)}.`;
+      push(tw + rest.replace(/^ and they all/, " and they all").replace(/^ and they /, " and they "), [spF()].concat(kidFacts(), stayFacts(kidIds, W.later)), "wifekids");
+      break;
+    }
+    case "violent": {
+      bornSentence();      /* a person told only by a violent death has no place to hang on: the story says where they were born first */
+      const dy = W.early + 35 + (W.death % 5) * 3, kind = W.death % 4, S = NP();
+      if (kind === 0) { const o = pick(WIDE.deathNoPlace); push(fill(o.t, { S }), [headF(), ev("h", "died", { cause: o.cause })].concat(o.decoy ? [{ k: "decoy", text: o.decoy, kind: "org" }] : []), "death"); }
+      else if (kind === 1 || kind === 2) { const o = pick(WIDE.deathYear); push(fill(o.t, { S, Y: dy }), [headF(), ev("h", "died", { year: dy, exact: true, cause: o.cause })].concat(o.decoy ? [{ k: "decoy", text: o.decoy, kind: "org" }] : []), "death"); }
+      else { const o = pick(WIDE.deathPlace), pp = pl(W.origin, false); push(fill(o.t, { S, Y: dy, P: pp.text }), [headF(), ev("h", "died", { pl: o.t.includes("{P}") ? pp.key : null, year: o.t.includes("{Y}") ? dy : null, exact: o.t.includes("{Y}"), cause: o.cause })], "death"); }
+      break;
+    }
+    case "disappear": {
+      bornSentence();
+      const dy = W.early + 35, o = pick(WIDE.disappear), S = NP(), hasY = o.t.includes("{Y}");
+      push(fill(o.t, { S, Y: dy }), [headF(), ev("h", "disappeared", { year: hasY ? dy : null, exact: hasY })], "disappear");
+      if (W.withMarried) { const pp = pl(W.dest1, false); push(`${Heu} told my ${head.sex === "m" ? "mum" : "dad"} ${he} was going to ${pp.text} and never came back.`, [ev("h", "intended", { pl: pp.key })], "intended"); }
+      break;
+    }
+    case "latermoves": {
+      const a = pl(W.dest1, false), b = pl(W.origin, false), c = pl(W.dest2, false), y1 = W.early + 20, y2 = y1 + 8, y3 = y2 + 3;
+      const t = W.later ? `${NP()} went to ${a.text} in ${y1}, came back to ${b.text} in ${y2} and later went to ${c.text} in ${y3}.` : `${NP()} went to ${a.text} in ${y1} and came back to ${b.text} in ${y2}.`;
+      push(t, [headF(), ev("h", "moved", { to: a.key, year: y1, exact: true }), ev("h", "moved", { to: b.key, year: y2, exact: true })].concat(W.later ? [ev("h", "moved", { to: c.key, year: y3, exact: true })] : []), "moves");
+      break;
+    }
+    case "groupwe": {
+      const A = head.sex === "m" ? head.name : sp.name, B = head.sex === "m" ? sp.name : head.name;
+      const later = W.later, fatherF = pfact("pa", "father", A), motherF = pfact("ma", "mother", B);
+      push(`My parents ${A.given} and ${B.given} and I ${pick(["lived in", "stayed in", "remained in"])} ${X.text} ${pick(WIDE.until)} ${Y} when we ${pick(WIDE.move)} ${Z.text}${laterTxt(later)}.`, [fatherF, motherF].concat(stayFacts(["pa", "ma"], later)), "until");
+      break;
+    }
+  }
+  /* chatter and layout decisions, as the old plan makes them */
+  if (noise >= 1 && rng.chance(noise >= 3 ? 0.6 : 0.4)) P.head.push(rng.pick(tpl.fillerOpen));
+  if (noise >= 1 && rng.chance(noise >= 3 ? 0.55 : 0.3)) P.tail.push(rng.pick(tpl.fillerClose));
+  P.lay = { lowerAll: noise >= 2 && rng.chance(noise === 2 ? 0.22 : 0.4), noMarks: noise >= 2 && rng.chance(noise === 2 ? 0.2 : 0.4), shuffle: false, deathFirst: false, runOn: false, lines: noise >= 1 && rng.chance(0.3), compound: false, pronouns: false, noPeriods: noise >= 3 && rng.chance(0.4), seed: rng.int(1, 1 << 30) };
+  return P;
+}

@@ -150,3 +150,33 @@ export const FAITH = {
   it: { Catholic: "cattolici", Orthodox: "ortodossi", Jewish: "ebrei", Protestant: "protestanti" },
   de: { Catholic: "katholisch", Orthodox: "orthodox", Jewish: "jüdisch", Protestant: "evangelisch" },
 };
+
+/* ======================= THE WIDE PHRASES (English only) =======================
+   The constructions the old templates never wrote. Tokens: {S} the subject («My father Osric»), {n} the number of children, {names} «A, B and C», {X} the place stayed in, {Y} the year,
+   {Z} {W} the places moved to, {P} a place, {sp} the spouse's name, {he} {his} the pronouns, {ky} the kind of child («sons»). A phrase needs every token it names. */
+export const WIDE = {
+  stay: ["remained in", "stayed in", "lived in", "stayed on in", "were in", "remained in"],
+  until: ["until", "till", "up to", "until", "up until"],
+  move: ["moved to", "went to", "emigrated to", "left for", "moved to", "sailed to"],
+  later: [" and later to {W}", ", later to {W}", ", and then to {W}", " and later moved to {W}", ", then {W}", " and afterwards to {W}"],
+  who: ["who all", "who all", "and they all", "and they", "all of whom"],
+  kids: ["{S} had {n} children, {names}.", "{S} had {n} children: {names}.", "{S} left behind {n} children, {names}.", "{S} was survived by {n} children, {names}.", "The children of {S} were {names}.", "{S} had {n} kids, {names}.", "{S} had {n} children. They were {names}.", "{S} had {n} children - {names}."],
+  kidsKind: ["{S} had {n} {ky} {names}.", "{S} had {n} {ky}, {names}.", "{S} had {n} {ky}: {names}.", "{S} left {n} {ky}, {names}."],
+  /* the clause that joins the children to «who all remained …»: {kids} is «{n} children, {names}» */
+  kidsRel: ["{S} had {kids} {who} {stay} {X} {until} {Y} when they {move} {Z}{later}.", "{S} left behind {kids} {who} {stay} {X} {until} {Y} when they {move} {Z}{later}."],
+  deathNoPlace: [
+    { t: "{S} was shot by the partisans.", cause: "shot", decoy: "the partisans" }, { t: "{S} was killed in the war.", cause: "killed in the war" }, { t: "{S} was shot dead.", cause: "shot" },
+    { t: "{S} was executed.", cause: "executed" }, { t: "{S} was killed by the Germans.", cause: "killed", decoy: "the Germans" }, { t: "{S} was shot as a deserter.", cause: "shot" },
+    { t: "{S} died in the war.", cause: "the war" }, { t: "{S} was killed in a mining accident.", cause: "accident" }, { t: "{S} drowned.", cause: "drowning" },
+  ],
+  deathYear: [
+    { t: "{S} was shot by the partisans in {Y}.", cause: "shot", decoy: "the partisans" }, { t: "{S} was killed in the war in {Y}.", cause: "killed in the war" }, { t: "{S} was executed in {Y}.", cause: "executed" },
+    { t: "{S} was shot dead in {Y}.", cause: "shot" }, { t: "{S} was killed by the Germans in {Y}.", cause: "killed", decoy: "the Germans" }, { t: "{S} drowned in {Y}.", cause: "drowning" },
+    { t: "In {Y} {S} was shot by the partisans.", cause: "shot", decoy: "the partisans" },
+  ],
+  deathPlace: [{ t: "{S} was shot dead in {P} in {Y}.", cause: "shot" }, { t: "{S} was killed in {P} in {Y}.", cause: "killed" }, { t: "{S} was executed in {P} in {Y}.", cause: "executed" }, { t: "{S} was killed in the war in {P}.", cause: "killed in the war" }],
+  warThenShot: ["{S} was in the war in {Y} and was shot by the partisans.", "{S} went to the war in {Y} and was shot by the partisans.", "{S} was in the war in {Y} and was killed."],
+  wife: ["{His} wife was {sp} and {he} left behind {kids}", "{He} was married to {sp} and left behind {kids}", "{He} leaves a wife, {sp}, and {kids}"],
+  disappear: [{ t: "{S} disappeared in {Y}." }, { t: "{S} went missing in {Y} and was never seen again." }, { t: "{S} disappeared one night in {Y}." }, { t: "{S} disappeared and nobody ever found out what happened." }, { t: "{S} never came back from the war." }],
+  disappearGoing: "{He} told my {mum} {he} was going to {P} and never came back.",
+};

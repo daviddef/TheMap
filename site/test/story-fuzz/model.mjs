@@ -103,3 +103,40 @@ export function makeFamily(seed, opts = {}) {
   if (tags.includes("ambiguous") && persons.length) { const p = rng.pick(persons), a = ref(rng.pick(AMBIG)), q = rng.pick(["birth", "move", "death"]); if (q === "birth" || !p.moves.length) { p.birth.place = a; p.origin = a; if (p.moves.length) p.moves[0].from = a; } else if (q === "move") { p.moves[p.moves.length - 1].to = a; if (p.death) p.death.place = a; } else if (p.death) p.death.place = a; }
   return fam;
 }
+
+/* ======================= THE WIDE FAMILIES (new constructions) =======================
+   The old shapes above tell a person, a couple, a lineage. The shapes below tell what real people paste and the old templates never wrote: children listed by name
+   («he left behind 2 children, A and B»), «who all remained in X until YEAR when they moved to Y and later to Z», a violent death with no place, a disappearance, a return move,
+   the speaker's own «we». They are a SEPARATE draw (makeWideFamily, its own seed space and its own random stream), so makeFamily(seed) and every old story are exactly as before;
+   run.mjs reads them with --wide N. Given names are mixed from a plain list the catalogue knows and a list it does not hold, at a rate you set (unknownRate, default 0.5). */
+export const UNKNOWN_GIVEN = { m: ["Osric", "Bertrand", "Aldous", "Cedric", "Fenwick", "Ansel", "Evander", "Barnaby", "Zdenko", "Silas", "Lorcan", "Ruaidhri", "Ezekiel", "Ottokar", "Adalbert", "Valerian", "Dermot", "Eamon", "Rastislav"], f: ["Lidwina", "Ludmila", "Odalys", "Clementine", "Gisela", "Eulalia", "Hannelore", "Renata"] };
+export const KNOWN_GIVEN = { m: GIVEN.en.m.concat(["Ivan", "Robert", "Tomas", "Hugo", "Casimir", "Thaddeus", "Leopold"]), f: GIVEN.en.f.concat(["Wilhelmina", "Hedda", "Perpetua", "Hedviga", "Gertrude", "Mirela", "Isolde"]) };
+const WIDE_OLD = ["cork", "galway", "limerick", "dublin", "senj", "zadar", "split", "udine", "naples", "hamburg", "cologne", "graz", "krakow", "lviv", "bari", "osijek", "dubrovnik", "munich", "vienna", "knin", "sibenik", "rijeka", "pula", "zagreb"];
+const WIDE_NEW = ["chicago", "pittsburgh", "boston", "cleveland", "detroit", "toronto", "winnipeg", "sydney", "brisbane", "melbourne", "buenosaires", "rosario", "durban", "wellington"];
+export const WIDE_SHAPES = [["kidslist", 20], ["untilmove", 20], ["owner", 18], ["violent", 14], ["disappear", 8], ["latermoves", 12], ["groupwe", 8]];
+
+export function makeWideFamily(seed, opts = {}) {
+  const rng = new Rng(seed * 104729 + 7), unk = opts.unknownRate == null ? 0.5 : opts.unknownRate;
+  const used = new Set();
+  const pickName = (sex) => { for (let i = 0; i < 40; i++) { const g = rng.pick(rng.chance(unk) ? UNKNOWN_GIVEN[sex] : KNOWN_GIVEN[sex]); if (!used.has(g)) { used.add(g); return { given: g, unknown: UNKNOWN_GIVEN[sex].includes(g) }; } } const g = rng.pick(KNOWN_GIVEN[sex]); return { given: g, unknown: false }; };
+  const shape = rng.weighted(WIDE_SHAPES);
+  const headRole = rng.pick(["father", "mother", "grandfather", "grandmother", "father", "grandfather"]), headSex = /mother/.test(headRole) ? "f" : "m";
+  const head = { role: headRole, sex: headSex, name: rng.chance(0.88) ? pickName(headSex) : null };
+  if (shape === "groupwe" && !head.name) head.name = pickName(headSex);
+  const spSex = headSex === "m" ? "f" : "m";
+  const spouse = { role: "spouse", sex: spSex, name: pickName(spSex) };
+  const nk = rng.int(2, 4), kids = [];
+  for (let i = 0; i < nk; i++) { const sx = rng.pick(["m", "f"]); kids.push({ role: "child", sex: sx, name: pickName(sx) }); }
+  const taken = new Set(), place = (list) => { for (let i = 0; i < 40; i++) { const id = rng.pick(list); if (!taken.has(id)) { taken.add(id); return { id }; } } return { id: rng.pick(list) }; };
+  const origin = place(WIDE_OLD), dest1 = place(WIDE_NEW), dest2 = place(WIDE_NEW), dest3 = place(WIDE_OLD);
+  const untilYear = rng.int(1925, 1985), early = rng.int(1905, 1950);
+  const group = rng.weighted([["they", 3], ["whoall", 4], ["family", 2], ["he", 2]]);
+  const unknownRate = unk, constructions = ["wide"];
+  const fam = { seed, lang: "en", wide: true, shape, tags: [], constructions, faith: null, teller: { sex: rng.pick(["m", "f"]), year: 1975 }, persons: [], kids: null, adoption: null, meet: null,
+    W: { head, spouse, kids, origin, dest1, dest2, dest3, untilYear, early, group, unknownRate, withBorn: rng.chance(0.4), withMarried: rng.chance(0.4), death: rng.int(0, 8), later: rng.chance(0.75), kidMove: rng.chance(0.4), qualify: rng.chance(0.5), count: rng.chance(0.5), nameHead: !!head.name, order: rng.int(0, 3), sdeath: rng.chance(0.5) } };
+  const unknownNames = [head.name, spouse.name].concat(kids.map((k) => k.name)).filter((n) => n && n.unknown).length;
+  const C = { kidslist: ["children-list"], untilmove: ["until-departure", "later-to", "group-move"], owner: ["shape-owner", "children-list", "until-departure", "group-move", "later-to", "violent-death", "spouse-only"], violent: ["violent-death"], disappear: ["disappearance"], latermoves: ["return-move", "later-to"], groupwe: ["we-move", "until-departure", "group-move", "speaker-is-child"] }[shape];
+  constructions.push(...C);
+  if (unknownNames) constructions.push("unknown-name");
+  return fam;
+}

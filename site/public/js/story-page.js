@@ -429,7 +429,7 @@
     if (nb) { nbox.append(nb); [].forEach.call(nb.querySelectorAll("details:not(.lf-cn-more):not(.lf-cn-around)"), function (d) { d.open = true; }); }
     var tr = E.treeBlock(g.people, f.rel, { onEdit: editBox, kin: f.kin, base: BASE, siblings: f.siblings, godparents: f.godparents, teller: f.teller }), ob = E.othersBlock(g.others, f.siblings), tbox = $("sp-tree"); tbox.textContent = ""; secShow("sp-family", !!(tr || ob)); if (tr) tbox.append(tr); if (ob) tbox.append(ob); E.linkPeople(tr, nb); peopleRail();
     (function () {   /* the folded row says who is in it, in one line */
-      var n = $("sp-fold-family-n"), cards = tr ? [].map.call(tr.querySelectorAll(".lf-card[data-person]"), function (c) { return c.getAttribute("data-person"); }) : [];
+      var n = $("sp-family-n"), cards = tr ? [].map.call(tr.querySelectorAll(".lf-card[data-person]"), function (c) { return c.getAttribute("data-person"); }) : [];
       if (n) n.textContent = cards.length ? cards.length + (cards.length === 1 ? " person: " : " people: ") + cards.slice(0, 4).join(", ") + (cards.length > 4 ? "\u2026" : ".") : "";
     })();
     secShow("sp-three", here); secShow("sp-keep", here);

@@ -1598,7 +1598,7 @@
       var own = sent.split(/(?:,|;|\band\b|\bbut\b)\s*(?=(?:my|his|her|their)\s+(?:great[- ]*)*(?:grand)?(?:father|mother|dad|mum|mom|wife|husband|partner|brother|sister|son|daughter|uncle|aunt)\b)/i)[0];
       var e = readEvents(own, ctx), vd = violentDeath(own);
       if (vd) {   /* a death by violence or in a war: the year and the cause as told, and the place only if the words gave one */
-        if (!e.died) e.died = { year: vd.year, place: null, cause: vd.cause };
+        if (!e.died) { var dp = readEvents(own.slice(0, vd.at) + "died" + own.slice(vd.end), ctx).died; e.died = { year: vd.year, place: dp && dp.place && vd.cause.toLowerCase().indexOf(String(dp.place.word || "\u0000").toLowerCase()) < 0 ? dp.place : null, cause: vd.cause }; }   /* «executed in 1943 in Zagreb»: the place the words give, read as «died in 1943 in Zagreb» */
         else { if (e.died.year == null) e.died.year = vd.year; if (!e.died.cause) e.died.cause = vd.cause; if (e.died.place && vd.cause.toLowerCase().indexOf(String(e.died.place.word || "").toLowerCase()) > -1) e.died.place = null; }   /* «died in action»: action is no place */
       } else if (DISAPPEARED.test(own) && !e.died && !gone) { var dy = /\b(1[4-9]\d\d|20[0-2]\d)\b/.exec(own); gone = "Disappeared" + (dy ? " in " + dy[1] : ""); }
       ["born", "died", "married"].forEach(function (k) { if (e[k] && (e[k].year != null || (k === "died" && e[k].cause)) && !got[k]) got[k] = e[k]; });
@@ -2116,7 +2116,7 @@
       return " ";
     });
     /* "his third wife was Anna", "his wife Anna": the name belongs to the wife */
-    tg = tg.replace(new RegExp("\\b(?:wife|husband|spouse|partner|fianc[e\u00e9]e?)\\s+(?:was\\s+|is\\s+|named\\s+|called\\s+)?(\\p{Lu}[\\p{L}'\u2019-]+)" + SUR_OPT, "gu"), function (m, g, sn) {
+    tg = tg.replace(new RegExp("\\b(?:wife|husband|spouse|partner|fianc[e\u00e9]e?)\\s*,?\\s+(?:was\\s+|is\\s+|named\\s+|called\\s+)?(\\p{Lu}[\\p{L}'\u2019-]+)" + SUR_OPT, "gu"), function (m, g, sn) {
       var fg = S.fold(g); if (STOP[fg] || COMMON[fg] || MONTHS[fg] || (ctx.map && ctx.map[fg] && !(ctx.given && ctx.given[fg]))) return m;
       var fs3 = sn ? lastWord(sn) : "", okSn = sn && !STOP[fs3] && !COMMON[fs3] && !MONTHS[fs3];
       if (!spouse) spouse = { given: cased(g), surname: okSn ? surnameCase(sn) : "" };
@@ -2269,12 +2269,12 @@
     if (spouse && spouse.given) nameW[S.fold(spouse.given)] = 1;
     (out.kidsListed || []).forEach(function (k) { nameW[S.fold(k.name)] = 1; });
     var kinName = "";
-    (t.match(/(?:\b(?:[Hh]is|[Hh]er|[Tt]heir)\s+)?\b(?:[Mm]other|[Mm]um|[Mm]om|[Ff]ather|[Dd]ad|[Uu]ncle|[Aa]unt(?:ie|y)?|[Bb]rother|[Ss]ister|[Cc]ousin|[Nn]ephew|[Nn]iece|[Ff]riend|[Nn]eighbou?r|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Gg]rand(?:father|mother|pa|ma|ad))(?:\s*,)?\s+(?:(?:was|is|named|called)\s+)?\p{Lu}[\p{L}'\u2019-]+/gu) || []).forEach(function (m) {
+    (t.match(/(?:\b(?:[Hh]is|[Hh]er|[Tt]heir)\s+)?\b(?:[Gg]reat[- ]){0,3}(?:[Mm]other|[Mm]um|[Mm]om|[Ff]ather|[Dd]ad|[Uu]ncle|[Aa]unt(?:ie|y)?|[Bb]rother|[Ss]ister|[Cc]ousin|[Nn]ephew|[Nn]iece|[Ff]riend|[Nn]eighbou?r|[Ss]on|[Dd]aughter|[Ww]ife|[Hh]usband|[Gg]rand(?:father|mother|pa|ma|ad))(?:\s*,)?\s+(?:(?:was|is|named|called)\s+)?\p{Lu}[\p{L}'\u2019-]+/gu) || []).forEach(function (m) {
       var comma = /,/.test(m), ws = m.replace(/\s*,/, "").replace(/\s+(?:was|is|named|called)\s+/, " ").split(/\s+/), nm = ws.pop(), kw = ws.join(" ").toLowerCase();
       if (comma && ctx.map && ctx.map[S.fold(nm)] && !(ctx.given && ctx.given[S.fold(nm)])) return;   /* «my mother, Cork» is not a name */
       nameW[S.fold(nm)] = 1;                                                    /* "my uncle Jordan" is a man, not South Jordan */
       if (firstPerson && /^(?:his|her|their) (?:mother|mum|mom|father|dad)$/.test(kw)) return;   /* «his father Luka», in a story about «my father», is the father's father */
-      kw = kw.replace(/^(?:his|her|their) /, "");
+      kw = kw.replace(/^(?:his|her|their) /, "").replace(/great /g, "great-");
       if (!kinName && out.rel && (out.rel === kw || REL_ALIAS[kw] === out.rel || KINC[kw] === out.rel) && !STOP[S.fold(nm)] && !MONTHS[S.fold(nm)] && !ADVERBISH.test(S.fold(nm))) kinName = nm;   /* a capital right after «my mum» is a name, even «Peg» or «Will» */
     });
     /* «Lidwina, my grandmother, lived in Zadar»: a name written straight before «, my grandmother» is hers, the same as «my grandmother Lidwina». Not a place, not an ordinary word. */
@@ -3310,7 +3310,8 @@
     { re: new RegExp("\\b(their|his|her|our|my|the|these|those)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*(?:were|are|named|called|:|,)\\s*", "giu"), poss: "" },
     { re: new RegExp("\\b(their|his|her|our)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&))", "giu"), poss: "" },
     { re: new RegExp("\\bone of\\s+(?:the\\s+)?(" + KID_NUM + ")\\s+(children|kids|siblings|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "" },
-    { re: new RegExp("\\b(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?:named|called)\\s+", "giu"), poss: "their" }
+    { re: new RegExp("\\b(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?:named|called)\\s+", "giu"), poss: "their" },
+    { re: new RegExp("\\b(?:and|plus|including)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "their" }   /* «leaving his wife Brunhilde and two daughters, Hedda and Gisela» */
   ];
   var KID_NUMV = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   function listedKids(text, ctx) {

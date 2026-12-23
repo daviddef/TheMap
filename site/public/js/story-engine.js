@@ -1034,13 +1034,13 @@
      is read in the country the others point to: a country named in the story counts most, a place that has only one reading counts a lot, a place with
      several counts a little in each. A place the Atlas holds records for counts a little more, and an old name's own place always wins. Only the order
      of the readings changes: nothing is dropped, and the next reading is still one tap away. */
-  function withContext(cands, ctx, isNot) {
+  function withContext(cands, ctx, isNot, where) {
     var votes = Object.create(null), hint = ctx.__hint || {};
     /* a word that is no place here (the "born" of "was born in", which is also Born in the Netherlands) neither votes for a country nor pulls a reading toward itself */
     var live = isNot ? cands.filter(function (c) { return !isNot(c); }) : cands;
     Object.keys(hint).forEach(function (cc) { votes[cc] = (votes[cc] || 0) + 4; });
     function ccs(c) { var seen = Object.create(null), out = []; c.rows.forEach(function (r) { if (r.cc && !seen[r.cc]) { seen[r.cc] = 1; out.push(r.cc); } }); return out; }
-    live.forEach(function (c) { if (c.country) { if (c.word !== "america") votes[c.country] = (votes[c.country] || 0) + 4; return; }   /* "went to America" is where they ended up, not a hint where the rest of the places are */ var l = ccs(c); if (l.length === 1) votes[l[0]] = (votes[l[0]] || 0) + 3; });   /* only a place with one reading votes: a namesake-rich country (every name has a village in the US) would win them all */
+    live.forEach(function (c) { if (c.country) { if (!LOOSE_US[c.word]) votes[c.country] = (votes[c.country] || 0) + 4; return; }   /* "went to America" is where they ended up, not a hint where the rest of the places are */ var l = ccs(c); if (l.length === 1) votes[l[0]] = (votes[l[0]] || 0) + 3; });   /* only a place with one reading votes: a namesake-rich country (every name has a village in the US) would win them all */
     /* and a reading near the other places of the story counts: Tanta in Egypt sits beside Alexandria and Cairo, Tanta in Bolivia beside nothing */
     function km(a, b) { var r = Math.PI / 180, dl = (b.x - a.x) * r, dn = (b.y - a.y) * r, h = Math.sin(dn / 2) * Math.sin(dn / 2) + Math.cos(a.y * r) * Math.cos(b.y * r) * Math.sin(dl / 2) * Math.sin(dl / 2); return 12742 * Math.asin(Math.sqrt(h)); }
     var located = live.filter(function (c) { return !c.country && c.rows.some(function (r) { return r.x != null && r.y != null; }); });
@@ -1055,9 +1055,30 @@
       return sum;
     }
     var typed = ctx.__typed || {};
+    /* THE BEST-DOCUMENTED PLACE OF THE NAME, UNLESS THE STORY QUALIFIES IT. A word that names a city (Leeds, Sheffield, Munich, Winnipeg) is also a village in
+       several other countries, and the neighbours' votes (a death in Detroit, a move to Australia, a given name that is also a US town) said little about which
+       was meant: they sent Leeds to Ontario and Munich to Pennsylvania. A reading with far less behind it than a namesake in another country (volumes in the
+       Atlas, or the other names the gazetteer lists) is read only when the story says so: the next word is a place that names the country («Leeds, Canada»,
+       «Hamilton, Ontario», «London in Ontario»), or the row is the Atlas's own place for an old name (Salisbury is Harare) or a world name picked it. Otherwise the votes and the nearness of the other
+       places are left out for it, and the reading is still one tap away. */
+    function weight(r) { return r.fam || r.exo ? 9 : Math.log10(1 + (r.v || 0) + (r.alt || 0) + 100 * (r.c || 0)); }
+    function qualified(c) {   /* any one of the times the story writes the name */
+      if (!where) return true;
+      var tk = where.tokens, len = c.word.split(" ").length;
+      for (var i = 0; i + len <= tk.length; i++) {
+        if (tk.slice(i, i + len).join(" ") !== c.word) continue;
+        var n = i + len;
+        if (tk[n] === "in" || tk[n] === "of") n++;
+        else if (!(where.ci.capAt[n] && where.ci.capAt[n].cm)) continue;
+        if (cands.some(function (x) { return x !== c && x.at === n; })) return true;
+      }
+      return false;
+    }
     cands.forEach(function (c) {
       if (c.country || (ccs(c).length < 2 && !c.rows.some(function (r) { return r.gaz && !r.exo && !r.fam; }))) return;   /* a name with several readings in one country, from the gazetteer (Peoria), is chosen by what it sits beside */
-      c.rows = c.rows.map(function (r, i) { return { r: r, i: i, s: (votes[r.cc] || 0) + (r.c > 0 ? 2 : 0) + (r.v > 0 ? 0.5 + Math.min(0.5, 0.2 * Math.log10(r.v)) : 0) + (r.exo ? 100 : 0) + (S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === c.word ? 1 : 0) + (r.fam ? 4 : 0) - (r.partial ? 5 : 0) + 2 * prox(c, r) + (typed[c.word] && String(r.n).normalize("NFC").toLowerCase() === typed[c.word] ? 3 : 0) - i * 0.01 }; })
+      var ws = c.rows.map(weight), asked = qualified(c);
+      c.rows = c.rows.map(function (r, i) { var less = !asked && !r.al && c.rows.some(function (q, k) { return q.cc !== r.cc && ws[k] - ws[i] > 0.6 && (q.fam || q.exo || q.al || S.fold(String(q.n).replace(/\s*\([^)]*\)/g, "")) === c.word); });   /* the one it is weighed against is a place of that very name, not a village that only carries it (Jardim América) */   /* far less documented than a namesake in another country, and not asked for */
+        return { r: r, i: i, s: (less ? -3 : (votes[r.cc] || 0)) + (r.c > 0 ? 2 : 0) + (r.v > 0 ? 0.5 + Math.min(0.5, 0.2 * Math.log10(r.v)) : 0) + (r.exo ? 100 : 0) + (S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === c.word ? 1 : 0) + (r.fam ? 4 : 0) - (r.partial ? 5 : 0) + (less ? 0 : 2 * prox(c, r)) + (typed[c.word] && String(r.n).normalize("NFC").toLowerCase() === typed[c.word] ? 3 : 0) - i * 0.01 }; })
         .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.r; });
     });
     return usualPlaces(cands, ctx.hintTokens || [], ctx);
@@ -1170,10 +1191,11 @@
   /* "a woman named Elena", "married a man called Mirko Kosina", "his daughter named Anna": the person named is not the one the story is about */
   var KIN_NAMED = /\b(married(?:\s+an?\s+\p{L}+)?|woman|lady|wife|husband|spouse|partner|bride|groom|man|girl|daughter|son|boy|child)\s+(?:named|called)\s+([\p{L}'\u2019-]+)(?:\s+((?:(?:[Dd]e|[Dd]el|[Dd]ella|[Dd]i|[Dd]a|[Vv]an|[Vv]on|[Dd]er|[Dd]en|[Ll]a|[Ll]e)\s+){0,3}[\p{Lu}][\p{L}'\u2019-]+))?/giu;
   /* "moved to America" is the United States (see withCountries: only straight after to / in / from, so "South America" and "Captain America" are not) */
-  var COUNTRY_ALIAS = { "macedonia": "MK", "dominican republic": "DO", "bosnia": "BA", "bosnia herzegovina": "BA", "usa": "US", "united states": "US", "united states of america": "US", "america": "US", "uk": "GB", "united kingdom": "GB" };
-  var ALIAS_TOWN = { macedonia: 1 }, ALIAS_TOWN_NEXT = /^(?:ohio|iowa|illinois|indiana|nebraska|kentucky|georgia|alabama|tennessee|oklahoma|virginia|michigan|wisconsin|missouri|pennsylvania|ontario|connecticut|carolina|new|north|south|west|oh|ia|il|ky|ga|tn|va|mi|wi|mo|ct|nc|sc|nj|ny)$/;
+  var COUNTRY_ALIAS = { "macedonia": "MK", "dominican republic": "DO", "bosnia": "BA", "bosnia herzegovina": "BA", "usa": "US", "united states": "US", "united states of america": "US", "america": "US", "the states": "US", "the us": "US", "the usa": "US", "kanada": "CA", "kanadi": "CA", "kanadu": "CA", "amerika": "US", "americi": "US", "ameriku": "US", "uk": "GB", "united kingdom": "GB", "holland": "NL" };
+  var ALIAS_TOWN = { macedonia: 1, holland: 1 }, ALIAS_TOWN_NEXT = /^(?:ohio|iowa|illinois|indiana|nebraska|kentucky|georgia|alabama|tennessee|oklahoma|virginia|michigan|wisconsin|missouri|pennsylvania|ontario|connecticut|carolina|new|north|south|west|oh|ia|il|ky|ga|tn|va|mi|wi|mo|ct|nc|sc|nj|ny)$/;
   var NATIONS = { "scotland": ["Scotland", -4.2, 56.8], "wales": ["Wales", -3.7, 52.3], "northern ireland": ["Northern Ireland", -6.7, 54.7] };
   var PLACE_MARK = /^(?:from|to|in|of|at|into|near|towards|toward)$/;
+  var LOOSE_US = { "america": 1, "the states": 1, "the us": 1, "the usa": 1, "amerika": 1, "americi": 1, "ameriku": 1 }, LOOSE_MARK = /^(?:from|to|in|of|at|into|near|towards|toward|nach|aus|u|iz|na|en|nel|nella|negli|a)$/;
   /* A COUNTRY NAMED IN A STORY IS A COUNTRY. "from County Cork in Ireland" is not a village called Ireland in Canada. A country the gazetteer holds a
      place of that name for (South Africa) is that place; one it does not (Ireland) is a stop at the middle of the places the Atlas holds in it,
      named for the country and plainly one. A single word that is also a given name ("Jordan", "Israel") counts only after a place word. */
@@ -1188,7 +1210,7 @@
       if (!free) continue;
       var w = tokens.slice(i, i + len).join(" "), cc = byName[w];
       if (!cc || !cen[cc]) continue;
-      if (w === "america" && !PLACE_MARK.test(tokens[i - 1] || "")) continue;
+      if (LOOSE_US[w] && !LOOSE_MARK.test(tokens[i - 1] || "") && !forPlace(tokens, i)) continue;   /* «left Senj for America» is the country; «South America» and «Captain America» are not */
       if (ALIAS_TOWN[w] && ALIAS_TOWN_NEXT.test(tokens[i + len] || "")) continue;   /* «Macedonia, Ohio» is a town, not the country */
       if (len === 1 && ((gset[w] && !PLACE_MARK.test(tokens[i - 1] || "")) || STOP[w] || COMMON[w])) continue;
       if (cands.some(function (c) { var cl = c.word.split(" ").length; return cl > len && c.at <= i && i < c.at + cl; })) continue;   /* "Jersey City" is not the island of Jersey */
@@ -2116,7 +2138,7 @@
     cands = withCountries(cands, tokens, ctx, gset);
     ctx.__typed = Object.create(null); String(t).normalize("NFC").split(/[\s,;.!?()"]+/).forEach(function (w) { var lw = w.toLowerCase(); if (/[^\u0000-\u007f]/.test(lw)) ctx.__typed[S.fold(lw)] = lw; });   /* a place typed with its own accents (Kraków) is that place, not its accentless namesakes */
     var ci0 = capInfo(t, tokens);
-    cands = withContext(cands, ctx, function (c) { return notPlace(c, tokens, ci0, ctx); });
+    cands = withContext(cands, ctx, function (c) { return notPlace(c, tokens, ci0, ctx) || (!c.country && c.word.indexOf(" ") < 0 && gset[c.word] && !PREP_PLACE.test(tokens[c.at - 1] || "") && !forPlace(tokens, c.at)); }, { tokens: tokens, ci: ci0 });   /* a given name beside no place word (Henry, a US town) is a person: it votes for nothing */
     cands = pairCountry(cands, t, ctx);
     out.near = nearResolve(cands, tokens, ctx);   /* «X near Y»: which X, before any person or stop takes the first reading */
     ctx.__rank = Object.create(null); cands.forEach(function (c) { ctx.__rank[c.word] = c.rows; });   /* the readings, in the story's own order, for the readings of each person */

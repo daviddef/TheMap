@@ -116,3 +116,45 @@ test("3c · a year the story gives the next place itself wins over the year they
   assert.deepEqual(route((await page("My grandfather Tomas arrived in Boston in 1951.")).f), ["Boston 1951 (moved)"]);
   assert.deepEqual(route((await page("My grandfather Tomas lived in Boston in 1951.")).f), ["Boston 1951 (lived)"]);
 });
+
+/* ---- 5 · a death by violence or in a war, with the year and no place ---- */
+const died = (pe) => (pe.events || []).filter((e) => e.type === "died");
+test("5 · «was in the war in 1946 and was shot by the partisans» is a death in 1946, shot, in no place told", async () => {
+  const r = await page("My father Osric was in the war in 1946 and was shot by the partisans. His wife was Wilhelmina.");
+  const d = died(box(r.g, "father"));
+  assert.equal(d.length, 1, JSON.stringify(box(r.g, "father").events));
+  assert.equal(d[0].year, 1946);
+  assert.match(d[0].cause, /shot by the partisans/);
+  assert.equal(d[0].place, "", "no place is invented");
+  assert.equal(r.f.route.length, 0, "no place on his route either");
+});
+test("5b · the ways a violent or war death is told: killed, murdered, executed, died in action, fell in the war, lost at sea, drowned, perished in the camp", async () => {
+  const cases = [
+    ["My father Osric was shot by the partisans in 1946.", 1946, /shot by the partisans/],
+    ["My grandfather Tomas was killed in the war in 1944.", 1944, /killed in the war/],
+    ["My grandfather Tomas was murdered in 1921.", 1921, /murdered/],
+    ["My uncle Ottokar was executed in 1943.", 1943, /executed/],
+    ["My grandfather Tomas died in action in 1917.", 1917, /died in action/],
+    ["My uncle Ottokar fell in the war in 1945.", 1945, /fell in the war/],
+    ["My grandfather Tomas was lost at sea in 1938.", 1938, /lost at sea/],
+    ["My grandfather Tomas was drowned in 1938.", 1938, /drowned/],
+    ["My aunt Lidwina perished in the camp in 1942.", 1942, /perished in the camp/],
+    ["My grandfather Tomas went to the front in 1915 and was killed in action.", null, /killed in action/],
+  ];
+  for (const [s, y, cause] of cases) {
+    const r = await page(s), pe = r.g.people.filter((x) => x.role === "self")[0], d = died(pe);
+    assert.equal(d.length, 1, s + " -> " + JSON.stringify(pe.events));
+    assert.equal(d[0].year, y, s + " -> " + JSON.stringify(pe.events));
+    assert.match(d[0].cause, cause, s);
+  }
+});
+test("5c · a place the story gives the death is kept; «shot in the leg» is not a death; «disappeared» is not a death", async () => {
+  const a = await page("My grandfather, Tomas, was killed in action in 1917 at Gorizia, leaving a wife, Lidwina, and four children.");
+  const d = died(box(a.g, "grandfather"))[0];
+  assert.equal(d.year, 1917); assert.equal(d.place, "Gorizia"); assert.match(d.cause, /killed in action/);
+  const leg = await page("My father Osric was shot in the leg in 1944 and walked home to Zadar.");
+  assert.deepEqual(died(box(leg.g, "father")), []);
+  const gone = await page("My uncle Osric disappeared in 1944.");
+  assert.deepEqual(died(box(gone.g, "uncle")), [], "not a death");
+  assert.ok((box(gone.g, "uncle").events || []).some((e) => e.type === "told" && /disappeared in 1944/i.test(e.text)), JSON.stringify(box(gone.g, "uncle").events));
+});

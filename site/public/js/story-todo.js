@@ -904,6 +904,7 @@
       if (country && kind !== "d" && !(kind === "a")) note = (note ? note + " " : "") + "The town or district comes from the steps before this one.";
       rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name,
         why: RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
+      return rows[rows.length - 1];
     }
     if (diedE && diedE.year != null) add("d", diedE.year, diedE.approx, whereWas(diedE, diedE.year, true), pr.p + " death");
     if (last && /^(AU|NZ|US|CA|AR|BR|UY|ZA|GB|IE|DE|FR)$/.test(last.info.cc || "") || last) {
@@ -912,13 +913,13 @@
     var mYear = marE && marE.year != null ? marE.year : null;
     /* a death told in another country, with no year for the move: the move is still a step, undated, between the marriage and the death */
     if (!last && diedAt && home && diedAt.cc && diedAt.cc !== home.info.cc) {
-      add("a", null, false, { loc: locOf(diedAt), told: true }, pr.p + " arrival in " + the(cn[diedAt.cc] || diedAt.countryName || bare(diedAt.name)));
-      rows[rows.length - 1].key = mYear != null ? mYear + 0.5 : born != null ? born + 20 : 0; rows[rows.length - 1].note = "No year is told for the move. It comes between the marriage and the death.";
+      var ar = add("a", null, false, { loc: locOf(diedAt), told: true }, pr.p + " arrival in " + the(cn[diedAt.cc] || diedAt.countryName || bare(diedAt.name)));
+      if (ar) { ar.key = mYear != null ? mYear + 0.5 : born != null ? born + 20 : 0; ar.note = "No year is told for the move. It comes between the marriage and the death."; }
     }
     if (mYear != null || marE) add("m", mYear, marE && marE.approx, whereWas(marE, mYear, false), "The marriage");
     if (born != null) add("b", born, bornE && bornE.approx, whereWas(bornE, born, false), pr.p + " birth");
     /* the generation behind: the parents' marriage, in the place the birth was, a generation before it */
-    if (born != null) { var pb = whereWas(bornE, born, false); add("p", born - 25, true, pb, pr.p + " parents\u2019 marriage"); rows[rows.length - 1].yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
+    if (born != null) { var pb = whereWas(bornE, born, false); var pm = add("p", born - 25, true, pb, pr.p + " parents\u2019 marriage"); if (pm) pm.yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
     if (!rows.length) return null;
     /* backwards from the most recent: dated events by year, the undated by where such a record usually falls */
     rows.forEach(function (r) { if (r.key == null) r.key = r.kind === "m" ? (born != null ? born + 25 : 0) : 0; if (r.kind === "p") r.key = -5000; });
@@ -1167,7 +1168,7 @@
     var local = null; (w0 ? w0.items : []).forEach(function (i) { ((i._a && i._a.branches) || []).forEach(function (b) { if (!local && fold(b.name).indexOf(fold(info.name)) > -1) local = { b: b, i: i }; }); });
     out.today.push({ n: 4, title: "If you can go", text: local ? "Call the " + local.b.name.replace(/^./, function (c) { return c.toLowerCase(); }) + " (" + local.b.tel + "), a branch of " + local.i.title + ", and ask what it holds before you visit." : near ? "Visit or call " + near.title + " (" + near._km + " km away" + (near._a.tel ? ", " + near._a.tel : "") + ")" : "Visit the parish office in " + info.name + ".", href: local ? local.i.href : near ? near.href : "" });
     out.sections.forEach(function (s) { s.items.forEach(function (i) { delete i._a; delete i._km; }); });
-    out.roadmap = roadmapOf(g, deps, an);
+    try { out.roadmap = roadmapOf(g, deps, an); } catch (e) { out.roadmap = null; }   /* the roadmap is an extra: the plan stands without it */
     return out;
   }
 

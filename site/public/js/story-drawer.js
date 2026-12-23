@@ -351,11 +351,8 @@
     }
     function dropKeyPlaces() { var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) pane.hidden = true; }
     function lede(f) {
-      var bits = (f.route || []).filter(function (x) { return x.info; }).map(function (x, i) {
-        var a = x.age != null ? (x.approx ? " at about age " : " at age ") + x.age : "";
-        return (i === 0 ? (x.role === "born" ? "born in " : "from ") : i === f.route.length - 1 ? "arriving in " : "then ") + x.info.name + (i ? a : "");
-      });
-      return bits.length ? (f.name ? f.name + ": " : "") + bits.join(", ") + "." : "";
+      var l = E.lede ? E.lede(f) : "";
+      return l ? (f.name ? f.name + ": " : "") + l : "";
     }
     function drawReport(g) {
       var f = g.facts;

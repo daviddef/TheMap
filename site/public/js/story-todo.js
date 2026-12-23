@@ -343,6 +343,23 @@
     return { text: t.join(" "), links: l };
   }
 
+  /* WHO HOLDS A BIRTH, MARRIAGE OR DEATH: in these countries the state or territory registry (a county office for older US entries) holds the civil record, not the national archive that the nearest-archive line would name. Plain generic wording; no address is invented. */
+  function vitalLine(kind, info) {
+    var cc = info && info.cc; if (!/^[bmd]$/.test(kind || "")) return "";
+    var at = info && info.name ? " for " + bare(info.name) : "";
+    if (cc === "US") return "the state or county vital-records office" + at + ".";
+    if (cc === "AU") return "the state or territory registry of births, deaths and marriages" + at + ".";
+    if (/^(?:CA|NZ|GB|IE)$/.test(cc || "")) return "the civil registration office (births, deaths and marriages)" + at + ".";
+    return "";
+  }
+  /* WHERE THE PERSON'S CARD SAYS THEY WERE: the place a birth is told in, else the place told of them, with the word the story gave it ("family came from Knin" is not "born in Knin") */
+  function leadPlace(self) {
+    var b = ((self && self.events) || []).filter(function (e) { return e.type === "born" && e.place; })[0];
+    if (b) return "in " + bare(b.place);
+    if (!self || !self.place) return "";
+    var said = self.placeSaid || "";
+    return (said === "from" ? "from " : said === "died" ? "died in " : "in ") + bare(self.place);
+  }
   function recommend(g, deps, an, eras) {
     var f = (g && g.facts) || {}, people = (g && g.people) || [], info = an.info, spans = deps.spansOf, now = deps.year || new Date().getFullYear(), HR = info.cc === "HR";
     var one = function (role) { return people.filter(function (x) { return x.role === role; })[0]; };
@@ -367,13 +384,15 @@
       var there = at && at !== info ? at : null, b = bookSay(there || info, kind, w, spans, there ? there.neigh || [] : nearby), after = !b.found && (there ? there.cc === "HR" : HR) && w[1] >= 1890 && w[0] < 1946 ? " In Croatia the church registers served as the official registers until May 1946, so ask which registry office or archive now holds the volume." : "";
       var l = (links || []).slice(); if (after) l.push({ t: "Source: State Archives in Varaždin", href: HR_CHURCH });
       return step(title + (w && !w.shown ? " · " + (w.est ? "about " : "") + yrs(w) : ""), why, { detail: b.text + after + (extra ? " " + extra : ""), href: b.href, links: l,
-        ev: { kind: kind, w: [w[0], w[1]], est: !!w.est, info: there || info, near: there ? there.neigh || [] : nearby } });
+        ev: { kind: kind, w: [w[0], w[1]], est: !!w.est, info: there || info, near: there ? there.neigh || [] : nearby, vital: vitalLine(kind, there || info) } });
     }
     function est(a, b) { var w = [a, Math.min(b, now)]; w.est = true; return w; }
     var GOD = "Note the godparents and witnesses, who are often relatives, and compare them across the brothers’ and sisters’ entries.";
-    function margin(y) {
+    function margin(y, cc) {
       var out = { say: "", links: [] };
-      if (y >= 1885 && y < 1975) { out.say = "In a Catholic baptism register read the margin and remarks: from 1908 the parish priest was to note a later marriage there."; out.links.push({ t: "Source: decree Ne temere (1907), IX", href: NE_TEMERE }); }
+      /* the 1907 decree is about Catholic baptism registers: no note for a family the story calls Orthodox (or any other confession), and none for a birth in a country whose births were registered by the state, not entered in a parish book */
+      var civil = /^(?:US|CA|AU|NZ|GB|IE|ZA)$/.test(cc || "") && f.faith !== "catholic";
+      if (y >= 1885 && y < 1975 && !(f.faith && f.faith !== "catholic") && !civil) { out.say = "In a Catholic baptism register read the margin and remarks: from 1908 the parish priest was to note a later marriage there."; out.links.push({ t: "Source: decree Ne temere (1907), IX", href: NE_TEMERE }); }
       if (HR && y >= 1946) { out.say = "In Croatia’s state birth registers a later marriage or death is entered as a note."; out.links = [{ t: "Source: State Registers Act, art. 9", href: HR_ACT }]; }
       return out;
     }
@@ -456,7 +475,7 @@
       /* the first year the story has them in each country across the sea */
       if (!OVERSEAS.test(info.cc || "")) route.forEach(function (r) { var cc = r.info.cc; if (!OVERSEAS.test(cc || "")) return; var x = lands.filter(function (a) { return a.cc === cc; })[0]; if (!x) lands.push(x = { cc: cc, by: null }); if (r.year != null && (x.by == null || r.year < x.by)) x.by = r.year; });
       if (born) {
-        var mg = margin(born);
+        var mg = margin(born, info.cc);
         var bw = f.bornApprox ? est(born - 2, born + 2) : [born, born]; if (self.bornText && !f.bornApprox) bw.shown = true;
         if (nil && nilHere) {
           var lo = [nil.from - 7, nil.from - 1], hi = [nil.to + 1, nil.to + 7], b1 = bookSay(info, "b", lo, spans, nearby), b2 = bookSay(info, "b", hi, spans, nearby);
@@ -535,7 +554,7 @@
         if (lands.length) unknown.push("When, how and from which port they left home");
         if (/^(ancestor|forefather|forebear)$/.test(self.rel || "")) unknown.push("How many generations lie between them and the person telling the story");
       }
-      var lead = [selfB ? (born ? "born " + (self.bornText || born) : selfB.say) : "", self.place ? "in " + bare(self.place) : ""].filter(Boolean).join(" ");
+      var lead = [selfB ? (born ? "born " + (self.bornText || born) : selfB.say) : "", leadPlace(self)].filter(Boolean).join(" ");
       if (awayFirst) lead = "The records made where they went come first: they may name the birthplace that the search at home depends on.";
       if (an.village) lead = (lead ? lead + ". " : "") + "The Atlas lists no books for " + place + " itself, so the books named below are those it lists under " + info.name + " and its neighbours.";
       cards.push({ title: me + (self.name ? " (" + whose + ")" : ""), why: lead ? cap(lead) : about(self), known: known, open: unknown, steps: own, who: [self] });
@@ -596,7 +615,7 @@
         var ww = d.w.slice(); ww.est = !d.exact && !d.decade;
         steps.push(step("Birth or baptism entry · " + (ww.est ? "about " : "") + yrs(ww), "The story does not say where " + (isMo ? "she" : p.role === "father" ? "he" : "this parent") + " was born. The marriage entry (" + [bare(toldWed.loc.name), toldWed.year].filter(Boolean).join(", ") + ") should say: find that first." + (told1 && alive(told1) ? " " + LIVING : ""), {}));
       } else if (d) {
-        var mg = margin(d.w[1]), w = d.w.slice(); w.est = !d.exact && !d.decade;
+        var mg = margin(d.w[1], (at || info).cc), w = d.w.slice(); w.est = !d.exact && !d.decade;
         var where = isMo && !at ? "She may come from another parish, so finding nothing in this one says little." : at || p.place ? "In the parish of " + bare(at ? at.name : p.place) + "." : "In " + served + " first: the story does not say where " + (p.role === "parent" ? "this parent" : "he") + " was born.";
         steps.push(record("Birth or baptism entry", "b", w, where + (told1 && alive(told1) && !(me2 && ev(p, "died")) ? " " + LIVING : ""), mg.say, mg.links, at));
       } else steps.push(step("Birth or baptism entry", "The child’s birth year would set the years to search.", {}));
@@ -716,11 +735,15 @@
     /* an Orthodox family's books are not the Catholic parish's: say so once, where the story says it */
     if (f.faith === "orthodox") out.notes.push("The story says Orthodox. Orthodox parishes kept their own register books, apart from the Catholic ones, so check which confession each book listed here is for." + (info.cc === "HR" ? " For Dalmatia, the state archives in Zadar and Šibenik list Orthodox and Cyrillic books in their own inventories: they are under “collections held elsewhere” on the Croatia page." : ""));
 
+    /* AN ADOPTION STORY ("I was adopted in Sydney in 1965; I am looking for my birth mother"): the registers it names are sealed or restricted, and the way in is not a register search. Generic wording only; nothing is claimed about a particular service beyond what the Atlas holds. */
+    var adoptive = /\badopt(?:ed|ion|ive)\b|\b(?:birth|biological|natural)\s+(?:mother|father|parents?)\b/i.test(String(deps.text || ""));
+    if (adoptive) out.notes.push("The story is about an adoption. Adoption records are usually sealed or restricted. They are released through the adoption-information service or the court of the place where the adoption was made (" + (info.cc === "AU" ? "in Australia each state and territory has its own" : "ask the courts and the civil registry of " + (cname || info.name)) + "), not through an ordinary register search: ask that service first for the original birth record and any adoption file.");
     function item(title, why, o) { o = o || {}; return { title: clip(title, 140), why: clip(why, 220), detail: o.detail ? clip(o.detail, 360) : "", href: o.href || "", tag: o.tag || "", gap: !!o.gap, draft: o.draft || null, _a: o._a }; }
     function section(key, title, items) { if (items.length) out.sections.push({ key: key, title: title, items: items }); }
 
     /* 1 · AT YOUR DESK */
     var desk = [];
+    if (adoptive) desk.push(item("Adoption records: ask the adoption-information service or the court first", "Adoption files and the original birth record are usually sealed or restricted. The service or court of " + (cname || info.name) + " says who may apply and what can be released; the registers listed below are for the wider family.", { tag: "adoption", gap: true }));
     desk.push(item("The Atlas's page for " + info.name, "Every register the Atlas lists for it, who holds it and what it costs, in one place.", { href: out.anchor.href, tag: "start here" }));
     var cols = (info.cols || []).filter(function (c) { return c; });
     var scored = cols.map(function (c) { var known = typeof c.from === "number", ov = win && known ? (Math.min(c.to || c.from, win.hi) - Math.max(c.from, win.from)) : win ? -0.5 : 0; return { c: c, ov: ov, known: known }; })

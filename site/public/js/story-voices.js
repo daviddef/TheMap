@@ -159,24 +159,33 @@
     if (typeof document === "undefined" || !box) return;
     box.textContent = "";
     var story = ctx.story(), vs = story ? voicesOf(story) : [], diffs = story ? differences(story) : [];
-    box.append(el("h3", "Where the voices differ, and your page to keep", "sp-vp-h"));
-    if (!vs.length) box.append(el("p", "Tap a person above to add what a relative remembers of them. Two tellers of one person are shown side by side, never merged.", "sp-vp-note"));
-    else box.append(el("p", vs.length + " voice" + (vs.length === 1 ? "" : "s") + " from " + tellers(vs).length + " teller" + (tellers(vs).length === 1 ? "" : "s") + ". Family memory, not records.", "sp-vp-note"));
+    /* two one-line rows, shut until asked for; each remembers whether it was open this session */
+    function foldRow(key, title, hint) {
+      var d = el("details", null, "sp-fold sp-vp-fold"), sm = el("summary", null, "sp-fold-s"); d.setAttribute("data-fold", key);
+      sm.append(el("h3", title, "sp-vp-h"), el("span", hint || "", "sp-fold-n")); d.append(sm);
+      if (root.raStory && root.raStory.fold) root.raStory.fold(d, key);
+      return d;
+    }
+    var vrow = foldRow("voices", "Where the voices differ, and your page to keep", vs.length ? vs.length + " voice" + (vs.length === 1 ? "" : "s") + (diffs.length ? ", " + diffs.length + " difference" + (diffs.length === 1 ? "" : "s") : "") : "none added yet");
+    var host = vrow;
+    if (!vs.length) host.append(el("p", "Tap a person above to add what a relative remembers of them. Two tellers of one person are shown side by side, never merged.", "sp-vp-note"));
+    else host.append(el("p", vs.length + " voice" + (vs.length === 1 ? "" : "s") + " from " + tellers(vs).length + " teller" + (tellers(vs).length === 1 ? "" : "s") + ". Family memory, not records.", "sp-vp-note"));
     if (diffs.length) {
       var ul = el("ul", null, "sp-vp-diff");
       diffs.forEach(function (d) { var li = el("li"); li.append(el("b", d.about + ", " + d.what + ": "), document.createTextNode(d.values.map(function (v) { return v.value + " (" + v.by.join(", ") + ")"; }).join(" · ") + ". To settle it: " + d.settle + ".")); ul.append(li); });
-      box.append(ul);
-    } else if (vs.length > 1) box.append(el("p", "No two tellers give a different year or place for the same person. That is not proof: relatives often repeat the same tale.", "sp-vp-note"));
+      host.append(ul);
+    } else if (vs.length > 1) host.append(el("p", "No two tellers give a different year or place for the same person. That is not proof: relatives often repeat the same tale.", "sp-vp-note"));
 
     var row = el("div", null, "sp-vp-row");
     var rd = el("button", "Read the voices together with Claude", "sp-doubt-b"); rd.type = "button"; rd.disabled = vs.length < 1;
     rd.title = "Sends the story and the voices (not pictures) to Claude. A draft, never a finding.";
     var out = el("div", null, "sp-vp-out"); out.hidden = true;
     rd.addEventListener("click", function () { rd.disabled = true; var was = rd.textContent; rd.textContent = "Reading together…"; ctx.read(out).then(null, function (e) { ctx.say && ctx.say("The voices could not be read together: " + ((e && e.message) || "something went wrong."), true); }).then(function () { rd.disabled = false; rd.textContent = was; }); });
-    row.append(rd); box.append(row, out);
+    row.append(rd); host.append(row, out); box.append(vrow);
 
-    var pg = el("div", null, "sp-vp-page");
-    pg.append(el("h4", "One page of this family, to view or send", "sp-vp-h2"), el("p", "Made here from your words, the voices and what the page found. Told lines are marked as told, never as proven. Nothing is sent anywhere to make it.", "sp-vp-note"));
+    var pg = foldRow("onepage", "One page of this family, to view or send", "web page, PDF or file");
+    pg.classList.add("sp-vp-page");
+    pg.append(el("p", "Made here from your words, the voices and what the page found. Told lines are marked as told, never as proven. Nothing is sent anywhere to make it.", "sp-vp-note"));
     var b1 = el("button", "View as a web page", "sp-doubt-b"), b2 = el("button", "Download as PDF", "sp-doubt-b"), b3 = el("button", "Download the page (.html)", "sp-linkbtn");
     [b1, b2, b3].forEach(function (b) { b.type = "button"; });
     function go(fn, okMsg) { var P = ctx.P; if (!P) { ctx.say && ctx.say("The page maker did not load. Reload and try again.", true); return; } var r = fn(P, ctx.input()); if (r === false || r === "") ctx.say && ctx.say("The browser blocked it. Allow pop-ups for this site and try again.", true); else if (okMsg) ctx.say && ctx.say(okMsg); }

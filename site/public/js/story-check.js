@@ -247,6 +247,8 @@
       var thing = /\b(?:ship|boat|vessel|steamer|steamship|liner|ferry|train|farm|house|inn|hotel|company|firm|factory|mine|church|school|regiment|battalion|band|club|shop|store|bakery|newspaper|paper)\s+(?:\w+\s+){0,2}$/i.test(pre);
       var nick = (/["'\u201c\u2018(\u00ab]\s*$/.test(text.slice(Math.max(0, t.s - 3), t.s)) && /^\s*["'\u201d\u2019)\u00bb]/.test(text.slice(t.e, t.e + 3))) || /\b(?:called|known as|aka|a\.k\.a\.?|nicknamed|goes by|went by|dubbed|nickname)\s+(?:the\s+)?$/i.test(text.slice(Math.max(0, t.s - 22), t.s));
       if (parts_isAbbrev(t)) continue;
+      /* «born in Xyzzyville»: a word straight after in / at / from / near / to that no place holds is a place that was not found, not a person left off the tree */
+      if (!thing && !nick && !isGiven(t.f) && !t.upper && /\b(?:in|at|from|near|to|into|towards?)\s+$/i.test(pre)) { add("unread-place", "high", [t.w], [t.s, t.e]); continue; }
       add("unread-name", nick || thing ? "info" : personLike ? "high" : "info", [t.w], [t.s, t.e], nick ? "A nickname, " + q(t.w) + ", is not kept on the tree" : thing ? q(t.w) + " is named in your words but is not kept" : null);
     }
     function parts_isAbbrev(t) { return !!SHORT[t.f]; }

@@ -229,11 +229,14 @@
           if (!line && n.classList && n.classList.contains("lf-card-place")) { line = n; return; }
           facts.append(n);
         });
+        /* ONE JOURNEY LINE for the box (from → to, born, died): the separate route, birth and death lines move to the person's own panel, flags and all */
+        var jt = c.getAttribute("data-journey"), journey = null;
+        if (jt) { journey = el("div", jt, "sp-fam-journey"); if (line) { c.insertBefore(journey, line); facts.append(line); line = null; } else c.insertBefore(journey, facts.parentNode === c ? facts : null); if (born) { facts.append(born); born = null; } if (died) { facts.append(died); died = null; } }
         if (born) c.insertBefore(born, line);
         if (wed) c.append(wed);
         if (died && line && /\bDied\b/.test(line.textContent)) facts.append(died); else if (died) c.append(died);
         /* where the story gives no line about them the box says nothing: the family reading can know less than the words do, so it must not claim nothing was told */
-        if (!line && p.empty) c.append(el("div", "Add what you know about them", "sp-fam-line"));
+        if (!line && !journey && p.empty) c.append(el("div", "Add what you know about them", "sp-fam-line"));
         var pick = button(null, "sp-fam-pick"); pick.setAttribute("aria-pressed", "false");
         while (nameEl && nameEl.firstChild) pick.append(nameEl.firstChild);
         if (nameEl) nameEl.append(pick);
@@ -402,11 +405,13 @@
     function noBook(s, c, x) {
       var box = el("div", null, "sp-nobook"), w = writeTo(), ask = el("p", null, "sp-ask-line");
       ask.append(el("b", "Who to ask: "));
-      if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
+      var vo = (s.ev && s.ev.vital) || "";
+      if (vo) ask.append(D.createTextNode(vo));
+      else if (s.ev && s.ev.abroad) ask.append(D.createTextNode((s.links && s.links.length ? "the sources linked above, then the" : "The") + " registry office, parish or archive of " + (s.ev.place || "the place") + "."));
       else if (w) { if (w.href && /^(https?:\/\/|\/)/.test(w.href)) ask.append(link(w.title, w.href)); else ask.append(D.createTextNode(w.title)); }
       else ask.append(D.createTextNode("the older relatives first; the plan names no archive for this yet."));
       box.append(ask);
-      if (!(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
+      if (!vo && !(s.ev && s.ev.abroad) && w) box.append(w.draft ? button("Open the request letter", "sp-ghost", openLetter) : button("See who to write to", "sp-ghost", function () { openShelf("plan"); show($("sp-plan-write")); }));
       var more = el("details", null, "sp-more"), sm = el("summary", "More about this step");
       more.append(sm);
       function part(head, text) { var d = el("div", null, "sp-more-c"); d.append(el("h4", head), el("p", text)); more.append(d); }

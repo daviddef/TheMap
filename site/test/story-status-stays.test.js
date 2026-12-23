@@ -17,7 +17,7 @@ test("the status line is inside the story box, under the buttons", () => {
 });
 
 test("a message a button gave is held, and the page's own re-reading does not wipe it", () => {
-  assert.match(js, /function sayDone\(\) \{ if \(hold\) say\(hold\.m, hold\.bad\); else say\(""\); \}/);
+  assert.match(js, /function sayDone\(\) \{ if \(hold\) say\(hold\.m, hold\.bad\); else say\(unplacedMsg\); \}/);
   assert.doesNotMatch(js, /then\(function \(g\) \{ say\(""\); last = g/);
   assert.match(js, /hold = \{ bad: !!res\.failed/);
   assert.match(js, /text\.addEventListener\("input", function \(\) \{\s*hold = null;/);

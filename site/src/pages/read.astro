@@ -32,10 +32,10 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
       <nav class="sp-rail" id="sp-rail" aria-label="On this page" hidden>
         <span class="sp-grp">Your story</span>
         <a href="#sp-told" data-go="sp-told">What you told us</a>
-        <a href="#sp-family" data-go="sp-family" hidden>The family</a>
         <a href="#sp-three" data-go="sp-three" hidden>Do these three first</a>
         <a href="#sp-who" data-go="sp-who" hidden>The chosen person</a>
         <a href="#sp-places" data-go="sp-places" hidden>The map</a>
+        <a href="#sp-family" data-go="sp-family" hidden>The family</a>
         <a class="sp-grp" id="sp-grp-research" href="#sp-else" data-go="sp-else" hidden>Everything else we found</a>
         <a href="#sp-books" data-go="sp-books" hidden>Church books</a>
         <a href="#sp-web" data-go="sp-web" hidden>Family websites</a>
@@ -101,15 +101,8 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
         <div class="sp-together" id="sp-together" aria-live="polite" hidden></div>
         <div class="sp-chips" id="sp-chips" aria-live="polite"></div>
 
-        <section class="sp-sec sp-fam" id="sp-family" aria-labelledby="sp-family-h" hidden>
-          <h2 id="sp-family-h">The family, as you told it</h2>
-          <p class="sp-sublede">Tap anyone to see what to look for, where they were and which books cover their years.</p>
-          <div id="sp-tree"></div>
-          <div id="sp-fam-more" class="sp-fam-more"></div>
-          <div id="sp-vp" class="sp-vp"></div>
-        </section>
-
         <section class="sp-sec sp-three" id="sp-three" aria-labelledby="sp-three-h" hidden>
+          <p class="sp-kicker" aria-hidden="true">Start here</p>
           <div class="sp-three-top"><h2 id="sp-three-h" tabindex="-1">Do these three first</h2><p id="sp-three-done" class="sp-three-done" role="status"></p></div>
           <p id="sp-three-for" class="sp-three-for" aria-live="polite" hidden></p>
           <ol id="sp-three-list" class="sp-three-list"></ol>
@@ -147,6 +140,16 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
             <div id="sp-near"></div>
             <div id="sp-ask"></div>
           </div>
+        </section>
+
+        <section class="sp-sec sp-fam" id="sp-family" aria-labelledby="sp-family-h" hidden>
+          <details class="sp-fold" id="sp-fold-family" data-fold="family">
+            <summary class="sp-fold-s"><h2 id="sp-family-h">The family, as you told it</h2><span class="sp-fold-n" id="sp-fold-family-n"></span></summary>
+            <p class="sp-sublede">Tap anyone to see what to look for, where they were and which books cover their years.</p>
+            <div id="sp-tree"></div>
+            <div id="sp-fam-more" class="sp-fam-more"></div>
+          </details>
+          <div id="sp-vp" class="sp-vp"></div>
         </section>
 
         <section class="sp-sec sp-else" id="sp-else" aria-labelledby="sp-else-h" hidden>
@@ -220,7 +223,8 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
         </section>
 
         <section class="sp-sec" id="sp-keep" aria-labelledby="sp-keep-h" hidden>
-          <h2 id="sp-keep-h">Keep it</h2>
+          <details class="sp-fold" id="sp-fold-keep" data-fold="keep">
+          <summary class="sp-fold-s"><h2 id="sp-keep-h">Keep it</h2><span class="sp-fold-n">Save, add to your research, send as a file</span></summary>
           <div class="sp-fa">
             <label class="sp-fa-l"><span class="sp-sr">Which family research</span><select id="sp-fa-line"></select></label>
             <input type="text" id="sp-fa-name" maxlength="60" aria-label="Name for the new family research" placeholder="A surname" />
@@ -233,6 +237,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
           <p class="sp-fine sp-out" id="sp-fa-out" role="status"></p>
           <p class="sp-fine sp-out" id="sp-save-out" role="status"></p>
           <p class="sp-fine">Already have a tree? <a href={u("/tree-canvas/")}>Open it in the Tree Canvas</a> to see everyone on the map.</p>
+          </details>
         </section>
 
         <p class="sp-fine sp-priv">Nothing leaves your browser until you press &ldquo;Build my research plan&rdquo; or &ldquo;Read it with Claude&rdquo;. Please do not enter details of anyone who may be alive.</p>
@@ -917,7 +922,32 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-pstep p, .sp-pstep ul { font-size: 15px; line-height: 1.5; margin: 0 0 8px; max-width: var(--measure); } .sp-pstep ul { padding-left: 20px; } .sp-why { color: var(--ink-2); }
   .sp-ask b { color: var(--accent); } .sp-not b { color: var(--brick); }
   @keyframes sp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .sp button:focus-visible, .sp summary:focus-visible, .sp textarea:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+  .sp button:focus-visible, .sp summary:focus-visible, .sp textarea:focus-visible, .sp a:focus-visible, .sp input:focus-visible, .sp select:focus-visible, .sp [role="tab"]:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+  /* THE ANSWER FIRST, THE REST ONE LINE EACH. «Start here» is a compact card straight under the words; the family, the voices, the one page and Keep it are native <details> rows, shut until asked for. */
+  .sp .sp-kicker { margin: 0; font: 800 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .sp .sp-sec.sp-three { padding: 14px 16px 16px; margin-top: 4px; border: 1px solid var(--rule-strong); border-top-width: 3px; border-top-color: var(--accent); border-radius: 16px; background: var(--panel-2, var(--panel)); gap: 8px; }
+  .sp .sp-three-top h2 { font-size: 20px; }
+  .sp .sp-three-fine { margin: 0; }
+  .sp .sp-fold { margin: 0; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+  .sp .sp-fold + .sp-fold, .sp .sp-fam > .sp-fold + .sp-vp { margin-top: 8px; }
+  .sp .sp-fold-s { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); gap: 2px 8px; align-items: baseline; min-height: 44px; box-sizing: border-box; padding: 10px 14px; cursor: pointer; list-style: none; }
+  .sp .sp-fold-s::-webkit-details-marker { display: none; }
+  .sp .sp-fold-s::before { content: "+"; flex: none; width: 1em; font: 700 17px/1.2 var(--sans); color: var(--accent); }
+  .sp .sp-fold[open] > .sp-fold-s::before { content: "\2212"; }
+  .sp .sp-fold-s h2, .sp .sp-fold-s h3 { margin: 0; font: 600 17px/1.3 var(--serif); }
+  .sp .sp-fold-n { grid-column: 2; min-width: 0; font-size: 13.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+  .sp .sp-fold > :not(summary) { margin-left: 14px; margin-right: 14px; }
+  .sp .sp-fold[open] { padding-bottom: 12px; }
+  .sp .sp-fold > .sp-vp-page, .sp .sp-fold.sp-vp-page { display: block; }
+  .sp .sp-vp:has(> .sp-fold) { padding: 0; border: 0; background: none; }
+  .sp .sp-vp > .sp-fold + .sp-fold { margin-top: 8px; }
+  .sp .sp-fam-journey { margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+  @media (max-width: 640px) {
+    .sp .sp-ghost, .sp .sp-btn, .sp .sp-add, .sp .sp-chip, .sp [role="tab"], .sp .sp-doubt-b, .sp .sp-linkbtn, .sp .sp-tick button, .sp .sp-three-item button { min-height: 36px; }
+    .sp .ra-base-row button, .sp .ra-base-morebtn, .sp .ev-btn, .sp .lf-jump { min-height: 32px; }
+    .sp .lf-jump { display: inline-flex; align-items: center; justify-content: center; }
+    .sp .sp-fold-s { min-height: 48px; }
+  }
   @media (prefers-reduced-motion: reduce) { .sp-step, .sp-stage, .sp-chip.pop, .sp-pstep, .sp-family, .sp-shot img { animation: none; transition: none; } }
 
 

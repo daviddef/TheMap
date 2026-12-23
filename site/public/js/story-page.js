@@ -30,17 +30,19 @@
   function tellable(p) { return placed(p) || !!(p && (p.people || []).some(function (x) { return x.name && !x.me; })); }
   function say(m, bad) { status.textContent = m || ""; status.className = "sp-status" + (bad ? " bad" : ""); }
   /* what a button said it did (a picture read, a failure) stays until the reader types or starts over: the page re-reads the story straight after, and must not wipe it */
-  var hold = null;
-  function sayDone() { if (hold) say(hold.m, hold.bad); else say(""); }
+  var hold = null, unplacedMsg = "";
+  function sayDone() { if (hold) say(hold.m, hold.bad); else say(unplacedMsg); }
 
   /* ---- the sections and the rail --------------------------------------------------------------------------------------------- */
   var rail = $("sp-rail");
+  [].forEach.call(document.querySelectorAll("details.sp-fold[data-fold]"), function (d) { if (E.fold) E.fold(d, d.getAttribute("data-fold")); });   /* the folded rows remember if they were open, this session */
   function secShow(id, on) {
     var sec = $(id), a = rail.querySelector('[data-go="' + id + '"]');
     if (sec) sec.hidden = !on; if (a) a.hidden = !on;
   }
   function goTo(id) {
     var t = $(id); if (!t) return;
+    for (var dd = t.parentElement && t.parentElement.closest("details:not([open])"); dd; dd = dd.parentElement && dd.parentElement.closest("details:not([open])")) dd.open = true;   /* a folded row (the family, keep it) opens for what it holds */
     if (F) F.reveal(t);   /* a shelf is opened, a person's box chosen, before the page moves to it */
     t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: t.classList.contains("lf-card") ? "center" : "start" });
     if (t.classList.contains("lf-card")) { t.classList.add("lf-card-hit"); setTimeout(function () { t.classList.remove("lf-card-hit"); }, 1600); }
@@ -369,12 +371,9 @@
     say("Reading the Atlas…");
     LD.gather(parsed).then(function (g) { sayDone(); last = g; drawAll(g); }).catch(function () { say("Some Atlas files did not load. Check your connection.", true); });
   }
-  function lede(f) {
-    var bits = (f.route || []).filter(function (x) { return x.info; }).map(function (x, i) {
-      var a = x.age > 0 ? (x.approx ? " at about age " : " at age ") + x.age : "";   /* an age of 0 is "no age told", not a newborn */
-      return (i === 0 ? (x.said === "born" ? "born in " : x.said === "from" ? "from " : x.said === "lived" ? "lived in " : "in ") : i === f.route.length - 1 ? "arriving in " : "then ") + x.info.name + (i ? a : "");
-    });
-    return bits.length ? bits.join(", ") + ". Change the words below and everything on this page follows." : "";
+  function lede(f, people) {
+    var l = E.lede ? E.lede(f, people, $("sp-text") && $("sp-text").value) : "";
+    return l ? l + " Change the words below and everything on this page follows." : "";
   }
   /* "What was going on" is matched to years. With ages only there is nothing to match yet: say so, and say what fills it. */
   function settingNote(g) {
@@ -420,7 +419,7 @@
   function drawAll(g) {
     var f = g.facts;
     $("sp-title").textContent = f.name ? f.name + "’s story" : "Their story";
-    $("sp-lede").textContent = lede(f) || LEDE0;   /* never the last story's route when this one tells none */
+    $("sp-lede").textContent = lede(f, g.people) || LEDE0;   /* never the last story's route when this one tells none */
     rail.hidden = false;
     var here = placed(Object.assign({}, f, { people: g.people }));
     secShow("sp-places", here);
@@ -429,6 +428,10 @@
     var nb = E.namesBlock(g.names, BASE), nbox = $("sp-namesbox"); nbox.textContent = "";
     if (nb) { nbox.append(nb); [].forEach.call(nb.querySelectorAll("details:not(.lf-cn-more):not(.lf-cn-around)"), function (d) { d.open = true; }); }
     var tr = E.treeBlock(g.people, f.rel, { onEdit: editBox, kin: f.kin, base: BASE, siblings: f.siblings, godparents: f.godparents, teller: f.teller }), ob = E.othersBlock(g.others, f.siblings), tbox = $("sp-tree"); tbox.textContent = ""; secShow("sp-family", !!(tr || ob)); if (tr) tbox.append(tr); if (ob) tbox.append(ob); E.linkPeople(tr, nb); peopleRail();
+    (function () {   /* the folded row says who is in it, in one line */
+      var n = $("sp-fold-family-n"), cards = tr ? [].map.call(tr.querySelectorAll(".lf-card[data-person]"), function (c) { return c.getAttribute("data-person"); }) : [];
+      if (n) n.textContent = cards.length ? cards.length + (cards.length === 1 ? " person: " : " people: ") + cards.slice(0, 4).join(", ") + (cards.length > 4 ? "\u2026" : "") : "";
+    })();
     secShow("sp-three", here); secShow("sp-keep", here);
     mapDrawn = ""; nearC = null; nearShown = false; paintNear(); $("sp-map-near").hidden = true; $("sp-moments").textContent = ""; $("sp-mapnote").textContent = ""; $("sp-cap").textContent = "";
     if (!here) J.clear();
@@ -448,6 +451,7 @@
     J.clear(); Jm.clear(); last = null; lastPlan = null; mapDrawn = ""; nearC = null; nearShown = false; paintNear(); journeyDrawn = null; todoTok++; if (F) F.clear(); rail.hidden = true; [].forEach.call(rail.querySelectorAll("a.sub:not(.psub)"), function (x) { x.remove(); });
     ["sp-places", "sp-who", "sp-family", "sp-three", "sp-else", "sp-keep"].forEach(function (id) { secShow(id, false); });
     $("sp-ai-out").hidden = true; $("sp-ai-out").textContent = ""; $("sp-title").textContent = "Tell us what you know";
+    $("sp-lede").textContent = LEDE0;   /* the last story's route must not stay under «Tell us what you know» */
   }
 
   /* ---- the first steps (from the Atlas's own plan) ------------------------------------------------------------------------- */
@@ -859,6 +863,7 @@
       if (sig === lastSig || !tellable(p)) {
         if (status.textContent === "Reading your story…") sayDone();
         if (!tellable(p) && sig !== lastSig) { lastSig = ""; clearReport(); }
+        if (!tellable(p)) $("sp-lede").textContent = (E.untold ? E.untold(t, d) : "") || LEDE0;
         return;
       }
       lastSig = sig;
@@ -880,6 +885,7 @@
       var C = window.raStoryCheck, cn = {}; Object.keys(d.countries || {}).forEach(function (k) { cn[S.fold(d.countries[k])] = 1; });
       if (C && tellable(p)) r = C.check(t, p, { countries: d.countries, isPlace: function (k) { return !!(d.map[k] && d.map[k].length) || !!cn[k]; }, isGiven: function (k) { return !!(d.given && d.given[k]); } });
     } catch (e) { r = null; }
+    unplacedMsg = E.unplacedNote ? E.unplacedNote(t, r) : "";
     var first = r && r.confidence === "low" ? r.problems.filter(function (x) { return x.severity !== "info"; })[0] : null;
     box.textContent = "";
     var withPics = files.length > 0;

@@ -91,3 +91,28 @@ test("2e · the teller's own children are not the parent's: «I have two childre
   const r = await page("My father Osric was born in Zadar. I have two children, Ivan and Robert.");
   assert.deepEqual(kids(r.g), []);
 });
+
+/* ---- 3 · «lived in X until 1951» is the year they LEFT X, not the year they arrived or were there ---- */
+const route = (f) => (f.route || []).map((s) => s.info.name + (s.year != null ? " " + s.year : "") + (s.until != null ? " until " + s.until : "") + " (" + s.said + ")");
+const allRoutes = (f) => [route(f)].concat((f.kin || []).filter((k) => /^G/.test(k.key || "")).map((k) => (k.stops || []).map((s) => s.info.name + (s.year != null ? " " + s.year : "") + (s.until != null ? " until " + s.until : "") + " (" + s.said + ")")));
+test("3 · «My family remained in Senj until 1951 when they moved to Johannesburg and later to Brisbane.»", async () => {
+  const r = await page("My grandmother Hedda and her family remained in Senj until 1951 when they moved to Johannesburg and later to Brisbane.");
+  assert.deepEqual(route(r.f), ["Senj until 1951 (lived)", "Johannesburg 1951 (moved)", "Brisbane (moved)"]);
+  assert.equal(r.line, "Lived in Senj until 1951, then moved to Johannesburg, then moved to Brisbane.");
+  assert.doesNotMatch(r.line, /Senj in 1951|arriving|Moved to Senj/);
+});
+test("3b · stayed / till / up to / up until / was / lived, with «then», «when they», «and later to»", async () => {
+  const cases = [
+    ["My grandmother Maria stayed in Zadar till 1947, then went to Trieste and later to Sydney.", ["Zadar until 1947 (lived)", "Trieste 1947 (moved)", "Sydney (moved)"]],
+    ["We lived in Knin up to 1991 when we fled to Belgrade.", ["Knin until 1991 (lived)", "Belgrade 1991 (moved)"]],
+    ["My uncle Osric was in Zadar up until 1950, and then left for Rome.", ["Zadar until 1950 (lived)", "Rome 1950 (moved)"]],
+    ["My grandfather Tomas settled in Osijek, where he lived until 1948. Then he moved to Graz.", ["Osijek until 1948 (lived)", "Graz 1948 (moved)"]],
+    ["They lived in Senj until 1951.", ["Senj until 1951 (lived)"]],
+  ];
+  for (const [s, want] of cases) { const r = await page(s); assert.deepEqual(route(r.f), want, s); }
+});
+test("3c · a year the story gives the next place itself wins over the year they left; «in 1951» alone is still the year of a place", async () => {
+  assert.deepEqual(route((await page("My grandmother Maria stayed in Zadar until 1947, then moved to Rome in 1950.")).f), ["Zadar until 1947 (lived)", "Rome 1950 (moved)"]);
+  assert.deepEqual(route((await page("My grandfather Tomas arrived in Boston in 1951.")).f), ["Boston 1951 (moved)"]);
+  assert.deepEqual(route((await page("My grandfather Tomas lived in Boston in 1951.")).f), ["Boston 1951 (lived)"]);
+});

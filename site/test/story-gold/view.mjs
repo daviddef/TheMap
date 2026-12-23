@@ -70,12 +70,20 @@ export function view(r) {
   if ((f.route || []).length) {
     let o = persons.find((x) => x.src === "box" && ((f.name && x.given === fold(f.name).split(" ")[0]) || (!f.name && x.role === normRole(f.rel))));
     if (!o) o = mk(f.name || "", normRole(f.rel), "route");
-    f.route.forEach((s) => addEv(o, { kind: stopKind(s), year: s.year || null, place: cleanPlace(s.info ? s.info.name : ""), cause: "" }));
+    f.route.forEach((s) => addEv(o, { kind: stopKind(s), year: s.year || null, until: s.until == null ? null : s.until, place: cleanPlace(s.info ? s.info.name : ""), cause: "" }));
   }
+  /* A KIN LINE BELONGS TO A PERSON the way the page's own person card (story-engine.js treeBlock, story-family.js kinOf) decides it: the line's key is the person's, or the person's key is in the
+     line's `keys` (a GROUP's line: «Ivan, Robert and Hedviga lived in Senj until 1951, then moved to Johannesburg»: each of them has that journey), or the person has no key and the line's
+     label names their role. Reading kin lines by `key` alone lost every group journey, which the page draws on each member's card. */
+  const stopEv = (s) => ({ kind: stopKind(s), year: s.year || null, until: s.until == null ? null : s.until, place: cleanPlace(s.info ? s.info.name : ""), cause: "" });
+  const cardMatch = (k, b) => (k.key && b.key && k.key === b.key) || (Array.isArray(k.keys) && b.key && k.keys.indexOf(b.key) > -1) || (!b.key && k.label && new RegExp("\\b" + b.role + "\\b", "i").test(k.label));
   (f.kin || []).forEach((k) => {
+    const owners = (g.people || []).filter((b) => !(b.me || b.key === "ME") && cardMatch(k, b)).map((b) => persons.find((x) => x.src === "box" && x.name === String(b.name || "").trim()));
+    const named = owners.filter(Boolean);
+    if (Array.isArray(k.keys) && (named.length || !k.keys.length)) { named.forEach((o) => (k.stops || []).forEach((s) => addEv(o, stopEv(s)))); if (named.length) return; }
     let o = byKey.get(k.key) || persons.find((x) => x.src === "box" && ((k.name && x.given === fold(k.name).split(" ")[0]) || (!k.name && !x.name && x.role === normRole(k.label))));
     if (!o) o = mk(k.name || "", normRole(k.label), "kin");
-    (k.stops || []).forEach((s) => addEv(o, { kind: stopKind(s), year: s.year || null, place: cleanPlace(s.info ? s.info.name : ""), cause: "" }));
+    (k.stops || []).forEach((s) => addEv(o, stopEv(s)));
   });
   (g.others || p.others || []).forEach((x) => mk(x.name, normRole(x.kin), "other"));
   (f.siblings || []).forEach((x) => mk(x.name, normRole(x.rel || x.label || "sibling"), "sib"));

@@ -2359,6 +2359,8 @@
    ],
    "what": "Croatian historical documents indexed by the people named in them, plus a page per surname giving its spelling variants, the towns it is thickest in, and where its bearers emigrated. The closest thing anywhere to what this atlas does, done for names instead of places. Its figures are derived and carry no stated licence, so this is a link, not a source of rows.",
    "deepLink": "https://actacroatica.com/en/surname/{surname}/",
+   "searchLink": "https://actacroatica.com/en/dosearch?q={given}+{surname}",
+   "searchKind": "name-index",
    "checked": "2026-09-22",
    "at": {
     "lat": 45.8081,
@@ -4752,6 +4754,8 @@
    ],
    "what": "One search across more than ninety Dutch archives — 133 million person records, 59,308 inventories, and the finding aids themselves rather than only the indexed names. It is the layer above WieWasWie: WieWasWie tells you a birth was registered, this tells you which shelf the register sits on and what else that archive holds about the family. Free to search; whether the scan behind a hit opens depends on the institution that holds it, and this atlas has not walked all ninety.",
    "deepLink": null,
+   "searchLink": "https://www.archieven.nl/en/search?mivast=0&mizig=310&miadt=0&miview=tbl&milang=en&mizk_alle={given}+{surname}",
+   "searchKind": "name-index",
    "checked": "2026-09-23"
   },
   {
@@ -7575,6 +7579,8 @@
    ],
    "what": "GPS-tagged headstone photographs. Smaller than Find a Grave but its coordinates are per-stone, which Find a Grave's often are not. FREE AND PAID ARE SPLIT DOWN THE MIDDLE, surveyed 7 October 2026 at a South African cemetery: the search, the transcription — name with full birth and death dates — and the per-stone GPS coordinates are free and need no account, and so is a 180x135 thumbnail of the stone. THE FULL-RESOLUTION PHOTOGRAPH IS NOT: it requires an account and a subscription. The thumbnail is far too small to read an inscription, so a transcription taken from here CANNOT BE CHECKED AGAINST THE STONE without paying — which matters, because a volunteer's reading of a weathered date is exactly the thing an archive will want to verify. AND ITS SEARCH URL SILENTLY IGNORES WHAT YOU ASK IT, which makes it USABLE FOR A POSITIVE AND USELESS FOR A NEGATIVE: a hit here is a hit, and no absence may be quoted from it. Verified 9 October: `cemetery_country=United+Kingdom` is accepted and disregarded — the results still carry United States and Australian stones — and `page` does nothing at all, `page=7` returning the identical six records as `page=1` under a footer reading «Page 1 of 178». The footer asserts a depth the URL cannot reach, so the first page is not the result set and nothing that looks like «no match in that country» is one.",
    "deepLink": null,
+   "searchLink": "https://billiongraves.com/search/results?PageNumber=1&PageSize=20&GivenNames={given}&FamilyName={surname}",
+   "searchKind": "name-index",
    "checked": "2026-10-09",
    "triageNote": "THE SECOND CORRECTION IN AN HOUR, AND THE REASON THE ROW SAYS WHAT IT SAYS. Another session of this project retested BillionGraves on 9 October after it had been written off as blocked, found it answers a browser at once, and published «25 burials, none in the United Kingdom» with a SMITH control «filtered to the United Kingdom». Both halves were wrong: at `size=50` four Sanigars appear in England — three at Holy Trinity, Kingswood and one at Scartho Road, Grimsby — and the control was never filtered at all, because the country parameter is ignored.\n\nVERIFIED HERE 9 October, independently, because a measurement that has already been corrected once should not be taken on trust: with `cemetery_country=United+Kingdom` the result set still contains United States and Australian stones; `page=7` and `page=1` return the same six names and the same «Page 1 of 178» footer. Not verified here: that about ten thousand records exist behind that footer, which is that session's count.\n\nThe useful shape of it: the site is open, the transcriptions are free, and the URL is a window onto the first page only. Drive its own interface before concluding anything is not there."
   },
@@ -8442,6 +8448,8 @@
    ],
    "what": "The Norwegian National Archives, free and largely indexed — censuses, parish registers, emigration lists.",
    "deepLink": null,
+   "searchLink": "https://www.digitalarkivet.no/en/search/persons/advanced?firstname={given}&lastname={surname}",
+   "searchKind": "name-index",
    "checked": "2026-09-22",
    "at": {
     "lat": 59.9139,
@@ -11717,6 +11725,8 @@
    ],
    "what": "The official journal of record of the United Kingdom, free and full-text searchable back to 1665, with no account. THREE EDITIONS — London, Edinburgh and Belfast — and the same notice is frequently printed in two of them days apart, which is a free second reading of the SAME TEXT UNDER DIFFERENT OCR. A gazette names ordinary people no register indexes: army and navy commissions and every promotion, colonial and civil appointments, insolvencies and bankruptcies, naturalisations, changes of name, partnerships dissolved, probate and estate notices. Verified 2026-10-09 by reconstructing a career from Ensign in 1837 to the government of a colony in 1859 out of ten notices, for a man previously known only from two index entries.",
    "deepLink": "https://www.thegazette.co.uk/all-notices/notice?text={q}",
+   "searchLink": "https://www.thegazette.co.uk/all-notices/notice?text={given}+{surname}",
+   "searchKind": "newspaper",
    "checked": "2026-10-09",
    "at": {
     "lat": 51.5074,
@@ -15276,6 +15286,8 @@
    ],
    "what": "State Library Victoria's family history hub gathers research guides (Victorian ancestors, migration, adoption and Forgotten Australians, maps, buildings, gold miners, newspapers, Aboriginal family history, colonial forces, Australians in WW1), a filtered A-Z list of family history eresources, a family history blog, and the Newspapers and Family History Reading Rooms. It also points to Sands and McDougall directories as a catalogue collection, Trove newspapers 1803-1954 and Public Record Office Victoria. Most eresources need a Victorian Library membership for use from home (the A-Z page says membership is free to register for); Ancestry-type services are described elsewhere as Library-only. I did not open the A-Z family history list itself, which loads by script.",
    "deepLink": "https://guides.slv.vic.gov.au/familyhistoryguides",
+   "searchLink": "https://find.slv.vic.gov.au/discovery/search?query=any,contains,{given}%20{surname}&tab=searchProfile&search_scope=slv_local&vid=61SLV_INST:SLV&offset=0",
+   "searchKind": "catalogue",
    "checked": "2026-11-08",
    "at": {
     "lat": -37.8097,
@@ -16940,6 +16952,8 @@
    ],
    "what": "The National Library's online archive of New Zealand and Pacific newspapers, magazines and journals, letters and diaries, parliamentary papers and books, with the interface in English and te reo Maori. The About page calls it a freely available research tool for searching millions of articles for local history and family research. The newspapers page offers search by date range, title and region, with browse by title, region or year, and says volunteers have corrected the machine-read text on about 1.87 million lines. Recent additions listed there include titles from 1921 to 1972 and one running to 2010. I opened a New Zealand Herald page of births, marriages and deaths for 1 January 1900 without an account; it shows the page image and a text view that may contain errors.",
    "deepLink": "https://paperspast.natlib.govt.nz/newspapers",
+   "searchLink": "https://paperspast.natlib.govt.nz/newspapers?query={given}+{surname}",
+   "searchKind": "newspaper",
    "checked": "2026-11-08",
    "at": {
     "lat": -41.2866,
@@ -22106,6 +22120,8 @@
    ],
    "what": "The National Archives' dedicated website for the 1950 US census, released in April 2022. Its own text describes about 6.57 million population schedule pages for the states and territories, 33,360 Indian reservation schedules, 9,634 enumeration district map images and 234,447 enumeration district descriptions. A name search with state, county or city, reservation or enumeration district filters returns close spelling variants, and results open the digitised schedule, district map or district description. A built-in transcription feature lets visitors correct and add names to the index. The page describes full access to the images; I did not run a search or open an image.",
    "deepLink": "https://1950census.archives.gov/",
+   "searchLink": "https://1950census.archives.gov/search/?name={given}%20{surname}&page=1",
+   "searchKind": "name-index",
    "checked": "2026-11-08",
    "at": {
     "lat": 38.8925,

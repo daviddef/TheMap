@@ -43,6 +43,7 @@
   function ensure() {
     if (started) return started;
     started = (window.raAtlasSummary ? Promise.resolve() : loadScript("atlas-summary.js")).then(function () { return window.raShardKey ? null : loadScript("shard-key.js").catch(function () {}); }).then(function () { return window.raStory ? null : loadScript("story-engine.js"); })
+      .then(function () { return window.raMainSearch ? null : loadScript("main-search-kit.js").catch(function () {}); })
       .then(function () { api = init(); return api; }).catch(function (e) { started = null; throw e; });
     return started;
   }
@@ -139,6 +140,7 @@
     dock.querySelector(".sdk-x").addEventListener("click", function () { showDock(false); });
     window.addEventListener("resize", dockSize);
     refit = function () { if (last && !dock.hidden) paint(last); };
+    var regs = null, regAsk = false;
     var files = [], ov = Object.create(null), lastSig = "", parsedNow = null, token = 0, shown = Object.create(null), last = null;
 
     function getMap() {
@@ -205,11 +207,16 @@
       });
       (p.siblings || []).forEach(function (sb) { chips.append(chip(sb.label + " " + sb.name, "", "sb:" + sb.rel + sb.name)); });
       var stopsShown = p.stops && p.stops.length ? p.stops : [p.from && Object.assign({ role: "origin" }, p.from), p.to && Object.assign({ role: "move" }, p.to)].filter(Boolean);
+      /* «left Dalmatia for Chile» is FROM Dalmatia, TO Chile: the engine reads the first place after «left» as a move and the second as where they lived (13 Dec 2026).
+         The words before each place say which way it goes; a place the engine already knows as born or origin is left alone. */
+      var KT = window.raMainSearch, dir = KT && stopsShown.length > 1 ? KT.journeyWords(text.value, stopsShown.map(function (x) { return x.word; })) : {};
       if (!stopsShown.length && !tellable(p) && text.value.trim().length > 12) chips.append(chip("Where did they start? Name the place", "warn", "nof"));
       stopsShown.forEach(function (st) {
         var nearly = (p.near || []).some(function (n) { return n.word === st.word; }), more = !nearly && st.alts && st.alts.length, lab = placeLabel(st.row);
-        var pre = st.role === "born" ? "born in " : st.role === "origin" ? "from " : st.role === "father-from" ? "his father from " : st.role === "mother-from" ? "his mother from " : st.age != null ? (st.approx ? "about age " : "age ") + st.age + ": " : st.role === "lived" ? "in " : "to ";
-        chips.append(chip(pre + lab + (st.yearTold ? ", " + st.year : "") + (more ? "  ▾" : ""), st.role === "born" || st.role === "origin" ? "from" : "to", "s:" + st.row.i + st.role, more ? function () {
+        var rl = st.role, wd = KT && dir[KT.fold(st.word)];
+        if (wd === "from" && (rl === "move" || rl === "lived") && st.age == null) rl = "origin"; else if (wd === "to" && rl === "lived" && st.age == null) rl = "move";
+        var pre = rl === "born" ? "born in " : rl === "origin" ? "from " : rl === "father-from" ? "his father from " : rl === "mother-from" ? "his mother from " : st.age != null ? (st.approx ? "about age " : "age ") + st.age + ": " : rl === "lived" ? "in " : "to ";
+        chips.append(chip(pre + lab + (st.yearTold ? ", " + st.year : "") + (more ? "  ▾" : ""), rl === "born" || rl === "origin" ? "from" : "to", "s:" + st.row.i + rl, more ? function () {
           ov[st.word] = { row: st.alts[0], alts: st.alts.slice(1).concat([st.row]) }; lastSig = ""; run();
         } : null));
       });
@@ -273,6 +280,20 @@
         data = d;
         var attached = files.length ? "photo" : null;
         var p = E.parseStory(t, { map: d.map, given: d.given, skip: d.skip, countries: d.countries, pick: nearPicks }, attached);
+        /* A TINY VILLAGE OF THE SAME NAME IS NOT THE HISTORIC REGION (13 Dec 2026: «Dalmatia» came out as Dalmatia, Pennsylvania). Where the engine took a gazetteer
+           village and the story gives no sign of that village's country, a region of the same name elsewhere is the better reading; the village stays one tap away. */
+        if (window.raMainSearch && [].concat(p.stops || [], p.route || []).some(function (st) { return st && st.row && st.row.gaz; })) {
+          if (!regs) {
+            if (!regAsk) { regAsk = true; fetch(BASE + "regions.json").then(function (r) { return r.json(); }).then(function (j) { regs = j.regions || []; }).catch(function () { regs = []; }).then(function () { lastSig = ""; run(); }); }
+            return;
+          }
+          var made = Object.create(null);
+          [].concat(p.stops || [], p.route || []).forEach(function (st) {
+            if (!st || !st.row || ov[st.word] || (p.near || []).some(function (n) { return n.word === st.word; })) return;
+            var k = st.word + "|" + st.row.i, rp = made[k] || (made[k] = window.raMainSearch.regionPick(st.row, t, regs, d.countries, d.rows));
+            if (rp) { st.alts = [st.row].concat(st.alts || []).slice(0, 5); st.row = rp; }
+          });
+        }
         (p.stops || []).forEach(function (st) { var o2 = !(p.near || []).some(function (n) { return n.word === st.word; }) && ov[st.word]; if (o2) { st.row = o2.row; st.alts = o2.alts; } });
         if (p.route && p.route.length) {
           var r0 = p.route[0], rl = p.route[p.route.length - 1];

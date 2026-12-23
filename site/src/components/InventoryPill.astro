@@ -9,7 +9,7 @@ import { NEWS_KIND, latestNews, newsDay, volumes, inventoryRows } from "../lib/i
   <div class="ra-inv-grid">
     <div class="ra-inv-top">
       <p class="ra-inv-count"><span class="ra-inv-big">{volumes.toLocaleString()} volumes</span> <span class="ra-inv-in">in the Atlas</span><span class="ra-inv-new" hidden></span></p>
-      <a class="ra-inv-all" href={u("/whats-new/")}>What's new: all updates →</a>
+      <a class="ra-inv-all" href={u("/whats-new/")} aria-label="What's new: all updates">What's new: all updates →</a>
       <ul class="ra-inv-news" aria-label="The latest updates">
         {latestNews.map((e) => (
           <li><a href={u(e.href || "/whats-new/")} title={e.headline}><span class={"ra-inv-kind " + (e.kind || "better")}>{NEWS_KIND[e.kind] || "Better"}</span><span class="ra-inv-line">{e.headline}</span><time datetime={e.date}>{newsDay(e.date)}</time></a></li>
@@ -21,7 +21,7 @@ import { NEWS_KIND, latestNews, newsDay, volumes, inventoryRows } from "../lib/i
         <p class="ra-inv-h">{head}</p>
         <ul class="ra-inv-row">
           {items.map(([n, label, href, note, eg]) => (
-            <li><a href={u(href)}><b>{n.toLocaleString()}</b> <span>{label}</span><small>{note}</small><em class="eg">e.g. {eg}</em></a></li>
+            <li><a href={u(href)} aria-label={n.toLocaleString() + " " + label + (note ? ": " + note : "")}><b>{n.toLocaleString()}</b> <span>{label}</span><small>{note}</small><em class="eg">e.g. {eg}</em></a></li>
           ))}
         </ul>
       </>

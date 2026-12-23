@@ -139,7 +139,26 @@
   var mine = el("p", "fd2-mine"); mine.hidden = true;
   /* THE GIFT LINK, LAST. David, 2 Dec 2026: the donation link at the bottom of the overlay, with a green dollar icon. */
   var give = el("p", "fd2-give", '<a href="' + url("/support/") + '"><span class="fd2-dollar" aria-hidden="true">$</span>Help me keep this work alive</a>');
-  card.append(head, tiles, guide, stats, more, mine, give);
+  /* THE PHONE'S FIRST SCREEN IS THE MAP (13 Dec 2026). The full chooser (eight doors and four links) filled a 375px screen, so the map was below it. Under 700px the card
+     is one short row, «Find a person · Every way to spell it · Find the towns · More», and the whole chooser opens from «More» (and folds back with «Fewer»). Wider
+     screens keep the card as it was. The stylesheet decides which is showing, from the width alone, plus .fd2-expanded when the reader asked for all of it. */
+  var quick = el("div", "fd2-quick"); quick.setAttribute("role", "group"); quick.setAttribute("aria-label", "Ways in");
+  function expand(on) {
+    stage.classList.toggle("fd2-expanded", on);
+    less.hidden = !on;
+  }
+  [["Find a person", "person"], ["Every way to spell it", "names"], ["Find the towns", "towns"]].forEach(function (x) {
+    var d = DOORS.filter(function (o) { return o.id === x[1]; })[0], b;
+    if (d.act === "go") { b = el("a", "fd2-qb", d.title); b.href = url(d.href); }
+    else { b = el("button", "fd2-qb", d.title); b.type = "button"; b.addEventListener("click", function () { expand(true); showGuide(d.id); }); }
+    quick.appendChild(b);
+  });
+  var moreB = el("button", "fd2-qb fd2-qmore", "More"); moreB.type = "button"; moreB.setAttribute("aria-expanded", "false");
+  moreB.addEventListener("click", function () { expand(true); guide.hidden = true; tiles.hidden = false; head.hidden = false; moreB.setAttribute("aria-expanded", "true"); });
+  quick.appendChild(moreB);
+  var less = el("button", "fd2-less", "\u2039 Fewer options"); less.type = "button"; less.hidden = true;
+  less.addEventListener("click", function () { expand(false); moreB.setAttribute("aria-expanded", "false"); guide.hidden = true; tiles.hidden = false; head.hidden = false; });
+  card.append(quick, less, head, tiles, guide, stats, more, mine, give);
   empty.textContent = ""; empty.appendChild(card);
 
   function showGuide(id) {

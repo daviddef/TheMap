@@ -2233,16 +2233,32 @@
     tokens.forEach(function (w, i) {
       if (!/^(?:1[4-9][0-9]{2}|20[0-2][0-9])$/.test(w) || /^(?:born|birth|b)$/.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && tokens[i - 2] === "born")) return;
       var before = null, after = null;
-      stops.forEach(function (st) { var end = st.at + st.len; if (end <= i && i - end <= 4 && st.year == null) before = st; if (!after && st.at > i && st.at - i <= 5 && st.year == null) after = st; });
+      var ys0 = sentStart(i);   /* a year belongs to a place of its own sentence: «joined the Union Army in 1862. He was born in Boston in 1840.» is not Boston in 1862 */
+      stops.forEach(function (st) { if (sentStart(st.at) !== ys0) return; var end = st.at + st.len; if (end <= i && i - end <= 4 && st.year == null) before = st; if (!after && st.at > i && st.at - i <= 5 && st.year == null) after = st; });
       /* «Born 1880 in Senj, died 1950 in Rijeka», «Born: 1880, Senj  Died: 1950, Rijeka»: a year right after an event word ("died 1950", "married in 1950") belongs to the place told AFTER it,
          not to the place told before the event word. «Senj 1880 - Rijeka 1950» (the year right after its place) is unchanged. */
       var cue = YEAR_CUE.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && YEAR_CUE.test(tokens[i - 2] || ""));
       var own = (cue && after && after.at - i <= 3) ? after : (before || after); if (own) { own.year = Number(w); own.yearTold = true; }
     });
+    /* THE SUBJECTS OF THE STORY («my wife», «my mother's father»), by where they stand in the words: two people's stops are never one stop, however alike the places */
+    var SUBJ, subjKey, subs = [];
+    if (firstPerson && out.rel) {
+      SUBJ = /\b(?:my|our)\s+(?:late\s+)?((?:(?:mother|father|mum|mom|dad)['\u2019]s\s+)?(?:(?:great|step|half)[- ])*(?:grand(?:father|mother|parent)s?|grandad|granddad|grandma|grandpa|gran|nan|nana|nonno|nonna|mother|father|mum|mom|dad|parents|brother|sister|uncle|aunt|cousin|son|daughter)|(?:(?:late|ex|first|second|third)[- ])?(?:husband|wife|partner|fianc[e\u00e9]e?|boyfriend|girlfriend))\b(?!['\u2019]s)/gi;
+      subjKey = function (w) {
+        w = String(w || "").toLowerCase().replace(/^(?:late|ex|first|second|third)[- ]/, "");
+        if (/^(?:husband|wife|partner|fianc|boyfriend|girlfriend)/.test(w)) return "spouse";
+        var gr = (/(?:great|step|half)[- ]/.exec(w) || [""])[0].replace(/ /g, "-"), side = /^(?:mother|father|mum|mom|dad)['\u2019]s\s+(mother|father|mum|mom|dad)$/.exec(w.replace(/(?:great|step|half)[- ]/g, ""));
+        w = side ? "grand" + (/^(?:mother|mum|mom)$/.test(side[1]) ? "mother" : "father") : w.replace(/(?:great|step|half)[- ]/g, "");
+        return gr + (/^(?:mother|mum|mom)$/.test(w) ? "mother" : /^(?:father|dad)$/.test(w) ? "father" : /^(?:grandmother|grandma|gran|nan|nana|nonna)$/.test(w) ? "grandmother" : /^(?:grandfather|grandad|granddad|grandpa|nonno)$/.test(w) ? "grandfather" : /^grandparents?$/.test(w) ? "grandparents" : w);
+      };
+      var sj;
+      while ((sj = SUBJ.exec(t))) subs.push({ at: sj.index, key: subjKey(sj[1]), word: sj[1].toLowerCase() });
+      subs.forEach(function (sb) { sb.tok = S.fold(t.slice(0, sb.at)).split(" ").filter(Boolean).length; });
+    }
     /* the same place twice running is one stop: "Fiume (now Rijeka)" names it by its two names, and the year told of either is the place's */
     for (var di = stops.length - 1; di > 0; di--) {
       var d1 = stops[di], d0 = stops[di - 1];
-      if (d1.row.i === d0.row.i && !d1.again) { if (d0.year == null && d1.year != null) { d0.year = d1.year; d0.yearTold = d1.yearTold; } stops.splice(di, 1); }
+      if (d1.row.i === d0.row.i && !d1.again && !subs.some(function (sb) { return sb.tok > d0.at && sb.tok <= d1.at; })) { if (d0.year == null && d1.year != null) { d0.year = d1.year; d0.yearTold = d1.yearTold; } stops.splice(di, 1); }
     }
     /* a country named on its way to a place in it ("to South Africa ... then to Johannesburg") is that place's country, not a stop of its own; its year goes on */
     for (var ci = stops.length - 1; ci >= 0; ci--) {
@@ -2253,14 +2269,53 @@
        born in Cork". The story is about the teller's relation; a place told of the teller's own husband, wife or partner is theirs, kept off that
        relation's journey and given to the spouse. Only where the story has a relation to be about. */
     var spStops = [];
+    function subjectClause(s, nm) {
+      var re = /[.!?;\n]|,?\s(?:and|but|while)\s+(?:my|our)\b|,\s*(?:and\s+)?they\b/gi, m, more = nm ? new RegExp("^\\s*(?:he|she|" + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")\\s", "i") : /^\s*(?:he|she)\s/i;   /* «…, they met in Chicago»: «they» is two people, not the one subject */
+      while ((m = re.exec(s))) {
+        if (!/^[.!?;\n]$/.test(m[0]) || !more.test(s.slice(m.index + 1))) return s.slice(0, m.index);
+      }
+      return s;
+    }
+    /* the first name written beside a «my …» subject: «Helen Tomasek, my father's mother, …» or «my grandmother Helen Tomasek …» */
+    function subjectName(at, word) {
+      var before = /(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s*,\s*$/u.exec(t.slice(Math.max(0, at - 60), at)), after = new RegExp("^(?:my|our)\\s+(?:late\\s+)?" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+") + "\\s*,?\\s+(\\p{Lu}[\\p{L}'\u2019-]+(?:\\s+\\p{Lu}[\\p{L}'\u2019-]+)?)", "iu").exec(t.slice(at, at + 80)), nmx = (before && before[1]) || (after && after[1]) || "", f0 = S.fold(nmx.split(" ")[0]);
+      return nmx && ctx.given && ctx.given[f0] && !STOP[f0] && !MONTHS[f0] ? nmx : "";
+    }
     if (firstPerson && out.rel) {
       var spre = /\b(?:my|our)\s+(?:(?:late|ex|first|second|third)[- ])?(?:husband|wife|partner|fianc[e\u00e9]e?|boyfriend|girlfriend)\b(?!['\u2019]s)(?!\s+(?:and|or)\s+(?:i|me)\b)/gi, sm0;
       while ((sm0 = spre.exec(t))) {
-        var clause = t.slice(sm0.index).split(/[.!?;\n]|\s(?:and|but|while)\s+(?:my|our)\b/i)[0];
+        var clause = subjectClause(t.slice(sm0.index));   /* «My wife was born in Cologne. She grew up there.»: a sentence that opens with a pronoun goes on about the same subject */
         var c0 = S.fold(t.slice(0, sm0.index)).split(" ").filter(Boolean).length, c1 = c0 + S.fold(clause).split(" ").filter(Boolean).length;
         stops.forEach(function (st) { if (st.at >= c0 && st.at < c1 && !st.isCountry && /^(?:born|lived|move|origin)$/.test(st.role) && spStops.indexOf(st) < 0) spStops.push(st); });
       }
       spStops.forEach(function (st) { st.of = "spouse"; });
+    }
+    /* THE SAME RULE FOR EVERY OTHER RELATION. The story is about the first relation it names; a place told in a clause whose subject is a different relation ("My grandfather was born in Cork. My grandmother
+       was born in Leeds." or "...My parents met in Brisbane.") is that relation's, kept off the first one's journey. A clause runs to the next «my …» subject or the end of its sentence, and on over a
+       sentence that opens with he, she or they. A place no clause owns stays where it was. */
+    var otherStops = [], otherKin = [];
+    if (firstPerson && out.rel) {
+      if (subs.length > 1 && subs[0].key !== "spouse") {
+        var firstKey = subs[0].key;
+        subs.forEach(function (sb, si) {
+          if (sb.key === firstKey || sb.key === "spouse") return;
+          var nm2 = subjectName(sb.at, sb.word), seg = t.slice(sb.at, subs[si + 1] ? subs[si + 1].at : t.length), cl2 = subjectClause(seg, nm2.split(" ")[0]);
+          var d0 = S.fold(t.slice(0, sb.at)).split(" ").filter(Boolean).length, d1 = d0 + S.fold(cl2).split(" ").filter(Boolean).length;
+          stops.forEach(function (st) {
+            if (st.at >= d0 && st.at < d1 && st.of !== "spouse" && /^(?:born|lived|move)$/.test(st.role) && otherStops.indexOf(st) < 0) {
+              st.of = "other"; otherStops.push(st);
+              var ok = otherKin.filter(function (k) { return k.key === sb.key; })[0] || (otherKin.push({ key: sb.key, word: sb.word, name: nm2, stops: [] }), otherKin[otherKin.length - 1]);
+              ok.stops.push(st);
+            }
+          });
+        });
+        /* a name written beside another subject («Helen Tomasek, my father's mother») is that person's, not the one the story is about */
+        var ownNm = subjectName(subs[0].at, subs[0].word), theirNm = subs.filter(function (x) { return x.key !== firstKey && x.key !== "spouse"; }).map(function (x) { return subjectName(x.at, x.word); }).filter(Boolean);
+        if (out.givenWord && theirNm.some(function (n) { return S.fold(n.split(" ")[0]) === S.fold(String(out.givenWord).split(" ")[0]); }) && S.fold(ownNm.split(" ")[0]) !== S.fold(String(out.givenWord).split(" ")[0])) {
+          var gw = ownNm.split(" ")[0], grow = gw && ctx.given && ctx.given[S.fold(gw)];
+          out.givenWord = gw; out.given = grow && grow.canon ? grow.canon : gw; out.surname = ownNm.split(" ").slice(1).join(" "); out.name = ownNm;
+        }
+      }
     }
     /* THE SAME-NAMED PLACES, SETTLED BY THE COMPANY THEY KEEP. «Perth, Sydney and Melbourne» are Australian whichever Perth the index ranks first; a place named bare is the place itself, not the county that
        shares its name (Austin, not Austin County). A place the story qualified ("Paris, Texas") is left as the story said. */
@@ -2292,7 +2347,7 @@
     })();
     /* the story itself says which namesake («near»): no «did you mean» for the others, which the place card lists with their distances */
     stops.forEach(function (st) { if (st.nearTo && st.row && st.row.nearPick) st.alts = []; });
-    var route = stops.filter(function (x) { return x.role !== "father-from" && x.role !== "mother-from" && x.of !== "spouse"; });
+    var route = stops.filter(function (x) { return x.role !== "father-from" && x.role !== "mother-from" && x.of !== "spouse" && x.of !== "other"; });
     /* ages: "when he was 3 years old he moved to Harare" gives Harare age 3; a stop with no age sits between its neighbours */
     var AGE = /(?:(?:when|by the time) (?:he|she|they|i|we) (?:was|were|turned)|aged?|at the age of|at age|by the age of|at) (\d{1,2})(?: years?(?: old)?)?(?= |$)/g, am2, ages = [];
     while ((am2 = AGE.exec(ft))) { if (/^at \d/.test(am2[0]) && /^ (?:\S+ )?(?:street|st|road|rd|avenue|ave|lane|ln|square|drive|court|terrace|place|way|park|row|hill|crescent|gardens|close)\b/.test(ft.slice(am2.index + am2[0].length))) continue; ages.push({ age: Number(am2[1]), tok: ft.slice(0, am2.index).split(" ").length - 1, end: ft.slice(0, am2.index).split(" ").length - 1 + am2[0].split(" ").length }); }
@@ -2330,11 +2385,11 @@
     /* the place a person was born is where the journey starts, however the story came to it ("He died in Boston. He had been born in Cork.") */
     var borns = route.filter(function (x) { return x.role === "born"; });
     if (borns.length === 1 && route[0] !== borns[0]) { route.splice(route.indexOf(borns[0]), 1); route.unshift(borns[0]); stops.splice(stops.indexOf(borns[0]), 1); stops.unshift(borns[0]); }
-    out.stops = stops.filter(function (x) { return x.of !== "spouse"; }); out.route = route;
+    out.stops = stops.filter(function (x) { return x.of !== "spouse" && x.of !== "other"; }); out.route = route;
     if (route.length) {
       out.from = { row: route[0].row, alts: route[0].alts, word: route[0].word };
       out.to = route.length > 1 ? { row: route[route.length - 1].row, alts: route[route.length - 1].alts, word: route[route.length - 1].word } : null;
-    }
+    } else if (spStops.length || otherStops.length) { out.from = null; out.to = null; }   /* every place told was the spouse's: the relation the story is about has none, so "from X" is not theirs */
 
     /* the people: the one the story is about, and the parents it names */
     var people = [];
@@ -2399,6 +2454,7 @@
       if (lineOf.side && /grand(?:father|mother|parent)$/.test(String(s0.rel || ""))) s0.parentSide = lineOf.side;
     })();
     if (spStops.length && !fam && !me && !sought) out.kin = (out.kin || []).concat([{ key: "S", name: spouse ? spouse.given : "", label: "your " + (/\b(?:my|our)\s+(?:(?:late|ex|first|second|third)[- ])?(wife|husband|partner)\b/i.exec(t) || [0, "partner"])[1].toLowerCase(), stops: spStops.map(function (x) { return { row: x.row, alts: x.alts, word: x.word, role: x.role, year: x.year, approx: false }; }) }]);
+    if (otherKin.length && !fam && !me && !sought) out.kin = (out.kin || []).concat(otherKin.map(function (k, i) { return { key: "O" + i, name: k.name || "", label: "your " + k.key, stops: k.stops.map(function (x) { return { row: x.row, alts: x.alts, word: x.word, role: x.role, year: x.year, approx: false }; }) }; }));
     out.suggest = suggest.concat(didYouMean(typed, ctx));
     out.life = readLife(t, ctx, out);
     /* married three times and only one wife named: the others are on the tree, unnamed and said to be told; "5 children, 12 grandchildren" is a line on the card */

@@ -327,6 +327,38 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .fd2-stage .ra-sh-card { transition: none; } }
 
+/* ---------- the phone's first screen is the map (13 Dec 2026) ----------
+   Under 700px the card is ONE short row of ways in; the whole chooser opens from «More» (.fd2-expanded on the stage) and folds back with «Fewer options».
+   Wider screens never see the row. */
+.fd2-quick, .fd2-less { display: none; }
+@media (max-width: 699px) {
+  .fd2-stage:not(.fd2-expanded) .fd2-card > :not(.fd2-quick) { display: none !important; }
+  .fd2-stage:not(.fd2-expanded) .fd2-card { padding: 8px 10px; }
+  .fd2-stage:not(.fd2-expanded) .fd2-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fd2-stage.fd2-expanded .fd2-less { display: inline-flex; align-items: center; min-height: 40px; margin: -4px 0 4px -6px; padding: 0 10px; border: 0; background: none;
+    font: 600 14px/1 var(--sans, system-ui, sans-serif); color: var(--accent, #1f5c6b); cursor: pointer; border-radius: 99px; }
+  .fd2-stage .fd2-less:focus-visible { outline: 2px solid var(--accent, #1f5c6b); outline-offset: 2px; }
+  .fd2-qb { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong, #bdb9ac); border-radius: 99px;
+    background: var(--panel, #f7f6f2); color: var(--ink, #16222a); font: 600 13.5px/1 var(--sans, system-ui, sans-serif); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .fd2-qb:hover, .fd2-qb:focus-visible { border-color: var(--accent, #1f5c6b); color: var(--accent, #1f5c6b); outline: none; }
+  .fd2-qb:focus-visible { box-shadow: 0 0 0 3px var(--accent-wash, rgba(31, 92, 107, .22)); }
+  .fd2-qmore { background: var(--accent, #1f5c6b); border-color: var(--accent, #1f5c6b); color: #fff; }
+  .fd2-qmore:hover, .fd2-qmore:focus-visible { color: #fff; filter: brightness(1.1); }
+}
+
+/* ---------- phone tap targets and focus (13 Dec 2026) ----------
+   Measured on a 375px screen: the map's zoom and tool buttons were 26px, the «+» in the box 28px, the header's name 23px tall and the footer's links 14 to 18px. A finger needs
+   32px at the least. The map buttons keep their stack along the edge but are 34px (the size a coarse pointer already gets elsewhere in the map). Keyboard focus stays visible. */
+@media (max-width: 699px) {
+  .fd2-stage .leaflet-touch .leaflet-bar:not(.ra-base) a, .fd2-stage .leaflet-control-zoom a, .fd2-stage .leaflet-bar.ra-fullctl .ra-ico, .fd2-stage .leaflet-bar.ra-areactl a,
+  .fd2-stage .ra-areactl a, .fd2-stage .ra-shelfctl a, .fd2-stage .ra-histctl a { width: 34px !important; height: 34px !important; line-height: 34px !important; }
+  .fd2-stage .ra-find .ra-q-add { width: 36px; height: 36px; right: 6px; }
+  body.fd2 header .brand { display: inline-flex; align-items: center; min-height: 36px; }
+  body.fd2 footer a:not(.skip) { display: inline-block; padding: 9px 3px; min-width: 32px; text-align: center; }
+  .fd2-classic-foot a, body.fd2 .fd2-credits a { display: inline-block; padding: 9px 4px; }
+}
+.fd2-stage a:focus-visible, .fd2-stage button:focus-visible, .fd2-stage summary:focus-visible { outline: 2px solid var(--accent, #1f5c6b); outline-offset: 2px; }
+
 /* ---------- THE TIME STRIP: the ground's eras, a year ruler under them and the mass-mortality events above, on one scale ----------
    The segments are placed by year (left / width in %), so the ruler, the marker line and the event marks all line up with them. A segment
    too narrow to hold its flag or name hides them (a container query on the segment) and keeps its colour, its title and its place on the
@@ -670,3 +702,4 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 /* the way back from a place to the areas it was opened from */
 .fd2-stage .ra-back-areas { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 12px/1.4 var(--sans, system-ui, sans-serif); color: var(--accent, #1f5c6b); }
 .fd2-stage .ra-back-areas:hover { text-decoration: underline; }
+

@@ -10703,8 +10703,8 @@ window.addEventListener("load", async function () {
     var box = document.getElementById("ra-viewin"); if (!box) return;
     var vs = myaSorted(MYA.views), as = myaSorted(MYA.areas), h = [];
     h.push('<p class="ra-fgroup-h">Views</p>');
-    h.push('<form class="ra-vsave" data-f="view"><input type="text" maxlength="60" aria-label="Name this view" placeholder="Name this view"><button type="submit">Save view</button></form>');
-    h.push('<p class="ra-vnow"><button type="button" class="ra-vcopy" data-copy="now">Copy link to this view</button><span class="ra-vnote" role="status" aria-live="polite"></span></p>');
+    h.push('<form class="ra-vsave" data-f="view"><input type="text" maxlength="60" aria-label="Name this view" placeholder="Name this view"><button type="submit" aria-label="Save this view under the name above">Save view</button></form>');
+    h.push('<p class="ra-vnow"><button type="button" class="ra-vcopy" data-copy="now" aria-label="Copy a link to the map as it is now">Copy link to this view</button><span class="ra-vnote" role="status" aria-live="polite"></span></p>');
     h.push(vs.length ? '<ul class="ra-vlist">' + vs.map(function (id) {
       return '<li><button type="button" class="ra-vgo" data-go="view:' + id + '">' + esc(MYA.views[id].name) + '</button><button type="button" class="ra-vcopy" data-copy="' + id + '" aria-label="Copy a link to the view ' + esc(MYA.views[id].name) + '" title="Copy a link to this view">Copy link</button><button type="button" class="ra-vdel" data-del="view:' + id + '" aria-label="Delete the view ' + esc(MYA.views[id].name) + '">×</button></li>';
     }).join("") + "</ul>" : "");
@@ -11166,24 +11166,44 @@ window.addEventListener("load", async function () {
   var TAIL_PARALLEL = 4;
   function drainTail() {
     if (!TAIL) return;
-    var want = cellsInView(1);
+    /* THE FIRST PAINT FETCHES ONLY THE CELLS UNDER THE VIEW (13 Dec 2026); the ring around them joins a moment later, once the map has drawn. */
+    var want = cellsInView(ringOn ? 1 : 0);
     for (var i = 0; i < want.length && tailInFlight < TAIL_PARALLEL; i++)
       fetchCell(want[i]);
     if (tailInFlight >= TAIL_PARALLEL || !bgTail) return;
-    /* Then the remainder, so nothing is left unfetched. */
-    for (var k in TAIL.cells) {
+    /* Then the remainder, nearest the view first, so nothing is left unfetched. A pan or a zoom calls this again, so the queue is
+       always ordered from where the reader now is, and nothing far away is requested ahead of what is near. */
+    var rest = [], b = map.getBounds(), cy = (b.getSouth() + b.getNorth()) / 2, cx = (b.getWest() + b.getEast()) / 2;
+    for (var k in TAIL.cells) if (!tailState[k]) {
+      var ll = k.split("_");
+      rest.push([k, Math.abs(+ll[0] - cy) + Math.abs(+ll[1] - cx)]);
+    }
+    rest.sort(function (a, b2) { return a[1] - b2[1]; });
+    for (var j = 0; j < rest.length; j++) {
       if (tailInFlight >= TAIL_PARALLEL) return;
-      fetchCell(k);
+      fetchCell(rest[j][0]);
     }
   }
   /* The viewport's own cells are wanted at once; the global sweep waits for
      the map to be up and quiet, so it never stands in front of the first
      paint or the quiet half. */
-  var bgTail = false;
+  /* THE REST OF THE WORLD WAITS FOR A REASON OR FOR QUIET. 168 cells were all requested within three seconds of the page opening, whether or not anybody
+     searched, filtered or panned. Nothing about what the map shows once settled changes: every cell still arrives, and search and the filter counts still do
+     not depend on where the reader panned (the rule at the top of this block). But the sweep now starts when the reader first does something that needs the
+     whole atlas (focuses or types in the box, touches the bar: filters, the year, views; presses a key; or arrives by a link that names a search, a place or a
+     filter), and otherwise when the browser is idle after six seconds. */
+  var bgTail = false, ringOn = false;
+  function wantAll() { if (bgTail) return; bgTail = true; ringOn = true; drainTail(); }
   if (TAIL) {
     map.on("moveend zoomend", function () { drainTail(); });
     drainTail();
-    setTimeout(function () { bgTail = true; drainTail(); }, 2500);
+    setTimeout(function () { ringOn = true; drainTail(); }, 1200);
+    setTimeout(function () { if ("requestIdleCallback" in window) requestIdleCallback(wantAll, { timeout: 4000 }); else wantAll(); }, 6000);
+    qbox.addEventListener("focus", wantAll, { once: true });
+    qbox.addEventListener("input", wantAll, { once: true });
+    document.addEventListener("keydown", wantAll, { once: true });
+    var barEl = document.querySelector(".ra-bar"); if (barEl) barEl.addEventListener("pointerdown", wantAll, { once: true });
+    if (["q", "at", "hub", "year", "years", "kind", "off", "costs"].some(function (k) { return Q.get(k); })) wantAll();
   }
 
   if (idx.quiet && idx.quiet.file) {

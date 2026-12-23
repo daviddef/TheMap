@@ -859,14 +859,22 @@
     function dated(p) { return ["born", "married", "died"].filter(function (t) { var e = evs(p, t); return e && e.year != null; }).length; }
     var subject = null; people.forEach(function (p) { if (dated(p) && (!subject || dated(p) > dated(subject))) subject = p; });
     if (!subject) return null;
-    var kin = (f.kin || []).filter(function (k) { return k.key && k.key === subject.key; })[0] || (f.kin || []).length === 1 && (f.kin || [])[0] || null;
+    /* a kin line with a `keys` list is a GROUP's (the children and the wife who «all remained in X until 1951 and then moved to Y»): it is never the subject's own, whatever its length */
+    var groupKin = (f.kin || []).filter(function (k) { return Array.isArray(k.keys) && (k.stops || []).length && !(subject.key && k.keys.indexOf(subject.key) > -1); });
+    var kin = (f.kin || []).filter(function (k) { return k.key && k.key === subject.key; })[0] || (f.kin || []).length === 1 && !Array.isArray((f.kin || [])[0].keys) && !people.some(function (x) { return x !== subject && x.key && x.key === (f.kin || [])[0].key; }) && (f.kin || [])[0] || null;   /* the only kin line is the subject's own, unless it belongs to another person (the wife's line is not the husband's) */
     /* the places the story puts the person in, in order: where they began, then each move */
-    var stops = [];
-    function stop(i, year, role) { if (i && i.name) stops.push({ info: i, year: year == null ? null : year, role: role }); }
-    var diedAt = null;
+    var stops = [], diedYear = (function () { var e = evs(subject, "died"); return e && e.year != null ? e.year : null; })();
+    /* nobody moves after they have died: a stop dated after the death is not theirs (the family's, if the story says so, is shown as the family's) */
+    function stop(i, year, role) { if (i && i.name && !(diedYear != null && year != null && year > diedYear)) stops.push({ info: i, year: year == null ? null : year, role: role }); }
+    var diedAt = null, guessed = false;
     if (kin && (kin.stops || []).length) kin.stops.forEach(function (s) { stop(s.info, s.year, s.role === "origin" ? "born" : "move"); });
     else (f.route || []).forEach(function (r) { if (r.said === "died") { diedAt = r.info; return; } stop(r.info, r.year, r.role === "born" ? "born" : "move"); });
-    if (!stops.length) stop(f.from || info, f.born || null, "born");
+    /* no place of the person's own is told: the place the story puts the family in is a place to start, never a told one */
+    if (!stops.length) {
+      var gs = groupKin.length ? (groupKin[0].stops || []).filter(function (s) { return s.info; })[0] : null;
+      if (gs) { stops.push({ info: gs.info, year: null, role: "born" }); guessed = true; }
+      else stop(f.from || info, f.born || null, "born");
+    }
     var home = stops[0], moves = stops.slice(1).filter(function (s) { return s.year != null; }).sort(function (a, b) { return a.year - b.year; }), last = moves[moves.length - 1] || null;
     var places = Object.create(null);
     [info, f.from, f.to].concat((f.route || []).map(function (x) { return x.info; }), stops.map(function (x) { return x.info; })).forEach(function (i) { if (i && i.name && !places[i.name]) places[i.name] = i; });
@@ -879,6 +887,7 @@
     function whereWas(e, year, forDeath) {
       if (e && e.place) { var i = places[e.place]; if (i) return { loc: locOf(i), told: true }; var cc = ccOf(e.country); if (cc) return { loc: { info: null, cc: cc, name: e.place }, told: true }; }
       if (forDeath && diedAt) return { loc: locOf(diedAt), told: false, by: null };
+      if (guessed) return { loc: locOf(home.info), told: false, by: null, guess: true };   /* the only place is the family's: a start, not a told place */
       var at = home, by = null;
       moves.forEach(function (m) { if (year == null || m.year <= year) { at = m; by = m.year; } });
       if (year == null && !forDeath) { at = home; by = null; }
@@ -887,6 +896,19 @@
     var wholeName = String(subject.name || "").trim().split(/\s+/), dead = !!(diedE && diedE.year != null) || (born != null && born <= now - 105);
     var names = dead && wholeName.length > 1 ? { surname: wholeName[wholeName.length - 1], given: wholeName[0] } : {};
     var rows = [];
+    /* the words about the death: a war or a violent end (other registers may hold it), a death on the voyage (the person never arrived) */
+    var said = String(deps.text || ""), warish = !!diedE && (/\b(?:war|shot|killed|executed|partisans?|battle|massacre|murdered|fell in action|soldier|fighting|firing squad)\b/i.test(String(diedE.cause || "")) || /\b(?:in|during) the war\b/i.test(said));
+    var voyage = !!diedE && /\b(?:died|death|passed away|buried)\b[^.!?]*\b(?:voyage|at sea|on board|aboard|on the ship|on the way|crossing|journey)\b/i.test(said);
+    /* the family's own words: who they are, where the story puts them first */
+    var grp = groupKin[0] || null, grpHome = grp ? (grp.stops || []).filter(function (x) { return x.info; })[0] : null;
+    function namesOf(k) { return (k.keys || []).map(function (key) { var pe = people.filter(function (x) { return x.key === key; })[0]; return pe && pe.name ? String(pe.name).trim().split(/\s+/)[0] : ""; }).filter(Boolean); }
+    function list(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || ""; }
+    function guessNote(kind) {
+      var fam = grp ? (namesOf(grp).length ? list(namesOf(grp)) : String(grp.label || "the family")) : "the family", at = grpHome ? bare(grpHome.info.name) : "", until = grpHome && grpHome.until != null ? " until " + grpHome.until : "";
+      if (kind === "d") return "Not told where " + pr.s + " died. The story puts " + fam + " in " + at + until + ", not " + pr.o + ", so a start in " + at + " is only a guess: check it, and be ready to look elsewhere.";
+      if (kind === "m") return "The place and the date are not told. It is before the children, so look from " + (diedYear != null ? "the death in " + diedYear : "the first move") + " backwards. The story puts " + fam + " in " + at + until + ", so start there, but that is a guess to check.";
+      return "The years and the place are not told. " + (diedYear != null ? "Look from the father\u2019s death in " + diedYear + " backwards: the story says he left them behind, so they were born before it." : "Look backwards from the first move the story tells.") + " The story puts them in " + at + until + ", so start there, but that is a guess to check.";
+    }
     function add(kind, year, approx, at, title, extra) {
       var loc = at.loc, bk = loc.info && !loc.info.isCountry && year != null ? bookSay(loc.info, kind === "p" ? "m" : kind, [year, year], deps.spansOf, []) : null;
       var gk = kind === "p" ? "m" : kind, near = year != null ? year : null;
@@ -897,18 +919,20 @@
       var sources = pool.slice(0, 3).map(function (x, i) { return { t: x.t, href: x.href, say: x.say, meta: x.meta || "", atlas: !!x.atlas, first: i === 0 }; });
       var cnm = cn[loc.cc] || (loc.info && loc.info.countryName) || "", cname = loc.info && loc.info.isCountry ? bare(loc.info.name) : bare(loc.name) + (cnm && fold(cnm) !== fold(bare(loc.name)) ? ", " + cnm : "");
       var note = "", country = loc.info && loc.info.isCountry;
-      if (!at.told && (kind === "b" || kind === "p") && at.by == null) note = "No town is told. The story gives " + bare(loc.name) + " as the place " + pr.s + (pr.s === "they" ? " came" : pr.s === "you" ? " come" : " came") + " from.";
+      if (at.guess) note = guessNote(kind);
+      else if (kind === "d" && voyage && !at.told) note = "No place is told: the story says " + pr.s + " died on the voyage. Look in the ship\u2019s records (the passenger list, deaths at sea) and in the records of the port " + pr.s + " was bound for, " + bare(loc.name) + ", which may have entered it.";
+      else if (!at.told && (kind === "b" || kind === "p") && at.by == null) note = "No town is told. The story gives " + bare(loc.name) + " as the place " + pr.s + (pr.s === "they" ? " came" : pr.s === "you" ? " come" : " came") + " from.";
       else if (!at.told) note = at.by != null ? "No place is told. The story has " + pr.o + " in " + bare(loc.name) + " by " + at.by + ", so look there first."
         : at.before ? "No place is told. The story has " + pr.o + " in " + bare(loc.name) + " before the move in " + at.before + ", so look there first."
         : "No place is told. The only place in the story is " + bare(loc.name) + ".";
       if (country && kind !== "d" && !(kind === "a")) note = (note ? note + " " : "") + "The town or district comes from the steps before this one.";
-      rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name,
-        why: RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
+      rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: !at.told && (kind === "d" || at.guess) ? "Place not told" : cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name,
+        why: kind === "d" && warish ? RM_WHY.d + " A death in a war or by violence may be entered in a military, partisan or civil register in the place it happened, which the story does not name, and not only in the registers of the home town." : RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
       return rows[rows.length - 1];
     }
-    if (diedE && diedE.year != null) add("d", diedE.year, diedE.approx, whereWas(diedE, diedE.year, true), pr.p + " death");
+    if (diedE && diedE.year != null) { var dr = add("d", diedE.year, diedE.approx, whereWas(diedE, diedE.year, true), pr.p + " death"); if (dr) dr.key = 99999; }   /* the record that opens every other step goes first */
     if (last && /^(AU|NZ|US|CA|AR|BR|UY|ZA|GB|IE|DE|FR)$/.test(last.info.cc || "") || last) {
-      if (last) add("a", last.year, false, { loc: locOf(last.info), told: true }, pr.p + " arrival in " + the(last.info.isCountry ? bare(last.info.name) : cn[last.info.cc] || last.info.countryName || bare(last.info.name)));
+      if (last && !(voyage && last.year === diedYear)) add("a", last.year, false, { loc: locOf(last.info), told: true }, pr.p + " arrival in " + the(last.info.isCountry ? bare(last.info.name) : cn[last.info.cc] || last.info.countryName || bare(last.info.name)));
     }
     var mYear = marE && marE.year != null ? marE.year : null;
     /* a death told in another country, with no year for the move: the move is still a step, undated, between the marriage and the death */
@@ -918,10 +942,49 @@
     }
     if (mYear != null || marE) add("m", mYear, marE && marE.approx, whereWas(marE, mYear, false), "The marriage");
     if (born != null) add("b", born, bornE && bornE.approx, whereWas(bornE, born, false), pr.p + " birth");
+    /* THE FAMILY'S JOURNEY: the people the story says moved together («who all remained in X until 1951 when they moved to Y and later to Z»), each move one step, in the plural, naming them.
+       The dead person is never one of them; a move the person's own route already holds is not drawn twice. */
+    var gKeys = null;
+    groupKin.forEach(function (k, gi) {
+      var who = namesOf(k), lab = String(k.label || ""), pl = /^the family$/i.test(lab) ? "The family\u2019s" : /^the children$/i.test(lab) ? "The children\u2019s" : "Their", all = (k.stops || []).filter(function (x) { return x.info; }), prev = null, firstFrom = all.filter(function (x) { return x.role !== "move"; })[0] || null, nMove = 0, prevKey = firstFrom && firstFrom.until != null ? firstFrom.until : null, prevCc = firstFrom ? firstFrom.info.cc : null;
+      all.filter(function (x) { return x.role === "move"; }).slice(0, 4).forEach(function (x, mi) {
+        var nm = x.info.isCountry ? bare(x.info.name) : bare(x.info.name), cNm = cn[x.info.cc] || x.info.countryName || "", other = prevCc != null && x.info.cc && x.info.cc !== prevCc;
+        var dup = rows.some(function (r) { return r.kind === "a" && !r.people && r.name === x.info.name && r.year === (x.year == null ? null : x.year); });
+        if (dup) { prevKey = x.year != null ? x.year : prevKey; prevCc = x.info.cc || prevCc; return; }
+        var title = mi === 0 ? (other ? pl + " arrival in " + the(x.info.isCountry ? nm : cNm || nm) : pl + " move to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "")) : pl + " later move to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "");
+        var r = add("a", x.year == null ? null : x.year, false, { loc: locOf(x.info), told: true }, title);
+        if (r) {
+          r.people = who; r.id = "rm|a|" + (x.year != null ? x.year : "") + "|g" + (gi + 1) + "m" + (mi + 1);
+          r.key = x.year != null ? x.year : prevKey != null ? prevKey - 0.25 : null;
+          var together = who.length ? list(who) + ": the story has " + (who.length > 1 ? "them" : "this person") + " moving together. Look for " + (who.length > 1 ? "them" : "the person") + " on one list, as a family." : lab.replace(/^./, function (c) { return c.toUpperCase(); }) + ": the story has them moving together.";
+          r.note = x.year == null ? together + " The year is not told: use the passenger and ships\u2019 lists and the naturalisation records of " + (cNm || nm) + " to find it" + (prevKey != null ? ", starting from the year of the move before (" + Math.floor(prevKey) + ")" : "") + "." : together;
+          if (x.year == null) r.yearText = "year not told";
+        }
+        prevKey = x.year != null ? x.year : prevKey != null ? prevKey - 0.25 : prevKey; prevCc = x.info.cc || prevCc;
+      });
+      if (!gKeys) gKeys = k;
+    });
+    /* THE MARRIAGE AND THE BIRTHS OF A FAMILY THE STORY NAMES: told nowhere, but they come before the children's life told and start where the family lived */
+    var spouse = people.filter(function (x) { return x.role === "spouse"; })[0], kids = people.filter(function (x) { return x.role === "child" && x.ofSubject; });
+    if (groupKin.length && grpHome && !marE && (spouse || kids.length)) {
+      var sName = String(subject.name || "").trim().split(/\s+/)[0], sp = spouse && spouse.name ? String(spouse.name).trim().split(/\s+/)[0] : (pr.p === "His" ? "his wife" : pr.p === "Her" ? "her husband" : "their partner");
+      if (spouse && (sName || subject.rel)) {
+        var mr = add("m", null, false, { loc: locOf(grpHome.info), told: false, guess: true }, "The marriage of " + (sName || (subject.rel ? "your " + String(subject.rel).replace(/-/g, " ") : "the couple")) + " and " + sp);
+        if (mr) { mr.yearText = "year not told"; mr.id = "rm|m||family"; mr.key = null; mr.famKey = 1; }
+      }
+      if (kids.length && !kids.some(function (x) { return evs(x, "born"); })) {
+        var kn = kids.map(function (x) { return x.name ? String(x.name).trim().split(/\s+/)[0] : ""; }).filter(Boolean);
+        var br = add("b", null, false, { loc: locOf(grpHome.info), told: false, guess: true }, kn.length ? (kn.length === 1 ? "The birth of " + kn[0] : "The births of " + list(kn)) : "The children\u2019s births");
+        if (br) { br.yearText = "years not told"; br.id = "rm|b||family"; br.key = null; br.famKey = 2; }
+      }
+    }
     /* the generation behind: the parents' marriage, in the place the birth was, a generation before it */
     if (born != null) { var pb = whereWas(bornE, born, false); var pm = add("p", born - 25, true, pb, pr.p + " parents\u2019 marriage"); if (pm) pm.yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
     if (!rows.length) return null;
     /* backwards from the most recent: dated events by year, the undated by where such a record usually falls */
+    /* the family's marriage and births have no year: they come just before the earliest year the story tells, the marriage first (it names both families) */
+    var earliest = rows.filter(function (r) { return !r.famKey && r.year != null; }).map(function (r) { return r.year; }).sort(function (a, b) { return a - b; })[0];
+    rows.forEach(function (r) { if (r.famKey) r.key = (earliest != null ? earliest : 0) - r.famKey; });
     rows.forEach(function (r) { if (r.key == null) r.key = r.kind === "m" ? (born != null ? born + 25 : 0) : 0; if (r.kind === "p") r.key = -5000; });
     rows.sort(function (a, b) { return b.key - a.key; });
     rows.forEach(function (r, i) {

@@ -69,7 +69,8 @@ export function checkStory(story, v) {
     const compat = COMPAT[te.kind] || [te.kind];
     let cands = pool.filter((e) => compat.includes(e.kind) && (!te.place || placeIs(e.place, te.place)));
     if (!cands.length) { fail("events", `${label}: ${te.kind}${te.place ? " " + te.place.split("|")[0] : ""}${te.year ? " " + te.year : ""} is not on the page (it holds: ${pool.map(evText).join("; ") || "no events"})`); continue; }
-    if (te.year && !cands.some((e) => e.year === te.year)) { fail("events", `${label}: ${te.kind}${te.place ? " " + te.place.split("|")[0] : ""} should be ${te.year}; the page says ${cands.map((e) => e.year || "no year").join("/")}`); continue; }
+    /* «lived in Senj until 1951» is a departure in 1951: the page keeps the year as `until` on the stop, which is the year of leaving */
+    if (te.year && !cands.some((e) => e.year === te.year || (te.kind === "moved-from" && e.until === te.year))) { fail("events", `${label}: ${te.kind}${te.place ? " " + te.place.split("|")[0] : ""} should be ${te.year}; the page says ${cands.map((e) => e.year || "no year").join("/")}`); continue; }
     if (te.cause && !cands.some((e) => new RegExp(te.cause, "i").test(e.cause || "")) && !new RegExp(te.cause, "i").test(v.causes || "")) fail("events", `${label}: ${te.kind} should carry the cause «${te.cause}»; the page says ${cands.map((e) => e.cause).filter(Boolean).join("/") || v.causes || "none"}`);
   }
   /* places */

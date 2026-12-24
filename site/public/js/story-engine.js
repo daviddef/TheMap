@@ -695,6 +695,9 @@
   }
   function gazWants(text, map, given, countries) {
     var fold = S.fold, want = [], t = cleanInput(text);   /* the same text the reader will read: normalised, no zero-width marks, no address numbers */
+    var lf = leftFor(t, { map: map, given: given }), leftAsk = [];   /* the same departure reading the parse gives («left Lyon for Minneapolis»: the city, not a person): the gazetteer is asked for the word the reader will call a place, though it is also a given name */
+    if (lf !== t) { var lm0, lre0 = /\b(?:left|leaving|leave|leaves) from (\p{Lu}[\p{L}'\u2019-]+) (?:for|to) /gu; while ((lm0 = lre0.exec(lf))) if (USUAL_HAS(lm0[1]) && !(map[fold(lm0[1])] || []).length) leftAsk.push({ ph: fold(lm0[1]), ccs: null, town: true }); }
+    t = lf;
     t = repairCase(t, { map: map, given: given, countries: countries });   /* typed without capitals («moved to perth australia») it is looked up as if it had them, or the gazetteer is never asked */
     /* «left Ennis for Geelong»: a place after left, and after "for" when the sentence is one of travel */
     t = t.replace(/\b(left|leaving|sailed|departed|bound|headed|emigrated|moved)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
@@ -734,7 +737,7 @@
     var seen = Object.create(null);
     var listed = readSheet(t, { given: given });
     if (listed) [listed.from && listed.from.believed, listed.from && listed.from.parishWritten, listed.area, listed.birthplace].forEach(function (x) { var f = x ? fold(x) : ""; if (f && !map[f]) paired.push({ ph: f, ccs: null }); });
-    return asked.concat(paired, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
+    return asked.concat(paired, leftAsk, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
   }
   /* one gazetteer row as a place row; `alt` is how many other names the gazetteer lists for it: a city has many, a village few, and among namesakes that is the importance */
   function gazRow(ph, r) { var row = { i: "g-" + ph.replace(/ /g, "-") + "-" + String(r[3]).toLowerCase() + "-" + Math.round(r[1] * 100), n: r[0], y: r[1], x: r[2], cc: r[3], c: 0, gaz: 1, alt: (r[4] || []).length }; if (r[7] > 0) row.pop = r[7]; return row; }   /* pop: how many digits the place's population has (the shard's slot 7), when the shard says */

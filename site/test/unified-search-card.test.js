@@ -99,3 +99,12 @@ test("a pasted story is read at once, with the Reading card up straight away, an
   assert.match(warm, /rel = "preload"; l\.as = "script"/, "a preload, so nothing runs before a story is read");
   assert.match(drawer, /warm: warm,/, "the box can ask for it");
 });
+
+test("a story with people and no place is not met with silence, and a surname answer typed a moment before does not stay under it", () => {
+  /* David (24 Dec 2026, iPad): «My grandfather was mark, my father was peter. I have 1 brother.» left the answer for «Mygran» on the screen and said nothing about a story */
+  const input = src.slice(src.indexOf('q.addEventListener("input", function (e) {\n    if (resetting) return;'), src.indexOf('q.addEventListener("keydown", function (e) {\n    if (e.key === "Enter" &&'));
+  assert.match(input, /if \(!storyMode\) \{ var ans = document\.getElementById\("ra-body"\); if \(ans && !ans\.hidden\) ans\.hidden = true;[^\n]*\n\s*storyMode = true; resetSearch\(\);/, "the story takes the surname answer off");
+  assert.match(src, /else if \(storyMode && lastText && looksLikeStory\(lastText\)\) \{/, "a read story with nothing to draw is said to be taken as a story");
+  assert.match(src, /That reads like a family story/);
+  assert.match(src, /mk\("button", "rs-go", "Open your story \\u2192"\); ob\.type = "button"; ob\.addEventListener\("click", function \(\) \{ window\.raStoryBox\.handoff\(\); \}\)/, "and offers the story page, which draws the people with no place");
+});

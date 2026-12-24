@@ -208,7 +208,8 @@
     var grew = q.value.length - lastLen; lastLen = q.value.length;
     if (looksLikeStory(q.value)) {
       e.stopImmediatePropagation();
-      if (!storyMode) { storyMode = true; resetSearch(); if (window.raStoryBox && window.raStoryBox.prime) { holdMap(true); window.raStoryBox.prime().catch(function () { /* the read tells it */ }); } }   /* a story: its files come in while it is typed */
+      if (!storyMode) { var ans = document.getElementById("ra-body"); if (ans && !ans.hidden) ans.hidden = true;   /* a surname answer typed a moment ago ("Mygran") is not the answer to a story */
+        storyMode = true; resetSearch(); if (window.raStoryBox && window.raStoryBox.prime) { holdMap(true); window.raStoryBox.prime().catch(function () { /* the read tells it */ }); } }   /* a story: its files come in while it is typed */
       if (compact) compact = false;   /* typing opens the card again */
       doorsSync();
       clearTimeout(q._t); clearTimeout(q._tf); clearTimeout(q._r);
@@ -268,6 +269,12 @@
           pl.forEach(function (l) { var li = mk("li", "rs-pl " + l.state, l.text), k = "L|" + l.key + "|" + l.text; if (!seenPills[k]) { seenPills[k] = 1; li.classList.add("pop"); } ul.append(li); });
           pills.append(ul);
         }
+        pills.hidden = false;
+      } else if (storyMode && lastText && looksLikeStory(lastText)) {
+        /* read, and nothing to draw yet (people named, no place): say it is taken as a story and where it goes on, instead of leaving the box silent */
+        var nd = mk("div", "rs-top"), ob = mk("button", "rs-go", "Open your story \u2192"); ob.type = "button"; ob.addEventListener("click", function () { window.raStoryBox.handoff(); });
+        nd.append(mk("span", "rs-dot"), (function () { var d = mk("div", "rs-sum"); d.append(mk("b", null, "That reads like a family story"), mk("small", null, "no place told yet")); return d; })(), ob);
+        pills.append(nd, mk("p", "rs-note", "Add where they lived, were born or went, and the map and a research roadmap appear here. The story page draws the people even when no place is told."));
         pills.hidden = false;
       } else pills.hidden = true;
       return;

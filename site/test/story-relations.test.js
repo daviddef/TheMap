@@ -140,3 +140,12 @@ test("«my uncle Barnaby's wife Hannelore came from Dresden»: Hannelore came fr
 test("a possessive chain with parents in it is a chain, never «my mother had a father»", () => {
   assert.doesNotMatch(rw("My mother's father Osric was born in Galway."), /had a father/);
 });
+
+test("«until his mother died in 1949, then sailed to Brisbane»: the year ends the stay, the mother's death is not Hugo's, and the voyage is Hugo's", opts, async () => {
+  const text = "My father Hugo remained in Cork until his mother died in 1949, then sailed to Brisbane.";
+  assert.equal(rw(text), "My father Hugo remained in Cork until 1949. Hugo then sailed to Brisbane.");
+  const r = await read(text);
+  assert.ok(r.ev("Hugo", "moved-to", "Brisbane"), "Hugo sailed");
+  assert.ok(!r.events("Hugo", "father").some((e) => e.kind === "died"), "no death on Hugo");
+  assert.ok(!r.v.persons.some((p) => p.role === "mother" && p.events.some((e) => e.place === "Brisbane")), "the mother did not sail");
+});

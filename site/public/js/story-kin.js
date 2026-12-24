@@ -399,6 +399,12 @@
       if (notes) notes.push("«" + who + " " + prep + "…» has no verb of its own: «" + v.replace(/ in$/, "") + "» is said of " + who.replace(/^(?:my|our)/i, "your") + " too.");
       return ". " + who.charAt(0).toUpperCase() + who.slice(1) + " " + v + " ";
     });
+    /* «Hugo remained in Cork until his mother died in 1949, then sailed to Brisbane»: the mother's death is hers, and Hugo's own words go on after it */
+    t = t.replace(new RegExp("([.!?\\n]|^)([ \\t]*(?:(?:[Mm]y|[Oo]ur)[ \\t]+" + KINS + "[ \\t]+)?(\\p{Lu}[\\p{L}'\u2019-]+)?[^.!?\\n,]*?\\buntil[ \\t]+)(his|her)[ \\t]+(" + SIBKINS + "|father|mother|dad|mum|mom|parents?)[ \\t]+(died|passed[ \\t]+away|was[ \\t]+born)[ \\t]+(?:in[ \\t]+)?((?:1[4-9]|20)\\d\\d)[ \\t]*,?[ \\t]*(?:and[ \\t]+)?(?:then|later|after[ \\t]+that)[ \\t]+(?=(?:sailed|moved|went|left|emigrated|migrated|came|travelled|traveled|returned|settled)\\b)([^.!?\\n]*)", "gmu"), function (all, start, head, nm, pos, rel, verb, year, rest) {
+      var who = nm && name(nm) ? nm : /^her$/i.test(pos) ? "She" : "He";
+      if (notes) notes.push("«until " + pos + " " + rel + " " + verb + " in " + year + "» is the " + rel + "'s, not " + (nm && name(nm) ? nm + "'s" : "the person's") + ": it only says when the stay ended (" + year + "), and the " + rel + "'s " + (/born/.test(verb) ? "birth" : "death") + " is not put on anybody's page.");
+      return start + head + year + ". " + who + " then " + rest;
+    });
     /* «Fenwick went to Boston in 1903 and Dermot to Sydney in 1909»: the second has no verb of his own */
     t = t.replace(new RegExp("([.!?\\n]|^)([ \\t]*(?:(?:and|then|later|but)[ \\t]+)?(\\p{Lu}[\\p{L}'\u2019-]+)[ \\t]+(?:(?:also|then|later)[ \\t]+)?(?:went|moved|emigrated|migrated|sailed|travelled|traveled|fled|returned|came|relocated|settled|headed)\\b[^.!?\\n]*?)(?:,[ \\t]*and|[ \\t]+and)[ \\t]+(\\p{Lu}[\\p{L}'\u2019-]+)[ \\t]+(to|in|at)[ \\t]+(?=\\p{Lu})", "gmu"), function (all, start, first, n1, n2, prep) {
       if (!name(n1) || !name(n2) || /^(?:He|She|They|We|I|It|Who|There|Then|Later|Also)$/.test(n1 + "") || n1 === n2) return all;

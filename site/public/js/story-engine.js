@@ -939,6 +939,7 @@
     glasgow: ["GB", [/\b(?:nova scotia|new glasgow|pictou)\b/, "CA"]], york: ["GB", [/\b(?:ontario|toronto)\b/, "CA"]], perth: ["AU", [/\b(?:scotland|scottish|perthshire|dundee)\b/, "GB"], [/\bontario\b/, "CA"]],
     naples: ["IT", [/\bflorida\b/, "US"]], montevideo: ["UY", [/\b(?:italy|italian)\b[^.]{0,30}\bmontevideo\b|\bmontevideo,? italy\b/, "IT"]], bavaria: ["DE", [/\b(?:veneto|treviso)\b/, "IT"]],
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
+    bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
     krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
     ennis: ["IE", [/\btexas\b/, "US"]], manila: ["PH", [/\b(?:utah|arkansas)\b/, "US"]], paris: ["FR", [/\b(?:texas|kentucky|ontario)\b/, "US"]], cambridge: ["GB", [/\b(?:massachusetts|harvard|boston)\b/, "US"]], hamburg: ["DE"], windsor: ["GB", [/\b(?:ontario|detroit)\b/, "CA"]]
   };
@@ -1781,7 +1782,15 @@
   }
   /* CROATIAN, SLOVENE AND POLISH PLACES IN THE CASE A SENTENCE PUTS THEM IN: «u Senju» (in Senj), «iz Rijeke» (from Rijeka), «u Zagrebu», «w Krakowie», «v Ljubljani». The word after u / iz / od / do / kod / w / v / z that the
      index does not hold, but holds once the ending is taken off or changed, is read as that place. Only the ending is changed: nothing is guessed that the index does not already hold. */
-  function nominative(text, ctx) {
+  /* «LEFT LYON FOR MINNEAPOLIS»: a capitalised word straight after «left» is read as a person left behind (Mary, Sofia, Lyon the surname), so a city that is also a name lost its departure. When the word is a city the index holds (100,000+, or the Atlas's own place with books) and what follows «for» or «to» is a place too, it is the place left: «left from Lyon for ...». A person's name (Mary) is no such city and stays a person. */
+  function leftFor(text, ctx) {
+    if (!ctx || !ctx.map) return text;
+    var big = function (w) { return (ctx.map[S.fold(w)] || []).some(function (r) { return r.pop >= 5 || (r.v || 0) >= 50 || r.c > 0 || r.al; }); };
+    var any = function (w) { return (ctx.map[S.fold(w)] || []).length > 0; };
+    return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, rest, dest) { return big(w) && any(dest) ? v + " from " + w + " " + rest : m; });
+  }
+  function nominative(text, ctx) { return leftFor(nominativeCase(text, ctx), ctx); }
+  function nominativeCase(text, ctx) {
     if (!ctx || !ctx.map) return text;
     return String(text).replace(new RegExp(SLAV_PREP.source, "gu"), function (m, a, prep, w) {
       var f = S.fold(w), have = ctx.map[f];

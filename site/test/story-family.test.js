@@ -55,39 +55,18 @@ test("the map follows a relative with places of their own, and the whole family 
   assert.equal(F.mapFacts(facts, { role: "spouse", name: "" }), null);
 });
 
-/* ---- the three to do first ----------------------------------------------------------------------------------------------------------- */
-test("three searches are chosen for the family as a whole: different, tagged with whom they help, and never «are they alive»", () => {
-  const three = F.chooseThree(ITEMS, 3);
-  assert.equal(three.length, 3);
-  assert.equal(three[0].step.title, "Marriage entry", "what helps two people comes first");
-  assert.deepEqual(three[0].helps, ["Stip Valdic", "Dora Penn"]);
-  assert.equal(new Set(three.map((t) => t.item.title)).size, 3, "three parts of the family, while there are three");
-  assert.ok(!F.chooseThree(ITEMS, 9).some((t) => t.step.title === "Whether they are alive"));
-  assert.equal(F.chooseThree([ITEMS[1]], 3).length, 2, "one person alone still gets the searches there are");
-  assert.deepEqual(F.chooseThree([], 3), []);
+/* ---- the old «do these three first» list is retired (24 Dec 2026): the roadmap is the one list --------------------------------------------------------------- */
+test("the page no longer builds a counted «do first» list: the roadmap is drawn, and a story with nothing to go on gets one line of hint", () => {
+  assert.equal(F.chooseThree, undefined);
+  assert.equal(F.threeView, undefined);
+  assert.doesNotMatch(famJs, /Do this first|Do these (?:two|three) first|What to do first/);
+  assert.match(famJs, /var RM_NONE = "Tell me a place or a name/);
+  assert.match(famJs, /function drawThree\(\) \{[^}]*if \(plan\.roadmap && plan\.roadmap\.steps && plan\.roadmap\.steps\.length\) \{ drawRoadmap\(plan\.roadmap\); return; \}[^]*?list\.append\(el\("li", RM_NONE, "sp-fine"\)\);/);
+  assert.doesNotMatch(famJs, /sp-three-all|S\.three|threeView|chooseThree/, "no per-person list, no «show the whole family's» button");
 });
 
-test("a person chosen on the family has their own first searches, and a heading that counts them", () => {
-  const all = F.threeView(ITEMS, null);
-  assert.equal(all.title, "Do these three first");
-  assert.deepEqual(all.list.map((t) => t.id), F.chooseThree(ITEMS, 3).map((t) => t.id), "with nobody chosen it is the family's three");
-  const mine = F.threeView(ITEMS, { items: [ITEMS[1]] });
-  assert.equal(mine.title, "Do these two first");
-  assert.ok(mine.list.every((t) => t.item === ITEMS[1]), "only the cards about that person");
-  assert.match(mine.fine, /fill in this person/);
-  assert.equal(mine.none, "");
-  const bare = F.threeView(ITEMS, { items: [] });
-  assert.equal(bare.title, "What to do first");
-  assert.match(bare.none, /suggests nothing for them yet/);
-  const alive = F.threeView(ITEMS, { items: [{ title: "Someone", who: [], steps: [{ title: "Whether they are alive", why: "" }] }] });
-  assert.deepEqual(alive.list, []);
-  assert.match(alive.none, /no record search to put first/, "it does not say «nothing» where the card counts something to find");
-});
-
-test("a tap on a person moves the list to them; «Show me where» and «the whole family» do not get in its way", () => {
-  assert.match(famJs, /if \(!keep\) \{ S\.three = e\.key; drawThree\(\); \}/);
-  assert.match(famJs, /showPlace\(placeCard\(s\)\)/, "«Show me where» goes to the place the step is about, not to the person's synopsis");
-  assert.match(famJs, /Show the whole family’s", "sp-ghost sp-three-all", function \(\) \{ S\.three = ""; drawThree\(\)/);
+test("a tap on a person shows that person; the roadmap above does not move with them, and its parts stay in the page", () => {
+  assert.match(famJs, /if \(byHand\) \{ S\.picked = true; S\.hand = true; \}/);
   for (const id of ["sp-three-h", "sp-three-for", "sp-three-fine"]) assert.ok(page.includes('id="' + id + '"'), id);
 });
 
@@ -214,7 +193,7 @@ test("the plan's steps say whom they help and what kind of record they are", () 
   const plan = T.build(g, { base: "/", spansOf: E.spansOf, providers: [], archives: [], cemeteries: null, mort: null, pickVolumes: () => [] });
   const people = plan.sections.find((s) => s.key === "people").items;
   assert.ok(people.length && people.every((i) => Array.isArray(i.who) && i.who.length), "each card names its people");
-  assert.ok(F.chooseThree(people, 3).every((t) => t.helps.length));
+  assert.ok(F.stepsOf(people).every((x) => F.helpsOf(x.item).length), "every step says whom it helps");
   assert.ok(F.stepsOf(people).some((x) => x.step.ev && x.step.ev.kind === "b" && x.step.ev.w[0] <= 1860));
 });
 
@@ -230,10 +209,10 @@ test("the plan's advice about the family names is kept on the names shelf, besid
   assert.match(famJs, /namesNote\.append\(el\("p", i\.advice/);
 });
 
-test("«Do these three first» in the left-hand list goes when its section is hidden, so no link points at nothing", () => {
+test("the roadmap in the left-hand list goes when its section is hidden, so no link points at nothing", () => {
   assert.match(famJs, /function threeShow\(on\) \{[^}]*sp-three[^}]*#sp-rail \[data-go="sp-three"\][^}]*a\.hidden = !on/s);
   assert.equal(/\$\("sp-three"\); if \(\w+\) \w+\.hidden = /.test(famJs.replace(/function threeShow[\s\S]*?\n    \}/, "")), false, "no place sets the section's hidden alone");
-  assert.match(famJs, /threeShow\(!!\(three\.length \|\| one\)\)/, "an empty plan hides the section and its link together");
+  assert.match(famJs, /threeShow\(!!places\);\n      if \(done\) done\.textContent = "";/, "a story with nothing to go on hides the section and its link together, or shows one line of hint");
 });
 
 test("the left-hand list leads to every part of the page, in the page's order, and every link has a place to go", () => {

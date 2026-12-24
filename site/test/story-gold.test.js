@@ -57,6 +57,18 @@ test("the checker catches the owner's failure: a child bound as the father, the 
   assert.ok(kinds.includes("people") && kinds.includes("mustNot"), kinds.join(","));
 });
 
+test("every story the page draws has a research roadmap of at least two steps, each with a source to open, and one «Do this now» (24 Dec 2026)", async () => {
+  const { readStory } = await import("./story-fuzz/score.mjs");
+  for (const s of corpus) {
+    const r = await readStory(s.text, { plan: true });
+    if (!r.tellable) continue;
+    const rm = JSON.parse(r.plan).roadmap;
+    assert.ok(rm && rm.steps.length >= 2, `${s.id}: a roadmap of at least two steps`);
+    assert.equal(rm.steps.filter((x) => x.badge === "Do this now").length, 1, s.id);
+    for (const x of rm.steps) assert.ok(x.sources.length >= 1 && /^(https:\/\/|\/)/.test(x.sources[0].href), `${s.id}: ${x.what} has a source`);
+  }
+});
+
 test("known-fail.json lists only stories that exist, each with a reason", () => {
   const known = readKnownFail(), ids = new Set(corpus.map((s) => s.id));
   for (const [id, why] of Object.entries(known)) { assert.ok(ids.has(id), "known-fail names a story that is not in the corpus: " + id); assert.ok(typeof why === "string" && why.length > 5, id + ": a reason"); }

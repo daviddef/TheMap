@@ -12,7 +12,7 @@ export default [
     text: "My uncle Casimir was killed in the war, we never found out where or when.",
     people: [["c", "Casimir", "uncle"]],
     events: [["c", "died", null, null, "kill|war"]],
-    mustNot: [{ event: { who: "c", kinds: ["born", "moved-to"] } }, { person: { name: "Casimir", rel: "father" } }] },
+    mustNot: [{ event: { who: "c", kinds: ["born", "moved-to"] } }, { person: { name: "Casimir", rel: "father" } }], plan: { has: ["\"what\":\"His birth\"", "Not told where"], not: ["\"what\":\"His death\""] } },
 
   { id: "went-missing-near-verdun", tags: ["disappearance", "war", "great-grand", "unknown-name"],
     text: "My great-grandfather Evander went missing in 1916 near Verdun and was never found.",
@@ -32,7 +32,7 @@ export default [
     text: "my grandfather Ignatius was in the army and was shot as a deserter in 1917",
     people: [["i", "Ignatius", "grandfather"]],
     events: [["i", "died", 1917, null, "shot|kill|execut"]],
-    mustNot: [{ card: "army" }] },
+    mustNot: [{ card: "army" }], plan: { has: ["\"what\":\"His death\"", "\"what\":\"His birth\""], not: ["\"what\":\"His arrival"] } },
 
   { id: "killed-by-the-ustasha-wife-taken", tags: ["violent-death", "war", "unknown-name", "spouse-only"],
     text: "My uncle Zdenko was killed by the Ustasha in 1942 in Knin and his wife Renata was taken to a camp.",

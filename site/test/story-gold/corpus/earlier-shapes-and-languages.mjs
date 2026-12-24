@@ -96,12 +96,12 @@ export default [
     people: [["l", "Ludmila", "mother"], ["r", "Rastislav", "father"]],
     events: [["l", "moved-to", 1966, "Australia"], ["r", "moved-to", 1966, "Australia"], ["l", "from", null, "Rijeka"], ["r", "from", null, "Rijeka"]],
     places: [{ n: "Australia", cc: "AU" }, { n: "Rijeka", cc: "HR" }],
-    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Rijeka" } }] },
+    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Rijeka" } }], plan: { has: ["Your family.s arrival in Australia"] } },
 
   { id: "they-came-from-senj-in-1923-settled-vancouver", tags: ["group-move", "two-people", "pronoun-subject", "unknown-name"],
     text: "My grandparents Isolde and Valerian. They came from Senj in 1923 and settled in Vancouver. He was a fisherman and she worked in a cannery.",
     people: [["i", "Isolde", "grandmother"], ["v", "Valerian", "grandfather"]],
     events: [["i", "moved-from", 1923, "Senj"], ["i", "moved-to", null, "Vancouver"], ["v", "moved-from", 1923, "Senj"], ["v", "moved-to", null, "Vancouver"]],
     places: [{ n: "Senj", cc: "HR" }, { n: "Vancouver", cc: "CA" }],
-    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Senj" } }] },
+    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Senj" } }], plan: { has: ["The family.s arrival in Canada", "The marriage of Valerian and Isolde"] } },
 ];

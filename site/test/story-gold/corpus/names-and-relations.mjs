@@ -12,7 +12,7 @@ export default [
     people: [["o", "Ottokar", "grandfather"], ["h", "Hannelore", "grandmother"]],
     events: [["o", "from", null, "Graz"], ["o", "moved-to", 1952, "Chicago"], ["h", "from", null, "Graz"], ["h", "moved-to", 1952, "Chicago"]],
     places: [{ n: "Graz", cc: "AT" }, { n: "Chicago", cc: "US" }],
-    mustNot: [{ person: { name: "Oma", rel: null } }, { event: { kinds: ["moved-to", "born"], place: "Graz" } }] },
+    mustNot: [{ person: { name: "Oma", rel: null } }, { event: { kinds: ["moved-to", "born"], place: "Graz" } }], plan: { has: ["The marriage of Ottokar and Hannelore", "Hannelore.s birth"] } },
 
   { id: "pop-and-nan-leeds-bristol", tags: ["nickname-relation", "two-people", "unknown-name"],
     text: "my pop Barnaby was born in Leeds. His wife, Nan Clementine, was born in Bristol.",
@@ -77,7 +77,7 @@ export default [
     events: [],
     places: [{ n: "Sydney", cc: "AU" }, { n: "Zadar", cc: "HR" }],
     mustNot: [{ event: { who: "a", kinds: ["born"], place: "Sydney" } }],
-    plan: { has: ["adoption", "sealed|restricted"] } },
+    plan: { has: ["adoption", "sealed|restricted", "Your adoption", "original birth entry"], not: ["\"what\":\"Your arrival"] } },
 
   { id: "grandfathers-brother-adopted-leeds", tags: ["adoption", "unnamed-relative", "unknown-name"],
     text: "My grandfather had a brother Aldous who was adopted by a family in Leeds.",

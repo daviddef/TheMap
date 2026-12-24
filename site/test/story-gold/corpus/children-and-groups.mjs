@@ -18,7 +18,7 @@ export default [
     events: [["f", "died", null, null, "shot|kill"], ["w", "lived", null, "Knin"], ["w", "moved-to", 1950, "Pittsburgh"], ["w", "moved-to", null, "Chicago"], ["r", "lived", null, "Knin"], ["r", "moved-to", 1950, "Pittsburgh"], ["t", "moved-to", 1950, "Pittsburgh"]],
     places: [{ n: "Knin", cc: "HR" }, { n: "Pittsburgh", cc: "US" }, { n: "Chicago", cc: "US" }],
     mustNot: [{ person: { name: "Robert", rel: "father" } }, { person: { name: "Thomas", rel: "father" } }, { event: { kinds: ["moved-to", "born"], place: "Knin" } }, { event: { who: "f", year: 1950 } }],
-    line: { not: ["to Knin in 1950", "arriving in Knin"] } },
+    line: { not: ["to Knin in 1950", "arriving in Knin"] }, plan: { has: ["The marriage of Ivan and Marija", "The births of Robert and Thomas", "Their later move to Chicago"] } },
 
   { id: "mother-died-banat-three-children", tags: ["children-list", "until-departure", "group-move", "later-to", "region-place", "unknown-name", "who-all"],
     ambiguous: "whether the husband is among «who all stayed» is not told: only the three named children are asserted to have stayed and moved",
@@ -34,14 +34,14 @@ export default [
     people: [["g", "Silas", "grandfather"], ["h", "Hugo", "child"], ["ge", "Gertrude", "child"], ["e", "Eulalia", "child"], ["m", "Mihael", "child"]],
     events: [["h", "lived", null, "Split"], ["h", "moved-to", 1938, "Chicago"], ["ge", "moved-to", 1938, "Chicago"], ["e", "moved-to", 1938, "Chicago"], ["m", "moved-to", 1938, "Chicago"]],
     places: [{ n: "Split", cc: "HR" }, { n: "Chicago", cc: "US" }],
-    mustNot: [{ person: { name: "Hugo", rel: "grandfather" } }, { person: { name: "Mihael", rel: "grandfather" } }, { event: { kinds: ["moved-to", "born"], place: "Split" } }] },
+    mustNot: [{ person: { name: "Hugo", rel: "grandfather" } }, { person: { name: "Mihael", rel: "grandfather" } }, { event: { kinds: ["moved-to", "born"], place: "Split" } }], plan: { has: ["The family.s years in Split", "until 1938", "The family.s arrival in the United States"] } },
 
   { id: "father-shot-wife-and-son-left-knin", tags: ["children-list", "until-departure", "group-move", "violent-death", "unknown-name", "spouse-only", "who-all"],
     text: "My father Dermot was shot dead in 1944 and left a wife, Philomena, and a son, Evander, who remained in Knin until 1948 when they left for Vancouver.",
     people: [["f", "Dermot", "father"], ["w", "Philomena", "spouse"], ["s", "Evander", "child"]],
     events: [["f", "died", 1944, null, "shot|kill"], ["w", "lived", null, "Knin"], ["w", "moved-to", 1948, "Vancouver"], ["s", "lived", null, "Knin"], ["s", "moved-to", 1948, "Vancouver"]],
     places: [{ n: "Knin", cc: "HR" }, { n: "Vancouver", cc: "CA" }],
-    mustNot: [{ person: { name: "Evander", rel: "father" } }, { event: { kinds: ["moved-to", "born"], place: "Knin" } }, { event: { who: "s", kinds: ["died"] } }] },
+    mustNot: [{ person: { name: "Evander", rel: "father" } }, { event: { kinds: ["moved-to", "born"], place: "Knin" } }, { event: { who: "s", kinds: ["died"] } }], plan: { has: ["The marriage of Dermot and Philomena", "The birth of Evander", "\"what\":\"His death\""] } },
 
   { id: "widow-three-daughters-hamilton", tags: ["children-list", "group-move", "violent-death", "unknown-name", "unnamed-relative"],
     text: "My grandmother Hannelore was widowed in 1933 when her husband Adalbert was killed in the mines. She had three daughters, Ottilie, Renata and Winifred, and they all emigrated to Hamilton, Ontario in 1936.",
@@ -76,7 +76,7 @@ export default [
     people: [["t", "Tomas", "great-grandfather"], ["p", "Perpetua", "great-grandmother"], ["b", "Barnaby", "child"], ["g", "Gertrude", "child"], ["c", "Casimir", "child"], ["o", "Odalys", "child"]],
     events: [["t", "married", 1921, "Cork"], ["p", "married", 1921, "Cork"]],
     places: [{ n: "Cork", cc: "IE" }],
-    mustNot: [{ person: { name: "Barnaby", rel: "great-grandfather" } }, { person: { name: "Gertrude", rel: "great-grandmother" } }, { event: { who: "b", kinds: ["married"] } }] },
+    mustNot: [{ person: { name: "Barnaby", rel: "great-grandfather" } }, { person: { name: "Gertrude", rel: "great-grandmother" } }, { event: { who: "b", kinds: ["married"] } }], plan: { has: ["\"what\":\"The marriage\"", "\"yearText\":\"1921\""] } },
 
   { id: "six-children-three-known", tags: ["children-list", "unknown-name", "unnamed-relative"],
     text: "My grandparents had 6 children but I only know 3 of them, Ezekiel, Clementine and Ansel.",

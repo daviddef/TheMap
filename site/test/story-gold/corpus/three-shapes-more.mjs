@@ -58,11 +58,11 @@ export default [
     places: [{ n: "Uppsala", cc: "SE" }, { n: "Chicago", cc: "US" }],
     plan: { has: ["until 1923"], not: ["No year is told"] } },
 
-  { id: "more-in-1923-comma-left-stavanger-for-minneapolis", tags: ["until-departure", "departure-year"],
-    text: "In 1923, my grandmother Sigrid left Stavanger for Minneapolis.",
+  { id: "more-in-1923-comma-left-trondheim-for-minneapolis", tags: ["until-departure", "departure-year"],
+    text: "In 1923, my grandmother Sigrid left Trondheim for Minneapolis.",
     people: [["s", "Sigrid", "grandmother"]],
-    events: [["s", "moved-from", 1923, "Stavanger"], ["s", "moved-to", 1923, "Minneapolis"]],
-    places: [{ n: "Stavanger", cc: "NO" }, { n: "Minneapolis", cc: "US" }],
+    events: [["s", "moved-from", 1923, "Trondheim"], ["s", "moved-to", 1923, "Minneapolis"]],
+    places: [{ n: "Trondheim", cc: "NO" }, { n: "Minneapolis", cc: "US" }],
     plan: { has: ["until 1923"], not: ["No year is told"] } },
 
   { id: "more-dad-emigrated-from-naples-to-sydney-1957", tags: ["until-departure", "departure-year"],

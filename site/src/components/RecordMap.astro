@@ -947,6 +947,14 @@ window.addEventListener("load", async function () {
     wikitree: "https://www.wikitree.com/genealogy/{S}"
   };
   function planSearchUrl(p, name) {
+    /* A ROW'S OWN `searchLink` COMES FIRST (data/providers.json, a template seen working on the site itself). The panel knows the SURNAME only, so a given name and a year
+       are emptied, with the «+» or «%20» that joined a given name to the surname: «{given}+{surname}» becomes «Farley», never «+Farley». The `_` of the
+       «{given}_{surname}» form is kept, since that is how that site writes a surname with no given name. */
+    if (name && p.searchLink) {
+      var u = String(p.searchLink).replace(/\{(?:given|year)\}(?:\+|%20)/g, "").replace(/(?:\+|%20)\{(?:given|year)\}/g, "").replace(/\{(?:given|year)\}/g, "")
+        .replace(/\{(?:surname|q)\}/g, encodeURIComponent(name)).replace(/\{[^{}]*\}/g, "");
+      return /^https:\/\//.test(u) ? u : "";
+    }
     var t = PLAN_SEARCH[p.id] || ((/\{(surname|q|SURNAME)\}/.test(p.deepLink || "")) ? p.deepLink : "");
     if (!t || !name) return "";
     var e = encodeURIComponent(name);
@@ -1076,7 +1084,7 @@ window.addEventListener("load", async function () {
     var src = function (p, why) {
       var page = BASE + "archive/" + p.id + "/", go = planSearchUrl(p, nm), href = go || web(p) || page;
       used[p.id] = 1;
-      return { href: href, ext: href !== page, title: (go ? T("Search") + " " + nm + " " + T("on") + " " + p.name : T("Open") + " " + p.name),
+      return { href: href, ext: href !== page, title: (go ? T("Search") + " " + p.name + " " + T("for") + " " + nm : T("Open") + " " + p.name),
                why: (ACC_PLAIN[p.access] || "") + (why ? ". " + why : ""), about: page, more: [] };
     };
     /* A FIRST STOP FOR ANYBODY: not a memorial list or a statistics table, which answer one narrow question, when there is a general source to start with. */

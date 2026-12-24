@@ -1885,9 +1885,37 @@
     return out;
   }
   function takesFamily(text, ctx) { return !!(ctx && ctx.map) && readSides(nominative(cleanInput(text), ctx), ctx, [], true).tree; }
-  /* THE FAITH THE STORY NAMES, IF IT NAMES ONE. Orthodox parishes kept their own register books, apart from the Catholic ones, so «Orthodox» (or a Serb family, or Cyrillic) changes which books to look for. It is only read where the words are there: a surname or a place that happens to look Serbian says nothing. */
-  var ORTHODOX_RE = /\b(?:orthodox|pravoslavn\w*|serb(?:s|ian|ians)?\b|serbian[- ]orthodox)\b/i;
-  function faithOf(text) { return ORTHODOX_RE.test(String(text || "")) ? "orthodox" : ""; }
+  /* THE FAITH THE STORY NAMES, IF IT NAMES ONE: the ONE faith table (the plan reads the class it returns, never the words). Each confession keeps its own register books, apart
+     from the Catholic parish's, and the 1907 marriage decree «Ne temere» is a Catholic one, so a told faith changes which books to look for and whether that chip is shown.
+     Classes: orthodox | protestant (Lutheran, Evangelical, Reformed, Calvinist, Methodist, Baptist, Presbyterian, Quaker...) | jewish | muslim | anglican. It is read only where the
+     story TELLS it: «Orthodox», a Serb family or Cyrillic is read as it always was (any mention); every other class needs the word in a telling frame («were Lutheran», «we are
+     Jewish», «of the Jewish faith», «war evangelisch», «Erano ebrei»), so «worked for a Jewish tailor», «my uncle Calvin» and «near the Lutheran church» tell nothing. A Catholic told
+     beside another faith, or a Greek Catholic (Uniate) family, returns no class: the chip then stays as a guess, as it was. Words in en, hr, it and de. */
+  var ORTHODOX_RE = /(?<![\p{L}])(?:orthodox|pravoslav\p{L}*|ortodoss\p{L}*|serb(?:s|ian|ians)?|serbian[- ]orthodox)(?![\p{L}])/iu;
+  var FAITH_WORDS = {
+    protestant: "protestant\\p{L}*|lutheran\\p{L}*|luteran\\p{L}*|lutherisch\\p{L}*|evangelical|evangelic\\p{L}*|evangelisch\\p{L}*|evangelik\\p{L}*|calvinist\\p{L}*|kalvinist\\p{L}*|(?:dutch |swiss |hungarian |french |german )?reformed(?= (?:church|faith|congregation|protestant|christian|tradition))|reformiert\\p{L}*|reformiran\\p{L}*|riformat\\p{L}*|methodist\\p{L}*|metodist\\p{L}*|(?<!the )baptist\\p{L}*|battist\\p{L}*|presbyterian\\p{L}*|quakers?|mennonit\\p{L}*|huguenots?|valdes\\p{L}*",
+    jewish: "jewish|jews?|j[uü]disch\\p{L}*|j[uü]din|juden|židov\\p{L}*|zidov\\p{L}*|ebre\\p{L}*|ebrai\\p{L}*|israelit\\p{L}*",
+    muslim: "muslim\\p{L}*|moslem\\p{L}*|islam(?:ic|ski|ist\\p{L}*|ic\\p{L}*)?|islamisch\\p{L}*|musulman\\p{L}*",
+    anglican: "anglican\\p{L}*|anglikan\\p{L}*|church of england|church of ireland|c\\.? ?of ?e|cofe|episcopal(?:ian)?"
+  };
+  var FAITH_LEAD = "follow|followed|follows|following|practise|practised|practice|practiced|was|were|are|is|am|be|been|being|became|become|becoming|as|raised|baptised|baptized|christened|converted to|belonged to|belong to|belong|members? of|of the|of|with|faith|religion|fede|religione|vjere|vjera|vjeri|glaubens|konfession|je|su|smo|sam|bila|bio|bili|bile|bilo|era|erano|siamo|sono|ero|fu|furono|war|waren|sind|ist|bin|wurde|wurden|und|i|e|and|or|ili|oder|o",
+    FAITH_FILL = "a|an|the|also|all|both|mostly|mainly|devout|devoutly|practising|practicing|strict|strictly|observant|committed|deeply|very|born|their|our|his|her|my|german|hungarian|dutch|swiss|di|della|der|die|das|ein|eine|una|un|zu|po|u|i",
+    FAITH_AFTER = "faith|religion|congregation|community|vjer\\p{L}*|religi\\p{L}*|zajednic\\p{L}*|fede|comunit\\p{L}*|glaube\\p{L}*|konfession|gemeinde",
+    FAITH_FRAME = "(?<![\\p{L}])(?:" + FAITH_LEAD + ")[\\s,]+(?:(?:" + FAITH_FILL + ")[\\s,]+){0,3}";
+  var FAITH_RE = {}, FAITH_CATH, FAITH_PLACE = /(?<![\p{L}])(?:married|wed|wedded|buried|worshipped|worshiped|prayed|attended|members? of|went to|going to)\s+(?:in |at |to )?(?:the |a |their |our |his |her )?(?:local |old |main |great )?(synagogue|mosque)(?![\p{L}])/iu;
+  Object.keys(FAITH_WORDS).forEach(function (k) { FAITH_RE[k] = new RegExp("(?:" + FAITH_FRAME + "|(?<![\\p{L}])of the )(?:" + FAITH_WORDS[k] + ")(?![\\p{L}])|(?<![\\p{L}])(?:" + FAITH_WORDS[k] + ")\\s+(?:by )?(?:" + FAITH_AFTER + ")(?![\\p{L}])", "iu"); });
+  FAITH_RE.anglican = new RegExp(FAITH_RE.anglican.source + "|(?<![\\p{L}])(?:church of england|church of ireland)(?![\\p{L}])", "iu");
+  FAITH_CATH = new RegExp("(?:" + FAITH_FRAME + ")(?<!(?:greek|greco|grko|griechisch|uniate|unierte|old)[- ])(?:(?:roman |rimo)?catholic\\p{L}*|katol\\p{L}*|cattolic\\p{L}*|katholisch\\p{L}*)(?![\\p{L}])", "iu");
+  function faithOf(text) {
+    text = String(text == null ? "" : text);
+    if (ORTHODOX_RE.test(text)) return "orthodox";
+    var found = [], cath = FAITH_CATH.test(text);
+    Object.keys(FAITH_RE).forEach(function (k) { var m = FAITH_RE[k].exec(text); if (m) found.push({ k: k, at: m.index }); });
+    if (FAITH_PLACE.test(text)) { var sm = FAITH_PLACE.exec(text); found.push({ k: /synagogue/i.test(sm[1]) ? "jewish" : "muslim", at: sm.index }); }
+    if (!found.length || cath) return "";
+    found.sort(function (a, b) { return a.at - b.at; });
+    return found[0].k;
+  }
   function parseStory(text, ctx, attached) {
     var raw = text, out; try { out = parseStory0(text, ctx, attached); } finally { dropRegionRows(ctx); }
     if (out && typeof out === "object") { var fa = faithOf(raw); if (fa) out.faith = fa; }
@@ -4800,7 +4828,7 @@
     return any ? { keys: keys, notes: notes } : null;
   }
 
-  var api = { toYear: toYear, suggest: suggest, windows: windows, volumesFor: volumesFor, spansOf: spansOf, titleMisses: titleMisses, inYears: inYears, coverSay: coverSay, bookNeeds: bookNeeds, keyBooks: keyBooks, generationGroups: generationGroups, captionAt: captionAt, progress: progress, between: between,
+  var api = { faithOf: faithOf, toYear: toYear, suggest: suggest, windows: windows, volumesFor: volumesFor, spansOf: spansOf, titleMisses: titleMisses, inYears: inYears, coverSay: coverSay, bookNeeds: bookNeeds, keyBooks: keyBooks, generationGroups: generationGroups, captionAt: captionAt, progress: progress, between: between,
               readFamily: readFamily, readTree: readTree, takesFamily: takesFamily, readMe: readMe, readEvents: readEvents, repairCase: repairCase, givenForms: givenForms, volLabel: volLabel, buildPlan: buildPlan, parseStory: parseStory, startFamily: startFamily, familyName: familyName, flagFor: flagFor, leaderAt: leaderAt, leadersBetween: leadersBetween, givenGroups: givenGroups, otherForms: otherForms, numberPeople: numberPeople, surnameBlock: surnameBlock, nameLinks: nameLinks, censusWhere: censusWhere, censusFor: censusFor, storySurnames: storySurnames, short: short, yearsIn: yearsIn,
               HOLDS: HOLDS, YEAR_MIN: YEAR_MIN, YEAR_MAX: YEAR_MAX, readLife: readLife, gazWants: gazWants, gazMerge: gazMerge, regionBox: regionBox, nearWords: nearWords, NEAR_KM: NEAR_KM, didYouMean: didYouMean, aliasMerge: aliasMerge, countryPoints: countryPoints, repairCase: repairCase, clerkLanguages: clerkLanguages };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }

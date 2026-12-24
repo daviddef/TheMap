@@ -238,6 +238,14 @@
      beyond what is cited: Croatia's church registers (State Archives in Varaždin), the marriage note in a baptism register (decree Ne temere, 1907, IX), the later
      notes in Croatia's birth registers (State Registers Act, art. 9) and who may inspect them (art. 44, as amended). */
   var HR_ACT_NOW = "https://www.zakon.hr/z/603/zakon-o-drzavnim-maticama";   /* the consolidated text: art. 44 was amended in 2013 */
+  /* WHAT A TOLD FAITH CHANGES (the classes come from story-engine.js `faithOf`; the words live only there). One plain line each, and a provider id only where the Atlas's list holds
+     a source for that faith that fits the place; no provider, no link. The 1907 decree «Ne temere» is shown only when no faith is told, or a Catholic one (see `margin`). */
+  var FAITH_GUIDE = {
+    protestant: { name: "Protestant (Lutheran or Reformed)", say: "Protestant congregations kept their own church books of baptisms, marriages and burials, apart from the Catholic parish’s, so look for the congregation’s own register and check which confession each book listed here is for.", prov: function (cc) { return cc === "DE" ? "archion" : ""; } },
+    jewish: { name: "Jewish", say: "Jewish communities kept their own registers of births, marriages and deaths, usually apart from the church parish’s, so look for the community’s own book (and its burial register) rather than the parish book.", prov: function () { return "jewishgen"; } },
+    muslim: { name: "Muslim", say: "Muslim communities kept their own records, usually not in the Catholic or Orthodox parish books, so look for the community’s own register (the mosque or the Islamic community) and, from the years the state registered births, the civil register.", prov: null },
+    anglican: { name: "Anglican", say: "Anglican (Church of England) parishes kept their own parish registers of baptisms, marriages and burials: look for the Anglican parish register, not a Catholic one.", prov: null }
+  };
   var NE_TEMERE = "https://www.ewtn.com/catholicism/library/decree-on-betrothal-and-marriage-29493", HR_ACT = "https://narodne-novine.nn.hr/clanci/sluzbeni/1993_10_96_1878.html", HR_CHURCH = "https://dav.hr/gradanske-maticne-knjige/";
   var KIND_WORD = { b: "birth or baptism", m: "marriage", d: "death or burial" };
   var NO_LIVING = "Do not post the names or details of anyone who may be alive.";
@@ -1166,6 +1174,12 @@
     if (altSay.length) out.notes.push("“" + info.name + "” could also be " + altSay.slice(0, 2).join(" or ") + ". If you meant one of those, change the place in your story.");
     /* an Orthodox family's books are not the Catholic parish's: say so once, where the story says it */
     if (f.faith === "orthodox") out.notes.push("The story says Orthodox. Orthodox parishes kept their own register books, apart from the Catholic ones, so check which confession each book listed here is for." + (info.cc === "HR" ? " For Dalmatia, the state archives in Zadar and Šibenik list Orthodox and Cyrillic books in their own inventories: they are under “collections held elsewhere” on the Croatia page." : ""));
+    /* any other faith the story tells (story-engine.js `faithOf` holds the one word list): one plain line on which kind of record to look for, and a link only to a provider the Atlas holds */
+    else if (FAITH_GUIDE[f.faith]) {
+      var fg = FAITH_GUIDE[f.faith]; out.notes.push("The story says " + fg.name + ". " + fg.say);
+      var fp = fg.prov && fg.prov(info.cc), fr = fp && deps.provById && deps.provById[fp];
+      if (fr && fr.url && /^https:\/\//.test(fr.url)) out.faithLinks = [{ t: fr.name || fp, href: fr.url }];
+    }
 
     /* AN ADOPTION STORY ("I was adopted in Sydney in 1965; I am looking for my birth mother"): the registers it names are sealed or restricted, and the way in is not a register search. Generic wording only; nothing is claimed about a particular service beyond what the Atlas holds. */
     var adoptive = /\badopt(?:ed|ion|ive)\b|\b(?:birth|biological|natural)\s+(?:mother|father|parents?)\b/i.test(String(deps.text || ""));
@@ -1421,7 +1435,11 @@
   function render(plan, mount) {
     mount.textContent = "";
     if (!plan || !plan.sections || !plan.sections.length) { mount.append(el("p", (plan && plan.notes && plan.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); return; }
-    (plan.notes || []).forEach(function (n) { mount.append(el("p", n, "sp-todo-note")); });
+    (plan.notes || []).forEach(function (n) {
+      var np = el("p", n, "sp-todo-note");
+      if (plan.faithLinks && plan.faithLinks.length && /^The story says /.test(n)) { var fl = el("span", null, "sp-todo-links"); plan.faithLinks.forEach(function (l) { fl.append(linkTo(l.t, l.href, "k-pill sp-todo-link")); }); np.append(document.createTextNode(" "), fl); }
+      mount.append(np);
+    });
     var ol = el("ol", null, "sp-today");
     plan.today.forEach(function (t) { var li = el("li"), b = el("b", t.title); li.append(el("span", String(t.n), "sp-today-n"), b, document.createTextNode(" ")); if (t.href && /^(https?:\/\/|\/)/.test(t.href)) { var a = el("a", t.text); a.href = t.href; if (/^https?:/.test(t.href)) { a.target = "_blank"; a.rel = "noopener"; } li.append(a); } else li.append(document.createTextNode(t.text)); ol.append(li); });
     mount.append(el("h3", "Write, ask, visit", "sp-todo-h"), ol);

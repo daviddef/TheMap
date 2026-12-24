@@ -46,38 +46,6 @@
   function shortTitle(s) { return String(s.title || "").split(" · ")[0]; }
   function placeOf(s) { var e = s.ev; return !e ? "" : e.place || (e.info && e.info.name) || ""; }
 
-  /* ---- the three to do first, for the family as a whole -------------------------------------------------------------------------------------- */
-  function chooseThree(items, n) {
-    var all = [];
-    (items || []).forEach(function (it, ci) {
-      (it.steps || []).forEach(function (s, si) {
-        if (/^(Whether they are alive|Their descendants)/.test(s.title) || (!s.ev && !s.href)) return;
-        var e = s.ev, score = (s.href ? 3 : e && !e.abroad ? 1.5 : e ? 1 : 0.5) + Math.max(0, (it.who || []).length - 1) * 2 - ci * 0.5 - si * 1.5;
-        if (/may be alive/i.test(s.why || "")) score -= 3;
-        if (e && e.neighbours) score -= 1;
-        all.push({ id: idOf(it, s), item: it, step: s, helps: helpsOf(it), score: score, at: all.length });
-      });
-    });
-    all.sort(function (a, b) { return b.score - a.score || a.at - b.at; });
-    var out = [], used = [];
-    all.forEach(function (c) { if (out.length < (n || 3) && used.indexOf(c.item) < 0) { out.push(c); used.push(c.item); } });
-    all.forEach(function (c) { if (out.length < (n || 3) && out.indexOf(c) < 0 && !out.some(function (o) { return o.step.title === c.step.title; })) out.push(c); });
-    return out;
-  }
-
-  /* the same choice for one person, chosen on the family: only the cards about them. The heading counts what there is, so it never promises three and shows one */
-  var THREE_FINE = "A tick stays on this page only: it is gone if you reload or close it.";
-  function threeView(family, one) {
-    var list = chooseThree(one ? one.items : family, 3), n = list.length;
-    return {
-      list: list,
-      title: n === 1 ? "Do this first" : n === 2 ? "Do these two first" : n === 3 ? "Do these three first" : "What to do first",
-      fine: (one ? "The searches most likely to fill in this person. " : (n === 1 ? "The search" : n === 2 ? "The two searches" : "The three searches") + " most likely to move the family on. ") + THREE_FINE,
-      none: !one || n ? "" : stepsOf(one.items).length ? "There is no record search to put first for them yet. What the plan does suggest is under their name below."
-        : "The plan suggests nothing for them yet. Add where they were born or lived, and a rough year."
-    };
-  }
-
   /* ---- which book covers these years -------------------------------------------------------------------------------------------------------- */
   function overlap(a, b) { var lo = Math.max(a[0], b[0]), hi = Math.min(a[1], b[1]); return hi >= lo ? [lo, hi] : null; }
   function merge(spans) {
@@ -196,7 +164,7 @@
         && !/^The Atlas lists no neighbouring birth book/.test(t);
     }).join(" ").trim();
   }
-  var pure = { usefulDetail: usefulDetail, isAbout: isAbout, assign: assign, nameOf: nameOf, helpsOf: helpsOf, stepsOf: stepsOf, lifeLine: lifeLine, yearLabel: yearLabel, chooseThree: chooseThree, threeView: threeView, chart: chart, barSay: barSay, mapSay: mapSay, stack: stack, searchedFor: searchedFor, fallback: fallback, tells: tells, mapFacts: mapFacts, WEB_KINDS: WEB_KINDS };
+  var pure = { usefulDetail: usefulDetail, isAbout: isAbout, assign: assign, nameOf: nameOf, helpsOf: helpsOf, stepsOf: stepsOf, lifeLine: lifeLine, yearLabel: yearLabel, chart: chart, barSay: barSay, mapSay: mapSay, stack: stack, searchedFor: searchedFor, fallback: fallback, tells: tells, mapFacts: mapFacts, WEB_KINDS: WEB_KINDS };
 
   /* ==== the page ============================================================================================================================== */
   /* o: { doc, spansOf, onPerson(person|null, mode), sections: id -> element } */
@@ -214,7 +182,7 @@
 
     /* what is chosen survives a redraw (typing redraws the page); a new story clears it */
     /* `three` is the person whose first searches are showing, by key; empty is the whole family's */
-    var S = { sel: "", picked: false, three: "", ev: "", shelf: "books", marks: Object.create(null), free: false, mode: "person" };
+    var S = { sel: "", picked: false, ev: "", shelf: "books", marks: Object.create(null), free: false, mode: "person" };
     var entries = [], plan = null, items = [], g = null, lifeNode = null, have = Object.create(null), places = false, neighHeld = [];
 
     /* ---- the family: every box is a way in ---------------------------------------------------------------------------------------------- */
@@ -284,10 +252,10 @@
       return died && entries.some(function (x) { return x.person && mine(x.person); }) ? mine(p) : p.role === "self";
     }
     function current() { return entries.filter(function (e) { return e.key === S.sel; })[0] || null; }
-    /* a person chosen by hand takes «Do these three first» with them; `keep` is for its own «Show me where», which moves down the page without changing the list */
+    /* a person chosen by hand is the one the page shows; the roadmap above does not change with them */
     function select(e, byHand, ev, keep) {
       if (!e) return;
-      if (byHand) { S.picked = true; S.hand = true; if (!keep) { S.three = e.key; drawThree(); } }
+      if (byHand) { S.picked = true; S.hand = true; }
       var changed = S.sel !== e.key; S.sel = e.key; if (changed) { S.ev = ""; S.mode = "person"; } if (ev) S.ev = ev;
       entries.forEach(function (x) { var on = x === e; x.pick.setAttribute("aria-pressed", on ? "true" : "false"); x.card.classList.toggle("is-on", on); });
       drawWho(e, changed || byHand);
@@ -489,7 +457,7 @@
       return box;
     }
 
-    /* «Do these three first» in the page and in the left-hand list go together: a link to a section that is not there moves nothing (David, 7 Dec 2026) */
+    /* the roadmap in the page and in the left-hand list go together: a link to a section that is not there moves nothing (David, 7 Dec 2026) */
     function threeShow(on) {
       var sec = $("sp-three"); if (sec) sec.hidden = !on;
       var a = D.querySelector('#sp-rail [data-go="sp-three"]'); if (a) a.hidden = !on;
@@ -567,41 +535,20 @@
       }
     }
 
-    /* ---- the three to do first ------------------------------------------------------------------------------------------------------------- */
+    /* ---- the research roadmap is the one list of things to do ------------------------------------------------------------------------------------
+       (David, 24 Dec 2026: the old counted list of first searches is retired; it gave a story that told a family and a move one line.) The plan's roadmap exists for every
+       story that names a place or a person. Only a story with neither reaches the hint below, and it is one line, never a list. */
+    var RM_NONE = "Tell me a place or a name: where someone was born or lived, or who they were. Your research roadmap fills in from that.";
     function drawThree() {
       if (!plan) return;
       if (plan.roadmap && plan.roadmap.steps && plan.roadmap.steps.length) { drawRoadmap(plan.roadmap); return; }
       var list = empty("sp-three-list"), done = $("sp-three-done"); if (!list) return;
-      var one = entries.filter(function (e) { return e.key === S.three; })[0] || null;
-      var view = threeView(items, one), three = view.list;
-      threeShow(!!(three.length || one));
-      var tried = three.filter(function (t) { return mark(t.id); }).length;
-      if (done) done.textContent = three.length ? tried + " of " + three.length + " tried" : "";
-      var head = $("sp-three-h"); threeTitle(view.title);
-      var fine = $("sp-three-fine"); if (fine) fine.textContent = view.fine;
-      var who = empty("sp-three-for");
-      if (who) {
-        who.hidden = !one;
-        if (one) {
-          var say = el("span"); say.append(D.createTextNode("For "), el("b", one.name), D.createTextNode(one.role && one.role !== one.name ? " · " + one.role : ""));
-          who.append(say, button("Show the whole family’s", "sp-ghost sp-three-all", function () { S.three = ""; drawThree(); if (head && head.focus) head.focus({ preventScroll: true }); }));
-        }
-      }
-      if (view.none) list.append(el("li", view.none, "sp-fine"));
-      three.forEach(function (t, i) {
-        var m = mark(t.id), li = el("li", null, "sp-three-item" + (m ? " is-" + m : "")), s = t.step;
-        var top = el("div", null, "sp-three-h"); top.append(el("span", m === "found" ? "✓" : m === "nil" ? "✕" : String(i + 1), "sp-three-n"));
-        var h = el("h3"); if (s.href && /^(https?:\/\/|\/)/.test(s.href)) h.append(link(s.title, s.href)); else h.textContent = s.title; top.append(h); li.append(top);
-        if (t.helps.length) { var p = el("p", null, "sp-three-helps"); p.append(el("span", "Helps")); t.helps.forEach(function (n) { p.append(el("b", n)); }); li.append(p); }
-        else li.append(el("p", t.item.title, "sp-three-helps"));
-        var why = String(s.why || ""); li.append(el("p", why.length > 150 ? why.slice(0, 149).replace(/\s+\S*$/, "") + "…" : why, "sp-three-why"));
-        var gb = goBlock(s.go, false); if (gb) li.append(gb);
-        if (m === "nil") li.append(next(s));
-        var pc = placeCard(s);
-        if (pc) li.append(button("Show me where", "sp-three-show", function () { showPlace(placeCard(s)); }));
-        var tk = tickRow(t.id); tk.setAttribute("data-where", "three"); li.append(tk);
-        list.append(li);
-      });
+      threeShow(!!places);
+      if (done) done.textContent = "";
+      threeTitle("Your research roadmap");
+      var who = $("sp-three-for"); if (who) { who.textContent = ""; who.hidden = true; }
+      var fine = $("sp-three-fine"); if (fine) fine.textContent = RM_FINE;
+      list.append(el("li", RM_NONE, "sp-fine"));
     }
 
     /* ---- the shelves ---------------------------------------------------------------------------------------------------------------------- */
@@ -725,7 +672,7 @@
       /* the Orthodox note is read where the books are, not only on the plan shelf: a copy stands at the top of the church books */
       var deskTop = $("sp-books-desk"); if (deskTop) all(drawn, ".sp-todo-note").filter(function (n) { return /^The story says Orthodox/.test(n.textContent); }).forEach(function (n) { deskTop.insertBefore(n.cloneNode(true), deskTop.firstChild); });
       all(drawn, ".sp-todo-note").forEach(function (n) { notes.append(n); });
-      /* today's other moves: the first line is «Do these three first», the rest (write, ask, visit) stay as they were */
+      /* today's other moves: the first line is the roadmap's, the rest (write, ask, visit) stay as they were */
       var ol = drawn.querySelector(".sp-today");
       if (ol) { var lis = [].slice.call(ol.children); drop(lis[0]); all(ol, ".sp-today-n").forEach(drop); if (ol.children.length) today.append(el("h3", "Write, ask, visit", "sp-todo-h"), ol); }
       all(drawn, ".sp-todo-card").forEach(function (card) { var to = where[card.getAttribute("data-key")]; if (to) $(to).append(card); });
@@ -851,7 +798,7 @@
         var who = $("sp-who"); if (who) who.hidden = !(entries.length || places);
         haveShelves(); paintShelves(); paintFree();
         counts();
-        var again = current(); if (!S.picked || !again) { S.sel = ""; S.picked = false; S.three = ""; again = subject(); }
+        var again = current(); if (!S.picked || !again) { S.sel = ""; S.picked = false; again = subject(); }
         if (again) { S.sel = again.key; entries.forEach(function (x) { var on = x === again; x.pick.setAttribute("aria-pressed", on ? "true" : "false"); x.card.classList.toggle("is-on", on); }); }
         drawWho(again, true);
       },
@@ -863,12 +810,18 @@
         tree.forEach(function (e, i) { e.items = hand.by[i]; });
         entries = tree.concat(more ? hand.loose.map(function (it) { return looseEntry(it, more); }) : []);
         shelvePlan(drawn); planIndex(); haveShelves(); paintShelves(); paintFree(); counts(); drawThree();
-        if (!p || !p.sections || !p.sections.length) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); threeShow(!!places); }
+        if ((!p || !p.sections || !p.sections.length) && !(p && p.roadmap && p.roadmap.steps && p.roadmap.steps.length)) { var l = empty("sp-three-list"); if (l) l.append(el("li", (p && p.notes && p.notes[0]) || "Add a place to the story and the plan fills in.", "sp-fine")); threeShow(!!places); }
         var e = current(); if (!e || (!S.picked && e !== subject())) e = subject();
         if (e) { var same = S.sel === e.key; S.sel = e.key; entries.forEach(function (x) { var on = x === e; x.pick.setAttribute("aria-pressed", on ? "true" : "false"); x.card.classList.toggle("is-on", on); }); drawWho(e, !same); }
       },
+      /* a story with a person and no place: the plan holds nothing but the roadmap, and that is all that is drawn */
+      roadmap: function (p) {
+        plan = p; items = []; empty("sp-three-list");
+        if (p && p.roadmap && p.roadmap.steps && p.roadmap.steps.length) { drawThree(); return; }
+        threeShow(false);
+      },
       failed: function (msg) { var l = empty("sp-three-list"); if (l) l.append(el("li", msg, "sp-fine")); var n = empty("sp-plan-notes"); if (n) n.append(el("p", msg, "sp-fine")); },
-      clear: function () { entries = []; plan = null; items = []; g = null; lifeNode = null; S.sel = ""; S.picked = false; S.three = ""; S.ev = ""; S.marks = Object.create(null); S.mode = "person"; shownPerson = undefined; have = Object.create(null); },
+      clear: function () { entries = []; plan = null; items = []; g = null; lifeNode = null; S.sel = ""; S.picked = false; S.ev = ""; S.marks = Object.create(null); S.mode = "person"; shownPerson = undefined; have = Object.create(null); },
       /* the rail and the numbered boxes lead here */
       reveal: function (node) {
         if (!node) return;

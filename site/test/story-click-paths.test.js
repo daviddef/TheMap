@@ -39,10 +39,11 @@ const SOURCE_PATH = /^(https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:[\/?#]\S*)?|\/\S*)$/i;
 const stepText = (x) => [x.step.title, x.step.why, x.step.detail].join(" ");
 
 for (const [name, text] of Object.entries(STORIES)) {
-  test(`click path · ${name}: every «do first» step names one place to go, as a link that opens, and its words are not nonsense`, async () => {
+  test(`click path · ${name}: every record step on a person's card names one place to go, as a link that opens, and its words are not nonsense`, async () => {
     const { items } = await walk(text);
-    const view = Fam.threeView(items, null), list = view.list;
-    assert.ok(list.length >= 1, "the page offers something to do first");
+    /* (24 Dec 2026: the «do first» list is retired; the same steps stay on each person's card, and the roadmap above carries the order) */
+    const list = Fam.stepsOf(items).filter((x) => x.step.go);
+    assert.ok(list.length >= 1, "the person's cards offer something to open");
     for (const x of list) {
       const go = x.step.go;
       assert.ok(go && go.t && SOURCE_PATH.test(go.href || ""), `step «${x.step.title}» has a real link to go to: ${JSON.stringify(go)}`);
@@ -52,12 +53,13 @@ for (const [name, text] of Object.entries(STORIES)) {
     }
   });
 
-  test(`click path · ${name}: the heading, the left-hand list and the cards count the same`, async () => {
-    const { items } = await walk(text);
-    const view = Fam.threeView(items, null), n = view.list.length;
-    const word = n === 1 ? "Do this first" : n === 2 ? "Do these two first" : n === 3 ? "Do these three first" : "What to do first";
-    assert.equal(view.title, word);
-    assert.match(view.fine, n === 1 ? /^The search /i : n === 2 ? /^The two searches /i : /^The three searches /i, "the small print counts the same");
+  test(`click path · ${name}: the heading and the left-hand list say the same thing, set in one place, and the old counted list is gone`, async () => {
+    const { plan } = await walk(text);
+    assert.ok(plan.roadmap && plan.roadmap.steps.length >= 2, "the story has a roadmap");
+    assert.equal(Fam.threeView, undefined, "no «Do these three first» view is built any more");
+    assert.equal(Fam.chooseThree, undefined);
+    assert.match(page, /<h2 id="sp-three-h"[^>]*>Your research roadmap<\/h2>/);
+    assert.match(page, /data-go="sp-three"[^>]*>Your research roadmap</, "the rail says what the heading says");
     /* and the page sets the rail's text from that one title, in the same place as the heading */
     assert.match(SRC("story-family.js"), /function threeTitle\(text\) \{[^}]*sp-three-h[^}]*#sp-rail \[data-go="sp-three"\][^}]*textContent = text/s);
     assert.doesNotMatch(page, /data-go="sp-three"[^>]*>Do these three first</, "the rail does not promise three before it knows");
@@ -78,7 +80,7 @@ test("click path · every step the owner's story offers, anywhere on the page, h
 
 test("click path · the Ireland and Brisbane cards go to IrishGenealogy.ie, the Irish census and the Queensland index, chosen by the event and the year", async () => {
   const { items } = await walk(STORIES.ireland);
-  const view = Fam.threeView(items, null), by = Object.fromEntries(view.list.map((x) => [x.step.ev.kind, x.step]));
+  const by = {}; for (const x of Fam.stepsOf(items)) if (x.step.ev && x.step.go && !by[x.step.ev.kind]) by[x.step.ev.kind] = x.step;
   assert.equal(by.b.go.href, "https://www.irishgenealogy.ie/");
   assert.ok(by.b.go.more.some((m) => /nationalarchives\.ie\/collections\/search-the-census/.test(m.href)), "the free 1901 census is the second place to look");
   assert.equal(by.d.go.href, "https://www.familyhistory.bdm.qld.gov.au/");
@@ -208,7 +210,8 @@ test("click path · the simplicity budget: the visible roadmap has few controls,
   assert.equal(new Set(keys).size, keys.length, "no step twice");
   assert.equal((page.match(/id="sp-three-list"/g) || []).length, 1, "one list of steps on the page");
   assert.doesNotMatch(page, /Do these (?:three|two|\w+) first/, "the page's own text no longer promises a count");
-  assert.match(SRC("story-family.js"), /if \(plan\.roadmap && plan\.roadmap\.steps && plan\.roadmap\.steps\.length\) \{ drawRoadmap\(plan\.roadmap\); return; \}/, "once the roadmap exists the old list is not drawn (it stays only for a story with no dated event)");
+  assert.match(SRC("story-family.js"), /if \(plan\.roadmap && plan\.roadmap\.steps && plan\.roadmap\.steps\.length\) \{ drawRoadmap\(plan\.roadmap\); return; \}/, "once the roadmap exists it is what is drawn");
+  assert.doesNotMatch(SRC("story-family.js"), /Do this first|Do these (?:two|three) first|What to do first/, "the old list's headings are gone from the page's script");
   assert.equal(stepsOf(s).length + 1, s.by["sp-three-list"].children.length, "and the list holds only roadmap steps and the one «More steps» row");
   const css = page.slice(page.indexOf("THE RESEARCH ROADMAP"), page.indexOf("the drawn family sits under"));
   assert.doesNotMatch(css, /:hover[^{]*\{[^}]*(?:display|visibility|opacity)/, "nothing appears only on hover");

@@ -435,7 +435,7 @@
       var n = $("sp-family-n"), cards = tr ? [].map.call(tr.querySelectorAll(".lf-card[data-person]"), function (c) { return c.getAttribute("data-person"); }) : [];
       if (n) n.textContent = cards.length ? cards.length + (cards.length === 1 ? " person: " : " people: ") + cards.slice(0, 4).join(", ") + (cards.length > 4 ? "\u2026" : ".") : "";
     })();
-    secShow("sp-three", here); secShow("sp-keep", here);
+    secShow("sp-three", here); secShow("sp-keep", here);   /* a story with a person and no place shows the roadmap once drawTodo has built it (F.roadmap) */
     mapDrawn = ""; nearC = null; nearShown = false; paintNear(); $("sp-map-near").hidden = true; $("sp-moments").textContent = ""; $("sp-mapnote").textContent = ""; $("sp-cap").textContent = "";
     if (!here) J.clear();
     if (here) { Jm.draw(f, g.mort); drawSteps(g); }
@@ -445,7 +445,8 @@
     if (here) { drawTodo(g); drawKeep(g); mountVoices(g); }
     else {
       if (todoTok != null) todoTok++;
-      say("No place in the story yet, so there is no map or research plan. Add where someone was born or lived, such as \u201cborn in Senj, Croatia\u201d.");
+      say("No place in the story yet, so there is no map. The research roadmap starts from the people. Add where someone was born or lived, such as \u201cborn in Senj, Croatia\u201d, and it gets exact.");
+      if (tellable(Object.assign({}, f, { people: g.people }))) drawTodo(g, true);
     }
     watch();
   }
@@ -476,7 +477,7 @@
   var todoTok = 0, fileMemo = Object.create(null);
   /* a file that did not arrive is forgotten, so the next draw asks for it again */
   function fetchFile(name) { return fileMemo[name] || (fileMemo[name] = fetch(BASE + name).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (v) { if (v === null) delete fileMemo[name]; return v; })); }
-  function drawTodo(g) {
+  function drawTodo(g, bare) {   /* `bare`: a story with a person and no place: only the roadmap is drawn, from the person's own records */
     var tok = ++todoTok;
     /* the plan is drawn apart and its cards are filed by the family view */
     function file(T, plan) { var drawn = document.createElement("div"); T.render(plan, drawn); if (F) F.plan(plan, drawn); }
@@ -485,7 +486,9 @@
       var an = r[1] && r[1].rows ? r[1].rows.map(function (x) { return { id: x[0], name: x[1], kind: x[2], access: x[3], cc: x[4], lat: x[5], lon: x[6], url: x[7], email: x[8], post: x[9], tel: x[10], state: x[11], form: x[12], branches: (x[13] || []).map(function (b) { return { name: b[0], tel: b[1] }; }), serves: x[14] || null }; }) : [];
       var pv = r[3] && (r[3].providers || r[3]) || [], byId = Object.create(null); an.forEach(function (a) { byId[a.id] = a; }); pv.forEach(function (p) { byId[p.id] = byId[p.id] ? Object.assign({}, p, byId[p.id]) : p; });   /* the provider row fills what the archive row leaves out (what it holds, its search link) */
       var deps = { base: BASE, countries: data && data.countries, rows: data && data.rows, pickVolumes: window.raAtlasSummary && window.raAtlasSummary.pickVolumes, serves: window.raAtlasSummary && window.raAtlasSummary.serves, spansOf: window.raStory && window.raStory.spansOf, text: ($("sp-text") && $("sp-text").value) || "", archives: an, regions: r[2], provById: byId, mort: g.mort, cemeteries: { pending: true } };
-      var T = window.raStoryTodo, plan = T.build(g, deps), at = plan.anchor; file(T, plan);
+      var T = window.raStoryTodo, plan = T.build(g, deps), at = plan.anchor;
+      if (bare) { if (F && F.roadmap) F.roadmap(plan); return; }
+      file(T, plan);
       if (!at || at.lat == null) return;
       /* burial grounds come after the plan is on the page: only the map squares around its starting place */
       var g0 = at.ground || at;

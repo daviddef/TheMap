@@ -41,6 +41,13 @@ export async function readStory(text, { plan = true } = {}) {
 /* ---------- roles ---------- */
 const norm = (r) => {
   r = String(r || "").toLowerCase().replace(/^your\s+/, "");
+  /* a possessive chain is read from its last noun and its depth: "mother's father" is a grandfather, "father's mother's mother" a great-grandmother, "father's brother" an uncle (the page's label was right; the scoreboard read the first noun) */
+  const chain = r.split(/['\u2019]s\s+/);
+  if (chain.length > 1 && chain.slice(0, -1).every((x) => /^(?:father|mother|dad|mum|mom|parent)$/.test(x))) {
+    const last = chain[chain.length - 1], f = /^(?:father|dad)$/.test(last);
+    if (/^(?:father|dad|mother|mum|mom)$/.test(last)) return chain.length === 2 ? (f ? "grandfather" : "grandmother") : (f ? "great-grandfather" : "great-grandmother");
+    if (/^(?:brother|sister)$/.test(last) && chain.length === 2) return "psib";
+  }
   if (/great/.test(r) && /grand/.test(r)) return /mother/.test(r) ? "great-grandmother" : "great-grandfather";
   if (/step/.test(r)) return "step";
   if (/half/.test(r)) return "half";

@@ -70,7 +70,7 @@ export default [
     people: [["h", "Hedda", "mother"], ["a", "Ansel", "father"]],
     events: [["h", "lived", null, "Rijeka"], ["h", "moved-to", 1964, "Toronto"], ["a", "lived", null, "Rijeka"], ["a", "moved-to", 1964, "Toronto"]],
     places: [{ n: "Rijeka", cc: "HR" }, { n: "Toronto", cc: "CA" }],
-    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Rijeka" } }], plan: { has: ["Their years in Rijeka", "until 1964"] } },
+    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Rijeka" } }], plan: { has: ["(?:Their|The family.s) years in Rijeka", "until 1964", "The marriage of Ansel and Hedda"] } },
 
   { id: "uncle-hamburg-london-new-york", tags: ["until-departure", "later-to", "unknown-name"],
     text: "My uncle Eamon was in Hamburg up to 1938, then London and later New York.",

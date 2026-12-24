@@ -3013,6 +3013,8 @@
           var lastMove = out.moves[out.moves.length - 1]; if (lastMove.until == null) lastMove.until = y;
           untilNext = y; untilLater = false; continue;
         }
+        /* «was in Rijeka till 1964 when he emigrated to Toronto»: the place they began in is the one they left that year; a person told this way carries the same «until» as one told in a group */
+        if (mode !== "move" && mode !== "born" && mode !== "died" && mode !== "married" && mode !== "met" && out.origin && out.origin.until == null && UNTIL_YEAR.test(ft.slice(Math.max(0, i - 6), i).join(" ") + " ")) out.origin.until = y;
         if (mode === "move" && out.moves.length && out.moves[out.moves.length - 1].fromUntil) { out.moves[out.moves.length - 1].year = y; out.moves[out.moves.length - 1].fromUntil = false; continue; }   /* the next place's own year wins over the year they left */
         if (mode === "born") { if (out.born.year == null) out.born.year = y; } else if (mode === "died") { if (out.died.year == null) out.died.year = y; } else if (mode === "married") out.married.year = y;
         else if (mode === "met") { if (out.met.year == null) out.met.year = y; }
@@ -4199,7 +4201,7 @@
       var st = [], e = pe.ev;
       if (key === "ME") { st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false }); kin.push({ key: key, name: "", label: "you", stops: st }); return; }
       if (e.born && e.born.place) st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false });
-      else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, approx: false, nat: e.origin.nat });
+      else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, until: e.origin.until != null ? e.origin.until : undefined, approx: false, nat: e.origin.nat });
       if (e.met && e.met.place && !st.some(function (x) { return x.row.i === e.met.place.row.i; })) st.push({ row: e.met.place.row, alts: e.met.place.alts, word: e.met.place.word, role: "lived", met: true, year: e.met.year, approx: false });
       if (e.married && e.married.place && (key === "F" || key === "M")) st.push({ row: e.married.place.row, alts: e.married.place.alts, word: e.married.place.word, role: "married", year: e.married.year, approx: false });
       e.moves.forEach(function (mv) { st.push({ row: mv.place.row, alts: mv.place.alts, word: mv.place.word, role: "move", year: mv.year, until: mv.until != null ? mv.until : undefined, approx: false }); });
@@ -4254,7 +4256,7 @@
     var rs = [];
     function add(pl, role, yr, until) { if (pl) rs.push({ row: pl.row, alts: pl.alts, word: pl.word, role: role, age: null, year: yr == null ? null : yr, until: until != null ? until : undefined, approx: false, told: yr != null, nat: pl.nat }); }
     if (ev.born && ev.born.place) add(ev.born.place, "born", ev.born.year);
-    if (ev.origin && !ev.origin.nat && !(rs[0] && rs[0].row.i === ev.origin.row.i)) add(ev.origin, "origin");   /* where they are from is not a move */
+    if (ev.origin && !ev.origin.nat && !(rs[0] && rs[0].row.i === ev.origin.row.i)) add(ev.origin, "origin", null, ev.origin.until);   /* where they are from is not a move */
     ev.moves.forEach(function (mv) { if (rs.length && rs[rs.length - 1].row.i === mv.place.row.i) return; add(mv.place, "move", mv.year, mv.until); rs[rs.length - 1].mvAge = mv.age == null ? null : mv.age; });
     /* the meeting goes where its year puts it: after where they began, before any later move */
     function putMet(list, met, stop) {
@@ -4345,7 +4347,7 @@
       if (k === sk) return;
       var pe = P[k], e = pe.ev, st = [];
       if (e.born && e.born.place) st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false });
-      else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, approx: false, nat: e.origin.nat });
+      else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, until: e.origin.until != null ? e.origin.until : undefined, approx: false, nat: e.origin.nat });
       e.moves.forEach(function (mv) { st.push({ row: mv.place.row, alts: mv.place.alts, word: mv.place.word, role: "move", year: mv.year, approx: false }); });
       if (e.met && e.met.place) putMet(st, e.met, { row: e.met.place.row, alts: e.met.place.alts, word: e.met.place.word, role: "lived", met: true, year: e.met.year, approx: false });
       if (e.died && e.died.place) { var dsame2 = st.filter(function (x) { return x.row.i === e.died.place.row.i; })[0]; if (dsame2) (dsame2.ev = dsame2.ev || []).push({ type: "died", year: e.died.year }); else st.push({ row: e.died.place.row, alts: e.died.place.alts, word: e.died.place.word, role: "move", year: e.died.year, approx: false, ev: [{ type: "died", year: e.died.year }] }); }

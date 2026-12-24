@@ -31,9 +31,10 @@
   var QUALIFIER = { gornji: 1, gornja: 1, gornje: 1, donji: 1, donja: 1, donje: 1, veliki: 1, velika: 1, veliko: 1, mali: 1, mala: 1, malo: 1, novi: 1, nova: 1, stari: 1, stara: 1, srednji: 1, sredn: 1, upper: 1, lower: 1, little: 1, great: 1, grand: 1, grosse: 1, gross: 1, klein: 1, ober: 1, unter: 1, nieder: 1, saint: 1, santa: 1, santo: 1 };
   /* WORDS THAT JOIN A SENTENCE, NEVER NAME A PLACE. The gazetteer writes an old name's note into a name of another script («Городківка (Халаїмгородок until 1946)»); folded to Latin letters the row
      is «until 1946» and its older-names line «(халаімгородок 1946) until городківка», and the word «until» would answer to that Ukrainian village in every sentence that has it («lived in Senj until
-     1951» drew a stop there). A key made only of these words and numbers is never given to a row. «Till» is left out: it is a real village (Till, Kleve). */
+     1951» drew a stop there). A key made only of these words and numbers is never given to a row. «Till» is left out: it is a real village (Till, Kleve). «Over» and «under» are added: the
+     village Over (Cambridgeshire) drew a stop for «came over on the ship», and «Ashton Under Hill» gave «under» to a village; «Most» (a city in Czechia) is left out for the same reason as «Till». */
   var CONNECTIVE = Object.create(null);
-  "until unto upon onto since through throughout because although though whether either neither however therefore whereas within without between among against toward towards beyond across".split(" ").forEach(function (w) { CONNECTIVE[w] = 1; });
+  "until unto upon onto since through throughout because although though whether either neither however therefore whereas within without between among against toward towards beyond across over under nor them are".split(" ").forEach(function (w) { CONNECTIVE[w] = 1; });
   function onlyConnectives(k) { return k.split(" ").every(function (w) { return CONNECTIVE[w] || /^\d+$/.test(w); }); }
   function buildMap(rows) {
     var map = Object.create(null);

@@ -40,7 +40,10 @@
   }
 
   /* words that are capitalised without being somebody's name */
+  var CHURCHNAME = /^(?:st|saint|sainte|holy|all|christ)$/, CHURCHW = /^(?:church|churches|cathedral|chapel|abbey|priory|basilica|minster|kirk|monastery|convent|parish)$/;
   var ORGWORD = /^(?:navy|army|marines?|regiment|brigade|division|corps|battalion|company|church|society|bank|university|college|hospital|guard|police|railways?|force|forces|fleet|legion|artillery|infantry|cavalry|militia|parliament|congress)$/;
+  /* the capitalised word that leads a body or an event: «Royal Air Force», «World War I», «Civil War», «Black Watch», «Mercy Hospital» (not a place left off the map) */
+  var BODYEND = /^(?:war|wars|watch|fusiliers|rifles|guards|hospital|infirmary|asylum|workhouse|sanatorium|air|navy|army|marines?|regiment|brigade|division|corps|battalion|company|fleet|legion|artillery|infantry|cavalry|militia|force|forces)$/;
   var COMMON = {};
   ("i i'm i've i'd i'll im ive my me we our us you your he she it they them their his her its the a an and but or so if then than that this these those there here when while where what which who whom whose how why not no yes " +
    "all any some many much most more less few one two three four five six seven eight nine ten also just only even still yet again once twice very too as at by for from in into of off on onto out over to up with without about after before " +
@@ -141,7 +144,8 @@
     Object.keys(opts.countries || {}).forEach(function (cc) { fold(opts.countries[cc]).split(/[^a-z]+/).forEach(function (w) { if (w.length >= 5 && !CSKIP.test(w)) CWORDS[w] = 1; }); });
     function isPlace(ph) { return !!isPlace0(ph) || (ph.indexOf(" ") < 0 && !!CWORDS[ph]); }
     var people = arr(opts.people || p.people).filter(function (x) { return x && typeof x === "object"; });
-    var toks = tokens(text), ftext = fold(typed), flat = " " + ftext.replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
+    var toks = tokens(text); function bodyAhead(i) { for (var k = i + 1; k <= i + 3 && k < toks.length; k++) { if (!/^[ ]+$/.test(text.slice(toks[k - 1].e, toks[k].s))) return false; if (!(toks[k].cap || toks[k].upper)) return false; if (BODYEND.test(toks[k].f)) return true; } return false; }
+    var ftext = fold(typed), flat = " " + ftext.replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
     function add(code, severity, words, span, what) {
       var pr = { code: code, severity: severity, words: words || [], span: span || null };
       pr.what = what || (PLAINCODE[code] ? PLAINCODE[code](pr) : code);
@@ -169,7 +173,7 @@
     [p.name, p.surname, p.from && p.from.word, p.to && p.to.word, p.from && p.from.row && p.from.row.n, p.to && p.to.row && p.to.row.n, p.born, p.left].forEach(function (x) { if (typeof x === "number") bag.years.push(x); else if (x) bag.strings.push(String(x)); });
     var read = {}, readPlaces = {}, readBlob = bag.strings.join(" \n ");
     bag.strings.forEach(function (s) { wordsOf(s, read); });
-    function placeWords(st) { if (!st) return; if (st.word) wordsOf(st.word, readPlaces); if (st.row && st.row.n) wordsOf(st.row.n, readPlaces); (st.alts || []).forEach(function (a) { if (a && a.n) wordsOf(a.n, readPlaces); }); }
+    function placeWords(st) { if (!st) return; if (st.word) wordsOf(st.word, readPlaces); if (typeof st.country === "string") wordsOf(st.country, readPlaces);   /* «Hamilton, New Zealand»: the country that chose the town is read too */ if (st.row && st.row.n) wordsOf(st.row.n, readPlaces); (st.alts || []).forEach(function (a) { if (a && a.n) wordsOf(a.n, readPlaces); }); }
     arr(p.stops).concat(arr(p.route)).forEach(placeWords); placeWords(p.from); placeWords(p.to);
     arr(p.kin).forEach(function (k) { (k.stops || []).forEach(placeWords); });
     people.forEach(function (x) { placeWords(x.place); (x.events || []).forEach(function (e) { placeWords(e.place); }); });
@@ -210,7 +214,9 @@
       if (tk.start && parts.length === 1 && isGiven(tk.f)) continue;
       /* «Paris, Texas», «Cork Ireland», «Lerwick in Scotland»: the second place says WHICH first place; the reader uses it to choose the row and keeps the first */
       var pj = a - 1; while (pj >= 0 && /^(?:in|of|near|at|and|from)$/.test(toks[pj].f) && !covered[pj]) pj--;
-      var qualGap = pj >= 0 ? text.slice(toks[pj].e, tk.s) : "";
+      var qualEnd = tk.s;
+      if (pj === a - 1 && parts.length === 1 && CWORDS[parts[0]] && pj >= 1 && !covered[pj] && /^(?:new|south|north|east|west|united|sri|costa|saudi|papua|ivory|northern|republic)$/.test(toks[pj].f)) { qualEnd = toks[pj].s; pj--; }   /* «Hamilton, New Zealand»: the country's first word stands between */
+      var qualGap = pj >= 0 ? text.slice(toks[pj].e, qualEnd) : "";
       if (pj >= 0 && /^(?:[\s,;:\/\-]*|[\s,;:\/\-]*\s(?:in|of|near|at)\s+)$/i.test(qualGap) && (covered[pj] || readPlaces[toks[pj].f] || fuzzyRead(toks[pj].f)) && (toks[pj].cap || toks[pj].upper)) {
         /* «Paris, Texas», «Cork Ireland», «Lerwick in Scotland»: the second place says WHICH first place; the reader uses it to choose the row and keeps the first */
         var pw = (covered[pj] || toks[pj].f).split(" "); if (pw.every(function (w) { return read[w] || readPlaces[w] || fuzzyRead(w); })) continue;
@@ -220,12 +226,15 @@
       if (parts.every(function (w) { return fuzzyRead(w); })) continue;
       /* «served in the Royal Navy», «joined the Union Army», «sang in the Methodist Church»: a body of people, not a place that was left off the map */
       if (parts.some(function (w) { return ORGWORD.test(w); })) continue;
-      var nxo = toks[a + parts.length]; if (nxo && ORGWORD.test(nxo.f) && /^\s+$/.test(text.slice(toks[a + parts.length - 1].e, nxo.s))) continue;
+      if (bodyAhead(a + parts.length - 1)) continue;   /* «Royal Air Force», «World War I», «Mercy Hospital» */
+      if (parts.length === 1 && CHURCHW.test(parts[0]) && a > 0 && (toks[a - 1].cap || toks[a - 1].upper) && /^\s+$/.test(text.slice(toks[a - 1].e, tk.s))) continue;   /* the «Cathedral» of «St Anthony's Cathedral» */
+      var nxo = toks[a + parts.length]; if (nxo && (ORGWORD.test(nxo.f) || (CHURCHNAME.test(parts[0]) && CHURCHW.test(nxo.f))) && /^\s+$/.test(text.slice(toks[a + parts.length - 1].e, nxo.s))) continue;   /* «St Mary's Church», «Holy Trinity parish»: a church named for a saint */
       var shown = text.slice(tk.s, tkEnd.e);
       var ambiguous = parts.length === 1 && (isGiven(tk.f) || tk.start);
       if (said[ph2]) continue; said[ph2] = 1;
       if (TELLER.test(text.slice(Math.max(0, tk.s - 22), tk.s)) || isAddress(tkEnd)) continue;
       var LOCW = /^(?:in|at|to|from|near|of|via|outside|around|by|into|onto|towards|toward|back|called|village|town|city|born|there|then|between|across|through|over|beyond)$/;
+      if (parts.length === 1 && isGiven(tk.f) && /\b(?:married|wed|wedded|engaged|betrothed)\s+to\s+$/i.test(text.slice(Math.max(0, tk.s - 22), tk.s))) { add("unread-name", "high", [shown], [tk.s, tkEnd.e]); continue; }   /* «married to Rosa»: the wife is a person who may be missing, not a place */
       var introduced = [1, 2, 3].some(function (d) { return a - d >= 0 && LOCW.test(toks[a - d].f) && !/[.!?]/.test(text.slice(toks[a - d].e, tk.s)); });
       if (parts.length === 1 && !introduced && !said["n:" + tk.f]) {
         /* a lone capitalised word no place word leads in («Luisa, Paolo and my mother Anna») is a name that happens to be a village too */
@@ -243,12 +252,13 @@
       var nx = toks[b + 1], nameSeq = !!nx && /^[\s]+$/.test(text.slice(t.e, nx.s)) && (nx.cap || nx.upper || /^(?:van|von|der|den|de|la|le|di|da|del|della|dos|du|ten|ter|mac|mc)$/.test(nx.f));
       if (t.start && !t.upper && !isGiven(t.f) && !nameSeq) continue;
       if (read[t.f] || said["n:" + t.f]) continue;
+      if (bodyAhead(b)) continue;   /* «Royal Air Force», «World War I», «Mercy Hospital» */
       if (isAddress(t)) continue;
       if (TELLER.test(text.slice(Math.max(0, t.s - 22), t.s)) || (t.f === fold(text.slice(t.s, t.e)) && toks[b - 1] && TELLER.test(text.slice(Math.max(0, toks[b - 1].s - 22), toks[b - 1].s)) && /^\s+$/.test(text.slice(toks[b - 1].e, t.s)))) continue;
       if (t.w.length < 3 && !t.upper) continue;
       said["n:" + t.f] = 1;
       var pre = text.slice(Math.max(0, t.s - 60), t.s), personLike = t.upper || isGiven(t.f) || NEARKIN.test(pre) || /\b(?:van|von|der|den|de|la|le|di|da|del|della|dos|du|ten|ter|mac|mc|bin|ibn|al|el|y)\s+$/i.test(pre);
-      var thing = /\b(?:ship|boat|vessel|steamer|steamship|liner|ferry|train|farm|house|inn|hotel|company|firm|factory|mine|church|school|regiment|battalion|band|club|shop|store|bakery|newspaper|paper)\s+(?:\w+\s+){0,2}$/i.test(pre);
+      var thing = /\b(?:ship|boat|vessel|steamer|steamship|liner|ferry|train|farm|house|inn|hotel|company|firm|factory|mine|church|school|regiment|battalion|band|club|shop|store|bakery|newspaper|paper)\s+(?:\w+\s+){0,2}$/i.test(pre) || /\b(?:st|saint|sainte)\.?\s+$/i.test(pre);   /* a saint's name in «St Anthony's» is a church's, not a person left off the tree */
       var nick = (/["'\u201c\u2018(\u00ab]\s*$/.test(text.slice(Math.max(0, t.s - 3), t.s)) && /^\s*["'\u201d\u2019)\u00bb]/.test(text.slice(t.e, t.e + 3))) || /\b(?:called|known as|aka|a\.k\.a\.?|nicknamed|goes by|went by|dubbed|nickname)\s+(?:the\s+)?$/i.test(text.slice(Math.max(0, t.s - 22), t.s));
       if (parts_isAbbrev(t)) continue;
       /* «born in Xyzzyville»: a word straight after in / at / from / near / to that no place holds is a place that was not found, not a person left off the tree */

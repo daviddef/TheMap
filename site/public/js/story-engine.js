@@ -416,6 +416,10 @@
      written small in a story that capitalises its places; a surname straight after a given name; a place the story says nobody went to. */
   /* «left Senj in 1954 for Sydney», «set off for Perth», «bound for Boston»: "for" stands before a place only after a word of travelling */
   var TRAVEL = /(?:^| )(?:left|leaving|leave|departed|departing|sailed|sailing|set off|set out|headed|heading|bound|embarked|emigrated|emigrating|moved|moving|flew|flying|travelled|traveled|travelling|traveling|ship|steamer|train|boarded|setting off)(?: |$)/;
+  /* «Grazie per aver letto la mia storia», «Gracias», «Danke», «Hvala»: thanks, in the language of the story, is no village (Grazie, a hamlet in Mantua; Gracias, a town in Honduras) unless a place word leads it in */
+  var THANKS = Object.create(null);
+  "grazie gracias danke merci obrigado obrigada hvala dziekuje dekuji dakujem kiitos spasibo takk".split(" ").forEach(function (w) { THANKS[w] = 1; });
+  var CHURCH_NOUN = /^(?:church|churches|cathedral|chapel|abbey|priory|basilica|minster|kirk|monastery|convent|parish)$/;
   function forPlace(tokens, i) { return tokens[i - 1] === "for" && TRAVEL.test(tokens.slice(Math.max(0, i - 8), i - 1).join(" ")); }
   function notPlace(c, tokens, ci, ctx) {
     var person = false;
@@ -434,6 +438,10 @@
     if (single && ca && ca.cap && !ca.cm && !ca.init && pa && pa.cap && first && !marked && !PLACE_BEFORE[p1] && p1 && !(ctx && ctx.map && ctx.map[p1] && ctx.map[p1].length && !(ctx.given && ctx.given[p1])) && !STOP[p1] && !COMMON[p1] && !MONTHS[p1] && !OCC[p1] && !KINW.test(p1) && !PLACE_HEAD.test(p1) && !/^(?:in|at|to|from|of|near|born|died|lived|married|and|the)$/.test(p1)) return true;
     if (single && /^(?:street|st|road|rd|avenue|ave|lane|ln|square|sq|court|drive|terrace|crescent|gardens|close|boulevard|blvd|highway|bridge|quay|wharf|market|station|hotel|inn|pub|church|cathedral|hospital|cemetery|cinema|theatre|theater|bank|hall|college|university|school|brewery|distillery|examiner|times|herald|gazette|chronicle|courier|journal|tribune|observer|mail|post|navy|army|airforce|marines|regiment|battalion)$/.test(tokens[c.at + c.word.split(" ").length] || "") && ca && ca.cap) return true;   /* Dublin Street, the Cork Examiner, the Royal Navy */
     if (single && c.word === "royal") return true;
+    if (single && THANKS[c.word] && !marked) return true;
+    /* «St Mary's Church», «St Nicholas church», «Holy Trinity Cathedral»: a church named for a saint, not the village of St Marys or the town the saint's name is an older name of */
+    if (/^(?:st|saint|sainte|holy|all saints|christ)(?: |$)/.test(c.word) && CHURCH_NOUN.test(tokens[c.at + c.word.split(" ").length] || "")) return true;
+    if (single && p1 === "to" && /^(?:married|wed|wedded|engaged|betrothed)$/.test(tokens[c.at - 2] || "") && ctx && ctx.given && ctx.given[c.word]) return true;   /* «married to Rosa»: the wife, not the village of Rosa */
     /* «Most who emigrated went to Chicago», «Many left in 1900»: a word that opens a sentence and is also a quantity is that word, not the town of Most or Many */
     if (single && ca && ca.cap && ca.init && !marked && LEAD_QUANT.test(c.word)) return true;
     if (single && ((/^(?:to|as|into)$/.test(p1) && SPELT_VERB.test(tokens[c.at - 2] || "")) || SPELT_VERB.test(p1))) return true;
@@ -687,7 +695,7 @@
     t = repairCase(t, { map: map, given: given, countries: countries });   /* typed without capitals («moved to perth australia») it is looked up as if it had them, or the gazetteer is never asked */
     /* «left Ennis for Geelong»: a place after left, and after "for" when the sentence is one of travel */
     t = t.replace(/\b(left|leaving|sailed|departed|bound|headed|emigrated|moved)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
-    var re = /\b(?:in|at|from|near|to|before|after|until|toward|towards|via|en|nach|aus|von|iz|nel|nella|left|leaving|departed)\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+){0,2})/gu, m;
+    var re = /\b(?:in|at|from|near|to|before|after|until|toward|towards|via|en|nach|aus|von|iz|nel|nella|left|leaving|departed|(?:(?:bombing|bombings|siege|battle|fall|destruction|sack|capture|liberation|occupation|evacuation|shelling|massacre|burning|city|town|village|port|capital|streets|outskirts|suburbs)\s+of))\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+){0,2})/gu, m;
     while ((m = re.exec(t))) {
       if (/\b(?:americani[sz]ed|anglici[sz]ed|germani[sz]ed|italiani[sz]ed|magyari[sz]ed|shortened|respelt|respelled|spelt|spelled|written)\s+$/i.test(t.slice(Math.max(0, m.index - 20), m.index))) continue;   /* «Americanized to Zorich» is a spelling, not somewhere to look up */
       var ws = m[1].split(/\s+/);
@@ -726,7 +734,7 @@
     return asked.concat(paired, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
   }
   /* one gazetteer row as a place row; `alt` is how many other names the gazetteer lists for it: a city has many, a village few, and among namesakes that is the importance */
-  function gazRow(ph, r) { return { i: "g-" + ph.replace(/ /g, "-") + "-" + String(r[3]).toLowerCase() + "-" + Math.round(r[1] * 100), n: r[0], y: r[1], x: r[2], cc: r[3], c: 0, gaz: 1, alt: (r[4] || []).length }; }
+  function gazRow(ph, r) { var row = { i: "g-" + ph.replace(/ /g, "-") + "-" + String(r[3]).toLowerCase() + "-" + Math.round(r[1] * 100), n: r[0], y: r[1], x: r[2], cc: r[3], c: 0, gaz: 1, alt: (r[4] || []).length }; if (r[7] > 0) row.pop = r[7]; return row; }   /* pop: how many digits the place's population has (the shard's slot 7), when the shard says */
   /* rows from a gazetteer shard are [name, lat, lon, cc, otherNames]; the ones that are this name are added to the map */
   function gazMerge(map, w, shardRows) {
     var fold = S.fold, hit = (shardRows || []).filter(function (r) { return fold(r[0]) === w.ph || (r[4] || []).some(function (a) { return fold(a) === w.ph; }); });
@@ -735,20 +743,38 @@
       box[w.ph] = hit.slice(0, 80).map(function (r) { return gazRow(w.ph, r); });
       return box[w.ph].length;
     }
+    /* THE LIVE SHARD SAYS HOW BIG EACH NAMESAKE IS (slot 7: the digits of its population) and how many other names it has: the larger, better-named place first, and the shard's own
+       order among equals (Verdun in France has 6 other names and a town of that size; the shard lists the borough of Montreal before it). A shard without slot 7 sorts as before. */
+    hit = hit.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return (b.r[7] || 0) - (a.r[7] || 0) || Math.min(6, (b.r[4] || []).length) - Math.min(6, (a.r[4] || []).length) || a.i - b.i; }).map(function (x) { return x.r; });
     if (w.ccs) hit = hit.filter(function (r) { return w.ccs.indexOf(r[3]) > -1; });
     /* a place that has the name as its OWN name comes before, and instead of, a place that only lists it among its other names
        (Clifden in Galway, not Rathgarvan in Kilkenny, whose list of names happens to include "Clifden") */
     var own = hit.filter(function (r) { return fold(r[0]) === w.ph; }); if (own.length) hit = own;
+    /* a REGION row put in front of the word before the gazetteer answered (withRegions) gives way: the shard's own places are the better evidence, and the next reading decides afresh */
+    if ((map[w.ph] || []).some(function (r) { return r.region; })) map[w.ph] = map[w.ph].filter(function (r) { return !r.region; });
     var have = map[w.ph] || [], part = partialOnly(have, w.ph);
     if (part) hit = own;   /* the index has the name only inside others (Peoria County, Pozzuolo del Friuli): only a place of that very name counts, and the county's own middle is no duplicate of it */
     /* a town asked for by «Town, Country» is not a duplicate of the department or county around it that only carries its name */
-    hit = hit.filter(function (r) { return part || !have.some(function (h) { return h.cc === r[3] && h.y != null && Math.abs(h.y - r[1]) < 0.25 && Math.abs(h.x - r[2]) < 0.25 && (!w.town || fold(String(h.n).replace(/\s*\([^)]*\)/g, "")) === w.ph); }); });
+    var twin = function (r) { return part ? null : have.filter(function (h) { return h.cc === r[3] && h.y != null && Math.abs(h.y - r[1]) < 0.25 && Math.abs(h.x - r[2]) < 0.25 && (!w.town || fold(String(h.n).replace(/\s*\([^)]*\)/g, "")) === w.ph); })[0] || null; };
+    var order = hit.map(function (r) { return { r: r, t: twin(r) }; });   /* the gazetteer's own order, each row with the Atlas row that is the same place, if any */
+    hit = order.filter(function (x) { return !x.t; }).map(function (x) { return x.r; });
     hit = hit.slice(0, w.ccs || part ? 20 : 8); if (!hit.length) return 0;
     var rows = hit.map(function (r) { return gazRow(w.ph, r); });
     /* THE GAZETTEER'S ORDER IS ITS IMPORTANCE (Dresden in Germany before the Dresdens of Ohio and Ontario), and an index that holds the name only as bare rows (no
        volumes, no count) has no evidence to put one of its own first. David, on Dresden: «isnt dresden in germany?». Where the index has a row with books or a count,
        it still comes first, as before. */
     var bare = !w.ccs && !part && have.length && (thin(have) || weak(have));
+    if (bare && order.some(function (x) { return x.t; })) {
+      /* THE ATLAS ROW KEEPS THE PLACE THE GAZETTEER GAVE IT. The gazetteer's first Prague is the one in Czechia; the Atlas holds that very place, so the gazetteer's row was dropped as a duplicate and the
+         Pragues of Oklahoma, Nebraska and Arkansas came first (Prague, and Johannesburg, read in the US). The dropped twin hands its rank, and its count of other names, to the Atlas row. */
+      var used = [], seq = [];
+      order.forEach(function (x) {
+        if (x.t) { if (used.indexOf(x.t) < 0) { used.push(x.t); seq.push(Object.assign({}, x.t, { alt: Math.max(x.t.alt || 0, (x.r[4] || []).length) }, x.r[7] > 0 ? { pop: x.r[7] } : null)); } }
+        else { var gr = rows[hit.indexOf(x.r)]; if (gr) seq.push(gr); }
+      });
+      map[w.ph] = seq.concat(have.filter(function (h) { return used.indexOf(h) < 0; }));
+      return rows.length;
+    }
     map[w.ph] = part ? rows.concat(have.map(function (h) { return Object.assign({}, h, { partial: 1 }); })) : bare ? rows.concat(have) : (map[w.ph] || []).concat(rows);   /* the place itself comes before the counties and villages that only carry its name */
     return rows.length;
   }
@@ -994,7 +1020,13 @@
     ["van diemens land", "Tasmania", "AU", 146.6, -42.0], ["berlin ontario", "Kitchener", "CA", -80.49, 43.45], ["pernambuco", "Recife", "BR", -34.88, -8.05], ["batavia", "Jakarta", "ID", 106.845, -6.2],
     ["constantinople", "Istanbul", "TR", 28.978, 41.009], ["smyrna", "Izmir", "TR", 27.14, 38.42], ["trebizond", "Trabzon", "TR", 39.72, 41.0], ["christiania", "Oslo", "NO", 10.75, 59.91],
     ["lemberg", "Lviv", "UA", 24.03, 49.84], ["lwow", "Lviv", "UA", 24.03, 49.84], ["fiume", "Rijeka", "HR", 14.44, 45.33], ["pola", "Pula", "HR", 13.85, 44.87], ["esseg", "Osijek", "HR", 18.69, 45.55],
-    ["zara", "Zadar", "HR", 15.23, 44.12], ["aintab", "Gaziantep", "TR", 37.38, 37.07]
+    ["zara", "Zadar", "HR", 15.23, 44.12], ["aintab", "Gaziantep", "TR", 37.38, 37.07],
+    /* German names for towns of the Habsburg and Prussian lands that a family wrote on a certificate, each the one place of that name in the period (the sixth slot, where there is one, is what
+       the story must show: «Brünn» with its umlaut is Brno, while «Brunn» is also a village near Vienna) */
+    ["krakau", "Kraków", "PL", 19.945, 50.065], ["brunn", "Brno", "CZ", 16.608, 49.195, /br(?:\u00fc|u\u0308)nn/i], ["bruenn", "Brno", "CZ", 16.608, 49.195], ["olmutz", "Olomouc", "CZ", 17.251, 49.594], ["troppau", "Opava", "CZ", 17.906, 49.938],
+    ["temeswar", "Timișoara", "RO", 21.226, 45.76], ["hermannstadt", "Sibiu", "RO", 24.15, 45.793], ["klausenburg", "Cluj-Napoca", "RO", 23.59, 46.77], ["neusatz", "Novi Sad", "RS", 19.835, 45.267],
+    ["zengg", "Senj", "HR", 14.9, 44.99], ["pettau", "Ptuj", "SI", 15.87, 46.42], ["cilli", "Celje", "SI", 15.27, 46.23], ["gleiwitz", "Gliwice", "PL", 18.667, 50.294], ["kattowitz", "Katowice", "PL", 19.02, 50.26],
+    ["oppeln", "Opole", "PL", 17.92, 50.667], ["liegnitz", "Legnica", "PL", 16.16, 51.21]
   ];
   var EXO_BY = (function () { var m = Object.create(null); EXO.forEach(function (e) { m[e[0]] = e; }); return m; })();
   /* THE CITY THE WORLD MEANS. "Athens", "Cairo", "Warsaw" and "Alexandria" are, in the gazetteer, mostly villages in the US (Athens, Georgia; Cairo,
@@ -1026,12 +1058,62 @@
       rows.push({ i: "w-" + e[0], n: e[1], cc: e[2], x: e[3], y: e[4], a: 1, c: 0, w: 1, gaz: true, fam: 1 });
     });
   }
+  /* THE REGIONS A STORY NAMES. «Dalmatia», «Slavonia», «Lika» and «the Banat» are regions, and the worldwide gazetteer holds a Dalmatia in Pennsylvania, a Slavonia in Colorado and
+     three Likas in the Philippines. region-words.json (built from the Atlas's own regions: each one's name, its other names and the names in its sub line) is put in the map as
+     map["#region"] = {r: the regions, k: folded name -> [region, tier, name as written]}. A word of the story that is one of those names is read as the REGION, a card at
+     the middle of its outline in the country that holds most of it, unless (1) a place of that name lies in the region's own countries (Bavaria, Istria: the Atlas has them;
+     Zadar in Dalmatia), (2) a well-documented place of that name exists elsewhere (Aurora, Illinois: a city, not the Philippine province), or (3) the story says which: «Lika,
+     Philippines». Nothing here is a finding: the card is the region the Atlas lists the name under. */
+  function regionBox(map, rw) {
+    if (!map || !rw || !rw.r || map["#region"]) return 0;
+    var k = Object.create(null), n = 0;
+    rw.r.forEach(function (x, ri) {
+      [x[6] || [], x[7] || []].forEach(function (list, t) { list.forEach(function (nm) {
+        var f = S.fold(nm); if (f.length < 4 || k[f] || STOP[f] || COMMON[f] || OCC[f] || MONTHS[f]) return;
+        k[f] = [ri, t + 1, nm]; n++;
+      }); });
+    });
+    Object.defineProperty(map, "#region", { value: { r: rw.r, k: k }, enumerable: false, configurable: true });   /* hidden from the word list, like "#country" */
+    return n;
+  }
+  var REGION_BEFORE = /^(?:in|at|from|to|near|of|into|around|outside|out)$/;
+  function withRegions(text, ctx) {
+    var box = ctx && ctx.map && ctx.map["#region"]; if (!box) return;
+    var raw = String(text || ""), re = /\p{L}[\p{L}'\u2019-]*/gu, w = [], m;
+    while ((m = re.exec(raw))) w.push({ s: m[0], f: S.fold(m[0]), at: m.index });
+    var done = Object.create(null);
+    for (var i = 0; i < w.length; i++) for (var len = 1; len <= 3 && i + len <= w.length; len++) {
+      var key = w.slice(i, i + len).map(function (x) { return x.f; }).join(" "), hit = box.k[key];
+      if (!hit || done[key]) continue;
+      var prev = i ? w[i - 1].s.toLowerCase() : "";
+      if (!/^\p{Lu}/u.test(w[i].s) && !REGION_BEFORE.test(prev)) continue;   /* «an acre of land» is no region; «born in lika» is */
+      var R = box.r[hit[0]], ccs = R[5].split(","), rows = ctx.map[key] || [];
+      done[key] = 1;
+      if (Object.keys(ctx.countries || {}).some(function (cc) { return S.fold(ctx.countries[cc]) === key; })) continue;   /* a country is a country (New Zealand), not the region the Atlas lists under that name */
+      if (rows.some(function (r) { return !r.country && ccs.indexOf(r.cc) > -1; })) continue;   /* the Atlas, or the gazetteer, holds a place of that name in the region's own country */
+      var major = rows.some(function (r) { return !r.country && (r.exo || r.fam || r.al || r.c > 0 || ((r.v || 0) >= 50 && S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === key) || (r.gaz && (r.pop || 0) >= 6) || (r.gaz && (r.alt || 0) >= 6)); });
+      if (major) continue;   /* a city of that name elsewhere (Aurora, Illinois) is not the region */
+      var after = []; for (var j = i + len; j < w.length && after.length < 3; j++) { if (/[.!?;]/.test(raw.slice(w[j - 1].at + w[j - 1].s.length, w[j].at))) break; after.push(w[j].f); }
+      var told = ctx.countries || {}, said = false;
+      Object.keys(told).forEach(function (cc) { if (ccs.indexOf(cc) > -1 || !rows.some(function (r) { return r.cc === cc; })) return; var cn = S.fold(told[cc]).split(" "); if (after.slice(0, cn.length).join(" ") === cn.join(" ") || (after[0] === "in" && after.slice(1, 1 + cn.length).join(" ") === cn.join(" "))) said = true; });
+      if (said) continue;   /* «Lika, Philippines»: the story says which */
+      var row = { i: "x-region-" + R[0] + "-" + key.replace(/ /g, "-"), n: hit[2], cc: R[2], x: R[3], y: R[4], a: 1, c: 0, w: 1, gaz: true, exo: key, region: R[0], regionName: R[1] };
+      var list = ctx.map[key] || (ctx.map[key] = []);
+      if (!list.some(function (r) { return r.i === row.i; })) { list.unshift(row); (box.put || (box.put = [])).push(key); }
+    }
+  }
+  /* A region row lives only while one story is read: the next reading, and the gazetteer's question for the words the Atlas lacks (gazWants), must see the map as the Atlas and the shards gave it */
+  function dropRegionRows(ctx) {
+    var box = ctx && ctx.map && ctx.map["#region"]; if (!box || !box.put || !box.put.length) return;
+    box.put.forEach(function (k) { var rows = (ctx.map[k] || []).filter(function (r) { return !r.region; }); if (rows.length) ctx.map[k] = rows; else delete ctx.map[k]; });
+    box.put = [];
+  }
   /* put the rows for any old name the story uses at the FRONT of its word, so "Bombay" is the city before it is a village */
   function withExonyms(text, ctx) {
     if (!ctx || !ctx.map) return;
     var f = " " + S.fold(text).replace(/\s+/g, " ") + " ";
     EXO.forEach(function (e) {
-      if (f.indexOf(" " + e[0] + " ") < 0) return;
+      if (f.indexOf(" " + e[0] + " ") < 0 || (e[5] && !e[5].test(String(text)))) return;
       var rows = ctx.map[e[0]] || (ctx.map[e[0]] = []);
       if (rows.some(function (r) { return r.exo === e[0]; })) return;
       var own = function (r) { return r.cc === e[2] && S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === S.fold(e[1]); };   /* the place itself, not a village whose name carries it (Zverinac (Zadar)) */
@@ -1047,6 +1129,8 @@
      is read in the country the others point to: a country named in the story counts most, a place that has only one reading counts a lot, a place with
      several counts a little in each. A place the Atlas holds records for counts a little more, and an old name's own place always wins. Only the order
      of the readings changes: nothing is dropped, and the next reading is still one tap away. */
+  /* how well documented a reading is: the volumes the Atlas holds, the other names the gazetteer lists, and a place with records counts most */
+  function rowWeight(r) { return r.fam || r.exo ? 9 : Math.log10(1 + (r.v || 0) + (r.alt || 0) + 100 * (r.c || 0)); }
   function withContext(cands, ctx, isNot, where) {
     var votes = Object.create(null), hint = ctx.__hint || {};
     /* a word that is no place here (the "born" of "was born in", which is also Born in the Netherlands) neither votes for a country nor pulls a reading toward itself */
@@ -1074,7 +1158,7 @@
        Atlas, or the other names the gazetteer lists) is read only when the story says so: the next word is a place that names the country («Leeds, Canada»,
        «Hamilton, Ontario», «London in Ontario»), or the row is the Atlas's own place for an old name (Salisbury is Harare) or a world name picked it. Otherwise the votes and the nearness of the other
        places are left out for it, and the reading is still one tap away. */
-    function weight(r) { return r.fam || r.exo ? 9 : Math.log10(1 + (r.v || 0) + (r.alt || 0) + 100 * (r.c || 0)); }
+    var weight = rowWeight;
     function qualified(c) {   /* any one of the times the story writes the name */
       if (!where) return true;
       var tk = where.tokens, len = c.word.split(" ").length;
@@ -1091,7 +1175,7 @@
       if (c.country || (ccs(c).length < 2 && !c.rows.some(function (r) { return r.gaz && !r.exo && !r.fam; }))) return;   /* a name with several readings in one country, from the gazetteer (Peoria), is chosen by what it sits beside */
       var ws = c.rows.map(weight), asked = qualified(c);
       c.rows = c.rows.map(function (r, i) { var less = !asked && !r.al && c.rows.some(function (q, k) { return q.cc !== r.cc && ws[k] - ws[i] > 0.6 && (q.fam || q.exo || q.al || S.fold(String(q.n).replace(/\s*\([^)]*\)/g, "")) === c.word); });   /* the one it is weighed against is a place of that very name, not a village that only carries it (Jardim América) */   /* far less documented than a namesake in another country, and not asked for */
-        return { r: r, i: i, s: (less ? -3 : (votes[r.cc] || 0)) + (r.c > 0 ? 2 : 0) + (r.v > 0 ? 0.5 + Math.min(0.5, 0.2 * Math.log10(r.v)) : 0) + (r.exo ? 100 : 0) + (S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === c.word ? 1 : 0) + (r.fam ? 4 : 0) - (r.partial ? 5 : 0) + (less ? 0 : 2 * prox(c, r)) + (typed[c.word] && String(r.n).normalize("NFC").toLowerCase() === typed[c.word] ? 3 : 0) - i * 0.01 }; })
+        return { r: r, i: i, s: (less ? -3 : (votes[r.cc] || 0)) + (r.c > 0 ? 2 : 0) + (r.v > 0 ? 0.5 + Math.min(0.5, 0.2 * Math.log10(r.v)) : 0) + (r.exo ? 100 : 0) + (S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === c.word ? 1 : 0) + (r.fam ? 4 : 0) + (r.pop ? 0.25 * Math.min(7, r.pop) + 0.15 * Math.min(6, r.alt || 0) : 0) - (r.partial ? 5 : 0) + (less ? 0 : 2 * prox(c, r)) + (typed[c.word] && String(r.n).normalize("NFC").toLowerCase() === typed[c.word] ? 3 : 0) - i * 0.01 }; })
         .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.r; });
     });
     return usualPlaces(cands, ctx.hintTokens || [], ctx);
@@ -1805,7 +1889,7 @@
   var ORTHODOX_RE = /\b(?:orthodox|pravoslavn\w*|serb(?:s|ian|ians)?\b|serbian[- ]orthodox)\b/i;
   function faithOf(text) { return ORTHODOX_RE.test(String(text || "")) ? "orthodox" : ""; }
   function parseStory(text, ctx, attached) {
-    var raw = text, out = parseStory0(text, ctx, attached);
+    var raw = text, out; try { out = parseStory0(text, ctx, attached); } finally { dropRegionRows(ctx); }
     if (out && typeof out === "object") { var fa = faithOf(raw); if (fa) out.faith = fa; }
     return out;
   }
@@ -2050,6 +2134,7 @@
   function parseStory1(text, ctx, attached) {
     withExonyms(text, ctx);
     withWorldCities(text, ctx);
+    withRegions(text, ctx);
     var typed = String(text || ""), t = repairCase(typed.replace(/^\u2014 Picture \d+ \([^\n]*\) \u2014[ \t]*$/gm, " "), ctx), teller = "";   /* the line that names a picture read into the story is not story */
     t = t.replace(/\b((?:was|is)\s+one\s+of\s+(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve))(?=\s*:\s*\p{Lu}[\p{Ll}'\u2019-]+\s*(?:,|\band\b|&))/gu, "$1 children");   /* «one of six: …» is a list of the family's children, read as one */
     var lineOf = toldSide(t); t = lineOf.text;
@@ -2514,7 +2599,7 @@
         if (exact) best = exact;
         var tw = (ctx.__typed || {})[st.word], strong = (cur.v || 0) >= 50 || cur.c > 0 || cur.al || cur.exo || cur.fam || cur.usual || cur.nearPick || (tw && String(cur.n).normalize("NFC").toLowerCase() === tw);   /* a place the shelf holds well, or that came by an older name (Fiume), is not moved by its neighbours */
         if (!strong) st.pool.forEach(function (r) {
-          if (r.cc !== best.cc && others(r.cc) >= 1 && beats(r.cc, best.cc)) { var ex2 = st.pool.filter(function (q) { return q.cc === r.cc && S.fold(String(q.n)) === st.word; })[0]; best = ex2 || r; }
+          if (r.cc !== best.cc && others(r.cc) >= 1 && beats(r.cc, best.cc) && !(rowWeight(best) - rowWeight(r) > 0.6)) {   /* a namesake far less documented than the reading is not preferred for its company (Kenmare in Kerry, not the one in Victoria, beside a Sydney) */ var ex2 = st.pool.filter(function (q) { return q.cc === r.cc && S.fold(String(q.n)) === st.word; })[0]; best = ex2 || r; }
         });
         if (best !== cur) { st.alts = st.pool.filter(function (r) { return r !== best; }).slice(0, 5); st.row = best; }
       });
@@ -4715,7 +4800,7 @@
 
   var api = { toYear: toYear, suggest: suggest, windows: windows, volumesFor: volumesFor, spansOf: spansOf, titleMisses: titleMisses, inYears: inYears, coverSay: coverSay, bookNeeds: bookNeeds, keyBooks: keyBooks, generationGroups: generationGroups, captionAt: captionAt, progress: progress, between: between,
               readFamily: readFamily, readTree: readTree, takesFamily: takesFamily, readMe: readMe, readEvents: readEvents, repairCase: repairCase, givenForms: givenForms, volLabel: volLabel, buildPlan: buildPlan, parseStory: parseStory, startFamily: startFamily, familyName: familyName, flagFor: flagFor, leaderAt: leaderAt, leadersBetween: leadersBetween, givenGroups: givenGroups, otherForms: otherForms, numberPeople: numberPeople, surnameBlock: surnameBlock, nameLinks: nameLinks, censusWhere: censusWhere, censusFor: censusFor, storySurnames: storySurnames, short: short, yearsIn: yearsIn,
-              HOLDS: HOLDS, YEAR_MIN: YEAR_MIN, YEAR_MAX: YEAR_MAX, readLife: readLife, gazWants: gazWants, gazMerge: gazMerge, nearWords: nearWords, NEAR_KM: NEAR_KM, didYouMean: didYouMean, aliasMerge: aliasMerge, countryPoints: countryPoints, repairCase: repairCase, clerkLanguages: clerkLanguages };
+              HOLDS: HOLDS, YEAR_MIN: YEAR_MIN, YEAR_MAX: YEAR_MAX, readLife: readLife, gazWants: gazWants, gazMerge: gazMerge, regionBox: regionBox, nearWords: nearWords, NEAR_KM: NEAR_KM, didYouMean: didYouMean, aliasMerge: aliasMerge, countryPoints: countryPoints, repairCase: repairCase, clerkLanguages: clerkLanguages };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   window.raStory = api;
 
@@ -4775,7 +4860,10 @@
       var say = typeof onWord === "function" ? onWord : function () {};
       return load().then(function (d) {
         var want = gazWants(text, d.map, d.given, d.countries).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (gazDone[k]) return false; gazDone[k] = 1; return true; });
-        if (!want.length || !window.raShardKey) return d;
+        if (!want.length) return d;
+        /* a name the Atlas does not hold may be a region (Dalmatia, Lika, the Banat): its names are asked for alongside the shards, only when there is such a name */
+        var regionP = d.map["#region"] ? Promise.resolve(null) : within(getJSON("region-words.json"), LOOKUP_MS).then(function (rw) { regionBox(d.map, rw); }).catch(function () { return null; });
+        if (!window.raShardKey) return regionP.then(function () { return d; });
         want.forEach(function (w) { say({ type: "look", ph: w.ph, near: !!w.near }); });
         var forget = function (w) { delete gazDone[w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : "")]; };
         return within(getJSON("shards.json"), LOOKUP_MS).catch(function () { return {}; }).then(function (info) {
@@ -4784,7 +4872,7 @@
             if (!key) { say({ type: "found", ph: w.ph, n: 0 }); return null; }
             return within(getJSON("g/" + encodeURIComponent(key) + ".json"), LOOKUP_MS).then(function (rows) { say({ type: "found", ph: w.ph, n: gazMerge(d.map, w, rows) }); }).catch(function (e) { forget(w); say({ type: "fail", ph: w.ph, timeout: !!(e && e.timeout) }); return null; });
           }));
-        }).then(function () { return d; });
+        }).then(function () { return regionP; }).then(function () { return d; });
       });
     }
     /* the first region whose outline holds the point and whose countries include the place's own: an outline is rough, so a neighbour's region is never taken */
@@ -6465,6 +6553,7 @@
     ((r && r.problems) || []).forEach(function (x) {
       if (!/^unread-(?:name|place)$/.test(x.code) || !x.span || !x.words || !x.words[0]) return;
       var before = String(t || "").slice(Math.max(0, x.span[0] - 12), x.span[0]);
+      if (/\b(?:married|wed|wedded|engaged|betrothed)\s+to\s+$/i.test(String(t || "").slice(Math.max(0, x.span[0] - 22), x.span[0]))) return;   /* «married to Rosa» names the wife, who is no place left off the map */
       if ((x.code === "unread-place" || /\b(?:in|at|from|to|near|into)\s+$/i.test(before)) && list.indexOf(x.words[0]) < 0) list.push(x.words[0]);
     });
     if (!list.length) return "";
@@ -6543,6 +6632,6 @@
   function progressFailed(word, timeout) { return "Could not look up " + word + " just now" + (timeout ? " (it took too long)" : "") + ": showing what is read so far"; }
   api.readProgress = createReadProgress; api.quickRelation = quickRelation; api.progressWho = progressWho; api.progressName = progressName; api.progressPlace = progressPlace; api.progressUnknown = progressUnknown; api.progressFailed = progressFailed; api.neverAsked = neverAsked;
   api.untold = untold; api.unplacedNote = unplacedNote;
-  api.shortBook = shortBook; api.lede = ledeOf; api.fold = foldMemory; api.personLine = personLine; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.didYouMean = didYouMean;
+  api.shortBook = shortBook; api.lede = ledeOf; api.fold = foldMemory; api.personLine = personLine; api.namesBlock = namesBlock; api.linkPeople = linkPeople; api.othersBlock = othersBlock; api.treeBlock = treeBlock; api.lifeBlock = lifeBlock; api.lifeEvents = lifeEvents; api.aliasMerge = aliasMerge; api.countryPoints = countryPoints; api.gazWants = gazWants; api.gazMerge = gazMerge; api.regionBox = regionBox; api.didYouMean = didYouMean;
   api.createLoader = createLoader; api.createJourney = createJourney; api.el = el;
 })();

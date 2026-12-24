@@ -1131,7 +1131,8 @@
      several counts a little in each. A place the Atlas holds records for counts a little more, and an old name's own place always wins. Only the order
      of the readings changes: nothing is dropped, and the next reading is still one tap away. */
   /* how well documented a reading is: the volumes the Atlas holds, the other names the gazetteer lists, and a place with records counts most */
-  function rowWeight(r) { return r.fam || r.exo ? 9 : Math.log10(1 + (r.v || 0) + (r.alt || 0) + 100 * (r.c || 0)); }
+  /* a city's size counts as documentation too (the shard's population digits: 6 digits is worth a thousand volumes), so a million-name city is not out-weighed by a namesake hamlet that has a few dozen volumes (Stavanger in Norway, 6 digits, against Stavanger in Illinois, none) */
+  function rowWeight(r) { return r.fam || r.exo ? 9 : Math.log10(1 + (r.v || 0) + (r.alt || 0) + 100 * (r.c || 0) + (r.pop > 3 ? Math.pow(10, Math.min(7, r.pop) - 3) : 0)); }
   function withContext(cands, ctx, isNot, where) {
     var votes = Object.create(null), hint = ctx.__hint || {};
     /* a word that is no place here (the "born" of "was born in", which is also Born in the Netherlands) neither votes for a country nor pulls a reading toward itself */
@@ -1175,7 +1176,7 @@
     cands.forEach(function (c) {
       if (c.country || (ccs(c).length < 2 && !c.rows.some(function (r) { return r.gaz && !r.exo && !r.fam; }))) return;   /* a name with several readings in one country, from the gazetteer (Peoria), is chosen by what it sits beside */
       var ws = c.rows.map(weight), asked = qualified(c);
-      c.rows = c.rows.map(function (r, i) { var less = !asked && !r.al && c.rows.some(function (q, k) { return q.cc !== r.cc && ws[k] - ws[i] > 0.6 && (q.fam || q.exo || q.al || S.fold(String(q.n).replace(/\s*\([^)]*\)/g, "")) === c.word); });   /* the one it is weighed against is a place of that very name, not a village that only carries it (Jardim América) */   /* far less documented than a namesake in another country, and not asked for */
+      c.rows = c.rows.map(function (r, i) { var less = !asked && !r.al && c.rows.some(function (q, k) { return q.cc !== r.cc && ws[k] - ws[i] > 0.6 && (q.fam || q.exo || q.al || q.pop >= 5 || S.fold(String(q.n).replace(/\s*\([^)]*\)/g, "")) === c.word); });   /* the one it is weighed against is a place of that very name, or a city of 100,000+ that lists it among its names (Stavanger, which the gazetteer files under Rogaland), not a village that only carries it (Jardim América) */   /* far less documented than a namesake in another country, and not asked for */
         return { r: r, i: i, s: (less ? -3 : (votes[r.cc] || 0)) + (r.c > 0 ? 2 : 0) + (r.v > 0 ? 0.5 + Math.min(0.5, 0.2 * Math.log10(r.v)) : 0) + (r.exo ? 100 : 0) + (S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "")) === c.word ? 1 : 0) + (r.fam ? 4 : 0) + (r.pop ? 0.25 * Math.min(7, r.pop) + 0.15 * Math.min(6, r.alt || 0) : 0) - (r.partial ? 5 : 0) + (less ? 0 : 2 * prox(c, r)) + (typed[c.word] && String(r.n).normalize("NFC").toLowerCase() === typed[c.word] ? 3 : 0) - i * 0.01 }; })
         .sort(function (a, b) { return b.s - a.s; }).map(function (x) { return x.r; });
     });
@@ -1783,7 +1784,13 @@
   function nominative(text, ctx) {
     if (!ctx || !ctx.map) return text;
     return String(text).replace(new RegExp(SLAV_PREP.source, "gu"), function (m, a, prep, w) {
-      var f = S.fold(w), have = ctx.map[f]; if (have && have.length && have.some(function (r) { return S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === f; })) return m;   /* a place of exactly that name: leave it (Senj); a name the index only holds inside others (Dol pri Ljubljani for Ljubljani) is still a case ending */
+      var f = S.fold(w), have = ctx.map[f];
+            var exactRows = (have || []).filter(function (r) { return S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === f; });
+      /* a place of exactly that name: leave it (Senj); a name the index only holds inside others (Dol pri Ljubljani for Ljubljani) is still a case ending.
+         Unless the only places of exactly that name are tiny (no population, at most a few other names: a hamlet called Rijeke in Bosnia) and the name with its ending changed is a city (Rijeka, six digits): after u / iz / od a Slavic writer means the city. */
+      var tiny = exactRows.length > 0 && exactRows.every(function (r) { return r.gaz && !r.pop && (r.alt || 0) <= 1; });
+      var cityBeside = tiny && stemsOf(f).some(function (c) { return (ctx.map[c] || []).some(function (r) { return (!r.gaz || r.pop >= 5) && S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === c; }); });
+      if (exactRows.length && !cityBeside) return m;
       if (ctx.given && ctx.given[f]) return m;
       var cands = stemsOf(f);
       var pick = null, first = null;

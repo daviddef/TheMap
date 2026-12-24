@@ -78,6 +78,33 @@
       return lead + " " + name;
     });
   }
+  /* «MY PARENTS HEDDA AND ANSEL AND MY TWO BROTHERS AND I MOVED TO TORONTO IN 1964», «We came to Australia in 1966, my parents A and B and my two brothers and I, from Rijeka», «My father Brand,
+     my two sisters and I left Senj for Winnipeg in 1951»: the story is about the parents, and the teller and the brothers and sisters went with them. The «and I» in the subject broke the pair of
+     names (the page said it did not place the mother); said plainly, the parents move, the teller has two brothers, and both of them moved the same way (the page gives each brother or sister
+     a journey of their own). A single parent and «I» is left as it is: the reader already takes it. */
+  var WE_VERB = "(?:moved|came|left|emigrated|migrated|went|sailed|travelled|traveled|settled|arrived|returned|fled|escaped|relocated|flew|immigrated|crossed)";
+  var WE_NUM = "(two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})";
+  function weLists(text, notes) {
+    var SUBJ_REL = "(?:my|our)[ \\t]+(?:late[ \\t]+)?(?:(?:great[- ]*)?grandparents|parents|(?:(?:great[- ]*)*grand)?(?:father|mother)|dad|mum|mom)";
+    function siblings(num, noun, vp, tail) {
+      var n = /^\d/.test(num) ? +num : { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }[num.toLowerCase()];
+      return ". I have " + num + " " + noun + ". " + (n === 2 ? "Both" : "All") + " of them " + vp + tail;
+    }
+    var A = new RegExp("(^|[.!?\\n][ \\t]*)((?:(?:in|by|around|during)[ \\t]+\\d{4}[ \\t]*,?[ \\t]*)?)(" + SUBJ_REL + "\\b[^.!?;\\n]*?)[ \\t]*(?:,|\\band\\b)[ \\t]*(?:(?:my|our)[ \\t]+)?(?:" + WE_NUM + "[ \\t]+(?:(?:older|elder|younger|little|big)[ \\t]+)?(brothers|sisters|siblings)[ \\t]*(?:,|\\band\\b)[ \\t]*)?I[ \\t]+(" + WE_VERB + "\\b[^.!?\\n]*)", "gimu");
+    text = text.replace(A, function (all, start, pre, subj, num, noun, vp) {
+      if (!num && !/\bparents\b/i.test(subj) && !/\b\p{Lu}[\p{L}'\u2019-]+[ \t]+(?:and|&)[ \t]+\p{Lu}[\p{L}'\u2019-]+\b/u.test(subj)) return all;
+      if (/\b(?:and|,)[ \t]*$/i.test(subj)) return all;
+      notes.push("«" + subj.trim() + (num ? " and my " + num + " " + noun : "") + " and I» is said of your family: the parents and the brothers and sisters went with you.");
+      return start + pre + subj.trim() + " " + vp + (num ? siblings(num, noun, vp, "") : "");
+    });
+    var B = new RegExp("(^|[.!?\\n][ \\t]*)We[ \\t]+(" + WE_VERB + "\\b[^,.!?;\\n]*?)[ \\t]*,[ \\t]*(" + SUBJ_REL + "\\b[^.!?;\\n]*?)[ \\t]*(?:,|\\band\\b)[ \\t]*(?:(?:my|our)[ \\t]+)?(?:" + WE_NUM + "[ \\t]+(?:(?:older|elder|younger|little|big)[ \\t]+)?(brothers|sisters|siblings)[ \\t]*(?:,|\\band\\b)[ \\t]*)?I\\b([ \\t]*,[^.!?\\n]*)?", "gimu");
+    return text.replace(B, function (all, start, vp, subj, num, noun, tail) {
+      if (!num && !/\bparents\b/i.test(subj) && !/\b\p{Lu}[\p{L}'\u2019-]+[ \t]+(?:and|&)[ \t]+\p{Lu}[\p{L}'\u2019-]+\b/u.test(subj)) return all;
+      tail = (tail || "").replace(/[ \t]+$/, "");
+      notes.push("«We " + vp.trim() + ", " + subj.trim() + (num ? " and my " + num + " " + noun : "") + " and I» is said of your family: the parents and the brothers and sisters went with you.");
+      return start + cap(subj.trim()) + " " + vp.trim() + tail + (num ? siblings(num, noun, vp.trim(), tail) : "");
+    });
+  }
   /* «MY FATHER AND MOTHER MOVED TO PERTH», «my parents moved»: said of both, so it is said of each. Only at the start of a sentence, of moving or living somewhere. */
   function bothParents(text, notes) {
     return text.replace(/(^|[.!?\n][ \t]*)(?:(?:and|then|later|so)[ \t]+)?(my[ \t]+(?:(?:father|dad)[ \t]+and[ \t]+(?:my[ \t]+)?(?:mother|mum|mom)|(?:mother|mum|mom)[ \t]+and[ \t]+(?:my[ \t]+)?(?:father|dad)|parents))[ \t]+((?:(?:then|later|both|all)[ \t]+)*(?:(?:are|were)[ \t]+(?:both[ \t]+)?from|come[ \t]+from|moved|emigrated|migrated|relocated|went|came|lived|settled|travelled|traveled|sailed|arrived|returned|left)\b[^.!?\n]*)/giu, function (all, start, who, rest) {
@@ -656,10 +683,10 @@
   function rewrite(text, isGiven, takesWhole) {
     isGiven = isGiven || function () { return false; };
     if (takesWhole) {
-      var said = [], plain = couples(clauses(everyday(mendKin(birthWords(genealogy(coupleNamed(foldCaps(String(text || ""), said), said), isGiven, said), said), said), isGiven, said), isGiven, said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
+      var said = [], plain = couples(clauses(everyday(mendKin(birthWords(genealogy(coupleNamed(weLists(foldCaps(String(text || ""), said), said), said), isGiven, said), said), said), isGiven, said), isGiven, said), isGiven, said).replace(WEDSLIP, function (all, who, mid, w) { said.push("«" + w + "» read as «married»."); return who + mid + " married"; });
       if (takesWhole(plain)) return { text: plain, changed: plain !== String(text || ""), notes: said };
     }
-    var notes = [], step1 = everyday(mendKin(birthWords(genealogy(coupleNamed(foldCaps(String(text || ""), notes), notes), isGiven, notes), notes), notes), isGiven, notes),
+    var notes = [], step1 = everyday(mendKin(birthWords(genealogy(coupleNamed(weLists(foldCaps(String(text || ""), notes), notes), notes), isGiven, notes), notes), notes), isGiven, notes),
       mended = chains(bothParents(appose(listed(couples(clauses(step1, isGiven, notes), isGiven, notes), isGiven, notes), isGiven), notes), isGiven, notes), src = sentences(mended), out = [], subj = null, regs = [], changed = mended !== String(text || "");
     function lastSubjectPoss() { return !subj ? "" : subj.self ? "my" : MALE.test(subj.kin) ? "his" : "her"; }
 

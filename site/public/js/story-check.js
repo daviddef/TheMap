@@ -320,6 +320,10 @@
       child: /\b(?:child|children|kids?|sons?|daughters?|boys?|girls?|baby|babies|born|had)\b/i, sibling: /\b(?:brothers?|sisters?|siblings?|twin|sibs?)\b/i
     };
     var kindsText = kindsIn(text), hasKind = {}; kindsText.forEach(function (k) { hasKind[k.kind] = 1; });
+    /* «my grandparents», «my great grandparents» name both of the couple, said by the word for the pair */
+    if (/\b(?:my|our)\s+(?:late\s+)?grandparents\b/i.test(text)) { hasKind.grandfather = 1; hasKind.grandmother = 1; }
+    if (/\b(?:my|our)\s+(?:late\s+)?great[- ]?grandparents\b/i.test(text)) { hasKind["great-grandfather"] = 1; hasKind["great-grandmother"] = 1; }
+    if (/\b(?:my|our)\s+(?:late\s+)?parents\b/i.test(text)) { hasKind.father = 1; hasKind.mother = 1; }
     people.forEach(function (x) {
       if (x.empty || x.me || x.sought) return;
       var nm = x.name ? String(x.name) : "", role = x.role || "";

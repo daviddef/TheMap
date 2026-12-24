@@ -105,7 +105,10 @@ test("second fifteen: a surname typed by hand answers with countries", async ({ 
   await ready(page);
   await page.locator("#ra-q").fill("Blažević");
   /* Fifteen seconds is generous for this; a reader gives it about three. */
-  await expect(page.locator(".at-body .ra-surn").first()).toBeVisible({ timeout: 15000 });
+  /* The answer comes first now: a sentence, the countries as chips, three steps.
+     The older «The name» block (.ra-surn) lives inside a closed fold under it. */
+  await expect(page.locator(".at-body .ra-ans").first()).toBeVisible({ timeout: 15000 });
+  expect(await page.locator(".at-body .ra-ans-chip").count()).toBeGreaterThan(1);
   /* ONE heading for one name. There were two for «Defranceski», which is
      the bug that made this file necessary. */
   await expect(page.locator(".at-body .at-h h3")).toHaveCount(1);

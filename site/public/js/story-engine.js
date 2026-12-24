@@ -1501,7 +1501,7 @@
   var G_LEAD = /^(?:and|then|but|so|later|when|where|until|after|before|while|because|as|once|soon|eventually)$/;
   var G_SUBJECTS = [[/^(?:the|their|our|his|her)\s+(?:whole\s+|entire\s+)?family\b/, "all"], [/^(?:everyone|everybody|all of them|the rest of the (?:family|household)|the whole household)\b/, "all"],
     [/^(?:the|their|his|her)\s+(?:children|kids|sons|daughters)\b/, "kids"], [/^(?:(?:his|her|the)\s+)?(?:wife|widow)\s+and\s+(?:the\s+|their\s+|her\s+|his\s+)?(?:children|kids)\b/, "wifekids"]];
-  function findGroups(tokens, starts, stops, kidWords) {
+  function findGroups(tokens, starts, stops, kidWords, kidNames) {
     var out = [], covered = 0;
     function sentOf(i) { var r = 0; for (var k = 0; k < starts.length && starts[k] <= i; k++) r = k; return r; }
     function sentEnd(si) { return si + 1 < starts.length ? starts[si + 1] : tokens.length; }
@@ -1509,9 +1509,13 @@
     function hasNot(a, b) { for (var k = a; k < b; k++) if (G_NOT.test(tokens[k])) return true; return false; }
     for (var i = 0; i < tokens.length; i++) {
       if (i < covered) continue;
-      var tk = tokens[i], kind = "", si = sentOf(i), lead = starts.indexOf(i) > -1 || G_LEAD.test(tokens[i - 1] || ""), after = 0;
+      var tk = tokens[i], kind = "", si = sentOf(i), lead = starts.indexOf(i) > -1 || G_LEAD.test(tokens[i - 1] || ""), after = 0, named = null;
       if (tk === "who" && kidWords[tokens[i - 1]]) { var vi = i + 1 + (/^(?:all|both|then|later|also)$/.test(tokens[i + 1] || "") ? 1 : 0); if (G_VERB.test(tokens[vi] || "")) kind = tokens[i + 1] === "all" ? "allkids" : "kids"; }
       else if ((tk === "they" || tk === "we") && lead) kind = "all";
+      else if (lead && kidNames && kidNames[tk]) {   /* «Fenwick went to Boston in 1903», «Fenwick and Dermot went to Sydney»: the named children, and only they, went */
+        var who = [tk], wj = i; while ((tokens[wj + 1] === "and" || tokens[wj + 1] === "&") && kidNames[tokens[wj + 2]]) { who.push(tokens[wj + 2]); wj += 2; }
+        if (G_VERB.test(tokens[wj + 1] || "")) { kind = "named"; named = who; }
+      }
       else if (lead) {
         var win = tokens.slice(i, i + 7).join(" ");
         for (var gi = 0; gi < G_SUBJECTS.length && !kind; gi++) { var gm = G_SUBJECTS[gi][0].exec(win); if (gm) { after = i + gm[0].split(" ").length; if (hasVerb(after, Math.min(after + 3, sentEnd(si)))) kind = G_SUBJECTS[gi][1]; } }
@@ -1524,7 +1528,7 @@
       if (kind === "kids" && tokens[i] === "who") for (var ti = i + 1; ti < end; ti++) if (tokens[ti] === "they" && /^(?:when|then|and|until|before|after)$/.test(tokens[ti - 1] || "")) { kind = "allkids"; break; }
       var mine = stops.filter(function (st) { return st.at >= i && st.at < end && !st.isCountry && !/^(?:born|father-from|mother-from)$/.test(st.role); });
       if (!mine.length) continue;
-      out.push({ kind: kind, from: i, to: end, stops: mine }); covered = end;
+      out.push({ kind: kind, from: i, to: end, stops: mine, who: named }); covered = end;
     }
     return out;
   }
@@ -1536,7 +1540,7 @@
     var moved = false, drop = [];
     groups.forEach(function (g, gi) {
       var yrs = []; g.stops.forEach(function (st) { if (st.until != null) yrs.push(st.until); if (st.year != null) yrs.push(st.year); });
-      var y0 = yrs.length ? Math.min.apply(null, yrs) : null, cand = g.kind === "kids" ? kids : g.kind === "allkids" || g.kind === "wifekids" ? kids.concat(spouse ? [spouse] : []) : [self].concat(spouse ? [spouse] : [], kids);
+      var y0 = yrs.length ? Math.min.apply(null, yrs) : null, cand = g.kind === "named" ? kids.filter(function (pe) { return (g.who || []).indexOf(S.fold(String(pe.given || pe.name).split(" ")[0])) > -1; }) : g.kind === "kids" ? kids : g.kind === "allkids" || g.kind === "wifekids" ? kids.concat(spouse ? [spouse] : []) : [self].concat(spouse ? [spouse] : [], kids);
       if (viaFam) cand = cand.filter(function (pe) { return pe !== spouse || !(out.kin || []).some(function (k) { return k.key === "S" && (k.stops || []).length; }); });   /* the family reader gave the wife her own line */
       var members = cand.filter(function (pe) { var d = diedIn(pe); return d == null || y0 == null || d >= y0; });
       var selfIn = members.indexOf(self) > -1, others = members.filter(function (pe) { return pe !== self; });
@@ -1593,6 +1597,7 @@
       sent = cutRelative(sent).own;
       if (!sent.trim()) return;
       if (self.me && !/^\W*(?:(?:and|so|but|also)\s+)?i\b/i.test(sent)) return;
+      if (!self.me && /^\W*(?:(?:and|so|but|also|then|later)\s+)?(?:I|we)\s+(?:was|am|were|are|had|have|moved|came|left|grew|lived|married|got|went|met|never|also|still|then|later)\b/.test(sent)) return;   /* «I was born in Zadar in 1960»: the teller's own life, not the relation's */
       var pro = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(he|she)\b/i.exec(sent), kin = /^\W*(?:(?:and|then|later|so|but|also)\s+)?(dad|father|mum|mom|mother)\b/i.exec(sent), op = NAMED_FIRST.exec(sent);
       if (pro) { if ((male && /^she$/i.test(pro[1])) || (female && /^he$/i.test(pro[1])) || !about) return; }
       else if (kin) about = /^(?:dad|father)$/i.test(kin[1]) ? rel === "father" : rel === "mother";
@@ -1618,7 +1623,7 @@
     });
     if (gone && !ev.some(function (x) { return x.type === "told" && x.text === gone; })) ev.push({ type: "told", text: gone });   /* disappeared is not a death */
     if (!self.name && !self.me) {
-      var nm = /\b[Mm]y\s+(?:(?:great|step)[- ]*)*(?:uncle|aunt|aunty|grandfather|grandmother|father|mother|dad|mum)\s+(\p{Lu}[\p{Ll}'\u2019-]+)(?=\s+(?:married|was|born|moved|came|left|lived|died|went|served|worked|emigrated)\b)/u.exec(t);
+      var nm = /\b[Mm]y\s+(?:(?:great|step)[- ]*)*(?:uncle|aunt|aunty|grandfather|grandmother|father|mother|dad|mum)(?:['\u2019]s\s+(?:(?:older|elder|younger|half|step)[- ]*)?(?:brother|sister|father|mother))?\s+(\p{Lu}[\p{Ll}'\u2019-]+)(?=\s+(?:married|was|born|moved|came|left|lived|died|went|served|worked|emigrated)\b)/u.exec(t);   /* «my grandfather's brother Osric emigrated» is Osric */
       if (nm && !STOP[S.fold(nm[1])] && !COMMON[S.fold(nm[1])] && !MONTHS[S.fold(nm[1])]) { self.name = self.given = self.givenWord = nm[1]; delete self.unnamed; if (!out.name) out.name = out.givenWord = nm[1]; }
     }
     var told = !got.born && self.bornText ? /\b(1[5-9]\d\d|20[0-2]\d)\b/.exec(self.bornText) : null;
@@ -2100,6 +2105,9 @@
     if (viaSp && viaSp.index < rm.index && /\b(?:his|her|their)\s+$/i.test(t.slice(0, rm.index).slice(-8))) { rm = null; out.via = viaSp[1].toLowerCase(); }
     if (rm) { out.rel = rm[1].toLowerCase().replace(/ /g, "-"); out.rel = REL_ALIAS[out.rel] || out.rel; }
     { var cr = firstPerson ? composeRel(bothTold ? t.replace(SIDE_HALF, " ") : t) : ""; if (cr) out.rel = cr; }
+    /* «I was born in Zadar in 1960. My father Osric came from Split.»: the story is about the father, and the teller's own birth is not his (a year or a place of the teller's, drawn on the father) */
+    var tAll = t;   /* the family readers below still see the teller's own birth: «I was born in 1975» is the box of «you» */
+    if (out.rel && firstPerson) t = t.replace(/(^|[.!?]\s+|\n\s*)(?:(?:and|so|but)\s+)?(?:I|i)\s+was\s+born\b[^.!?\n]*(?:[.!?]+|(?=\n)|$)/g, "$1");
     var ft = S.fold(t), tokens = ft.split(" ").filter(Boolean);
     var starts = (function () { var at = [], n = 0; sentencesOf(t).forEach(function (x) { at.push(n); n += S.fold(x).split(" ").filter(Boolean).length; }); return n === tokens.length ? at : [0]; })();
     function sentStart(i) { var r = 0; for (var k = 0; k < starts.length && starts[k] <= i; k++) r = starts[k]; return r; }
@@ -2174,6 +2182,11 @@
       return seenAt > 0 && !bare;
     }
     gv = gv.filter(function (g) { return !markedOnly(g.word); });
+    /* «My dad had 3 brothers: Tomas, Barnaby and Casimir. Tomas stayed in Cork.»: a name the story lists as a sibling or a child of the one it is about is theirs each time it is written, never the story's own name */
+    { var listedN = Object.create(null); (out.siblings || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; }); (out.kidsListed || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; });
+      var subjM = /^\W*(?:(?:and|so|but)\s+)?[Mm]y\s+(?:(?:great|step|half|older|younger|elder|twin)[- ]*)*(?:brother|sister|uncle|aunt|aunty|cousin|father|mother|dad|mum|mom|grand[a-z]+|wife|husband|son|daughter)\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(t);
+      if (subjM) delete listedN[S.fold(subjM[1])];   /* «My brother William was born in Cork»: William is who the story is about, listed or not */
+      if (Object.keys(listedN).length) gv = gv.filter(function (g) { return !listedN[g.word]; }); }
     /* a given name that is a month beside a day or a year (the 3rd of June, in May 1923), or the last word of a two-word place (Los Angeles, not Angeles), is not the person */
     gv = gv.filter(function (g) {
       var w = g.word, any = false, allMonth = !!MONTHS[w], allPlace = true;
@@ -2268,7 +2281,7 @@
     });
     /* a name the story gives a person ("my dad is Mirko", "his dad is Giovanni") is a person, never a place, unless a "from"/"in" comes before it */
     /* the partner's parents are found in the words as typed (the side relatives, «my mother-in-law», are lifted out of them above) and taken out of what the family readers see */
-    var theirs = ctx.map && ownHousehold(preSide), lawsAll = theirs ? readInLaws(preSide, ctx).list : [], lawText = theirs ? readInLaws(t, ctx).text : t;
+    var theirs = ctx.map && ownHousehold(preSide), lawsAll = theirs ? readInLaws(preSide, ctx).list : [], lawText = theirs ? readInLaws(tAll, ctx).text : tAll;
     var sides = ctx.map ? readSides(lawText, ctx, lawsAll, !ancestorTold(lawText)) : null, fam = sides && sides.fam, me = sides && sides.me, sought = ctx.map && !fam && !me ? readSought(t, ctx) : null, nameW = Object.create(null);
     [fam, me, sought].forEach(function (f) { if (f) Object.keys(f.people).forEach(function (k) { var pe = f.people[k]; [pe.given, pe.surname].forEach(function (n) { if (n) nameW[S.fold(n)] = 1; }); }); });
     if (spouse && spouse.given) nameW[S.fold(spouse.given)] = 1;
@@ -2510,7 +2523,9 @@
     stops.forEach(function (st) { if (st.nearTo && st.row && st.row.nearPick) st.alts = []; });
     var kidWords = { children: 1, kids: 1, sons: 1, daughters: 1, boys: 1, girls: 1, twins: 1 };
     (out.kidsListed || []).forEach(function (k) { if (!k.of && k.name) kidWords[S.fold(k.name)] = 1; });
-    var groups = !me && !sought ? findGroups(tokens, starts, stops, kidWords) : [];   /* «Ivan and Robert who all remained in Senj», «they moved»: settled once the persons are known */
+    var kidNames = Object.create(null); (out.kidsListed || []).forEach(function (k) { if (!k.of && k.name) kidNames[S.fold(k.name.split(" ")[0])] = 1; }); (out.siblings || []).forEach(function (k) { if (k.name) kidNames[S.fold(k.name.split(" ")[0])] = 1; });
+    { var subjK = /^\W*(?:(?:and|so|but)\s+)?[Mm]y\s+(?:(?:great|step|half|older|younger|elder|twin)[- ]*)*(?:brother|sister|uncle|aunt|aunty|cousin|father|mother|dad|mum|mom|grand[a-z]+|wife|husband|son|daughter)\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(text); if (subjK) delete kidNames[S.fold(subjK[1])]; }   /* the one the story is about is not one of the listed */
+    var groups = !me && !sought ? findGroups(tokens, starts, stops, kidWords, kidNames) : [];   /* «Ivan and Robert who all remained in Senj», «they moved»: settled once the persons are known */
     var route = stops.filter(function (x) { return x.role !== "father-from" && x.role !== "mother-from" && x.of !== "spouse" && x.of !== "other"; });
     /* ages: "when he was 3 years old he moved to Harare" gives Harare age 3; a stop with no age sits between its neighbours */
     var AGE = /(?:(?:when|by the time) (?:he|she|they|i|we) (?:was|were|turned)|aged?|at the age of|at age|by the age of|at) (\d{1,2})(?: years?(?: old)?)?(?= |$)/g, am2, ages = [];
@@ -3077,7 +3092,7 @@
   var COLL_VERB = /\b(?:was|is|were|are|moved|went|lives?|lived|married|marries|born|emigrated|came|left|had|has|sailed|served|works?|worked|died|settled|became|joined|returned|stayed)\b/i;
   /* «Pavo had three brothers: Jure, Frane and Niko», «a brother Dario and a sister Nives»: the names, and the word for each */
   function namedSiblings(t) {
-    var out = Object.create(null), re = /\b(brothers?|sisters?|uncles?|aunts?|cousins?)\b\s*[,:\u2013-]?\s*(?:(?:named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/gu, m;
+    var out = Object.create(null), re = /\b(brothers?|sisters?|uncles?|aunts?|cousins?|wife|husband)\b\s*[,:\u2013-]?\s*(?:(?:named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/gu, m;
     while ((m = re.exec(t))) (m[2].match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n) {
       if (!new RegExp("\\b(?:dad|father|mum|mom|mother|grand\\p{L}+)\\s+(?:(?:is|was)\\s+)?" + n + "(?![\\p{L}])", "iu").test(t)) out[n] = m[1].toLowerCase().replace(/s$/, "");
     });
@@ -3122,7 +3137,7 @@
         var nm = bare ? [0, bare] : (head.slice(m[0].length).match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).filter(function (w) { return !/^(?:My|Our|His|Her|Their)$/.test(w); });
         var poss = bare ? "your relative" : /^\W*(?:(?:and|but|so|also|then)\s+)?(\S+(?:\s+(?:dad|father|mum|mother)['\u2019]?s)?)/i.exec(x)[1].toLowerCase().replace(/^(?:my|our)(?=\s|$)/, "your");
         cur = { poss: poss, kin: kin, name: bare || nm[0] || "", text: x.slice(at), own: true, male: /uncle|nephew|brother|husband|son$/.test(kin) ? true : /aunt|niece|sister|wife|daughter/.test(kin) ? false : null };
-        if (bare) cur.poss = "your family's";
+        if (bare) cur.poss = /^(?:wife|husband)$/.test(kin) ? "your relative's" : "your family's";
         plural++;
         /* whoever is named here, and whoever they married or had, keep their own later sentences */
         (x.match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).forEach(function (n, j) { if (j && !sibs[n] && !direct(n) && !/^(?:My|Our|His|Her|Their|The|He|She|They|In|And)$/.test(n) && new RegExp("(?:married|wed|" + kin + ",?)\\s+(?:to\\s+)?" + n).test(x)) sibs[n] = /married|wed/.test(x) && n !== cur.name ? "spouse" : kin; });
@@ -4095,8 +4110,9 @@
       var isMe = key === "ME" && !SO, told = key === "S" && !!me.partner;
       people.push({ role: role, rel: "", name: isMe ? teller : pe.name, given: isMe ? gname : pe.given, surname: isMe ? teller.split(" ").slice(1).join(" ") : pe.surname,
         givenWord: isMe ? gname : pe.given, place: place || null, presumed: false, occupation: pe.occ || "", label: key === "ME" && me.sought ? me.sought.label : label, events: evOf(pe), key: key, me: isMe, sought: key === "ME" && SO, unnamed: !(pe.name || (isMe && teller)), told: told });
-      if (key === "ME") return;
+      if (key === "ME" && (SO || !(pe.ev.born && pe.ev.born.place))) return;   /* the teller's own birthplace is a place of the story too: one line, «you», with it */
       var st = [], e = pe.ev;
+      if (key === "ME") { st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false }); kin.push({ key: key, name: "", label: "you", stops: st }); return; }
       if (e.born && e.born.place) st.push({ row: e.born.place.row, alts: e.born.place.alts, word: e.born.place.word, role: "born", year: e.born.year, approx: false });
       else if (e.origin) st.push({ row: e.origin.row, alts: e.origin.alts, word: e.origin.word, role: "origin", year: null, approx: false, nat: e.origin.nat });
       if (e.met && e.met.place && !st.some(function (x) { return x.row.i === e.met.place.row.i; })) st.push({ row: e.met.place.row, alts: e.met.place.alts, word: e.met.place.word, role: "lived", met: true, year: e.met.year, approx: false });
@@ -6425,7 +6441,7 @@
     var line = ledeStops(route, f.born), who = f.name ? "" : f.rel ? "Your " + String(f.rel) + ": " : "";
     if (line) return (who && !/^places of origin/.test(line) ? who + line : cap1(line)) + ".";
     var bits = [];
-    (f.kin || []).forEach(function (k) { var l = ledeStops(k.stops, null); if (!l || bits.length >= 3) return; var lb = k.label || "family"; bits.push((bits.length ? lb.charAt(0).toLowerCase() + lb.slice(1) : cap1(lb)) + ": " + l); });
+    (f.kin || []).forEach(function (k) { var l = ledeStops(k.stops, null); if (!l || bits.length >= 3) return; var lb = k.label || "family"; bits.push((bits.length && /^(?:your|the|their|his|her|family)\b/i.test(lb) ? lb.charAt(0).toLowerCase() + lb.slice(1) : cap1(lb)) + ": " + l); });   /* «your father» goes small after «;», a name (Dermot) keeps its capital */
     return bits.length ? bits.join("; ") + "." : "";
   }
   function cap1(x) { return String(x).charAt(0).toUpperCase() + String(x).slice(1); }

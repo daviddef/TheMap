@@ -14,6 +14,13 @@ export const fold = (s) => h.A.fold(String(s == null ? "" : s));
 /* the page's role words, folded to the truth's vocabulary */
 export function normRole(r) {
   r = String(r || "").toLowerCase().replace(/^your\s+/, "").replace(/^(?:their|his|her)\s+/, "");
+  /* a possessive chain is read from its LAST noun and its depth: "mother's father" is a grandfather, "father's mother's mother" a great-grandmother, "father's brother" an uncle */
+  const chain = r.split(/['\u2019]s\s+/);
+  if (chain.length > 1 && chain.slice(0, -1).every((x) => /^(?:father|mother|dad|mum|mom|parent)$/.test(x))) {
+    const last = chain[chain.length - 1], depth = chain.length;
+    if (/^(?:father|dad|mother|mum|mom)$/.test(last)) { const f = /^(?:father|dad)$/.test(last); return depth === 2 ? (f ? "grandfather" : "grandmother") : depth === 3 ? (f ? "great-grandfather" : "great-grandmother") : (f ? "great-grandfather" : "great-grandmother"); }
+    if (/^(?:brother|sister)$/.test(last) && depth === 2) return "psib";
+  }
   if (/great/.test(r) && /grand/.test(r)) return /mother|ma\b/.test(r) ? "great-grandmother" : "great-grandfather";
   if (/step/.test(r)) return /mother|mum|mom/.test(r) ? "stepmother" : /father|dad/.test(r) ? "stepfather" : "step";
   if (/half/.test(r)) return "half";

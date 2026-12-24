@@ -162,7 +162,7 @@ test("5c · a place the story gives the death is kept; «shot in the leg» is no
 
 /* ---- 4 · «who all remained», «they moved», «the family stayed»: the moves belong to the people just named as a group ---- */
 const OWNER = "My father Osric was in the war in 1946 and was shot by the partisans. His wife was Wilhelmina and he left behind 2 children, Bertrand and Hedda who all remained in Senj, Croatia until 1951 when they moved to Johannesburg and later to Brisbane, Australia.";
-const groupOf = (f) => (f.kin || []).filter((k) => /^G/.test(k.key || ""));
+const groupOf = (f) => (f.kin || []).filter((k) => /^G/.test(k.key || "") && Array.isArray(k.keys));   /* a group line carries the keys of its members; G1, G2 on a person is a grandparent */
 const gline = (k) => (k.stops || []).map((s) => s.info.name + (s.year != null ? " " + s.year : "") + (s.until != null ? " until " + s.until : "") + " (" + s.said + ")");
 test("4 · the whole story: Osric died in 1946 in the war; his wife and his children Bertrand and Hedda stayed in Senj until 1951, then Johannesburg, later Brisbane", async () => {
   const r = await page(OWNER);

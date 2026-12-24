@@ -99,8 +99,8 @@ export default [
   { id: "left-two-daughters-behind-osijek", tags: ["children-list", "group-move", "unknown-name", "great-grand", "left-behind"],
     text: "My great grandmother Augusta left behind two daughters, Magdalena and Zora, in Osijek when she went to America in 1921.",
     people: [["a", "Augusta", "great-grandmother"], ["m", "Magdalena", "child"], ["z", "Zora", "child"]],
-    events: [["a", "moved-to", 1921, "America"], ["m", "lived", null, "Osijek"], ["z", "lived", null, "Osijek"]],
-    places: [{ n: "Osijek", cc: "HR" }, { n: "America", cc: "US" }],
+    events: [["a", "moved-to", 1921, "America|United States"], ["m", "lived", null, "Osijek"], ["z", "lived", null, "Osijek"]],
+    places: [{ n: "Osijek", cc: "HR" }, { n: "America|United States", cc: "US" }],
     mustNot: [{ person: { name: "Magdalena", rel: "great-grandmother" } }, { event: { who: "m", kinds: ["moved-to"], place: "America" } }, { event: { who: "z", kinds: ["moved-to"], place: "America" } }] },
 
   { id: "three-uncles-born-graz", tags: ["children-list", "unnamed-relative"],

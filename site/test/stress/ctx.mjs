@@ -1,5 +1,6 @@
 import fs from "node:fs"; import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { regionWords } from "../../src/lib/region-words.js";
 /* Runs against the BUILT data in site/public (index.json, pi/, g/, given-names.json): `npm run build` or the dev server first. Not part of `npm test`. */
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const src = (f) => fs.readFileSync(path.join(SITE, "public/js", f), "utf8");
@@ -23,6 +24,8 @@ export const ctx = { map: A.buildMap(rows), given: A.buildGiven(g.rows || []), s
   for (const p of cat.places || []) for (const n of p.names || []) add(n.name, p.id, p.name);
   F.aliasMerge(ctx.map, rows, al, ctx.given);
   F.countryPoints(ctx.map, rd("country-points.json").countries);
+  /* region-words.json as the build writes it (src/pages/region-words.json.js); the page fetches it when a story names a place the Atlas does not hold, the harness has it from the start */
+  F.regionBox(ctx.map, regionWords(JSON.parse(fs.readFileSync(path.join(R, "regions.json"), "utf8")), prow));
 }
 export const rowCount = rows.length;
 

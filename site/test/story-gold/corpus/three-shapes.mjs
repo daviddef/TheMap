@@ -1,0 +1,158 @@
+/* Gold stories: three shapes the reader used to get wrong (24 Dec 2026). Invented people and families; places are real. Tuples: people [id, name|null, rel, (count)], events [who, kind, year|null, place|null, (cause)].
+   1 · THE SPEAKER'S RELATIVE IS ONE OF THE COUNTED GROUP («my father was one of four brothers; two went to Boston, two stayed in Senj»): the story does not say which group he is in, so he gets no move,
+       the places are the brothers' together, and the page says plainly that his own path is not told. «The youngest of six; the older ones went to Chicago» is certain: the older ones are the others.
+   2 · A RELATIVE TOLD ONLY BY NUMBER («my dad had three brothers») is counted and not named, so the plan can say who is missing; a phrase that is not about relatives is no relative.
+   3 · THE DEPARTURE YEAR («left Senj for Winnipeg in 1951»): the year of leaving Senj, and the year of the move unless another is told.
+   See ../check.mjs for the schema. */
+export default [
+  /* ---------- 1 · counted groups the relative belongs to ---------- */
+  { id: "father-one-of-four-brothers-boston-senj", tags: ["siblings", "counted-group", "unnamed-relative", "group-move", "later-to"],
+    text: "My father was one of four brothers. Two went to Boston, two stayed in Senj.",
+    people: [["f", null, "father"], ["b", null, "uncle", 3]],
+    events: [["b", "moved-to", null, "Boston"], ["b", "lived", null, "Senj"]],
+    places: [{ n: "Boston", cc: "US" }, { n: "Senj", cc: "HR" }],
+    mustNot: [{ event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Boston" } }, { event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Senj" } }],
+    plan: { has: ["does not say which of the four brothers is your father"] } },
+
+  { id: "named-father-one-of-four-brothers-two-of-them", tags: ["siblings", "counted-group", "unknown-name", "group-move"],
+    text: "My father Osric was one of four brothers. Two of them went to Boston and two stayed in Senj.",
+    people: [["o", "Osric", "father"], ["b", null, "uncle", 3]],
+    events: [["b", "moved-to", null, "Boston"], ["b", "lived", null, "Senj"]],
+    places: [{ n: "Boston", cc: "US" }, { n: "Senj", cc: "HR" }],
+    mustNot: [{ event: { who: "o", kinds: ["moved-to", "lived", "origin", "born"], place: "Boston" } }, { event: { who: "o", kinds: ["moved-to", "lived", "origin", "born"], place: "Senj" } }],
+    plan: { has: ["does not say which of the four brothers is your father"] } },
+
+  { id: "mother-one-of-five-sisters-one-went-the-others-stayed", tags: ["siblings", "counted-group", "unknown-name", "later-to"],
+    text: "My mother Wilhelmina was one of five sisters. One went to Perth and the others stayed in Cork.",
+    people: [["w", "Wilhelmina", "mother"], ["s", null, "aunt", 4]],
+    events: [["s", "moved-to", null, "Perth"], ["s", "lived", null, "Cork"]],
+    places: [{ n: "Perth", cc: "AU" }, { n: "Cork", cc: "IE" }],
+    mustNot: [{ event: { who: "w", kinds: ["moved-to", "lived", "origin", "born"], place: "Perth" } }, { event: { who: "w", kinds: ["moved-to", "lived", "origin", "born"], place: "Cork" } }],
+    plan: { has: ["does not say which of the five sisters is your mother"] } },
+
+  { id: "lowercase-dad-one-of-three-boys-leeds-galway", tags: ["siblings", "counted-group", "lowercase", "group-move"],
+    text: "my dad was one of three boys. one went to leeds and two stayed in galway",
+    people: [["f", null, "father"], ["b", null, "uncle", 2]],
+    events: [["b", "moved-to", null, "Leeds"], ["b", "lived", null, "Galway"]],
+    places: [{ n: "Leeds", cc: "GB" }, { n: "Galway", cc: "IE" }],
+    mustNot: [{ event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Leeds" } }, { event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Galway" } }],
+    plan: { has: ["does not say which of the three brothers is your father"] } },
+
+  { id: "grandfather-youngest-of-six-older-ones-went-to-chicago", tags: ["siblings", "counted-group", "unnamed-relative", "later-to"],
+    text: "My grandfather was the youngest of six children. The older ones went to Chicago.",
+    people: [["g", null, "grandfather"], ["b", null, "uncle", 5]],
+    events: [["b", "moved-to", null, "Chicago"]],
+    places: [{ n: "Chicago", cc: "US" }],
+    mustNot: [{ event: { who: "g", kinds: ["moved-to"], place: "Chicago" } }] },
+
+  { id: "grandmother-eldest-of-four-the-others-went-to-boston", tags: ["siblings", "counted-group", "unnamed-relative"],
+    text: "My grandmother Ingrid was the eldest of four girls. The others went to Boston.",
+    people: [["i", "Ingrid", "grandmother"], ["s", null, "aunt", 3]],
+    events: [["s", "moved-to", null, "Boston"]],
+    places: [{ n: "Boston", cc: "US" }],
+    mustNot: [{ event: { who: "i", kinds: ["moved-to"], place: "Boston" } }] },
+
+  { id: "father-had-three-brothers-two-boston-one-senj", tags: ["siblings", "unnamed-relative", "group-move"],
+    text: "My father had three brothers. Two went to Boston and one stayed in Senj.",
+    people: [["f", null, "father"], ["b", null, "uncle", 3]],
+    events: [["b", "moved-to", null, "Boston"], ["b", "lived", null, "Senj"]],
+    places: [{ n: "Boston", cc: "US" }, { n: "Senj", cc: "HR" }],
+    mustNot: [{ event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Boston" } }, { event: { who: "f", kinds: ["moved-to", "lived", "origin", "born"], place: "Senj" } }],
+    plan: { not: ["does not say which"], has: ["What were the 3 brothers called"] } },
+
+  /* ---------- 2 · counted, not named ---------- */
+  { id: "dad-had-three-brothers", tags: ["siblings", "unnamed-relative"],
+    text: "My dad had three brothers.",
+    people: [["f", null, "father"], ["b", null, "uncle", 3]],
+    events: [],
+    mustNot: [{ event: { who: "f", kinds: ["moved-to", "born", "died", "lived"] } }, { person: { rel: "child" } }] },
+
+  { id: "mum-had-two-sisters", tags: ["siblings", "unnamed-relative"],
+    text: "My mum had two sisters.",
+    people: [["m", null, "mother"], ["s", null, "aunt", 2]],
+    events: [],
+    mustNot: [{ event: { who: "m", kinds: ["moved-to", "born", "died", "lived"] } }, { person: { rel: "child" } }] },
+
+  { id: "grandfather-aldric-had-four-brothers-born-in-cork", tags: ["siblings", "unnamed-relative", "unknown-name"],
+    text: "My grandfather Aldric was born in Cork in 1901. He had four brothers.",
+    people: [["a", "Aldric", "grandfather"], ["b", null, "uncle", 4]],
+    events: [["a", "born", 1901, "Cork"]],
+    places: [{ n: "Cork", cc: "IE" }],
+    plan: { has: ["What were the 4 brothers called"] } },
+
+  { id: "lowercase-nan-had-two-sisters", tags: ["siblings", "unnamed-relative", "lowercase"],
+    text: "my nan had two sisters",
+    people: [["n", null, "grandmother"], ["s", null, "aunt", 2]],
+    events: [],
+    mustNot: [{ event: { who: "n", kinds: ["moved-to", "born", "died", "lived"] } }, { person: { rel: "child" } }] },
+
+  { id: "three-brothers-worth-of-luggage-is-no-relative", tags: ["unnamed-relative", "not-a-relative"],
+    text: "My dad had three brothers' worth of luggage when he left Cork for Boston.",
+    people: [["f", null, "father"]],
+    events: [["f", "moved-to", null, "Boston"]],
+    places: [{ n: "Cork", cc: "IE" }, { n: "Boston", cc: "US" }],
+    mustNot: [{ person: { rel: "sibling" } }] },
+
+  { id: "three-brothers-in-law-are-no-brothers", tags: ["unnamed-relative", "not-a-relative"],
+    text: "My dad had three brothers-in-law in Senj.",
+    people: [["f", null, "father"]],
+    events: [],
+    mustNot: [{ person: { rel: "sibling" } }] },
+
+  /* ---------- 3 · the departure year ---------- */
+  { id: "left-senj-for-winnipeg-in-1951", tags: ["until-departure", "departure-year"],
+    text: "My father Brand left Senj for Winnipeg in 1951.",
+    people: [["b", "Brand", "father"]],
+    events: [["b", "moved-from", 1951, "Senj"], ["b", "moved-to", 1951, "Winnipeg"]],
+    places: [{ n: "Senj", cc: "HR" }, { n: "Winnipeg", cc: "CA" }],
+    plan: { has: ["until 1951"], not: ["No year is told"] } },
+
+  { id: "in-1951-left-senj-for-winnipeg", tags: ["until-departure", "departure-year"],
+    text: "In 1951 my grandfather Osric left Senj for Winnipeg.",
+    people: [["o", "Osric", "grandfather"]],
+    events: [["o", "moved-from", 1951, "Senj"], ["o", "moved-to", 1951, "Winnipeg"]],
+    places: [{ n: "Senj", cc: "HR" }, { n: "Winnipeg", cc: "CA" }],
+    plan: { has: ["until 1951"], not: ["No year is told"] } },
+
+  { id: "left-cork-in-1948-arrived-boston-in-1951", tags: ["until-departure", "departure-year", "two-years"],
+    text: "My grandmother Hedda left Cork in 1948 and arrived in Boston in 1951.",
+    people: [["h", "Hedda", "grandmother"]],
+    events: [["h", "moved-from", 1948, "Cork"], ["h", "moved-to", 1951, "Boston"]],
+    places: [{ n: "Cork", cc: "IE" }, { n: "Boston", cc: "US" }],
+    plan: { has: ["until 1948"] } },
+
+  { id: "emigrated-from-cork-to-boston-in-1912", tags: ["until-departure", "departure-year"],
+    text: "My grandfather emigrated from Cork to Boston in 1912.",
+    people: [["g", null, "grandfather"]],
+    events: [["g", "moved-from", 1912, "Cork"], ["g", "moved-to", 1912, "Boston"]],
+    places: [{ n: "Cork", cc: "IE" }, { n: "Boston", cc: "US" }],
+    plan: { has: ["until 1912"], not: ["No year is told"] } },
+
+  { id: "sailed-from-genoa-to-buenos-aires-in-1926", tags: ["until-departure", "departure-year", "great-grand"],
+    text: "My great grandfather Ansel sailed from Genoa to Buenos Aires in 1926.",
+    people: [["a", "Ansel", "great-grandfather"]],
+    events: [["a", "moved-from", 1926, "Genoa"], ["a", "moved-to", 1926, "Buenos Aires"]],
+    places: [{ n: "Genoa", cc: "IT" }, { n: "Buenos Aires", cc: "AR" }],
+    plan: { has: ["until 1926"] } },
+
+  { id: "set-out-from-zadar-for-sydney-in-1950", tags: ["until-departure", "departure-year"],
+    text: "My grandfather Tomas set out from Zadar for Sydney in 1950.",
+    people: [["t", "Tomas", "grandfather"]],
+    events: [["t", "moved-from", 1950, "Zadar"], ["t", "moved-to", 1950, "Sydney"]],
+    places: [{ n: "Zadar", cc: "HR" }, { n: "Sydney", cc: "AU" }],
+    plan: { has: ["until 1950"] } },
+
+  { id: "went-out-to-sydney-in-1923-no-departure-place", tags: ["departure-year"],
+    text: "My grandfather Aldous went out to Sydney in 1923.",
+    people: [["a", "Aldous", "grandfather"]],
+    events: [["a", "moved-to", 1923, "Sydney"]],
+    places: [{ n: "Sydney", cc: "AU" }],
+    plan: { not: ["until 1923"] } },
+
+  { id: "left-senj-in-1951-for-winnipeg-arriving-1953", tags: ["until-departure", "departure-year", "two-years"],
+    text: "My father left Senj in 1951 for Winnipeg, arriving in 1953.",
+    people: [["f", null, "father"]],
+    events: [["f", "moved-from", 1951, "Senj"], ["f", "moved-to", 1953, "Winnipeg"]],
+    places: [{ n: "Senj", cc: "HR" }, { n: "Winnipeg", cc: "CA" }],
+    plan: { has: ["until 1951"] } },
+];

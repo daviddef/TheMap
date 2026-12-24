@@ -149,3 +149,9 @@ test("«until his mother died in 1949, then sailed to Brisbane»: the year ends 
   assert.ok(!r.events("Hugo", "father").some((e) => e.kind === "died"), "no death on Hugo");
   assert.ok(!r.v.persons.some((p) => p.role === "mother" && p.events.some((e) => e.place === "Brisbane")), "the mother did not sail");
 });
+
+test("the one the story is about stays the story's person even when a sibling list also holds the name: «My brother William Valdorin ... William Valdorin moved ... Frank, my husband»", opts, async () => {
+  const r = await read("My brother William Valdorin was born and raised in Cork. William Valdorin moved from Cork to Melbourne in 2002. Frank Oravec, my husband, was born in Galway.");
+  assert.ok(r.ev("William Valdorin", "born", "Cork") && r.ev("William Valdorin", "moved-to", "Melbourne", 2002));
+  assert.ok(r.roles("Frank Oravec").every((x) => x === "spouse"), "Frank is the husband: " + JSON.stringify(r.roles("Frank Oravec")));
+});

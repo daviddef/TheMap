@@ -2184,6 +2184,8 @@
     gv = gv.filter(function (g) { return !markedOnly(g.word); });
     /* «My dad had 3 brothers: Tomas, Barnaby and Casimir. Tomas stayed in Cork.»: a name the story lists as a sibling or a child of the one it is about is theirs each time it is written, never the story's own name */
     { var listedN = Object.create(null); (out.siblings || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; }); (out.kidsListed || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; });
+      var subjM = /^\W*(?:(?:and|so|but)\s+)?[Mm]y\s+(?:(?:great|step|half|older|younger|elder|twin)[- ]*)*(?:brother|sister|uncle|aunt|aunty|cousin|father|mother|dad|mum|mom|grand[a-z]+|wife|husband|son|daughter)\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(t);
+      if (subjM) delete listedN[S.fold(subjM[1])];   /* «My brother William was born in Cork»: William is who the story is about, listed or not */
       if (Object.keys(listedN).length) gv = gv.filter(function (g) { return !listedN[g.word]; }); }
     /* a given name that is a month beside a day or a year (the 3rd of June, in May 1923), or the last word of a two-word place (Los Angeles, not Angeles), is not the person */
     gv = gv.filter(function (g) {
@@ -2522,6 +2524,7 @@
     var kidWords = { children: 1, kids: 1, sons: 1, daughters: 1, boys: 1, girls: 1, twins: 1 };
     (out.kidsListed || []).forEach(function (k) { if (!k.of && k.name) kidWords[S.fold(k.name)] = 1; });
     var kidNames = Object.create(null); (out.kidsListed || []).forEach(function (k) { if (!k.of && k.name) kidNames[S.fold(k.name.split(" ")[0])] = 1; }); (out.siblings || []).forEach(function (k) { if (k.name) kidNames[S.fold(k.name.split(" ")[0])] = 1; });
+    { var subjK = /^\W*(?:(?:and|so|but)\s+)?[Mm]y\s+(?:(?:great|step|half|older|younger|elder|twin)[- ]*)*(?:brother|sister|uncle|aunt|aunty|cousin|father|mother|dad|mum|mom|grand[a-z]+|wife|husband|son|daughter)\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(text); if (subjK) delete kidNames[S.fold(subjK[1])]; }   /* the one the story is about is not one of the listed */
     var groups = !me && !sought ? findGroups(tokens, starts, stops, kidWords, kidNames) : [];   /* «Ivan and Robert who all remained in Senj», «they moved»: settled once the persons are known */
     var route = stops.filter(function (x) { return x.role !== "father-from" && x.role !== "mother-from" && x.of !== "spouse" && x.of !== "other"; });
     /* ages: "when he was 3 years old he moved to Harare" gives Harare age 3; a stop with no age sits between its neighbours */

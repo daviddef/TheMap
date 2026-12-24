@@ -2080,6 +2080,11 @@
     out.text = out.text.replace(/^(\s*(?:[Mm]y|[Oo]ur))\s+(mother|mum|mom|father|dad)['\u2019]s\s+(mother|mum|mom|ma|father|dad|pa)(?=\s*,\s*\p{Lu})/u, function (m, my, of, g) { out.side = line(of); return my + " grand" + (/^(?:father|dad|pa)$/i.test(g) ? "father" : "mother"); });
     return out;
   }
+  /* «MY FATHER CEDRIC AND HIS BROTHER LORCAN CAME TO WINNIPEG IN 1951»: said of both, so it is said of each. The brother gets a sentence of his own (the side readers give him his journey), the father keeps his. */
+  var PAIR_RE = new RegExp("(^|[.!?\\n]\\s*)((?:(?:and|but|so|then)\\s+)?(?:[Mm]y|[Oo]ur)\\s+(?:late\\s+)?(?:dad|father|mum|mom|mother|grandfather|grandmother|uncle|aunt|brother|sister)(?:\\s+\\p{Lu}[\\p{L}'\u2019-]+)?)\\s+and\\s+(his|her)\\s+(?:(?:older|elder|younger|little|big|twin)\\s+)?(brother|sister)(?:\\s+(\\p{Lu}[\\p{L}'\u2019-]+))?\\s+((?:stayed|remained|settled|went|moved|left|emigrated|migrated|sailed|came|travelled|traveled|returned|relocated|fled|escaped)(?![\\p{L}])[^.!?\\n]*)", "gu");
+  function pairShare(t) {
+    return String(t || "").replace(PAIR_RE, function (m, start, who, pro, kin, nm, vp) { vp = vp.replace(/\s+$/, ""); return start + who + " " + vp + ". " + cased(pro.toLowerCase()) + " " + kin + (nm ? " " + nm : "") + " " + vp; });
+  }
   function toldKin(t, ctx) {
     var out = { text: t, parents: [], born: "" };
     var sents = String(t).match(/(?:[^.!?\n]|\.(?=\s?\d))+[.!?\n]*/g) || [], first = "", firstName = "";
@@ -2189,6 +2194,7 @@
     t = t.replace(/\bmy name is\s+([\p{L}'’-]+)(?:\s+([\p{Lu}][\p{L}'’-]+))?/iu, function (m, g, sn) { teller = cased(g) + (sn && /^\p{Lu}/u.test(sn) && !CONNECT.test(sn) && !STOP[S.fold(sn)] && !(ctx.map && ctx.map[S.fold(sn)]) ? " " + cased(sn) : ""); return " "; });
     if (!teller) { var ts = tellerSaid(t, ctx); t = ts.text; teller = ts.teller; }
     t = t.replace(/\b[Ii] (?=(?:1[4-9][0-9]{2}|20[0-2][0-9])(?![0-9]))/g, "in ");   /* "moved to South Africa i 1942" */
+    t = pairShare(t);
     t = t.replace(/\b(my|his|her|their)\s+(grandfather|grandmother|father|mother|dad|mum|mom)\s+(\p{L}[\p{L}'\u2019-]+)((?:\s+(?:de|del|della|degli|dei|di|da|dos|das|van|von|der|den|ter|ten|la|le|Van|Von|De|Di|Da|La|Le))*\s+\p{Lu}[\p{L}'\u2019-]+)?(?=\s+(?:was|is|were|had|lived|moved|came|died|married|born|grew|left|emigrated|migrated|worked|travelled|traveled|went|sailed|returned|settled|arrived|and)\b|[,.;])/giu, function (m, pos, kin, nm, sn) {
       if (sn) { var lw = S.fold(sn.trim().split(/\s+/).pop()); if (STOP[lw] || COMMON[lw] || MONTHS[lw]) sn = ""; }   /* a surname that is also a village or a given name (Murphy, Berlin, Rossi) is still the surname */
       return !/^\p{Lu}/u.test(nm) || STOP[S.fold(nm)] || COMMON[S.fold(nm)] ? m : pos + " " + kin + " was " + nm + (sn || "") + ",";   /* "my father Marco was born in Florence" is "my father was Marco, was born in Florence" */
@@ -2207,7 +2213,7 @@
     if (ownHousehold(t)) t = byParentName(t);
     var god = readGodparents(t, ctx); t = god.rest;
     t = ownSentences(t);
-    var preSide = t, side = sideRelatives(t); t = side.rest; out.side = side.list;
+    var preSide = t, side = sideRelatives(t, ctx); t = side.rest; out.side = side.list;
     var bothTold = /\bmy\s+(?:mum|mom|mother)\b/i.test(t) && /\bmy\s+(?:dad|father)\b/i.test(t);
     if (bothTold) SIDE_HALF.lastIndex = 0;
     var rm = firstPerson ? REL.exec((bothTold ? t.replace(SIDE_HALF, " ") : t).replace(SIB_HAVE, " ")) : null;   /* «I have two brothers» tells of no relation the story is about */
@@ -2755,6 +2761,14 @@
       if ((lf.married > 1 || cnt) && !pl.some(function (x) { return x.role === "self"; })) pl.unshift({ role: "self", rel: out.rel, name: "", given: "", surname: "", place: null, unnamed: true, occupation: out.occupation });
       var me0 = pl.filter(function (x) { return x.role === "self"; })[0];
       if (me0 && cnt) me0.counts = lf.counts;
+      /* «MY GRANDPARENTS HAD SIX CHILDREN»: a couple told by the word for them and by nothing else is two boxes, not one nameless «person in the story». The first stands as the story's person, the other
+         beside them as the partner not named; the six children are told and not named, which the card says. Only a story with no relation of its own and no name written after the word. */
+      var pairM = me0 && !out.rel && !me0.rel && !me0.name && !me0.me && !out.name && cnt && /\b(?:[Mm]y|[Oo]ur)\s+(?:late\s+)?((?:great[- ]+)*)(grandparents|parents)\b(?!\s*,?\s+(?:were\s+|are\s+|and\s+)?\p{Lu})/u.exec(t);
+      if (pairM && !/\b(?:my|our)\s+(?:great[- ]+)*(?:grand)?(?:father|mother|dad|mum|mom)\b/i.test(t) && !pl.some(function (x) { return x.role === "spouse"; })) {
+        var gg = (pairM[1] || "").toLowerCase().replace(/[\s-]+/g, "-"), one = /^grand/.test(pairM[2]) ? "grandfather" : "father", two = /^grand/.test(pairM[2]) ? "grandmother" : "mother";
+        me0.rel = gg + one;
+        pl.push({ role: "spouse", name: "", given: "", surname: "", place: null, unnamed: true, told: true, label: "your " + gg.replace(/-/g, " ") + two + " (not named)" });
+      }
       if (lf.married > 1) {
         var word = /\b(?:wife|wives)\b/i.test(t) ? "wife" : /\bhusbands?\b/i.test(t) ? "husband" : "spouse", have = pl.filter(function (x) { return x.role === "spouse"; }).length, ORD = ["", "first", "second", "third", "fourth", "fifth"];
         for (var mk = have + 1; mk <= lf.married; mk++) pl.push({ role: "spouse", name: "", given: "", surname: "", place: null, unnamed: true, told: true, label: (have ? "another " : (ORD[mk] || mk + "th") + " ") + word + " (not named)" });
@@ -3177,7 +3191,7 @@
   /* BROTHERS AND SISTERS, as told: "he had a brother and sister, Robert and Ada", "his brother Robert and sister Ada", "two brothers, Tom and Ned". Their names are
      the siblings' own: they are taken out of the text before the story's person is named (a story about a man whose brother is Robert was naming the man Robert), and
      kept as { rel, name }. "your" for the teller's own ("my brother Tom"), "his" or "her" for the person the story is about. Written in capitals or not. */
-  var SIB_NAME = "\\p{Lu}[\\p{L}'\u2019-]+", SIB_NOUN = "(?:(?:[Hh]alf|[Ss]tep)[- ]?)?(?:[Bb]rothers?|[Ss]isters?|[Ss]iblings?|BROTHERS?|SISTERS?|SIBLINGS?)", SIB_AND = "(?:,|[Aa]nd|AND|&)";
+  var SIB_NAME = "\\p{Lu}[\\p{L}'\u2019-]+", SIB_NOUN = "(?:(?:[Hh]alf|[Ss]tep)[- ]?)?(?:[Bb]rothers?|[Ss]isters?|[Ss]iblings?|BROTHERS?|SISTERS?|SIBLINGS?)", SIB_AND = "(?:,|(?<![\\p{L}])(?:[Aa]nd|AND)(?![\\p{L}])|&)";   /* a name that ends in «and» (Brand, Roland) is not «Br» and a list */
   var SIB_RE = new RegExp("((?:(?:[Aa]n?|[Oo]ne|[Tt]wo|[Tt]hree|[Ff]our|[Ff]ive|A|AN|ONE|TWO|THREE|FOUR|FIVE|\\d+)\\s+)?" + SIB_NOUN + "(?:\\s*" + SIB_AND + "\\s*(?:(?:[Aa]n?|[Oo]ne|A|AN|ONE)\\s+)?" + SIB_NOUN + ")*)\\s*(?:,|:|\\s(?:[Nn]amed|[Cc]alled|[Ww]ere|[Aa]re|[Ww]as|[Ii]s|NAMED|CALLED|WERE|ARE|WAS|IS))?\\s*(" + SIB_NAME + "(?:\\s*" + SIB_AND + "\\s*(?:" + SIB_AND + "\\s*)?" + SIB_NAME + ")*)", "gu");
   function readSiblings(text, ctx) {
     var out = [], rest = String(text || ""), seen = Object.create(null);
@@ -3204,7 +3218,7 @@
      father's journey and «her cousin Tomo was born in 1955» gave the mother his year. Such a sentence (never the first: a story may be about an aunt) is lifted out: the
      people stay named, and what is said of them goes with them. */
   var COLL = /^\W*(?:(?:and|but|so|also|then)\s+)?(?:(?:my|our)\s+(?:(?:dad|father|mum|mom|mother|grand\p{L}+|wife|husband)['\u2019]?s\s+)?(?:(?:first|second|third|great|grand|half|step)[- ]*)*(?:uncle|aunt|aunty|auntie|cousin|niece|nephew)(?:['\u2019]s\s+(?:wife|husband|son|daughter|children))?|(?:his|her|their)\s+(?:(?:older|elder|younger|little|big|eldest|youngest)\s+)?(?:(?:first|second|great|half|step)[- ]*)*(?:brother|sister|uncle|aunt|cousin|niece|nephew)|\p{Lu}[\p{L}'\u2019-]+['\u2019]s\s+(?:brother|sister|uncle|aunt|cousin|grandson|granddaughter|son|daughter))(?![\p{L}])/iu;
-  var COLL_VERB = /\b(?:was|is|were|are|moved|went|lives?|lived|married|marries|born|emigrated|came|left|had|has|sailed|served|works?|worked|died|settled|became|joined|returned|stayed)\b/i;
+  var COLL_VERB = /\b(?:was|is|were|are|moved|went|lives?|lived|married|marries|born|emigrated|came|left|had|has|sailed|served|works?|worked|died|settled|became|joined|returned|stayed|remained)\b/i;
   /* «Pavo had three brothers: Jure, Frane and Niko», «a brother Dario and a sister Nives»: the names, and the word for each */
   function namedSiblings(t) {
     var out = Object.create(null), re = /\b(brothers?|sisters?|uncles?|aunts?|cousins?|wife|husband)\b\s*[,:\u2013-]?\s*(?:(?:named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/gu, m;
@@ -3266,10 +3280,102 @@
     list.slice().forEach(function (o) { theirs(o).forEach(function (more) { list.push(more); }); });
     return { list: list, rest: list.length ? keep.join("") : t };
   }
-  function sideRelatives(t) {
+  function sideRelatives(t, ctx) {
+    var sg = siblingGroups(t, ctx); t = sg.rest;
     var coll = liftCollateral(t); t = coll.rest;
-    var inner = sideRelatives1(t); return { list: coll.list.concat(inner.list), rest: inner.rest };
+    var inner = sideRelatives1(t); return { list: sg.list.concat(coll.list, inner.list), rest: inner.rest };
   }
+  /* BROTHERS AND SISTERS HAVE JOURNEYS OF THEIR OWN. «My dad and his three brothers grew up in Cork. Two of the brothers went to Liverpool, the others to Boston.»: the father's story is
+     Cork; Liverpool is two brothers' and Boston the third's. Once a story says how many brothers or sisters (or names them), a clause that opens with a count («two of the brothers», «one»),
+     «the others / the rest / the other», or one of the names («Aldric and Torvald») is that group's, whatever the sentence: each group is lifted out as a relative of its own, with the
+     place the whole set shared (the Cork they grew up in) as the start of its journey. A clause with no verb of its own («the others to Boston») goes on with the verb before it. «Stayed»
+     and «remained» are a place they lived in, never a move. What stands in the sentence before the first such clause («Aldric stayed in Galway,») is left with the story's person. */
+  var SG_NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, a: 1, an: 1, both: 2 };
+  var SG_NUM = "(?:\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)";
+  var SG_VERB = "(?:stayed|stays|remained|remains|lived|lives|settled|went|goes|moved|moves|left|leaves|emigrated|emigrates|migrated|sailed|came|comes|travelled|traveled|returned|headed|relocated|crossed|fled|escaped|ended\\s+up|was|were|died|married|worked|works|became|grew|got)";
+  var SG_STAY = /^\s*(?:(?:also|then|later|still|just|both)\s+)*(?:stayed|stays|remained|remains|stay|remain)\b/i;
+  function sgCount(w) { w = String(w || "").toLowerCase(); return SG_NUMW[w] || +w || 0; }
+  function siblingGroups(t, ctx) {
+    t = String(t || "");
+    var sents = t.match(/[^.!?\n]+(?:[.!?]+|\n|$)\s*/g) || [];
+    var kidNames = ctx && ctx.map ? listedKids(t, ctx).list.filter(function (k) { return !k.of && k.name; }).map(function (k) { return k.name; }) : [];   /* «…I only know two of them, Hedda and Ansel. Hedda moved to Perth.»: the children are a set too */
+    if (sents.length < 1 || !(/\b(?:brothers?|sisters?|siblings?)\b/i.test(t) || kidNames.length)) return { list: [], rest: t };
+    var set = null, list = [], keep = [], named = namedSiblings(t), lastVerb = "went", changed = false;
+    kidNames.forEach(function (n) { if (!named[n]) named[n] = "child"; });
+    if (kidNames.length) set = { noun: "child", n: kidNames.length, names: kidNames.slice(), poss: "their", prefix: "", assigned: 0, done: Object.create(null), kids: true };
+    var REL_NOUN = "(brothers?|sisters?|siblings?)";
+    var ANCH_AND = new RegExp("\\s*,?\\s+(?:and|with)\\s+(his|her|their)\\s+(" + SG_NUM + ")\\s+(?:(?:older|elder|younger|little|big)\\s+)?" + REL_NOUN + "(?![\\p{L}])", "iu");
+    var ANCH_HAD = new RegExp("(?:^|[^\\p{L}])(?:i|we|he|she|they|dad|father|mum|mom|mother|grandfather|grandmother|grandad|grandpa|grandma|gran|nan|nana|nonno|nonna|[\\p{L}][\\p{L}'\u2019-]+)\\s*,?\\s+(?:also\\s+)?(?:had|has|have)\\s+(?:(" + SG_NUM + "|an?)\\s+)?(?:(?:older|elder|younger|little|big)\\s+)?" + REL_NOUN + "(?![\\p{L}])", "iu");
+    var NAMED_AFTER = /^\s*[,:]?\s*(?:(?:named|called)\s+)?(\p{Lu}[\p{Ll}'\u2019-]+(?:\s*(?:,|\band\b|&)\s*\p{Lu}[\p{Ll}'\u2019-]+)*)/u;
+    var SUBJ = new RegExp("^(?:(?:and|but|then|so|while)\\s+)?(?:" +
+      "(" + SG_NUM + "|both|all|some|most|half|an?|another)\\s+of\\s+(?:the|his|her|their|my|our)\\s+(?:(?:older|elder|younger|little|big|other)\\s+)?(?:brothers|sisters|siblings)" +
+      "|(" + SG_NUM + "|both|all)\\s+of\\s+them" +
+      "|(?:the\\s+)?(others?|rest|remaining(?:\\s+(?:brothers|sisters|siblings|ones))?|other\\s+(?:brothers|sisters|siblings|ones?)|other\\s+" + SG_NUM + "|another(?:\\s+one)?)" +
+      "|(" + SG_NUM + ")" +
+      "|(\\p{Lu}[\\p{Ll}'\u2019-]+(?:(?:\\s*,\\s*|\\s+and\\s+|\\s*&\\s*)\\p{Lu}[\\p{Ll}'\u2019-]+)*)" +
+      ")(?=\\s+(?:" + SG_VERB + "|to|for|in|at)(?![\\p{L}]))", "iu");
+    var BOUND = /(?:^|\s*;\s*|\s*,\s*(?:(?:and|but)\s+)?|\s+(?:and|but)\s+)/g;
+    function nameList(str) { return (str.match(/\p{Lu}[\p{Ll}'\u2019-]+/gu) || []).filter(function (n) { return !/^(?:And)$/.test(n); }); }
+    sents.forEach(function (x) {
+      var mAnd = ANCH_AND.exec(x), mHad = !mAnd && ANCH_HAD.exec(x), mAft = mHad && NAMED_AFTER.exec(x.slice(mHad.index + mHad[0].length));
+      if (mAnd && !NAMED_AFTER.test(x.slice(mAnd.index + mAnd[0].length)) && /\b(?:my|our)\s+(?!(?:two|three|four|five|six|seven|eight|nine|ten|\d)\b)[\p{L}' \u2019-]{2,40}?$/iu.test(x.slice(0, mAnd.index))) {
+        /* «My dad and his three brothers grew up in Cork.»: the father's own story is told as before; the brothers are counted and kept for their own journeys */
+        var after = x.slice(mAnd.index + mAnd[0].length), pro = /^his$/i.test(mAnd[1]) ? "he" : /^her$/i.test(mAnd[1]) ? "she" : "they";
+        var vp = /^\s*,?\s*((?:grew|lived|were|was|worked|stayed|remained|settled|born)\b[^.!?;\n]*?)\s*[.!?]*\s*$/i.exec(after);
+        set = { noun: mAnd[3].toLowerCase().replace(/s$/, ""), n: sgCount(mAnd[2]), names: [], poss: mAnd[1].toLowerCase(), prefix: vp ? vp[1].replace(/^were\b/i, "was").replace(/^was\s+born\b/i, "born") : "", assigned: 0, done: Object.create(null) };
+        if (set.prefix && !/\b(?:in|at|near|to)\s+\p{Lu}/iu.test(set.prefix)) set.prefix = "";
+        keep.push(x.slice(0, mAnd.index) + after.replace(/^\s*,?\s*/, " ").replace(/[.!?\s]*$/, "") + ". " + cased(pro) + " had " + mAnd[2] + " " + mAnd[3].toLowerCase() + ". ");
+        changed = true; return;
+      }
+      if (mHad && !set) {
+        var hv = mHad[0].replace(/^[^\p{L}]+/u, ""), hw = hv.split(/\s/)[0], nms = mAft ? nameList(mAft[1]).filter(function (n) { return named[n]; }) : [];
+        var whose = /^(?:i|we)$/i.test(hw) ? "your" : /^(?:she|mum|mom|mother|grandmother|grandma|gran|nan|nana|nonna)$/i.test(hw) ? "her" : /^they$/i.test(hw) ? "their" : /^(?:he|dad|father|grandfather|grandad|grandpa|nonno)$/i.test(hw) ? "his" : "";   /* the owner is known from the story's relation once it is read: «{p}» */
+        if (nms.length) { var allN = Object.keys(named).filter(function (n) { return /^(?:brother|sister|sibling)$/.test(named[n]); }); nms = allN.length ? allN : nms; set = { noun: named[nms[0]], n: Math.max(sgCount(mHad[1]), nms.length), names: nms, poss: whose, prefix: "", assigned: 0, done: Object.create(null) }; }
+        else if (!mAft && mHad[1] && /s$/i.test(mHad[2])) set = { noun: mHad[2].toLowerCase().replace(/s$/, ""), n: sgCount(mHad[1]), names: [], poss: whose, prefix: "", assigned: 0, done: Object.create(null) };
+        keep.push(x); return;
+      }
+      if (!set) { keep.push(x); return; }
+      /* a sentence of clauses about the set: find the boundaries at which a group subject begins */
+      var cl = [], b, scan = x;
+      BOUND.lastIndex = 0;
+      while ((b = BOUND.exec(scan))) {
+        if (b[0] === "" ) { BOUND.lastIndex++; if (b.index > 0) continue; }
+        var from = b.index + b[0].length, m = SUBJ.exec(scan.slice(from));
+        if (!m) continue;
+        var nmList = m[5] ? nameList(m[5]) : null;
+        if (nmList && m[5].replace(/\p{Lu}[\p{Ll}'\u2019-]+/gu, "").replace(/[\s,&]|\band\b/gi, "")) continue;   /* the flag is case-blind: «Evander, who» is a name and a word */
+        if (nmList && !(nmList.length && nmList.every(function (n) { return set.names.indexOf(n) > -1; }))) continue;   /* a name that is not one of the set: the story's own person, or somebody else */
+        if (m[4] && !/^(?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})$/i.test(m[4])) continue;
+        cl.push({ delim: b.index, at: from, len: m[0].length, m: m, names: nmList });
+        BOUND.lastIndex = from + m[0].length;
+      }
+      if (!cl.length) { keep.push(x); return; }
+      var before = scan.slice(0, cl[0].delim).replace(/[\s,;]+$/, "");
+      var items = cl.map(function (c, i) { var end = i + 1 < cl.length ? cl[i + 1].delim : scan.length; return { c: c, tail: scan.slice(c.at + c.len, end).replace(/^\s+/, "").replace(/[\s,;.!?]+$/, "") }; });
+      var ok = items.every(function (it) { return it.tail; });
+      if (!ok) { keep.push(x); return; }
+      items.forEach(function (it) {
+        var m = it.c.m, tail = it.tail, vm = new RegExp("^(" + SG_VERB + ")(?![\\p{L}])", "iu").exec(tail);
+        if (vm) lastVerb = /^(?:stayed|stays|remained|remains)$/i.test(vm[1]) ? "stayed" : /^(?:lived|lives)$/i.test(vm[1]) ? "lived" : "went"; else tail = lastVerb + " " + tail;
+        var text = (set.prefix ? set.prefix + ", then " : "") + tail, left = Math.max(0, (set.n || 0) - set.assigned), pl = set.poss;
+        if (it.c.names) {
+          it.c.names.forEach(function (n) { if (set.done[n]) return; set.done[n] = 1; set.assigned++; list.push({ poss: pl, kin: named[n] || set.noun, name: n, text: text, own: true, stay: SG_STAY.test(tail) }); });
+        } else if (m[3]) {
+          var rest = set.names.filter(function (n) { return !set.done[n]; });
+          if (rest.length) rest.forEach(function (n) { set.done[n] = 1; set.assigned++; list.push({ poss: pl, kin: named[n] || set.noun, name: n, text: text, own: true, stay: SG_STAY.test(tail) }); });
+          else { var nn = /^other\s+(\S+)/i.test(m[3]) && sgCount(/^other\s+(\S+)/i.exec(m[3])[1]) || (/^another/i.test(m[3]) || /^other$/i.test(m[3]) && left === 1 ? 1 : left); if (nn > 0) { set.assigned += nn; list.push({ poss: pl, kin: set.noun, name: "", n: nn, label: (nn === 1 ? "one of " : "the other ") + (nn > 1 && nn !== left ? cnum(nn) + " " : "") + (pl === "your" ? "your " : (pl || "{p}") + " ") + set.noun + "s", text: text, own: true, stay: SG_STAY.test(tail) }); } }
+        } else {
+          var cw = m[1] || m[2] || m[4], nn2 = /^(?:some|most|half)$/i.test(cw) ? 0 : /^all$/i.test(cw) ? (set.n || 0) - set.assigned : sgCount(cw);
+          if (nn2 > 0 || /^(?:some|most|half)$/i.test(cw)) { set.assigned += nn2; list.push({ poss: pl, kin: set.noun, name: "", n: nn2, label: (nn2 === 1 ? "one of " : cnum(nn2) + " of ") + (pl === "your" ? "your " : (pl || "{p}") + " ") + set.noun + "s", text: text, own: true, stay: SG_STAY.test(tail) }); }
+        }
+        changed = true;
+      });
+      if (before && /[\p{L}\d]/u.test(before)) keep.push(before + ". ");
+    });
+    if (!changed) return { list: [], rest: t };
+    return { list: list, rest: keep.join("") };
+  }
+  function cnum(n) { return ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n); }
   function sideRelatives1(t) {
     var sents = String(t || "").match(/[^.!?\n]+(?:[.!?]+|\n|$)\s*/g) || [], list = [], keep = [], other = false;
     var parsed = sents.map(function (x) {
@@ -3316,12 +3422,13 @@
     if (!side.length) return;
     var self = (out.people || []).filter(function (x) { return x.role === "self"; })[0];
     side.forEach(function (o, i) {
-      var key = "X" + (i + 1), e = readEvents(o.text, ctx), st = [];
+      var key = "X" + (i + 1), e = readEvents(o.text, ctx), st = []; o.key = key;
       function push(pl, role, yr) { if (pl && !st.some(function (x) { return x.row.i === pl.row.i; })) st.push({ row: pl.row, alts: pl.alts, word: pl.word, role: role, year: yr == null ? null : yr, approx: false }); }
       if (e.born && e.born.place) push(e.born.place, "born", e.born.year);
       /* «From» only where the words say from: «was a priest in Senj» is a place of their life, not where they came from */
-      if (e.origin) push(e.origin, new RegExp("\\bfrom\\s+(?:\\p{L}+\\s+){0,2}?" + e.origin.word.split(" ")[0], "iu").test(S.fold(o.text)) ? "origin" : "move"); e.moves.forEach(function (mv) { var from = !st.length && mv.place.word && new RegExp("\\bfrom\\s+(?:\\p{L}+\\s+){0,2}?" + mv.place.word.split(" ")[0], "iu").test(S.fold(o.text)); push(mv.place, from ? "origin" : "move", mv.year); }); if (e.died && e.died.place) push(e.died.place, "move", e.died.year);
-      var label = o.poss + " " + o.kin, evs = [];
+      if (e.origin) push(e.origin, new RegExp("\\bfrom\\s+(?:\\p{L}+\\s+){0,2}?" + e.origin.word.split(" ")[0], "iu").test(S.fold(o.text)) ? "origin" : o.stay || /^\s*(?:(?:also|then|later|still|just)\s+)*(?:stayed|remained|grew up)\b/i.test(o.text) ? "lived" : "move");   /* «stayed in Cork» is where they lived, never a move */ e.moves.forEach(function (mv) { var from = !st.length && mv.place.word && new RegExp("\\bfrom\\s+(?:\\p{L}+\\s+){0,2}?" + mv.place.word.split(" ")[0], "iu").test(S.fold(o.text)); push(mv.place, from ? "origin" : "move", mv.year); }); if (e.died && e.died.place) push(e.died.place, "move", e.died.year);
+      if (!o.poss) o.poss = /(?:mother|aunt|sister|wife|mum|mom|nonna|nana|nan|gran|grandma)$/.test(out.rel || "") ? "her" : /(?:father|uncle|brother|husband|dad|nonno|grandad|grandpa)$/.test(out.rel || "") ? "his" : "their";
+      var label = (o.label || o.poss + " " + o.kin).replace("{p}", o.poss), evs = [];
       ["born", "married", "died"].forEach(function (k) { var v = e[k]; if (v && v.year != null) evs.push({ type: k, year: v.year, place: null }); });
       if (st.length) (out.kin || (out.kin = [])).push({ key: key, name: o.name, label: label, stops: st });
       /* a step-parent of the person the tree is about stands in their parents' row, beside the parent, never as the parent */
@@ -3360,6 +3467,13 @@
   }
   /* what was said of a brother or sister goes on their own box: «Ben\u2019s sister», «Lives in Perth» */
   function sibSaid(out) {
+    /* «Two of the brothers went to Liverpool»: the brothers told only by number carry what is said of their group, one card each */
+    (out.side || []).forEach(function (o) {
+      if (!o.n || o.name || !o.key) return;
+      var line = (out.kin || []).filter(function (k) { return k.key === o.key; })[0], st = line && line.stops[line.stops.length - 1]; if (!st) return;
+      var say = String(o.text || ""), tag = o.stay ? "Lived in " : /\b(?:born)\b/i.test(say) && line.stops.length < 2 ? "Born in " : "Moved to ", n = o.n;
+      (out.siblings || []).forEach(function (sb) { if (n > 0 && !sb.name && sb.rel === o.kin && !sb.said) { sb.said = tag + String(st.row.n).replace(/\s*\([^)]*\)/g, ""); n--; } });
+    });
     (out.siblings || []).forEach(function (sb) {
       var first = S.fold(String(sb.name || "").split(" ")[0]); if (!first) return;
       var o = (out.side || []).filter(function (x) { return /brother|sister/.test(x.kin) && S.fold(String(x.name || "").split(" ")[0]) === first; })[0]; if (!o) return;
@@ -3441,7 +3555,7 @@
      «named» or «called», or straight on («sons Ivan and Robert»). */
   var KID_HAD = "(?:had|have|has|having|with|raised|raising|raises|left(?:\\s+behind)?|leaves?|leaving|survived\\s+by)";
   var KID_RES = [
-    { re: new RegExp("\\b" + KID_HAD + "\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters|boys|girls|twins)(?:\\s*[:,]\\s*|\\s+(?:named|called|were)\\s+|\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&)))", "giu"), poss: "their" },
+    { re: new RegExp("\\b" + KID_HAD + "\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters|boys|girls|twins)(?:\\s*,?\\s*(?:(?:but|and|though)\\s+)?(?:i|we)\\s+(?:only\\s+|just\\s+|really\\s+)?know\\s+(?:of\\s+)?(?:" + KID_NUM + "\\s+)?(?:of\\s+them\\s*)?[:,]\\s*|\\s*[:,]\\s*|\\s+(?:named|called|were)\\s+|\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&)))", "giu"), poss: "their" },   /* «had 6 children but I only know 3 of them, Ezekiel, Clementine and Ansel» */
     { re: new RegExp("\\b(their|his|her|our|my|the|these|those)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s*(?:were|are|named|called|:|,)\\s*", "giu"), poss: "" },
     { re: new RegExp("\\b(their|his|her|our)\\s+(?:(" + KID_NUM + ")\\s+)?(children|kids|sons|daughters)\\s+(?=\\p{Lu}[\\p{L}'\u2019-]+\\s*(?:,|and\\b|&))", "giu"), poss: "" },
     { re: new RegExp("\\bone of\\s+(?:the\\s+)?(" + KID_NUM + ")\\s+(children|kids|siblings|sons|daughters)\\s*[:,]\\s*", "giu"), poss: "" },

@@ -888,7 +888,7 @@
     }
     /* a kin line with a `keys` list is a GROUP's (the children and the wife who «all remained in X until 1951 and then moved to Y»): it is never the subject's own, whatever its length */
     var groupKin = (f.kin || []).filter(function (k) { return Array.isArray(k.keys) && (k.stops || []).length && !(subject.key && k.keys.indexOf(subject.key) > -1); });
-    var kin = (f.kin || []).filter(function (k) { return k.key && k.key === subject.key; })[0] || (f.kin || []).length === 1 && !Array.isArray((f.kin || [])[0].keys) && !people.some(function (x) { return x !== subject && x.key && x.key === (f.kin || [])[0].key; }) && (f.kin || [])[0] || null;   /* the only kin line is the subject's own, unless it belongs to another person (the wife's line is not the husband's) */
+    var kin = (f.kin || []).filter(function (k) { return k.key && k.key === subject.key; })[0] || (f.kin || []).length === 1 && !/^X\d/.test((f.kin || [])[0].key || "") && !Array.isArray((f.kin || [])[0].keys) && !people.some(function (x) { return x !== subject && x.key && x.key === (f.kin || [])[0].key; }) && (f.kin || [])[0] || null;   /* the only kin line is the subject's own, unless it belongs to another person (the wife's line is not the husband's) */
     /* the places the story puts the person in, in order: where they began, then each move */
     var stops = [], diedYear = (function () { var e = evs(subject, "died"); return e && e.year != null ? e.year : null; })();
     /* nobody moves after they have died: a stop dated after the death is not theirs (the family's, if the story says so, is shown as the family's) */
@@ -1026,7 +1026,7 @@
       var P = subject.me ? (fam ? "Your family\u2019s" : "Your") : fam ? "The family\u2019s" : pr.p, him = fam ? "them" : pr.o, they = fam ? "they" : pr.s;
       /* the places the story puts the person (or the family) in, in order, with the year each is told, and the year they stayed until */
       var raw = kin && (kin.stops || []).length ? kin.stops : (f.route || []).filter(function (r) { return r.said !== "died"; });
-      if (!raw.length) { var anyK = (f.kin || []).filter(function (k) { return (k.stops || []).some(function (x) { return x.info && x.role !== "mention"; }); })[0]; if (anyK) raw = anyK.stops; }
+      if (!raw.length) { var anyK = (f.kin || []).filter(function (k) { return !/^X\d/.test(k.key || "") && (k.stops || []).some(function (x) { return x.info && x.role !== "mention"; }); })[0]; if (anyK) raw = anyK.stops; }
       var ts = [];
       raw.forEach(function (x) {
         if (!x.info || !x.info.name || x.role === "mention" || x.role === "married" || (diedYear != null && x.year != null && x.year > diedYear)) return;
@@ -1159,6 +1159,7 @@
     Object.keys(deps.countries || {}).forEach(function (k) { var v = deps.countries[k]; countries[k] = typeof v === "string" ? v : (v && (v.name || v.n)) || k; });
     deps.countries = countries;
     var out = { anchor: null, notes: [], sections: [], today: [], gaps: [] };
+    (f.groupNotes || []).forEach(function (n) { out.notes.push(n); });   /* «my father was one of four brothers»: which of them he is, is not told */
     if (!an) {
       out.notes.push("The plan needs a place the Atlas knows. Add where it happened, with the country (for example “Gallignana, Croatia”).");
       try { out.roadmap = roadmapOf(g, deps, null); } catch (e) { out.roadmap = null; }   /* a story with a name and no place still has a roadmap: the person's own records */

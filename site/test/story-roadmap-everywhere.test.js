@@ -200,11 +200,12 @@ test("11 · the dated stories keep their roadmaps exactly: the grandfather who m
   invariants(ir, "ireland", 5); invariants(ce, "cedric", 5);
 });
 
-test("12 · an emigration with a later return: the return, the departure, the birth in Zadar, the parents' marriage", async () => {
+test("12 · an emigration with a later return: the return, the departure, his years in Zadar until he left, the birth in Zadar, the parents' marriage", async () => {
   const res = await walk(SHAPES.returned), { steps } = res;
-  assert.deepEqual(sig(steps), ["a:1925", "a:1912", "b:-", "p:-"], steps.map(say).join("\n"));
+  /* «left Zadar for Buenos Aires in 1912»: 1912 is the year he left Zadar as well as the year he arrived, so his years in Zadar run until 1912 (before, the departure year was dropped and this step was missing) */
+  assert.deepEqual(sig(steps), ["a:1925", "a:1912", "l:1912", "b:-", "p:-"], steps.map(say).join("\n"));
   assert.match(steps[0].what, /^His return to Zadar/); assert.match(steps[1].what, /^His arrival in Argentina/);
-  assert.match(steps[2].place, /^Zadar/);
+  assert.match(steps[2].what, /^His years in Zadar/); assert.match(steps[3].place, /^Zadar/);
 });
 
 test("13 · «lived in Cork until 1960 then moved to Boston», a couple with no children, and a marriage with no place told", async () => {

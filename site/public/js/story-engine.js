@@ -663,7 +663,9 @@
      for it. A name that sits inside other names ("Friuli" in Pozzuolo del Friuli) is a region, not this, and is left to the "did you mean" rule. */
   function partialOnly(rows, ph) {
     var ADMIN = /\b(?:county|province|parish|district|municipality|area|region|borough|shire|prefecture|department|oblast|canton)\b/g;
-    return (rows || []).length > 0 && rows.every(function (r) { var n = S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]); return n !== ph && n.replace(ADMIN, " ").replace(/\s+/g, " ").trim() === ph; });
+    /* «Malmö Karoli församling» is a parish of Malmö, not Malmö: the Atlas holds the Swedish and Nordic parishes of a city under their own names, so a city whose only Atlas rows are its parishes (a church-book place, not a town) is asked of the gazetteer too */
+    var PARISH = /^[^,]+\s(?:forsamling|socken|sogn|sokn|seurakunta|pfarre|pfarrei|kirchspiel)$/;
+    return (rows || []).length > 0 && rows.every(function (r) { var n = S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]); return n !== ph && (n.replace(ADMIN, " ").replace(/\s+/g, " ").trim() === ph || (n.indexOf(ph + " ") === 0 && PARISH.test(n))); });
   }
   /* the nominative a Slavic ending may hide: Senju > Senj, Rijeci > Rijeka, Zagrebu > Zagreb, Krakowie > Krakow, Ljubljani > Ljubljana, Warszawie > Warszawa (folded forms) */
   function stemsOf(f) {
@@ -693,6 +695,9 @@
   }
   function gazWants(text, map, given, countries) {
     var fold = S.fold, want = [], t = cleanInput(text);   /* the same text the reader will read: normalised, no zero-width marks, no address numbers */
+    var lf = leftFor(t, { map: map, given: given }), leftAsk = [];   /* the same departure reading the parse gives («left Lyon for Minneapolis»: the city, not a person): the gazetteer is asked for the word the reader will call a place, though it is also a given name */
+    if (lf !== t) { var lm0, lre0 = /\b(?:left|leaving|leave|leaves) from (\p{Lu}[\p{L}'\u2019-]+) (?:for|to) /gu; while ((lm0 = lre0.exec(lf))) if (USUAL_HAS(lm0[1]) && !(map[fold(lm0[1])] || []).length) leftAsk.push({ ph: fold(lm0[1]), ccs: null, town: true }); }
+    t = lf;
     t = repairCase(t, { map: map, given: given, countries: countries });   /* typed without capitals («moved to perth australia») it is looked up as if it had them, or the gazetteer is never asked */
     /* «left Ennis for Geelong»: a place after left, and after "for" when the sentence is one of travel */
     t = t.replace(/\b(left|leaving|sailed|departed|bound|headed|emigrated|moved)\b([^.!?]{0,40}?)\bfor\s+(?=\p{Lu})/gu, "$1$2to ");
@@ -732,7 +737,7 @@
     var seen = Object.create(null);
     var listed = readSheet(t, { given: given });
     if (listed) [listed.from && listed.from.believed, listed.from && listed.from.parishWritten, listed.area, listed.birthplace].forEach(function (x) { var f = x ? fold(x) : ""; if (f && !map[f]) paired.push({ ph: f, ccs: null }); });
-    return asked.concat(paired, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
+    return asked.concat(paired, leftAsk, want).filter(function (w) { var k = w.ph + "|" + (w.ccs || []).join() + (w.near ? "|near" : ""); if (w.ph.length < 4 || neverAsked(w.ph) || seen[k] || (given && given[w.ph] && !w.town)) return false;   /* «Hamilton, New Zealand»: a name that is also a person's is the place when a country follows it */ if (!w.near && !w.ccs && !w.more && map[w.ph]) return false; seen[k] = 1; return true; }).slice(0, 16);
   }
   /* one gazetteer row as a place row; `alt` is how many other names the gazetteer lists for it: a city has many, a village few, and among namesakes that is the importance */
   function gazRow(ph, r) { var row = { i: "g-" + ph.replace(/ /g, "-") + "-" + String(r[3]).toLowerCase() + "-" + Math.round(r[1] * 100), n: r[0], y: r[1], x: r[2], cc: r[3], c: 0, gaz: 1, alt: (r[4] || []).length }; if (r[7] > 0) row.pop = r[7]; return row; }   /* pop: how many digits the place's population has (the shard's slot 7), when the shard says */
@@ -940,7 +945,7 @@
     naples: ["IT", [/\bflorida\b/, "US"]], montevideo: ["UY", [/\b(?:italy|italian)\b[^.]{0,30}\bmontevideo\b|\bmontevideo,? italy\b/, "IT"]], bavaria: ["DE", [/\b(?:veneto|treviso)\b/, "IT"]],
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
     bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
-    krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
+    lyon: ["FR"], krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
     ennis: ["IE", [/\btexas\b/, "US"]], manila: ["PH", [/\b(?:utah|arkansas)\b/, "US"]], paris: ["FR", [/\b(?:texas|kentucky|ontario)\b/, "US"]], cambridge: ["GB", [/\b(?:massachusetts|harvard|boston)\b/, "US"]], hamburg: ["DE"], windsor: ["GB", [/\b(?:ontario|detroit)\b/, "CA"]]
   };
   /* Two names the index has no row for in the sense a family story usually means: a region of central Europe, and the mining town of Montana */
@@ -1783,11 +1788,12 @@
   /* CROATIAN, SLOVENE AND POLISH PLACES IN THE CASE A SENTENCE PUTS THEM IN: «u Senju» (in Senj), «iz Rijeke» (from Rijeka), «u Zagrebu», «w Krakowie», «v Ljubljani». The word after u / iz / od / do / kod / w / v / z that the
      index does not hold, but holds once the ending is taken off or changed, is read as that place. Only the ending is changed: nothing is guessed that the index does not already hold. */
   /* «LEFT LYON FOR MINNEAPOLIS»: a capitalised word straight after «left» is read as a person left behind (Mary, Sofia, Lyon the surname), so a city that is also a name lost its departure. When the word is a city the index holds (100,000+, or the Atlas's own place with books) and what follows «for» or «to» is a place too, it is the place left: «left from Lyon for ...». A person's name (Mary) is no such city and stays a person. */
+  function USUAL_HAS(w) { return !!USUAL[S.fold(w)]; }
   function leftFor(text, ctx) {
     if (!ctx || !ctx.map) return text;
     var big = function (w) { return (ctx.map[S.fold(w)] || []).some(function (r) { return r.pop >= 5 || (r.v || 0) >= 50 || r.c > 0 || r.al; }); };
     var any = function (w) { return (ctx.map[S.fold(w)] || []).length > 0; };
-    return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, rest, dest) { return big(w) && any(dest) ? v + " from " + w + " " + rest : m; });
+    return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, rest, dest) { return (big(w) || USUAL_HAS(w) || (!any(w) && !(ctx.given && ctx.given[S.fold(w)]))) && any(dest) ? v + " from " + w + " " + rest : m; });
   }
   function nominative(text, ctx) { return leftFor(nominativeCase(text, ctx), ctx); }
   function nominativeCase(text, ctx) {
@@ -2301,6 +2307,7 @@
     var sibLead = function (mine) { return mine ? "your " : /(?:mother|aunt|sister|wife|mum|mom|nonna)$/.test(out.rel || "") ? "her " : /(?:father|uncle|brother|husband|dad|nonno)$/.test(out.rel || "") ? "his " : "their "; };
     out.siblings = sibs.list.map(function (x) { return { rel: x.rel, name: x.name, label: sibLead(x.mine) + x.rel }; });
     unnamedSiblings(tg).forEach(function (u) {
+      if (u.by && u.by !== String(out.rel || "")) return;   /* «my dad had two brothers» in a story about somebody else is the dad's, not the person drawn */
       var named = out.siblings.filter(function (x) { return String(x.rel).replace(/^(?:step|half)-?/, "") === u.rel; }).length;   /* «a step-brother called Ben» is the brother told of */
       for (var k = named; k < u.n && out.siblings.length < 14; k++) out.siblings.push({ rel: u.rel, name: "", label: sibLead(u.mine) + u.rel });   /* told of, not named: shown so, never given a name */
     });
@@ -3656,11 +3663,15 @@
   }
   /* «He had a brother who stayed behind and three sisters»: how many, when no names are given */
   var SIB_HAVE = /\b(he|she|they|i|we|who)\s+(?:also\s+)?(?:had|has|have)\s+((?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(?:brother|sister)s?\b[^.;!?]*)/gi;
+  /* «My father Peter has one brother», «my nan had two sisters»: the relative the words are about, counted but not named. Its own pattern, because SIB_HAVE also masks the
+     «I have two brothers» text out of the story's relation, and must not mask «my father». Only taken up where the story is about that relative (see the caller). */
+  var SIB_HAVE_REL = new RegExp("(?:^|[^\\p{L}])((?:my|our)\\s+(dad|father|mum|mom|mother|grandfather|grandmother|grandad|grandpa|grandma|nan|nana|uncle|aunt|aunty|auntie)(?:\\s+(?:was\\s+)?\\p{Lu}[\\p{L}'\\u2019-]+)?)\\s*,?\\s+(?:also\\s+)?(?:had|has|have)\\s+((?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})\\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(?:brother|sister)s?(?![\\p{L}'\\u2019-])(?!\\s+of\\s+(?!(?:mine|hers|his|theirs|ours)\\b))[^.;!?]*)", "giu");
+  function relWord(w) { w = String(w || "").toLowerCase(); return /^(?:dad)$/.test(w) ? "father" : /^(?:mum|mom)$/.test(w) ? "mother" : /^(?:grandad|grandpa)$/.test(w) ? "grandfather" : /^(?:grandma|nan|nana)$/.test(w) ? "grandmother" : /^(?:aunty|auntie)$/.test(w) ? "aunt" : w; }
   function unnamedSiblings(text) {
-    var out = [], re = new RegExp(SIB_HAVE.source, "gi"), m;
+    var out = [], re = new RegExp(SIB_HAVE.source + "|" + SIB_HAVE_REL.source, "giu"), m;
     while ((m = re.exec(String(text || "")))) {
-      var part = m[2], mine = /^(?:i|we)$/i.test(m[1]), p, pr = /(?:^|\band\s+|,\s*)(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(brother|sister)s?\b(?!\s*,?\s*(?:named|called|:)?\s*\p{Lu})/gu;
-      while ((p = pr.exec(part))) { var n = /^(a|an)$/i.test(p[1]) ? 1 : KID_NUMV[p[1].toLowerCase()] || +p[1] || 0; if (n) out.push({ rel: p[2].toLowerCase(), n: n, mine: mine }); }
+      var part = m[2] || m[5], mine = /^(?:i|we)$/i.test(m[1] || ""), by = m[2] ? "" : relWord(m[4]), p, pr = /(?:^|\band\s+|,\s*)(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(brother|sister)s?\b(?!\s*,?\s*(?:named|called|:)?\s*\p{Lu})/gu;
+      while ((p = pr.exec(part))) { var n = /^(a|an)$/i.test(p[1]) ? 1 : KID_NUMV[p[1].toLowerCase()] || +p[1] || 0; if (n) out.push({ rel: p[2].toLowerCase(), n: n, mine: mine, by: by }); }
     }
     return out;
   }

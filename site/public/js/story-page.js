@@ -124,7 +124,9 @@
     stopsShown.forEach(function (st) {
       var more = st.alts && st.alts.length, lab = placeLabel(st.row);
       if (!more || (p.near || []).some(function (n) { return n.word === st.word; })) return;   /* an «X near Y» choice has its own box on the place card, with the distances */
-      chips.append(chip(lab + (st.yearTold ? ", " + st.year : "") + "  ▾  (not this one? tap to try " + placeLabel(st.alts[0]) + ")", "to", "s:" + st.row.i + st.role, function () {
+      var altLab = placeLabel(st.alts[0]);
+      if (altLab === lab && typeof st.alts[0].y === "number" && typeof st.alts[0].x === "number") altLab += ", a different one at " + Math.abs(st.alts[0].y).toFixed(1) + "°" + (st.alts[0].y < 0 ? "S " : "N ") + Math.abs(st.alts[0].x).toFixed(1) + "°" + (st.alts[0].x < 0 ? "W" : "E");   /* two places of one name in one country both read "Malmö, Sweden": say where the other is */
+      chips.append(chip(lab + (st.yearTold ? ", " + st.year : "") + "  ▾  (not this one? tap to try " + altLab + ")", "to", "s:" + st.row.i + st.role, function () {
         ov[st.word] = { row: st.alts[0], alts: st.alts.slice(1).concat([st.row]) }; lastSig = ""; run();
       }));
     });

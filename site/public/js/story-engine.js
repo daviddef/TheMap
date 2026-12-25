@@ -1780,6 +1780,7 @@
     if (hr) {
       put(/(\b(?:1[5-9]\d\d|20[0-2]\d))\.?(?:\s+godine)?\.?(?=\s+(?:i|te|pa|a|ali|pa)\s)/giu, "$1");   /* «1890. i otišao»: the dot is a Croatian ordinal, not a full stop */
       put(/\b(?:moj|moja|moje|mojeg|mojega)\s+/giu, "my ");
+      put(/(?<![\p{L}])(?:bio|bila|bili)\s+je\s+iz\s+/giu, "was from ");   /* «bila je iz Poreča»: was from (bila is not a surname) */
       [["pradjed|pradjeda|prađed|prađeda", "great-grandfather"], ["prabaka|prabake", "great-grandmother"], ["djed|djeda|didi|dida", "grandfather"], ["baka|bake|nona", "grandmother"], ["otac|oca|tata|tate", "father"], ["majka|majke|mama|mame", "mother"], ["brat|brata", "brother"], ["sestra|sestre", "sister"], ["stric|strica|ujak|ujaka", "uncle"], ["teta|tete", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
       put(/\b(?:je\s+)?ro[dđ]en[ai]?\b/giu, "was born"); put(/\bro[dđ]ena\b/giu, "was born");
       put(/\b(?:je\s+)?(?:otišao|otišla|otišli|odselio|odselila|iselio|iselila|emigrirao|emigrirala)\s+iz\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:u|na|za)\s+(?=\p{Lu})/gu, "left $1 for ");   /* «otišao iz Rijeke u Toronto»: left Rijeka for Toronto */
@@ -1980,7 +1981,7 @@
   }
   /* «My grandfather Jozsef was born in Szeged. His father was born in Subotica.»: an unnamed «his / her father» (or mother) that opens a sentence, or follows «and» in one, is the teller's relative one generation further back,
      as if «my great-grandfather» had been written. Only after a sentence about «my <kin>», the pronoun agreeing with that kin's sex, and only before a verb (a named «His father Karoly» is read elsewhere). */
-  var PARENT_VERB = "was born (?:in|at|near)|came (?:from|to)|came out (?:from|to)|lived (?:in|at|near)|worked (?:in|at|on|as)|died (?:in|at)|moved (?:to|from)|emigrated|migrated|immigrated|settled (?:in|at)|left|arrived|sailed|hailed from|grew up in|farmed";
+  var PARENT_VERB = "was born (?:in|at|near)|was from|is from|came (?:from|to)|came out (?:from|to)|lived (?:in|at|near)|worked (?:in|at|on|as)|died (?:in|at)|moved (?:to|from)|emigrated|migrated|immigrated|settled (?:in|at)|left|arrived|sailed|hailed from|grew up in|farmed";
   function theirParent(text) {
     var KIN = /^(?:my|our)\s+(?:late\s+)?((?:great[- ])*)(grandfather|grandmother|father|mother|dad|mum|mom)\b/i, MALE = /^(?:grandfather|father|dad)$/, last = null;
     var verbRe = new RegExp("^(?:" + PARENT_VERB + ")\\b", "i");

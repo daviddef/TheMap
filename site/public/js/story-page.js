@@ -891,7 +891,7 @@
     var r = null;
     try {
       var C = window.raStoryCheck, cn = {}; Object.keys(d.countries || {}).forEach(function (k) { cn[S.fold(d.countries[k])] = 1; });
-      if (C && tellable(p)) r = C.check(t, p, { countries: d.countries, isPlace: function (k) { return !!(d.map[k] && d.map[k].length) || !!cn[k]; }, isGiven: function (k) { return !!(d.given && d.given[k]); } });
+      if (C && tellable(p)) r = C.check(t, p, { gloss: E.glossForeign, countries: d.countries, isPlace: function (k) { return !!(d.map[k] && d.map[k].length) || !!cn[k]; }, isGiven: function (k) { return !!(d.given && d.given[k]); } });
     } catch (e) { r = null; }
     unplacedMsg = E.unplacedNote ? E.unplacedNote(t, r) : "";
     var first = r && r.confidence === "low" ? r.problems.filter(function (x) { return x.severity !== "info"; })[0] : null;

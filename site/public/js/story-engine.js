@@ -374,7 +374,9 @@
   }
   var STOP = Object.create(null);
   "my a an the and who from came come to into in of at was were is are born about around circa abt all have this that his her their with for on by after before left arrived emigrated moved settled lived he she they i me our we it".split(" ").forEach(function (w) { STOP[w] = 1; });
-  "somewhere anywhere everywhere nowhere someplace elsewhere somehow".split(" ").forEach(function (w) { STOP[w] = 1; });   /* «came from somewhere in Germany» is no place called Wickes */
+  "somewhere anywhere everywhere nowhere someplace elsewhere somehow".split(" ").forEach(function (w) { STOP[w] = 1; });
+  /* «her father was Irish, from Galway»: a nationality or a faith is an adjective, never the name of the father */
+  "irish italian german polish scottish english welsh french dutch croatian serbian hungarian austrian jewish spanish portuguese greek russian ukrainian czech slovak swiss swedish norwegian danish finnish american canadian australian chinese japanese indian lebanese turkish slovenian bosnian romanian bulgarian belgian british catholic protestant orthodox muslim lutheran".split(" ").forEach(function (w) { STOP[w] = 1; });   /* «came from somewhere in Germany» is no place called Wickes */
   var COMMON = Object.create(null);
   "then also still later soon when while where which what how why not no yes but or so as if than too very just only even again once twice died dead married wed lived live living went go goes gone come comes coming moved move moving travelled traveled returned return born birth age old years year aged name named called said told great county city town village province state parish district region island borough township shire mama mamma papa mum dad nonno nonna nana granny grandma grandpa grandad gran oma opa djed baka auntie dear sincerely regards story stories family passport photo photograph picture letter diary document papers certificate record register mother father parents grand son daughter wife husband".split(" ").forEach(function (w) { COMMON[w] = 1; });
   /* Words that are not places however the gazetteer spells a village: the trades a story gives (a "miner" is not Miner County), the months,
@@ -952,6 +954,7 @@
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
     bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
     siberia: ["RU", [/\b(?:mexico|sonora|chihuahua)\b/, "MX"]], gallipoli: ["TR", [/\b(?:italy|italian|puglia|apulia|lecce|taranto)\b/, "IT"]],
+    portsmouth: ["GB", [/\b(?:new hampshire|virginia|ohio|maine|rhode island|maryland|iowa)\b/, "US"]],
     subotica: ["RS", [/\b(?:croatia|croatian|hrvatska|slavonia|podravina|virovitica|podravska|pitomaca|kontovac)\b/, "HR"]],
     bohemia: ["CZ", [/\b(?:new york|long island|suffolk|ronkonkoma)\b/, "US"]], moravia: ["CZ", [/\b(?:new york|iowa|cayuga)\b/, "US"]], goa: ["IN"],
     lyon: ["FR"], krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
@@ -1764,13 +1767,14 @@
      emigrato a Buenos Aires nel 1948» are read as «my grandfather was born in Senj 1890 and moved to America 1912». Only the small closed set of words for born, went to, died, married, lived, the
      family words and the countries named most is changed, and only when the text carries one of the telling words, so an English story is never touched. Names and places are left exactly as written. */
   var GLOSS_HR = /(?:^|[^\p{L}])(?:ro[dđ]en[a]?|ro[dđ]ena|ro[dđ]eni|otišao|otišla|otišli|umro|umrla|preminuo|preminula|odselio|odselila|iselio|iselila|doselio|doselila|emigrirao|emigrirala|oženio|udala)(?![\p{L}])/iu;
-  var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|morto|morta|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|trasferito|trasferita|partito|partita)(?![\p{L}])/u;
+  var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|nacque|nacquero|morto|morta|mor[ìi]|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|visse|trasferito|trasferita|partito|partita)(?![\p{L}])/u;
+  var GLOSS_DE = /(?:^|[^\p{L}])(?:geboren|gestorben|starb|ausgewandert|wanderte|lebte|heiratete|verheiratet)(?![\p{L}])/u;
   var HR_COUNTRY = { "ameriku": "America", "americi": "America", "amerika": "America", "australiju": "Australia", "australiji": "Australia", "australija": "Australia", "kanadu": "Canada", "kanadi": "Canada", "njemačku": "Germany", "njemačkoj": "Germany", "italiju": "Italy", "italiji": "Italy",
     "francusku": "France", "francuskoj": "France", "argentinu": "Argentina", "argentini": "Argentina", "čile": "Chile", "čileu": "Chile", "švedsku": "Sweden", "švicarsku": "Switzerland", "novi zeland": "New Zealand", "novom zelandu": "New Zealand", "brazil": "Brazil", "brazilu": "Brazil", "venecuelu": "Venezuela", "peru": "Peru", "urugvaj": "Uruguay", "južnu afriku": "South Africa" };
   var IT_COUNTRY = { "america": "America", "australia": "Australia", "canada": "Canada", "argentina": "Argentina", "brasile": "Brazil", "germania": "Germany", "francia": "France", "svizzera": "Switzerland", "belgio": "Belgium", "venezuela": "Venezuela", "uruguay": "Uruguay", "cile": "Chile", "stati uniti": "United States" };
   function glossForeign(text) {
-    var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t);
-    if (!hr && !it) return t;
+    var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t), de = !hr && !it && GLOSS_DE.test(t) && /\b(?:mein|meine|meinen|meiner|meinem|Gro(?:ss|ß)vater|Gro(?:ss|ß)mutter|Vater|Mutter|Oma|Opa|Onkel|Tante)\b/.test(t);
+    if (!hr && !it && !de) return t;
     var U = "\\p{Lu}", W = "[\\p{L}'\u2019-]";
     function put(re, to) { t = t.replace(re, to); }
     if (hr) {
@@ -1786,10 +1790,19 @@
       put(/\b(?:iz|Iz)\s+(?=\p{Lu})/gu, "from "); put(/(?<![\p{L}])[uU]\s+(?=\p{Lu})/gu, "in ");
       put(/(?<![\p{L}])godine\b/giu, "");
       Object.keys(HR_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])" + k + "(?![\\p{L}])", "giu"), HR_COUNTRY[k]); });
+    } else if (de) {
+      var DN = "\\p{Lu}[\\p{L}'\u2019-]+(?:\\s\\p{Lu}[\\p{L}'\u2019-]+)?";
+      put(/\b(?:mein|meine|meinen|meiner|meinem)\s+/giu, "my ");
+      [["Ur(?:gro(?:ss|ß))vater|Urgro(?:ss|ß)vater", "great-grandfather"], ["Urgro(?:ss|ß)mutter", "great-grandmother"], ["Gro(?:ss|ß)vater|Opa", "grandfather"], ["Gro(?:ss|ß)mutter|Oma", "grandmother"], ["Vater", "father"], ["Mutter", "mother"], ["Bruder", "brother"], ["Schwester", "sister"], ["Onkel", "uncle"], ["Tante", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "gu"), k[1]); });
+      put(/\b(?:wurde|ist)\s+((?:\d{4}\s+)?(?:in|bei)\s+[^.;,]*?)\s+geboren\b/gu, function (m, rest) { return "was born " + (/^\d/.test(rest) ? "in " : "") + rest; });
+      put(/\bgeboren\s+(?=in\b)/gu, "born ");
+      put(new RegExp("\\b(?:wanderte|ist)\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")\\s+aus\\b", "gu"), function (m, y, to) { return "emigrated to " + to + (y ? " in " + y : ""); });
+      put(new RegExp("\\bzog\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")", "gu"), function (m, y, to) { return "moved to " + to + (y ? " in " + y : ""); });
+      put(/\b(?:starb|ist\s+gestorben)\b/gu, "died"); put(/\bdort\b/gu, "there"); put(/\blebte\b/gu, "lived"); put(/\bheiratete\b/gu, "married");
     } else {
       put(/\b(?:mio|mia|miei)\s+/giu, "my ");
       [["bisnonno", "great-grandfather"], ["bisnonna", "great-grandmother"], ["nonno", "grandfather"], ["nonna", "grandmother"], ["padre|papà|papa|babbo", "father"], ["madre|mamma", "mother"], ["fratello", "brother"], ["sorella", "sister"], ["zio", "uncle"], ["zia", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
-      put(/\b(?:è|e'|era)\s+(?:nato|nata)\s+/giu, "was born "); put(/\b(?:nato|nata)\s+/giu, "born ");
+      put(/\b(?:è|e'|era)\s+(?:nato|nata)\s+/giu, "was born "); put(/\b(?:nato|nata)\s+/giu, "born "); put(/\b(?:nacque|nacquero)\s+/giu, "was born ");
       put(/(\b[Ee]d?\s+)?(?:è\s+)?(?:partito|partita|emigrato|emigrata|trasferito|trasferita)\s+da\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:per|a|in|verso)\s+(?=\p{Lu})/gu, function (m, e, from) { return (e ? "and " : "") + "left " + from + " for "; });   /* «partito da Udine per Buenos Aires»: left Udine for Buenos Aires */
       put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigrato|emigrata|trasferito|trasferita|partito|partita)\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
       put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigr[oò]|si\s+trasfer[ìi]|part[ìi])\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
@@ -2660,6 +2673,8 @@
         }
         return;
       }
+      /* «married in 1900 and left for Chicago in 1905»: the year after a marriage (or a death, a birth) is the event's, not the next place's, when a new clause (and / then / left / moved ...) stands between them; the next place keeps the year it is given */
+      if ((cue || tokens.slice(Math.max(0, i - 4), i).some(function (x) { return /^(?:married|wed|wedded|born|died|buried|passed|widowed|divorced|engaged)$/.test(x); })) && !before && after && after.at - i > 3 && tokens.slice(i + 1, after.at).some(function (x) { return /^(?:and|then|but|left|moved|emigrated|migrated|went|sailed|came|settled|travelled|traveled|returned|where|when|until|till)$/.test(x); })) after = null;
       var own = (cue && after && after.at - i <= 3) ? after : (before || after);
       /* THE DEPARTURE YEAR. «Left Senj for Winnipeg in 1951», «in 1951 he left Senj for Winnipeg», «emigrated from Cork to Boston in 1912», «left Cork in 1948 and arrived in Boston in 1951»: a year that goes with
          leaving a place is the year they left it, said as «until» that year, and (unless the next place has a year of its own) the year of the move to the next place too. The year stays on the place it was
@@ -5165,7 +5180,7 @@
   }
 
   var api = { faithOf: faithOf, toYear: toYear, suggest: suggest, windows: windows, volumesFor: volumesFor, spansOf: spansOf, titleMisses: titleMisses, inYears: inYears, coverSay: coverSay, bookNeeds: bookNeeds, keyBooks: keyBooks, generationGroups: generationGroups, captionAt: captionAt, progress: progress, between: between,
-              readFamily: readFamily, readTree: readTree, takesFamily: takesFamily, readMe: readMe, readEvents: readEvents, repairCase: repairCase, givenForms: givenForms, volLabel: volLabel, buildPlan: buildPlan, parseStory: parseStory, startFamily: startFamily, familyName: familyName, flagFor: flagFor, leaderAt: leaderAt, leadersBetween: leadersBetween, givenGroups: givenGroups, otherForms: otherForms, numberPeople: numberPeople, surnameBlock: surnameBlock, nameLinks: nameLinks, censusWhere: censusWhere, censusFor: censusFor, storySurnames: storySurnames, short: short, yearsIn: yearsIn,
+              glossForeign: glossForeign, readFamily: readFamily, readTree: readTree, takesFamily: takesFamily, readMe: readMe, readEvents: readEvents, repairCase: repairCase, givenForms: givenForms, volLabel: volLabel, buildPlan: buildPlan, parseStory: parseStory, startFamily: startFamily, familyName: familyName, flagFor: flagFor, leaderAt: leaderAt, leadersBetween: leadersBetween, givenGroups: givenGroups, otherForms: otherForms, numberPeople: numberPeople, surnameBlock: surnameBlock, nameLinks: nameLinks, censusWhere: censusWhere, censusFor: censusFor, storySurnames: storySurnames, short: short, yearsIn: yearsIn,
               HOLDS: HOLDS, YEAR_MIN: YEAR_MIN, YEAR_MAX: YEAR_MAX, readLife: readLife, gazWants: gazWants, gazMerge: gazMerge, regionBox: regionBox, nearWords: nearWords, NEAR_KM: NEAR_KM, didYouMean: didYouMean, aliasMerge: aliasMerge, countryPoints: countryPoints, repairCase: repairCase, clerkLanguages: clerkLanguages };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   window.raStory = api;

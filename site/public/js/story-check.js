@@ -60,9 +60,9 @@
 
   /* ---- the relations ---- */
   var KINDS = [
-    ["great-grandfather", /\bgreat[- ]?(?:great[- ]?)*(?:grand(?:father|dad|ad|pa|parent)|gramps|nonno)s?\b/i], ["great-grandmother", /\bgreat[- ]?(?:great[- ]?)*(?:grand(?:mother|mum|mom|ma)|granny|gran|nana?|nanna|nonna)s?\b/i],
-    ["grandfather", /\b(?:grand(?:father|dad|ad|da|pa)|gramps|grampa|nonno|opa|djed|dida|abuelo|dziadek|zayde)s?\b/i], ["grandmother", /\b(?:grand(?:mother|mum|mom|ma)|granny|gran|nan|nana|nanna|nonna|oma|baka|abuela|babcia|bubbe)s?\b/i],
-    ["father", /\b(?:father|dad|daddy|papa|tata|otac)s?\b/i], ["mother", /\b(?:mother|mum|mom|mummy|mama|mamma|majka|mati)s?\b/i],
+    ["great-grandfather", /\bgreat[- ]?(?:great[- ]?)*(?:grand(?:father|dad|ad|pa|parent)|gramps|nonno|gro(?:ss|ß)vater)s?\b/i], ["great-grandmother", /\bgreat[- ]?(?:great[- ]?)*(?:grand(?:mother|mum|mom|ma)|granny|gran|nana?|nanna|nonna|gro(?:ss|ß)mutter)s?\b/i],
+    ["grandfather", /\b(?:grand(?:father|dad|ad|da|pa)|gramps|grampa|nonno|opa|djed|dida|abuelo|dziadek|zayde|gro(?:ss|ß)vater)s?\b/i], ["grandmother", /\b(?:grand(?:mother|mum|mom|ma)|granny|gran|nan|nana|nanna|nonna|oma|baka|abuela|babcia|bubbe|gro(?:ss|ß)mutter)s?\b/i],
+    ["father", /\b(?:father|dad|daddy|papa|tata|otac|vater|padre|babbo)s?\b/i], ["mother", /\b(?:mother|mum|mom|mummy|mama|mamma|majka|mati|mutter|madre)s?\b/i],
     ["uncle", /\buncles?\b/i], ["aunt", /\b(?:aunt|aunty|auntie)s?\b/i], ["brother", /\bbrothers?\b/i], ["sister", /\bsisters?\b/i],
     ["husband", /\bhusbands?\b/i], ["wife", /\bwives\b|\bwife\b/i], ["son", /\bsons?\b/i], ["daughter", /\bdaughters?\b/i], ["cousin", /\bcousins?\b/i], ["child", /\b(?:children|kids?|child)\b/i]
   ];
@@ -422,7 +422,7 @@
       var SUP = { born: /^(?:born|b|birth|birthplace|nee)$/, from: /^(?:from|native|hails|hailed|originally|originated)$/, lived: /^(?:lived|lives|live|living|grew|raised|resided|settled|stayed|home|dwelt|remained|remaining|remains|remain)$/,
         died: /^(?:died|d|dies|dying|death|buried|killed|murdered|executed|drowned|perished|passed)$/, married: /^(?:married|marry|wed|wedded|wedding)$/ }, OTHERV = /^(?:lived|lives|living|resided|settled|died|buried|moved|went|emigrated|migrated|came|sailed|worked|married)$/;
       var SAY = { born: "Born in", from: "From", lived: "Lived in", died: "Died in", married: "Married in" };
-      var ss = text.replace(/\b(b|d|m|c|ca|st|mt|dr|fr|sr|jr|mr|mrs|ms)\./gi, "$1 ").split(/(?<=[.!?;])\s+|\n+/).map(function (x) { return fold(x).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" "); }), done = {};
+      var ss = (text + (opts.gloss ? " \n " + String(opts.gloss(text) || "") : "")).replace(/\b(b|d|m|c|ca|st|mt|dr|fr|sr|jr|mr|mrs|ms)\./gi, "$1 ").split(/(?<=[.!?;])\s+|\n+/).map(function (x) { return fold(x).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" "); }), done = {};
       function tagOf(st) { if (st.said !== undefined) return st.said; var r = String(st.role || ""); return r === "born" ? "born" : r === "lived" ? "lived" : /origin|-from$/.test(r) ? "from" : ""; }
       function claim(tag, pl) {
         if (!SUP[tag] || !pl) return;
@@ -473,7 +473,7 @@
       var snt = sentOf(toks[oc2[0]].s);
       if (snt && subjKindsAll.length && !(/['\u2019]s\b/.test(snt.t))) {
         var ks = kindsIn(snt.t).map(function (k) { return k.kind; });
-        if (ks.length && !ks.some(function (k) { return subjKindsAll.indexOf(k) > -1 || k === "husband" || k === "wife"; }) && (!subjFirst || fold(snt.t).indexOf(subjFirst) < 0)) add("fact-misattached", "high", [st.row.n, ks[0]], [snt.s, snt.e], q(st.row.n) + " is told about your " + ks[0] + " and the page puts it on " + (p.name || "the person the story is about"));
+        if (ks.length && !ks.some(function (k) { return subjKindsAll.indexOf(k) > -1 || k === "husband" || k === "wife"; }) && (!subjFirst || fold(snt.t).indexOf(subjFirst) < 0)) add("fact-misattached", "high", [st.row.n, ks[0]], [snt.s, snt.e], q(st.row.n) + " is told about " + (/\b(his|her|their)\s+(?:great[- ]?)*(?:grand)?(?:father|mother|dad|mum|mom|brother|sister|uncle|aunt|husband|wife|son|daughter|parents?)\b/i.exec(snt.t) || [0, "your"])[1].toLowerCase() + " " + ks[0] + " and the page puts it on " + (p.name || "the person the story is about"));
       }
     });
     people.forEach(function (x) {

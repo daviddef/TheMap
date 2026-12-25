@@ -2666,6 +2666,13 @@
       stops.forEach(function (st) { if (sentStart(st.at) !== ys0) return; var end = st.at + st.len; if (end <= i && i - end <= 4 && (st.year == null || st.fromUntil)) before = st; if (!after && st.at > i && st.at - i <= 5 && st.year == null) after = st; });
       /* «Born 1880 in Senj, died 1950 in Rijeka», «Born: 1880, Senj  Died: 1950, Rijeka»: a year right after an event word ("died 1950", "married in 1950") belongs to the place told AFTER it,
          not to the place told before the event word. «Senj 1880 - Rijeka 1950» (the year right after its place) is unchanged. */
+      /* «married Marija, who was born in Lussino, in 1905»: the comma after the birthplace closes the relative clause, so the year is the marriage's; it is not Lussino's (and not the next place's).
+         «born in Lussino in 1885», with no comma, is a birth year and is not touched. */
+      if (before && before.word && !before.isCountry) {
+        var sTok = tokens.slice(ys0, before.at);
+        if (sTok.some(function (x) { return /^(?:married|wed|wedded)$/.test(x); }) && sTok.slice(-5).indexOf("born") > -1
+          && new RegExp(String(before.word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[,;)]\\s*in\\s+" + w + "(?![\\p{L}\\d])", "iu").test(typeof t === "string" ? t : "")) return;
+      }
       var cue = YEAR_CUE.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && YEAR_CUE.test(tokens[i - 2] || ""));
       /* «remained in Senj until 1951 when they moved to Johannesburg»: the year is when they LEFT Senj, which is when they reached Johannesburg; it is not a year they were in Senj, nor the year they came */
       if (UNTIL_YEAR.test(tokens.slice(Math.max(0, i - 6), i).join(" ") + " ")) {

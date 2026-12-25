@@ -353,7 +353,9 @@
       if (SHORT.nyc === fold(w) && /\bNYC\b/.test(text)) return;
       if (!alts.some(inText) && !alts.some(function (x) { return fuzzyText(x); })) {
         var fw = fold(w).replace(/[^\p{L}\p{N}]+/gu, "");
-        if (ftext.replace(/[^\p{L}\p{N}]+/gu, "").indexOf(fw) < 0) add("invented-place", "high", [s.row.n], null);
+        /* a story in Croatian declines its places («u Puli», «u Pazinu», «iz Rijeke»): in a story the gloss had to read, the place's stem written with a short ending is the place */
+        var declined = opts.gloss && String(opts.gloss(text) || text) !== text && (function () { var stem = fold(w).replace(/[^\p{L}\p{N}]+/gu, "").replace(/[aeiou]$/, ""); return stem.length >= 3 && ftext.split(/[^\p{L}\p{N}]+/u).some(function (tk) { return tk.indexOf(stem) === 0 && tk.length - stem.length <= 3; }); })();
+        if (!declined && ftext.replace(/[^\p{L}\p{N}]+/gu, "").indexOf(fw) < 0) add("invented-place", "high", [s.row.n], null);
       }
     });
     function fuzzyText(x) { var f = fold(x).split(/[^\p{L}]+/u).filter(function (w) { return w.length >= 5; })[0]; return !!f && flat.indexOf(" " + f.slice(0, 5)) > -1; }

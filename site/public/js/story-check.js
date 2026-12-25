@@ -339,7 +339,7 @@
       } else if (role === "line" || role === "self" || role === "grandmother" || role === "grandfather") {
         var kinds = kindOfLabel((x.label || "") + " " + (x.rel || "") + " " + (role === "self" ? "" : role));
         if (/\b(?:father|mother|dad|mum|mom|brother|sister|grandfather|grandmother|grandpa|grandma|uncle|aunt|parents?|husband|wife)['\u2019]s\b/i.test(text)) kinds = [];   /* «my grandfather's brother»: the relation is worked out from a chain */
-        if (kinds.length && !kinds.some(function (k) { return hasKind[k] || (k === "great-grandfather" || k === "great-grandmother") && (hasKind["great-grandfather"] || hasKind["great-grandmother"]); }) && !(role === "self" && !x.rel)) add("invented-person", "high", [kinds[0]], null, "The page shows your " + kinds[0] + " and your words do not mention one");
+        if (kinds.length && !kinds.some(function (k) { return hasKind[k] || (k === "great-grandfather" || k === "great-grandmother") && (hasKind["great-grandfather"] || hasKind["great-grandmother"]) || /grand/.test(k) && /\b(?:his|her)\s+(?:father|mother|dad|mum|mom)\b/i.test(text); }) && !(role === "self" && !x.rel)) add("invented-person", "high", [kinds[0]], null, "The page shows your " + kinds[0] + " and your words do not mention one");
       }
     });
     var stopsAll = [];

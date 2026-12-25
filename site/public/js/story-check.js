@@ -72,7 +72,7 @@
       var pre = str.slice(Math.max(0, m.index - 6), m.index);
       if ((k[0] === "grandfather" || k[0] === "grandmother" || k[0] === "father" || k[0] === "mother") && /great[- ]?$/i.test(pre)) continue;   /* belongs to the great-grand match */
       if (/^\s*['’]s\b/.test(str.slice(m.index + m[0].length, m.index + m[0].length + 4))) continue;   /* «my mother's father»: the mother only anchors the father */
-      if (/^\p{Lu}/u.test(m[0]) && /^\s+\p{Lu}/u.test(str.slice(m.index + m[0].length, m.index + m[0].length + 3)) && !/\b(?:my|our|his|her|their|your)\s+$/i.test(str.slice(Math.max(0, m.index - 6), m.index))) continue;   /* «Father Josip», «Sister Anna»: a title */
+      if (/^\p{Lu}/u.test(m[0]) && /^\s+\p{Lu}/u.test(str.slice(m.index + m[0].length, m.index + m[0].length + 3)) && !/\b(?:my|our|his|her|their|your|mein[a-z]*|mio|mia|moj|moja)\s+$/i.test(str.slice(Math.max(0, m.index - 8), m.index))) continue;   /* «Father Josip», «Sister Anna»: a title */
       out.push({ kind: k[0], at: m.index, word: m[0] });
     } });
     return out;

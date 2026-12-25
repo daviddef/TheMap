@@ -147,13 +147,22 @@
     stage.classList.toggle("fd2-expanded", on);
     less.hidden = !on;
   }
-  [["Find a person", "person"], ["Every way to spell it", "names"], ["Find the towns", "towns"]].forEach(function (x) {
+  /* AN ICON BAR, NOT FOUR PILLS (David, 26 Dec 2026: «why the real estate of find a person etc, can't those just show as an icon bar?»). Each way in is an icon with a one-word
+     caption under it, the four equal in ONE row at any phone width; the full name stays in aria-label and the title. */
+  var QI = { person: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3-6 7-6s7 2.1 7 6"/>', names: '<path d="M2.5 19L7.5 6l5 13M4.6 14h5.8"/><circle cx="17.6" cy="15.6" r="2.7"/><path d="M20.3 12.9v6.2"/>',
+    towns: '<path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>', more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>' };
+  function qface(b, icon, cap, full) {
+    b.innerHTML = '<svg class="fd2-qi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QI[icon] + '</svg><span class="fd2-ql">' + cap + '</span>';
+    b.setAttribute("aria-label", full); b.title = full;
+  }
+  [["Find a person", "person", "Person"], ["Every way to spell it", "names", "Spelling"], ["Find the towns", "towns", "Towns"]].forEach(function (x) {
     var d = DOORS.filter(function (o) { return o.id === x[1]; })[0], b;
     if (d.act === "go") { b = el("a", "fd2-qb", d.title); b.href = url(d.href); }
     else { b = el("button", "fd2-qb", d.title); b.type = "button"; b.addEventListener("click", function () { expand(true); showGuide(d.id); }); }
+    qface(b, x[1], x[2], d.title);
     quick.appendChild(b);
   });
-  var moreB = el("button", "fd2-qb fd2-qmore", "More"); moreB.type = "button"; moreB.setAttribute("aria-expanded", "false");
+  var moreB = el("button", "fd2-qb fd2-qmore", "More"); moreB.type = "button"; moreB.setAttribute("aria-expanded", "false"); qface(moreB, "more", "More", "More ways in");
   moreB.addEventListener("click", function () { expand(true); guide.hidden = true; tiles.hidden = false; head.hidden = false; moreB.setAttribute("aria-expanded", "true"); });
   quick.appendChild(moreB);
   var less = el("button", "fd2-less", "\u2039 Fewer options"); less.type = "button"; less.hidden = true;

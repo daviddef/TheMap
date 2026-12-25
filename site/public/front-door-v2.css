@@ -333,13 +333,15 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 .fd2-quick, .fd2-less { display: none; }
 @media (max-width: 699px) {
   .fd2-stage:not(.fd2-expanded) .fd2-card > :not(.fd2-quick) { display: none !important; }
-  .fd2-stage:not(.fd2-expanded) .fd2-card { padding: 8px 10px; }
-  .fd2-stage:not(.fd2-expanded) .fd2-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fd2-stage:not(.fd2-expanded) .fd2-card { padding: 6px 8px; }
+  .fd2-stage:not(.fd2-expanded) .fd2-quick { display: flex; flex-wrap: nowrap; gap: 6px; }
   .fd2-stage.fd2-expanded .fd2-less { display: inline-flex; align-items: center; min-height: 40px; margin: -4px 0 4px -6px; padding: 0 10px; border: 0; background: none;
     font: 600 14px/1 var(--sans, system-ui, sans-serif); color: var(--accent, #1f5c6b); cursor: pointer; border-radius: 99px; }
   .fd2-stage .fd2-less:focus-visible { outline: 2px solid var(--accent, #1f5c6b); outline-offset: 2px; }
-  .fd2-qb { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong, #bdb9ac); border-radius: 99px;
-    background: var(--panel, #f7f6f2); color: var(--ink, #16222a); font: 600 13.5px/1 var(--sans, system-ui, sans-serif); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .fd2-qb { flex: 1 1 0; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 40px; padding: 7px 2px 6px; border: 1px solid var(--rule-strong, #bdb9ac); border-radius: 14px;
+    background: var(--panel, #f7f6f2); color: var(--ink, #16222a); font: 600 11px/1 var(--sans, system-ui, sans-serif); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .fd2-qi { flex: none; display: block; }
+  .fd2-ql { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .fd2-qb:hover, .fd2-qb:focus-visible { border-color: var(--accent, #1f5c6b); color: var(--accent, #1f5c6b); outline: none; }
   .fd2-qb:focus-visible { box-shadow: 0 0 0 3px var(--accent-wash, rgba(31, 92, 107, .22)); }
   .fd2-qmore { background: var(--accent, #1f5c6b); border-color: var(--accent, #1f5c6b); color: #fff; }

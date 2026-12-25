@@ -14,7 +14,7 @@ const Kin = load("story-kin.js"), Check = load("story-check.js"), Todo = load("s
 const TODO_DEPS = { base: "/", spansOf: () => [], providers: [], archives: [], cemeteries: null, mort: null, pickVolumes: () => [] };
 const fold = (s) => h.A.fold(String(s == null ? "" : s));
 const isGiven = (w) => !!h.ctx.given[h.A.fold(w)];
-const CHECK_OPTS = { countries: h.ctx.countries, isPlace: (k) => !!(h.ctx.map[k] && h.ctx.map[k].length), isGiven: (k) => !!h.ctx.given[k] };
+const CHECK_OPTS = { gloss: (t) => h.F.glossForeign(t), countries: h.ctx.countries, isPlace: (k) => !!(h.ctx.map[k] && h.ctx.map[k].length), isGiven: (k) => !!h.ctx.given[k] };
 
 /* ---------- reading, exactly as test/story-usecases.test.js does ---------- */
 export async function readStory(text, { plan = true } = {}) {

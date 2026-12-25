@@ -35,3 +35,10 @@ test("German and Italian: «mein Grossvater», «mio nonno» are the grandfather
 test("English stories are never touched by the German or Italian gloss", async () => {
   assert.deepEqual(await people("My grandfather Hans was born in Graz and died in Sydney."), ["Hans=grandfather"]);
 });
+
+test("the page's own check does not say «your words do not mention a grandfather» of «Mein Grossvater Hans» or «Mio nonno Giuseppe»", async () => {
+  for (const t of ["Mein Grossvater Hans wurde 1890 in Graz geboren. Er wanderte 1923 nach Buenos Aires aus.", "Meine Grossmutter Anna wurde in Wien geboren.", "Mio nonno Giuseppe nacque a Trieste nel 1899."]) {
+    const r = await read(t);
+    assert.ok(!r.doubt, t + " -> " + JSON.stringify(r.doubt));
+  }
+});

@@ -659,7 +659,12 @@
   /* WEAK: books on the shelf for the name are a handful in all and nothing counts it (Perth: six books in Scotland, one in Ontario, and no Perth in Western Australia, which is the Perth of most stories). */
   function hasOwn(rows, ph) { return (rows || []).some(function (r) { return S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === ph; }); }   /* a row that is called exactly that, not one that merely has it inside a longer name (Friuli in Pozzuolo del Friuli) */
   function weak(rows) { var n = 0; (rows || []).forEach(function (r) { n += (r.v || 0); if (r.c > 0 || r.al || r.exo) n += 1e6; }); return (rows || []).length > 0 && n < 50; }
-  function thin(rows) { return !(rows || []).some(function (r) { return r.c > 0 || r.al || r.exo || (r.v || 0) > 0; }); }
+  function thin(rows) { return !(rows || []).some(function (r) { return r.c > 0 || r.al || r.exo || (r.v || 0) > 0; }) || usualLacks(rows); }
+  /* the word's usual meaning (the USUAL table) is in a country none of the Atlas's rows for it are in («Subotica» is held only as a village in Croatia): the gazetteer is asked too */
+  function usualLacks(rows) {
+    var r0 = rows && rows[0], u = r0 && USUAL[S.fold(String(r0.n).split(",")[0].replace(/\s*\([^)]*\)/g, ""))];
+    return !!(u && !rows.some(function (r) { return r.cc === u[0]; }));
+  }
   /* a name the index holds only as its own county, district or the like ("Peoria" as Peoria County): no row is the place itself, so the gazetteer is asked
      for it. A name that sits inside other names ("Friuli" in Pozzuolo del Friuli) is a region, not this, and is left to the "did you mean" rule. */
   function partialOnly(rows, ph) {
@@ -695,7 +700,7 @@
     return !!f && String(ph || "").split(" ").filter(Boolean).every(function (w) { return f(w); });
   }
   function gazWants(text, map, given, countries) {
-    var fold = S.fold, want = [], t = cleanInput(text);   /* the same text the reader will read: normalised, no zero-width marks, no address numbers */
+    var fold = S.fold, want = [], t = cleanInput(String(text).replace(/\b(St|Ste|Mt|Ft)\.(?=\s+\p{Lu})/gu, "$1 "));   /* the same text the reader will read: normalised, no zero-width marks, no address numbers */
     var lf = leftFor(t, { map: map, given: given }), leftAsk = [];   /* the same departure reading the parse gives («left Lyon for Minneapolis»: the city, not a person): the gazetteer is asked for the word the reader will call a place, though it is also a given name */
     if (lf !== t) { var lm0, lre0 = /\b(?:left|leaving|leave|leaves) from (\p{Lu}[\p{L}'\u2019-]+) (?:for|to) /gu; while ((lm0 = lre0.exec(lf))) if (USUAL_HAS(lm0[1]) && !(map[fold(lm0[1])] || []).length) leftAsk.push({ ph: fold(lm0[1]), ccs: null, town: true }); }
     t = lf;
@@ -947,6 +952,7 @@
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
     bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
     siberia: ["RU", [/\b(?:mexico|sonora|chihuahua)\b/, "MX"]], gallipoli: ["TR", [/\b(?:italy|italian|puglia|apulia|lecce|taranto)\b/, "IT"]],
+    subotica: ["RS", [/\b(?:croatia|croatian|hrvatska|slavonia|podravina|virovitica|podravska|pitomaca|kontovac)\b/, "HR"]],
     bohemia: ["CZ", [/\b(?:new york|long island|suffolk|ronkonkoma)\b/, "US"]], moravia: ["CZ", [/\b(?:new york|iowa|cayuga)\b/, "US"]], goa: ["IN"],
     lyon: ["FR"], krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
     ennis: ["IE", [/\btexas\b/, "US"]], manila: ["PH", [/\b(?:utah|arkansas)\b/, "US"]], paris: ["FR", [/\b(?:texas|kentucky|ontario)\b/, "US"]], cambridge: ["GB", [/\b(?:massachusetts|harvard|boston)\b/, "US"]], hamburg: ["DE"], windsor: ["GB", [/\b(?:ontario|detroit)\b/, "CA"]]
@@ -1959,8 +1965,38 @@
   function titleKin(text) {
     return String(text).replace(/(^|[.!?]\s+|\n\s*)(Uncle|Aunt|Auntie|Aunty|Grandma|Grandpa|Grandad|Granddad|Grandmother|Grandfather|Great-uncle|Great-aunt)\s+(\p{Lu}[\p{L}'\u2019-]+)(?=\s+(?:was|had|left|came|moved|lived|died|married|emigrated|went|sailed|settled|born|arrived|worked|ran|joined|served|got|did|met|and|who|,))/gu, function (m, lead, kin, name) { return lead + "My " + kin.toLowerCase() + " " + name; });
   }
+  /* «My grandfather Jozsef was born in Szeged. His father was born in Subotica.»: an unnamed «his / her father» (or mother) that opens a sentence, or follows «and» in one, is the teller's relative one generation further back,
+     as if «my great-grandfather» had been written. Only after a sentence about «my <kin>», the pronoun agreeing with that kin's sex, and only before a verb (a named «His father Karoly» is read elsewhere). */
+  var PARENT_VERB = "was born (?:in|at|near)|came (?:from|to)|came out (?:from|to)|lived (?:in|at|near)|worked (?:in|at|on|as)|died (?:in|at)|moved (?:to|from)|emigrated|migrated|immigrated|settled (?:in|at)|left|arrived|sailed|hailed from|grew up in|farmed";
+  function theirParent(text) {
+    var KIN = /^(?:my|our)\s+(?:late\s+)?((?:great[- ])*)(grandfather|grandmother|father|mother|dad|mum|mom)\b/i, MALE = /^(?:grandfather|father|dad)$/, last = null;
+    var verbRe = new RegExp("^(?:" + PARENT_VERB + ")\\b", "i");
+    function gen(prefix, kind) { var up = kind === "grandfather" || kind === "grandmother" ? (prefix || "") + "great-" : ""; return up + (/^(?:grandfather|grandmother)$/.test(kind) ? kind : (MALE.test(kind) ? "grandfather" : "grandmother")); }
+    var parts = String(text).split(/(?<=[.!?])(\s+)/), out = [];
+    for (var i = 0; i < parts.length; i += 2) {
+      var sent = parts[i], sep = parts[i + 1] || "";
+      var k = KIN.exec(sent); if (k) last = { prefix: (k[1] || "").toLowerCase().replace(/ /g, "-"), kind: k[2].toLowerCase(), male: MALE.test(k[2].toLowerCase()) };
+      else if (last && /^(?:his|her)\s/i.test(sent) === false && !/\b(?:and|but)\s+(?:his|her)\s+(?:father|mother|dad|mum|mom)\s/i.test(sent)) { if (/^[A-Z]/.test(sent) && !/^(?:he|she|they|his|her|their)\b/i.test(sent)) last = null; }
+      if (last) {
+        var re = /(^|[,;]?\s+and\s+|[,;]\s+|^)(his|her)\s+(father|mother|dad|mum|mom)\s+(?=(\p{L}+))/giu;
+        sent = sent.replace(re, function (m, lead, pro, par, nxt, off, all) {
+          if ((pro.toLowerCase() === "his") !== last.male) return m;
+          if (!verbRe.test(all.slice(off + m.length))) return m;
+          var parent = gen(last.prefix, last.kind), plus = last.prefix ? last.prefix : "";
+          var great = /^(?:grandfather|grandmother)$/.test(last.kind) ? (last.prefix ? last.prefix + "great-" : "great-") : (last.prefix ? last.prefix : "");
+          var word = /^(?:father|dad)$/i.test(par) ? "father" : "mother";
+          var kind = /^(?:grandfather|grandmother)$/.test(last.kind) ? great + "grand" + word : "grand" + word;
+          var cut = /\band\s+$/i.test(lead) || /[,;]/.test(lead) ? ". " : lead;
+          return cut + "My " + kind + " ";
+        });
+      }
+      out.push(sent, sep);
+    }
+    return out.join("");
+  }
   function parseStory0(text, ctx, attached) {
-    text = glossForeign(nominative(cleanInput(titleKin(text)), ctx));
+    text = String(text).replace(/\b(St|Ste|Mt|Ft)\.(?=\s+\p{Lu})/gu, "$1 ");   /* «St. Paul, Minnesota»: the period of an abbreviation is a space, so the town is found as «St Paul» and a state or country after it still pairs with it (same length: every position in the story stays where it was) */
+    text = glossForeign(nominative(cleanInput(titleKin(theirParent(text))), ctx));
     var sheet = readSheet(text, ctx), looked = searchedOf(sheet ? sheet.text : text);
     text = sheet ? sheet.narrative : looked.text;
     var map = ctx && ctx.map, held = [], re = new RegExp("[,(]\\s*born\\s+" + MD_NAME + "(?!\\s*\\d|\\s+\\p{Lu})", "gu"), m;
@@ -2457,7 +2493,9 @@
     cands = cands.filter(function (c) { return !(c.word.indexOf(" ") < 0 && ctx.given && ctx.given[c.word] && tokens[c.at + 1] === "s" && !PREP_PLACE.test(tokens[c.at - 1] || "")); });
     var possSaint = Object.create(null), psm, psre = /\b(?:St\.?|Saint)\s+(\p{Lu}[\p{L}-]*)['\u2019]s\b/gu;
     while ((psm = psre.exec(t))) possSaint[S.fold(psm[0])] = 1;
-    cands = cands.filter(function (c) { return !(possSaint[c.word] && cands.some(function (d) { return d !== c && d.at === c.at + c.word.split(" ").length; })); });
+    var PROVINCE = /^(?:newfoundland|labrador|nova scotia|new brunswick|prince edward island|quebec|ontario|manitoba|saskatchewan|alberta|british columbia|yukon|tasmania|victoria|queensland|new south wales|western australia|south australia)$/;
+    /* «born in St. John's, Newfoundland»: a province, a state or a country straight after it makes it the town (a saint's church is followed by the town it stands in) */
+    cands = cands.filter(function (c) { return !(possSaint[c.word] && cands.some(function (d) { return d !== c && d.at === c.at + c.word.split(" ").length && !(PROVINCE.test(d.word) || usStateWord(ctx, d.word) || d.country); })); });
     out.near = nearResolve(cands, tokens, ctx);   /* «X near Y»: which X, before any person or stop takes the first reading */
     ctx.__rank = Object.create(null); cands.forEach(function (c) { ctx.__rank[c.word] = c.rows; });   /* the readings, in the story's own order, for the readings of each person */
     /* a word that is no place's own name but sits inside the names of several ("Friuli" in Pozzuolo del Friuli) is not a place: it is offered, not used */

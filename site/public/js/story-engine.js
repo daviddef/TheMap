@@ -1780,6 +1780,11 @@
     if (hr) {
       put(/(\b(?:1[5-9]\d\d|20[0-2]\d))\.?(?:\s+godine)?\.?(?=\s+(?:i|te|pa|a|ali|pa)\s)/giu, "$1");   /* «1890. i otišao»: the dot is a Croatian ordinal, not a full stop */
       put(/\b(?:moj|moja|moje|mojeg|mojega)\s+/giu, "my ");
+      /* «došao je iz Buzeta»: came from. Left alone when the same sentence also has them leaving («došao iz Zadra i otišao iz Zadra u Toronto»): that is one journey, and the reader already has it */
+      put(/(?<![\p{L}])(?:je\s+)?(?:do[šs]ao|do[šs]la|do[šs]li)(?:\s+je)?\s+iz\s+(?=[^.!?]*$|[^.!?]*[.!?])/giu, function (m, off, all) {
+        var tail = all.slice(off + m.length).split(/[.!?]/)[0];
+        return /(?:^|[^\p{L}])(?:oti[šs]ao|oti[šs]la|oti[šs]li|preselio|preselila|iselio|iselila|odselio|odselila|emigrirao|emigrirala)(?![\p{L}])/iu.test(tail) ? m : "came from ";
+      });
       put(/(?<![\p{L}])(?:bio|bila|bili)\s+je\s+iz\s+/giu, "was from ");   /* «bila je iz Poreča»: was from (bila is not a surname) */
       [["pradjed|pradjeda|prađed|prađeda", "great-grandfather"], ["prabaka|prabake", "great-grandmother"], ["djed|djeda|didi|dida", "grandfather"], ["baka|bake|nona", "grandmother"], ["otac|oca|tata|tate", "father"], ["majka|majke|mama|mame", "mother"], ["brat|brata", "brother"], ["sestra|sestre", "sister"], ["stric|strica|ujak|ujaka", "uncle"], ["teta|tete", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
       put(/\b(?:je\s+)?ro[dđ]en[ai]?\b/giu, "was born"); put(/\bro[dđ]ena\b/giu, "was born");

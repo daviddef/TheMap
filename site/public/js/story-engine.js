@@ -374,6 +374,7 @@
   }
   var STOP = Object.create(null);
   "my a an the and who from came come to into in of at was were is are born about around circa abt all have this that his her their with for on by after before left arrived emigrated moved settled lived he she they i me our we it".split(" ").forEach(function (w) { STOP[w] = 1; });
+  "somewhere anywhere everywhere nowhere someplace elsewhere somehow".split(" ").forEach(function (w) { STOP[w] = 1; });   /* «came from somewhere in Germany» is no place called Wickes */
   var COMMON = Object.create(null);
   "then also still later soon when while where which what how why not no yes but or so as if than too very just only even again once twice died dead married wed lived live living went go goes gone come comes coming moved move moving travelled traveled returned return born birth age old years year aged name named called said told great county city town village province state parish district region island borough township shire mama mamma papa mum dad nonno nonna nana granny grandma grandpa grandad gran oma opa djed baka auntie dear sincerely regards story stories family passport photo photograph picture letter diary document papers certificate record register mother father parents grand son daughter wife husband".split(" ").forEach(function (w) { COMMON[w] = 1; });
   /* Words that are not places however the gazetteer spells a village: the trades a story gives (a "miner" is not Miner County), the months,
@@ -706,10 +707,10 @@
       if (/\b(?:americani[sz]ed|anglici[sz]ed|germani[sz]ed|italiani[sz]ed|magyari[sz]ed|shortened|respelt|respelled|spelt|spelled|written)\s+$/i.test(t.slice(Math.max(0, m.index - 20), m.index))) continue;   /* «Americanized to Zorich» is a spelling, not somewhere to look up */
       var ws = m[1].split(/\s+/);
       /* a name the index holds only as bare gazetteer rows (Alexandria, Warsaw: a village in Virginia, a town in Indiana) is looked up in the worldwide gazetteer too, so the city is one of the readings */
-      for (var n = ws.length; n >= 1; n--) { var ph = fold(ws.slice(0, n).join(" ")); if (map[ph] && (thin(map[ph]) || partialOnly(map[ph], ph) || (weak(map[ph]) && hasOwn(map[ph], ph)))) { want.push({ ph: ph, ccs: null, more: true }); break; } if (map[ph]) break; want.push({ ph: ph, ccs: null }); }
+      var inAt = /^(?:in|at)\s/i.test(m[0]); for (var n = ws.length; n >= 1; n--) { var ph = fold(ws.slice(0, n).join(" ")); if (map[ph] && (thin(map[ph]) || partialOnly(map[ph], ph) || (weak(map[ph]) && hasOwn(map[ph], ph)))) { want.push({ ph: ph, ccs: null, more: true }); break; } if (map[ph]) break; want.push(inAt && n === 1 && ws.length === 1 ? { ph: ph, ccs: null, town: true } : { ph: ph, ccs: null }); }   /* «worked in Crewe»: after in / at a capitalised word is a place, even when it is also a name */
       /* the rest of a list that name begins («in Lyon, Paris and Marseille»): each capitalised member is looked up as well */
-      var after = t.slice(m.index + m[0].length), rest = (map[fold(ws[0])] || /^\s*,/.test(after)) ? after : "", lm, lre = /^(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)(\p{Lu}[\p{L}'\u2019-]+)/u;
-      var members = []; while ((lm = lre.exec(rest))) { members.push({ w: fold(lm[1]), and: /\b(?:and|or)\b/.test(lm[0]) }); rest = rest.slice(lm[0].length); }
+      var after = t.slice(m.index + m[0].length), rest = (map[fold(ws[0])] || /^\s*,/.test(after)) ? after : "", lm, lre = /^(?:\s*,\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+)(\p{Lu}[\p{L}'\u2019-]+(?:\s\p{Lu}[\p{L}'\u2019-]+)?)/u;
+      var members = []; while ((lm = lre.exec(rest))) { var two = fold(lm[1]), one = two.split(" ")[0], useTwo = two !== one && map[two] && map[two].length; members.push({ w: useTwo ? two : one, and: /\b(?:and|or)\b/.test(lm[0]) }); rest = rest.slice(useTwo ? lm[0].length : lm[0].length - (lm[1].length - lm[1].split(" ")[0].length)); }   /* «Durban and Cape Town»: a two-word name the index holds is one member */
       if (members.length >= 2 || (members.length === 1 && members[0].and)) members.forEach(function (mm) { var lph = mm.w; if (!map[lph]) want.push({ ph: lph, ccs: null }); else if (thin(map[lph]) || partialOnly(map[lph], lph) || (weak(map[lph]) && hasOwn(map[lph], lph))) want.push({ ph: lph, ccs: null, more: true }); });
     }
     var low = /\b(?:born\s+in|died\s+(?:\p{L}+ly\s+)?in|passed\s+away\s+(?:\p{L}+ly\s+)?in|lived\s+in|moved\s+to|came\s+from|comes\s+from|was\s+from|is\s+from|(?:born|died|married|met|moved|buried)\s+in\s+(?:1[5-9]|20)\d\d\s+(?:in|at))\s+(\p{Ll}[\p{L}'\u2019-]{3,})/gu;
@@ -728,7 +729,7 @@
       if (comma && ccs.length && !rx.some(function (r) { return ccs.indexOf(r.cc) > -1; })) want.push({ ph: fx, ccs: ccs });
       /* "Springfield, Illinois" / "Springfield Illinois": the index holds one Springfield in the US and not necessarily that one; a US state after a town asks for
          the town's namesakes in the US, and the nearest to the state is chosen */
-      else if (ry.every(function (r) { return r.cc === "US"; }) && ry.some(function (r) { return S.fold(r.n) === fy && (r.v || 0) >= 500; }) && !rx.some(function (r) { return r.c > 0; }) && !rx.some(function (r) { return S.fold(String(r.n)).slice(-fy.length - 1) === " " + fy; })) want.push({ ph: fx, ccs: ["US"] });
+      else if (ry.every(function (r) { return r.cc === "US"; }) && ry.some(function (r) { return S.fold(r.n) === fy && (r.v || 0) >= 500; }) && (comma || !rx.some(function (r) { return r.c > 0; })) && !rx.some(function (r) { return S.fold(String(r.n)).slice(-fy.length - 1) === " " + fy; })) want.push(comma ? { ph: fx, ccs: ["US"], town: true } : { ph: fx, ccs: ["US"] });   /* written with a comma («Marion, Ohio») it is that state's town even when the Atlas documents another Marion */
     }
     /* «born in Dreznik near Nova Gradiska»: the Drežnik the Atlas holds may not be that one. The name before «near» is looked up in the worldwide gazetteer
        whatever the Atlas holds, and its namesakes are kept apart (map["#near"]) for the choice by distance, so no other reading changes. */
@@ -945,6 +946,8 @@
     naples: ["IT", [/\bflorida\b/, "US"]], montevideo: ["UY", [/\b(?:italy|italian)\b[^.]{0,30}\bmontevideo\b|\bmontevideo,? italy\b/, "IT"]], bavaria: ["DE", [/\b(?:veneto|treviso)\b/, "IT"]],
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
     bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
+    siberia: ["RU", [/\b(?:mexico|sonora|chihuahua)\b/, "MX"]], gallipoli: ["TR", [/\b(?:italy|italian|puglia|apulia|lecce|taranto)\b/, "IT"]],
+    bohemia: ["CZ", [/\b(?:new york|long island|suffolk|ronkonkoma)\b/, "US"]], moravia: ["CZ", [/\b(?:new york|iowa|cayuga)\b/, "US"]], goa: ["IN"],
     lyon: ["FR"], krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
     ennis: ["IE", [/\btexas\b/, "US"]], manila: ["PH", [/\b(?:utah|arkansas)\b/, "US"]], paris: ["FR", [/\b(?:texas|kentucky|ontario)\b/, "US"]], cambridge: ["GB", [/\b(?:massachusetts|harvard|boston)\b/, "US"]], hamburg: ["DE"], windsor: ["GB", [/\b(?:ontario|detroit)\b/, "CA"]]
   };
@@ -959,6 +962,12 @@
         c.rows = [{ i: "n-galicia-central", n: "Galicia (central Europe, now Poland and Ukraine)", cc: "PL", x: 22.77, y: 49.78, a: 1, c: 0, w: 1, country: true, gaz: true, usual: 1 }].concat(c.rows.filter(function (r) { return r.cc === "ES" && r.i !== "n-galicia-central"; }));
       if (c.word === "butte" && /\b(?:montana|copper|anaconda)\b/.test(all) && !(c.rows[0] && c.rows[0].i === "n-butte-montana"))
         c.rows = [{ i: "n-butte-montana", n: "Butte (Montana)", cc: "US", x: -112.53, y: 46.0, a: 1, c: 0, w: 1, gaz: true, usual: 1 }].concat(c.rows.filter(function (r) { return r.i !== "n-butte-montana"; }));
+      if (c.word === "bohemia" && !/\b(?:new york|long island|suffolk|ronkonkoma)\b/.test(all) && !c.rows.some(function (r) { return r.cc === "CZ" && S.fold(String(r.n)) === "bohemia"; }))
+        c.rows = [{ i: "n-bohemia-cz", n: "Bohemia", cc: "CZ", x: 14.4, y: 49.9, a: 1, c: 0, w: 1, country: true, gaz: true, usual: 1 }].concat(c.rows.filter(function (r) { return r.cc !== "US"; }), c.rows.filter(function (r) { return r.cc === "US"; }));   /* «from Bohemia»: the kingdom, not a village on Long Island */
+      if (c.word === "siberia" && !/\b(?:mexico|sonora|chihuahua|greece|naxos)\b/.test(all) && !(c.rows[0] && c.rows[0].i === "n-siberia-ru"))
+        c.rows = [{ i: "n-siberia-ru", n: "Siberia (Russia)", cc: "RU", x: 90, y: 62, a: 1, c: 0, w: 1, country: true, gaz: true, usual: 1 }].concat(c.rows);   /* «deported to Siberia»: the region, not a hamlet in Mexico */
+      if (c.word === "gallipoli" && /\b(?:fought|fighting|battle|campaign|landing|landings|anzac|anzacs|wounded|army|soldier|troops|regiment|battalion|war|1915|1916)\b/.test(all) && !/\b(?:italy|italian|puglia|apulia|lecce|taranto|salento)\b/.test(all) && !(c.rows[0] && c.rows[0].i === "n-gallipoli-tr"))
+        c.rows = [{ i: "n-gallipoli-tr", n: "Gallipoli (Gelibolu)", cc: "TR", x: 26.67, y: 40.41, a: 1, c: 0, w: 1, gaz: true, usual: 1 }].concat(c.rows);   /* «fought at Gallipoli in 1915»: the Turkish peninsula, not the town in Puglia */
       var u = USUAL[c.word]; if (!u) return;
       var want = u[0]; for (var k = 1; k < u.length; k++) if (u[k][0].test(all)) want = u[k][1];
       var exact = function (r) { return S.fold(String(r.n)) === c.word; };
@@ -1946,8 +1955,12 @@
     if (out && typeof out === "object") { var fa = faithOf(raw); if (fa) out.faith = fa; }
     return out;
   }
+  /* «Uncle Joe left Sligo in 1925», «Aunt Mary was born in Cork»: a family title and a capitalised name that open a sentence are the teller's own relative, as if «my» stood before them */
+  function titleKin(text) {
+    return String(text).replace(/(^|[.!?]\s+|\n\s*)(Uncle|Aunt|Auntie|Aunty|Grandma|Grandpa|Grandad|Granddad|Grandmother|Grandfather|Great-uncle|Great-aunt)\s+(\p{Lu}[\p{L}'\u2019-]+)(?=\s+(?:was|had|left|came|moved|lived|died|married|emigrated|went|sailed|settled|born|arrived|worked|ran|joined|served|got|did|met|and|who|,))/gu, function (m, lead, kin, name) { return lead + "My " + kin.toLowerCase() + " " + name; });
+  }
   function parseStory0(text, ctx, attached) {
-    text = glossForeign(nominative(cleanInput(text), ctx));
+    text = glossForeign(nominative(cleanInput(titleKin(text)), ctx));
     var sheet = readSheet(text, ctx), looked = searchedOf(sheet ? sheet.text : text);
     text = sheet ? sheet.narrative : looked.text;
     var map = ctx && ctx.map, held = [], re = new RegExp("[,(]\\s*born\\s+" + MD_NAME + "(?!\\s*\\d|\\s+\\p{Lu})", "gu"), m;
@@ -2349,10 +2362,12 @@
       var seenAt = 0, bare = false;
       function usState(x) { var r = ctx.map[x]; return !!r && r.length > 0 && r.every(function (q) { return q.cc === "US"; }) && r.some(function (q) { return S.fold(q.n) === x && (q.v || 0) >= 500; }); }
       var isCountryName = Object.keys(ctx.countries || {}).some(function (cc) { return S.fold(ctx.countries[cc]) === w; });
-      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i) && !(/^(?:then|and|via)$/.test(tokens[i - 1] || "") && usState(tokens[i + 1] || "")) && !(isCountryName && ctx.map[tokens[i - 1] || ""] && ctx.map[tokens[i - 1]].length)) bare = true; });   /* «then Gary Indiana»: a town and its state. «Paris, France», «Tbilisi, Georgia»: a country written after a place is the country, not a person called France or Georgia */
+      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|through|across|past|aboard|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i) && !(/^(?:then|and|via)$/.test(tokens[i - 1] || "") && usState(tokens[i + 1] || "")) && !(isCountryName && ctx.map[tokens[i - 1] || ""] && ctx.map[tokens[i - 1]].length)) bare = true; });   /* «then Gary Indiana»: a town and its state. «Paris, France», «Tbilisi, Georgia»: a country written after a place is the country, not a person called France or Georgia */
       return seenAt > 0 && !bare;
     }
     gv = gv.filter(function (g) { return !markedOnly(g.word); });
+    /* «married at St Mary's church»: a name straight after St / Saint / San / Santa is the saint a church or a parish is called for, not the person (every time the story writes it) */
+    gv = gv.filter(function (g) { var seenAt = 0, bare = false; tokens.forEach(function (tk, i) { if (tk !== g.word && tk !== g.word + "s") return; seenAt++; if (!/^(?:st|saint|ste|san|santa|sant|sveti|sv)$/.test(tokens[i - 1] || "")) bare = true; }); return !(seenAt > 0 && !bare); });
     /* «My dad had 3 brothers: Tomas, Barnaby and Casimir. Tomas stayed in Cork.»: a name the story lists as a sibling or a child of the one it is about is theirs each time it is written, never the story's own name */
     { var listedN = Object.create(null); (out.siblings || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; }); (out.kidsListed || []).forEach(function (x) { if (x.name) listedN[S.fold(x.name.split(" ")[0])] = 1; });
       var subjM = /^\W*(?:(?:and|so|but)\s+)?[Mm]y\s+(?:(?:great|step|half|older|younger|elder|twin)[- ]*)*(?:brother|sister|uncle|aunt|aunty|cousin|father|mother|dad|mum|mom|grand[a-z]+|wife|husband|son|daughter)\s+(\p{Lu}[\p{L}'\u2019-]+)/u.exec(t);
@@ -2436,7 +2451,13 @@
     ctx.__typed = Object.create(null); String(t).normalize("NFC").split(/[\s,;.!?()"]+/).forEach(function (w) { var lw = w.toLowerCase(); if (/[^\u0000-\u007f]/.test(lw)) ctx.__typed[S.fold(lw)] = lw; });   /* a place typed with its own accents (Kraków) is that place, not its accentless namesakes */
     var ci0 = capInfo(t, tokens);
     cands = withContext(cands, ctx, function (c) { return notPlace(c, tokens, ci0, ctx) || (!c.country && c.word.indexOf(" ") < 0 && gset[c.word] && !PREP_PLACE.test(tokens[c.at - 1] || "") && !forPlace(tokens, c.at)); }, { tokens: tokens, ci: ci0 });   /* a given name beside no place word (Henry, a US town) is a person: it votes for nothing */
-    cands = pairCountry(cands, t, ctx);
+    cands = stateRank(pairCountry(cands, t, ctx), t, ctx);
+    /* «baptised at St. Patrick's, Cork»: a saint's church written with its apostrophe-s before the town is the church, not a place called St. Patrick's; the town after it is the place */
+    /* «my wife Maria's father»: a given name straight before 's is the possessive of a person, not a place (Santa Maria), unless a place word stands before it */
+    cands = cands.filter(function (c) { return !(c.word.indexOf(" ") < 0 && ctx.given && ctx.given[c.word] && tokens[c.at + 1] === "s" && !PREP_PLACE.test(tokens[c.at - 1] || "")); });
+    var possSaint = Object.create(null), psm, psre = /\b(?:St\.?|Saint)\s+(\p{Lu}[\p{L}-]*)['\u2019]s\b/gu;
+    while ((psm = psre.exec(t))) possSaint[S.fold(psm[0])] = 1;
+    cands = cands.filter(function (c) { return !(possSaint[c.word] && cands.some(function (d) { return d !== c && d.at === c.at + c.word.split(" ").length; })); });
     out.near = nearResolve(cands, tokens, ctx);   /* «X near Y»: which X, before any person or stop takes the first reading */
     ctx.__rank = Object.create(null); cands.forEach(function (c) { ctx.__rank[c.word] = c.rows; });   /* the readings, in the story's own order, for the readings of each person */
     /* a word that is no place's own name but sits inside the names of several ("Friuli" in Pozzuolo del Friuli) is not a place: it is offered, not used */
@@ -2813,6 +2834,7 @@
     if (fa) { fa.place = fromP || null; if (!fa.surname && self && self.surname && (!self.rel || /father|mother|grand|uncle|aunt|brother|sister|ancestor|relative/.test(self.rel))) { fa.surname = self.surname; fa.presumed = true; fa.name = (fa.given ? fa.given + " " : "") + fa.surname; } people.push(fa); }
     if (mo) { mo.place = fromM || null; people.push(mo); }
     if (spouse && !people.length) people.push({ role: "self", rel: out.rel, name: "", given: "", surname: "", place: route[0] || null, unnamed: true, occupation: out.occupation });
+    if (spouse) spouse.given = String(spouse.given || "").replace(/['\u2019]s$/i, "");   /* «my wife Maria's father»: the wife is Maria */
     if (spouse && people.length) people.push({ role: "spouse", name: spouse.given + (spouse.surname ? " " + spouse.surname : ""), given: spouse.given, surname: spouse.surname, place: spStops[0] || null });
     else if (spStops.length && people.length) people.push({ role: "spouse", name: "", given: "", surname: "", place: spStops[0], unnamed: true });
     out.people = people;
@@ -4884,6 +4906,24 @@
       if (cc && !countryCode(m[1], countries)) out.push({ town: S.fold(m[1]), cc: cc });
     }
     return map ? out.concat(barePairs(text, countries, map)) : out;
+  }
+  /* «Marion, Ohio», «Springfield, Illinois»: a town written before a US state is the namesake nearest that state, not the best documented one (Marion, North Carolina) */
+  function stateRank(cands, text, ctx) {
+    if (!ctx || !ctx.map) return cands;
+    var tk = S.fold(String(text)).split(" ");
+    cands.forEach(function (c) {
+      if (c.country || !c.rows || c.rows.length < 2) return;
+      var comma = new RegExp("(?:^|[^\\p{L}])" + c.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*,\\s*(\\p{Lu}[\\p{L}'\\u2019-]+(?:\\s\\p{Lu}[\\p{L}'\\u2019-]+)?)", "iu").exec(String(text));
+      var st = comma ? S.fold(comma[1]) : ""; if (!st || !usStateWord(ctx, st)) return;
+      var sr = ctx.map[st].filter(function (q) { return S.fold(q.n) === st && typeof q.y === "number" && typeof q.x === "number"; })[0]; if (!sr) return;
+      var d = function (r) { return r.cc === "US" && typeof r.y === "number" ? Math.hypot(r.y - sr.y, (r.x - sr.x) * Math.cos(sr.y * Math.PI / 180)) : 1e9; };
+      var bare = function (r) { return S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]); };
+      if (c.rows.some(function (r) { return r.cc === "US" && S.fold(String(r.n)).slice(-st.length - 2) === ", " + st; })) return;   /* the Atlas already holds the town with its state in its name: that row stands */
+      var us = c.rows.filter(function (r) { return r.cc === "US" && bare(r) === c.word; }); if (us.length < 2) return;   /* only places of exactly that name: «New Cleveland» is not a Cleveland */
+      var best = us.slice().sort(function (a, b) { return d(a) - d(b); })[0];
+      if (best !== c.rows[0] && d(best) < 3.5) c.rows = [best].concat(c.rows.filter(function (r) { return r !== best; }));
+    });
+    return cands;
   }
   function pairCountry(cands, text, ctx) {
     var pairs = pairsOf(text, ctx && ctx.countries, ctx && ctx.map); if (!pairs.length) return cands;

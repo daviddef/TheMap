@@ -44,3 +44,26 @@ test("a counted brother or sister of a parent, grandparent or uncle is drawn bes
   assert.deepEqual(await sibs("I have 1 brother."), ["your brother"]);
   assert.deepEqual(await sibs("My grandmother Rosa had two sisters and a brother."), ["her sister", "her sister", "her brother"]);
 });
+
+/* 25 Dec 2026: «Paris, France» made a person called France (France and Georgia are given names too) and «left Lyon, France for…» lost its city. */
+test("a country written after a place is the country, never a person; «left Lyon, France for Minneapolis» keeps the city", async () => {
+  const names = async (t) => (await readStory(t, { plan: false })).g.people.map((p) => p.name || "").filter(Boolean);
+  assert.deepEqual(await names("My grandmother Sigrid was born in Paris, France."), ["Sigrid"]);
+  assert.deepEqual(await names("My grandmother Sigrid was born in Tbilisi, Georgia."), ["Sigrid"]);
+  assert.deepEqual(await names("My grandmother Sigrid was born in Paris, France and died in Lyon, France."), ["Sigrid"]);
+  assert.deepEqual(await names("My grandmother was born in Paris, France."), [], "no name told, so no person is named");
+  assert.deepEqual(await cards("In 1923, my grandmother Sigrid left Lyon, France for Minneapolis."), ["Lyon/FR", "Minneapolis/US"]);
+  assert.deepEqual(await cards("In 1923, my grandmother Sigrid left Austin, Texas for Minneapolis."), ["Austin/US", "Minneapolis/US"]);
+  assert.ok((await names("My grandmother France was born in Paris.")).includes("France"), "a woman called France is still a person");
+  assert.ok((await names("My grandmother Georgia was born in Savannah, Georgia.")).includes("Georgia"), "a woman called Georgia is still a person");
+});
+
+/* «Anna had a sister», «Peter has two brothers»: a named person's own counted brothers and sisters, only for the name the story is about. */
+test("a named person's counted brothers and sisters are drawn, but only for the name the story is about", async () => {
+  const sibs = async (t) => (await readStory(t, { plan: false })).g.facts.siblings.map((x) => x.label);
+  assert.deepEqual(await sibs("Anna had a sister."), ["their sister"]);
+  assert.deepEqual(await sibs("Peter has two brothers."), ["their brother", "their brother"]);
+  assert.deepEqual(await sibs("Maria was born in Cork. Maria had two sisters."), ["their sister", "their sister"]);
+  assert.deepEqual(await sibs("My father Sean was born in Cork. Mary had a brother."), [], "Mary is not the person the story is about");
+  assert.deepEqual(await sibs("Mary had a brother's worth of luggage."), [], "no phantom brother from a figure of speech");
+});

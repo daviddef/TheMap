@@ -1793,7 +1793,7 @@
     if (!ctx || !ctx.map) return text;
     var big = function (w) { return (ctx.map[S.fold(w)] || []).some(function (r) { return r.pop >= 5 || (r.v || 0) >= 50 || r.c > 0 || r.al; }); };
     var any = function (w) { return (ctx.map[S.fold(w)] || []).length > 0; };
-    return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, rest, dest) { return (big(w) || USUAL_HAS(w) || (!any(w) && !(ctx.given && ctx.given[S.fold(w)]))) && any(dest) ? v + " from " + w + " " + rest : m; });
+    return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)(,\s*\p{Lu}[\p{L}'\u2019-]+(?:\s\p{Lu}[\p{L}'\u2019-]+)?)?\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, region, rest, dest) { return (big(w) || USUAL_HAS(w) || (!any(w) && !(ctx.given && ctx.given[S.fold(w)]))) && any(dest) ? v + " from " + w + (region || "") + " " + rest : m; });
   }
   function nominative(text, ctx) { return leftFor(nominativeCase(text, ctx), ctx); }
   function nominativeCase(text, ctx) {
@@ -2306,7 +2306,9 @@
     var sibs = readSiblings(tg, ctx); tg = sibs.rest;
     var sibLead = function (mine) { return mine ? "your " : /(?:mother|aunt|sister|wife|mum|mom|nonna)$/.test(out.rel || "") ? "her " : /(?:father|uncle|brother|husband|dad|nonno)$/.test(out.rel || "") ? "his " : "their "; };
     out.siblings = sibs.list.map(function (x) { return { rel: x.rel, name: x.name, label: sibLead(x.mine) + x.rel }; });
+    var namedSibs = [];
     unnamedSiblings(tg).forEach(function (u) {
+      if (u.forName) { namedSibs.push(u); return; }   /* checked once the story's own name is settled */
       if (u.by && u.by !== String(out.rel || "")) return;   /* «my dad had two brothers» in a story about somebody else is the dad's, not the person drawn */
       var named = out.siblings.filter(function (x) { return String(x.rel).replace(/^(?:step|half)-?/, "") === u.rel; }).length;   /* «a step-brother called Ben» is the brother told of */
       for (var k = named; k < u.n && out.siblings.length < 14; k++) out.siblings.push({ rel: u.rel, name: "", label: sibLead(u.mine) + u.rel });   /* told of, not named: shown so, never given a name */
@@ -2346,7 +2348,8 @@
       if (!(ctx.map && ctx.map[w] && ctx.map[w].length)) return false;
       var seenAt = 0, bare = false;
       function usState(x) { var r = ctx.map[x]; return !!r && r.length > 0 && r.every(function (q) { return q.cc === "US"; }) && r.some(function (q) { return S.fold(q.n) === x && (q.v || 0) >= 500; }); }
-      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i) && !(/^(?:then|and|via)$/.test(tokens[i - 1] || "") && usState(tokens[i + 1] || ""))) bare = true; });   /* «then Gary Indiana»: a town and its state */
+      var isCountryName = Object.keys(ctx.countries || {}).some(function (cc) { return S.fold(ctx.countries[cc]) === w; });
+      tokens.forEach(function (tk, i) { if (tk !== w) return; seenAt++; if (!/^(?:in|at|from|near|to|into|en|nach|aus|von|iz|u|nel|nella)$/.test(tokens[i - 1] || "") && !forPlace(tokens, i) && !(/^(?:then|and|via)$/.test(tokens[i - 1] || "") && usState(tokens[i + 1] || "")) && !(isCountryName && ctx.map[tokens[i - 1] || ""] && ctx.map[tokens[i - 1]].length)) bare = true; });   /* «then Gary Indiana»: a town and its state. «Paris, France», «Tbilisi, Georgia»: a country written after a place is the country, not a person called France or Georgia */
       return seenAt > 0 && !bare;
     }
     gv = gv.filter(function (g) { return !markedOnly(g.word); });
@@ -2486,6 +2489,11 @@
       if (!/\b(?:sur|family|last)\s?names?\b/i.test(tg)) out.surname = "";
     }
     if (!out.name && kinName) { out.givenWord = kinName; out.name = kinName; if (kinSur && !out.surname) { out.surname = kinSur; out.name = kinName + " " + kinSur; } }
+    namedSibs.forEach(function (u) {   /* «Ana had a sister»: counted, for the person the story is about by that name */
+      if (S.fold(String(out.givenWord || out.name || "").split(/\s+/)[0]) !== u.forName) return;
+      var named = out.siblings.filter(function (x) { return String(x.rel).replace(/^(?:step|half)-?/, "") === u.rel; }).length;
+      for (var k = named; k < u.n && out.siblings.length < 14; k++) out.siblings.push({ rel: u.rel, name: "", label: sibLead(false) + u.rel });
+    });
     /* the place finder gives a word once, at its first place in the text; for a name that is also a person's ("My father Sydney lived in Sydney") the
        place is the occurrence a place marker stands before */
     cands.forEach(function (c) {
@@ -3666,12 +3674,19 @@
   /* «My father Peter has one brother», «my nan had two sisters»: the relative the words are about, counted but not named. Its own pattern, because SIB_HAVE also masks the
      «I have two brothers» text out of the story's relation, and must not mask «my father». Only taken up where the story is about that relative (see the caller). */
   var SIB_HAVE_REL = new RegExp("(?:^|[^\\p{L}])((?:my|our)\\s+(dad|father|mum|mom|mother|grandfather|grandmother|grandad|grandpa|grandma|nan|nana|uncle|aunt|aunty|auntie)(?:\\s+(?:was\\s+)?\\p{Lu}[\\p{L}'\\u2019-]+)?)\\s*,?\\s+(?:also\\s+)?(?:had|has|have)\\s+((?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})\\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(?:brother|sister)s?(?![\\p{L}'\\u2019-])(?!\\s+of\\s+(?!(?:mine|hers|his|theirs|ours)\\b))[^.;!?]*)", "giu");
+  /* «Ana had a sister», «Peter has two brothers»: a named person's own brothers and sisters, counted. Taken up only where that name is the one the story is about (see the caller), so «Mary had a brother» in a story about Sean is not drawn. */
+  var SIB_HAVE_NAME = new RegExp("(?:^|[.!?]\\s+)(\\p{Lu}[\\p{L}'\\u2019-]+)\\s+(?:also\\s+)?(?:had|has|have)\\s+((?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\\d{1,2})\\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(?:brother|sister)s?(?![\\p{L}'\\u2019-])(?!\\s+of\\s+(?!(?:mine|hers|his|theirs|ours)\\b))[^.;!?]*)", "gu");
   function relWord(w) { w = String(w || "").toLowerCase(); return /^(?:dad)$/.test(w) ? "father" : /^(?:mum|mom)$/.test(w) ? "mother" : /^(?:grandad|grandpa)$/.test(w) ? "grandfather" : /^(?:grandma|nan|nana)$/.test(w) ? "grandmother" : /^(?:aunty|auntie)$/.test(w) ? "aunt" : w; }
   function unnamedSiblings(text) {
     var out = [], re = new RegExp(SIB_HAVE.source + "|" + SIB_HAVE_REL.source, "giu"), m;
     while ((m = re.exec(String(text || "")))) {
       var part = m[2] || m[5], mine = /^(?:i|we)$/i.test(m[1] || ""), by = m[2] ? "" : relWord(m[4]), p, pr = /(?:^|\band\s+|,\s*)(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(brother|sister)s?\b(?!\s*,?\s*(?:named|called|:)?\s*\p{Lu})/gu;
       while ((p = pr.exec(part))) { var n = /^(a|an)$/i.test(p[1]) ? 1 : KID_NUMV[p[1].toLowerCase()] || +p[1] || 0; if (n) out.push({ rel: p[2].toLowerCase(), n: n, mine: mine, by: by }); }
+    }
+    var rn = new RegExp(SIB_HAVE_NAME.source, "gu"), q;
+    while ((q = rn.exec(String(text || "")))) {
+      var pn = /(?:^|\band\s+|,\s*)(a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(?:(?:older|elder|younger|little|big|half|step)[ -])?(brother|sister)s?\b(?!\s*,?\s*(?:named|called|:)?\s*\p{Lu})/gu, pm;
+      while ((pm = pn.exec(q[2]))) { var nn = /^(a|an)$/i.test(pm[1]) ? 1 : KID_NUMV[pm[1].toLowerCase()] || +pm[1] || 0; if (nn) out.push({ rel: pm[2].toLowerCase(), n: nn, mine: false, by: "", forName: S.fold(q[1]) }); }
     }
     return out;
   }

@@ -21,7 +21,7 @@ test("the access colour sits on the right-hand icon, with a hover explanation, a
 });
 
 test("a timeline card with one resource opens it, or else its place page", () => {
-  assert.match(src, /P\.act === "place" && c\.getAttribute\("data-sh-u"\)\) \{ window\.open\(c\.getAttribute\("data-sh-u"\)/);
-  assert.match(src, /P\.act === "place" && c\.getAttribute\("data-sh-pg"\)/);
+  assert.match(src, /\(P\.act === "place" \|\| P\.act === "story"\) && c\.getAttribute\("data-sh-u"\)\) \{ window\.open\(c\.getAttribute\("data-sh-u"\)/);
+  assert.match(src, /\(P\.act === "place" \|\| P\.act === "story"\) && c\.getAttribute\("data-sh-pg"\)/);
   assert.match(src, /data-sh-pg=/);
 });

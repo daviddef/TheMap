@@ -1120,6 +1120,33 @@ window.addEventListener("load", async function () {
     if (n) s += " " + T("A national register counted") + " " + n.toLocaleString() + ".";
     return s;
   }
+  /* THE RIGHT-HAND PANE FOR A NAME (David, 26 Dec 2026): a card per country, strongest first, from the same functions that draw the answer on the left (public/js/name-pane.js
+     draws it). Only on the new front door, where the old «Where to read» pane is deliberately shut. */
+  function namePaneShow(r, ccs) {
+    if (!r || !ccs || !ccs.length) return;
+    var data = {
+      name: r.n,
+      L: { title: T("Where to start"), intro: T("{name}, strongest country first. Each card says where the records place it and gives the first steps."), name: T("The name there"), start: T("Start with"), books2: T("Books held"),
+           books: T("books"), book: T("book"), onMap: T("Show it on the map."), page: T("The page for"), countryPage: T("This atlas's page for the country"), showCountry: T("Show the places with books in {country}"), backAll: T("Back to all the countries"),
+           group: T("Group the cards"), byCountry: T("Group by country"), bySource: T("Group by kind of source"), kSearch: T("Search by name"), kBooks: T("Books held"), kThen: T("Then try"),
+           more: T("Show {n} more countries"), fold: T("Fold or open"), foldAll: T("Fold all"), openAll: T("Open all") },
+      countries: ccs.slice(0, 14).map(function (cc) {
+        return { cc: cc, country: CNAME[cc] || cc, href: BASE + "country/" + cc.toLowerCase() + "/", line: nameLine(r, cc), steps: nameSteps(cc, r.n, r),
+                 books: booksFor(cc).map(function (p) { return { n: p.n, i: p.i, v: p.v, y: p.y, x: p.x, href: BASE + "place/" + p.i + "/" }; }) };
+      }),
+      isOn: function (cc) { return showCC === cc; },
+      /* the country's places with books on the map, or back to the shaded countries: what the note's button did */
+      onCountry: function (cc) {
+        if (showCC === cc) { showCC = null; apply(true); mapNoteSync(); return; }
+        if (nameMap) { nameMap.cc = cc; showCCFor = nameMap.t; }
+        showCC = cc; apply(true); nameMapFit(cc); mapNoteSync();
+      },
+      onBook: function (b) { if (b.y != null) map.flyTo([b.y, b.x], 10, { duration: .8 }); }
+    };
+    var go = function () { if (window.raNamePane) window.raNamePane.show(data); };
+    if (window.raNamePane) { go(); return; }
+    var sc = document.createElement("script"); sc.src = BASE + "js/name-pane.js"; sc.onload = go; document.head.appendChild(sc);
+  }
   function nameAnswer(r, ccs, term) {
     if (!r) return "";
     var s = nameSentence(r, ccs), first = ccs[0] || "";
@@ -4480,6 +4507,7 @@ window.addEventListener("load", async function () {
      all. The panel's own «the panel must not still be answering the last
      question» note a few hundred lines down is the same bug, found twice. */
   function retireVisit() {
+    if (window.raNamePane) window.raNamePane.hide();
     clearHood(); clearCheckPins();
     var ck = document.getElementById("ra-check");
     if (ck) ck.hidden = true;
@@ -4668,6 +4696,7 @@ window.addEventListener("load", async function () {
   }, true);
 
   function buildCheck(d, r) {
+    if (window.raNamePane) window.raNamePane.hide();
     var pane = document.getElementById("ra-check");
     var body = document.getElementById("ra-check-b");
     if (!pane || !body) return;
@@ -6065,7 +6094,9 @@ window.addEventListener("load", async function () {
   function mapNoteSync() {
     var el = document.getElementById("ra-mapnote"); if (!el) return;
     var shown = +count.getAttribute("data-shown") || 0;
-    if (!nameMap || (!showCC && shown > 0)) { el.hidden = true; el.innerHTML = ""; return; }
+    /* ON THE NEW FRONT DOOR THE NOTE IS GONE (David, 26 Dec 2026: «the message of the USA serves no purpose, remove it and rather expand the right pane»): its one action,
+       «show the places with books in X», is a button on each country's card in the right pane (public/js/name-pane.js). */
+    if (!nameMap || TSV2 || (!showCC && shown > 0)) { el.hidden = true; el.innerHTML = ""; return; }
     var cn = nameMap.cc ? (CNAME[nameMap.cc] || nameMap.cc) : "";
     el.innerHTML = showCC
       ? "<span>" + esc(T("Showing the places with books in") + " " + (CNAME[showCC] || showCC) + ".") + '</span> <button type="button" class="ra-mapnote-go" data-act="back">' + esc(T("Back to the name")) + "</button>"
@@ -8678,6 +8709,7 @@ window.addEventListener("load", async function () {
                              (ansCC.length ? " <b>" + ansCC.length + " " + esc(T(ansCC.length === 1 ? "country" : "countries")) + "</b>" : "") + "</summary>" + surnCard + "</details>";
         h.splice(placeAt + (placeLeads ? 1 : 0), 0, nameAnswer(names[0], ansCC, term));
         nameMap = { t: fold(yearsIn(qbox.value).text), cc: ansCC[0] || "", name: names[0].n, ccs: ansCC };
+        if (TSV2) namePaneShow(names[0], ansCC);
       }
       panel.innerHTML = h.join(""); try { bandsInit(panel); } catch (e) { /* the strip stays unwired */ }
       if (!tailName && names[0]) mapNoteSync();
@@ -10320,7 +10352,7 @@ window.addEventListener("load", async function () {
     var host = map.getContainer(), stage = document.getElementById("fd2-stage");
     if (!stage) return;
     var on = false; try { on = localStorage.getItem("ra-shelf") === "1"; } catch (e) {}
-    var SH = { user: null, tok: 0, t: null, cells: "" };
+    var SH = { user: null, tok: 0, t: null, cells: "", story: null };
     var el = document.createElement("div");
     el.className = "ra-shelf"; el.id = "ra-shelf"; el.hidden = true; el.setAttribute("aria-label", "What the Atlas holds here");
     host.appendChild(el);
@@ -10363,13 +10395,25 @@ window.addEventListener("load", async function () {
       var pl = idx.places.filter(function (p) { return p.i === id; })[0] || { i: id, n: (cache[id] && cache[id].name) || id };
       SH.lastPl = pl; return pl;
     }
+    /* THE SHELF FOR A STORY (David, 26 Dec 2026: «does the shelf also work for a story? doesn't seem like it»). The story hands in its places, in order, each with the year somebody was
+       there (window.raShelfStory, from the Key places builder). The shelf then lists the volumes for those places in the order of the journey, the year marked on each card's line
+       but never used to hide a book, and ignores the years that happen to be in the story's text. */
+    function storyPlaces() {
+      if (!SH.story || !SH.story.ids) return [];
+      var out = [];
+      SH.story.ids.forEach(function (x) {
+        var p = idx.places.filter(function (q) { return q.i === x.i; })[0]; if (!p) return;
+        out.push(Object.assign({}, p, { sy: x.y != null ? x.y : null }));
+      });
+      return out;
+    }
     function areaOn() { return !!(AREA.rows && AREA.rows.places && AREA.rows.places.length); }
     function walkPlaces() { return idx.places.filter(function (p) { return p.y != null && nvol(p) > 0 && REACH.res.timeAt(p.y, p.x) != null; }); }
     function plan() {
-      var pl = placeNow(), has = areaOn(), def = pl && !SH.areaNew ? "place" : has ? "area" : pl ? "place" : "view";
+      var pl = placeNow(), has = areaOn(), st = storyPlaces().length ? SH.story : null, def = pl && !SH.areaNew ? "place" : has ? "area" : pl ? "place" : st ? "story" : "view";
       var walk = !!(pl && REACH.res && REACH.id === pl.i);
-      var act = SH.user && (SH.user !== "place" || pl) && (SH.user !== "area" || has) && (SH.user !== "walk" || walk) ? SH.user : def;
-      return { act: act, pl: pl, has: has, walk: walk };
+      var act = SH.user && (SH.user !== "place" || pl) && (SH.user !== "area" || has) && (SH.user !== "walk" || walk) && (SH.user !== "story" || st) ? SH.user : def;
+      return { act: act, pl: pl, has: has, walk: walk, story: st };
     }
     function load(p) {
       if (cache[p.i]) return Promise.resolve(cache[p.i]);
@@ -10395,9 +10439,10 @@ window.addEventListener("load", async function () {
     function render() {
       SH.t = null;
       if (!on) { el.hidden = true; stage.classList.remove("fd2-shelfon"); stage.style.removeProperty("--shh"); return; }
-      var P = plan(), Y = years(), yrs = Y.yrs, tok = ++SH.tok, b = map.getBounds(), places = [], head;
-      var title = P.act === "walk" ? "On the shelf within a " + REACH.res.hours + " hour walk of " + esc(short(P.pl.n)) : P.act === "place" && P.pl ? "On the shelf for " + esc(short(P.pl.n)) : P.act === "area" ? "On the shelf for your area" : "On the shelf here";
+      var P = plan(), Y = P.act === "story" ? (yon && yon.checked && year ? years() : { yrs: null }) : years(), yrs = Y.yrs, tok = ++SH.tok, b = map.getBounds(), places = [], head;
+      var sname = P.story && P.story.name ? P.story.name + "\u2019s story" : "the story"; var title = P.act === "story" ? "On the shelf for " + esc(sname) : P.act === "walk" ? "On the shelf within a " + REACH.res.hours + " hour walk of " + esc(short(P.pl.n)) : P.act === "place" && P.pl ? "On the shelf for " + esc(short(P.pl.n)) : P.act === "area" ? "On the shelf for your area" : "On the shelf here";
       var segs = [];
+      if (P.story) segs.push(["story", sname.length > 16 ? "The story" : sname]);
       if (P.pl) segs.push(["place", short(P.pl.n).length > 14 ? "This place" : short(P.pl.n)]);
       if (P.walk) segs.push(["walk", "On foot"]);
       segs.push(["view", "This view"]); segs.push(["area", "My area"]);
@@ -10411,6 +10456,7 @@ window.addEventListener("load", async function () {
       };
       el.hidden = false; stage.classList.add("fd2-shelfon");
       if (P.act === "place" && P.pl) places = [P.pl];
+      else if (P.act === "story") places = storyPlaces();
       else if (P.act === "walk") {
         var wb = L.polygon(REACH.res.ring).getBounds(), wk = "w" + wb.toBBoxString();
         if (wk !== SH.cells) { SH.cells = wk; areaEnsureCells(wb).then(function () { if (on) queue(); }); }
@@ -10421,7 +10467,7 @@ window.addEventListener("load", async function () {
         var ck = b.toBBoxString(); if (ck !== SH.cells) { SH.cells = ck; areaEnsureCells(b).then(function () { if (on) queue(); }); }
         places = idx.places.filter(function (p) { return p.y != null && b.contains([p.y, p.x]) && nvol(p) > 0; });
       }
-      places.sort(function (a, c) { return nvol(c) - nvol(a); });
+      if (P.act !== "story") places.sort(function (a, c) { return nvol(c) - nvol(a); });      /* a story keeps the order of the journey */
       var total = places.length; places = places.slice(0, 12);
       if (!places.length && P.act !== "place") {
         el.innerHTML = head("") + '<p class="ra-sh-empty">No catalogued volumes inside ' + (P.act === "area" ? "your area" : "this view") + ".</p>"; sized(); return;
@@ -10440,7 +10486,9 @@ window.addEventListener("load", async function () {
           });
         });
         rows.sort(function (a, c) { return a.o - c.o || kindRank(a.k.name) - kindRank(c.k.name) || (a.v.from || 0) - (c.v.from || 0); });
-        var arch = P.act === "place" ? [] : archives.filter(function (a) {
+        var arch = P.act === "place" ? [] : P.act === "story" ? archives.filter(function (a) {
+          return a.at && a.at.lat != null && storyPlaces().some(function (q) { return q.y != null && Math.abs(q.y - a.at.lat) < .6 && Math.abs(q.x - a.at.lon) < .9; });
+        }).slice(0, 8) : archives.filter(function (a) {
           if (P.act === "walk") return a.at && a.at.lat != null && REACH.res.timeAt(a.at.lat, a.at.lon) != null;
           return a.at && a.at.lat != null && (P.act === "area" ? AREA.rows.rings.some(function (r) { return areaInside(a.at.lat, a.at.lon, r); }) : b.contains([a.at.lat, a.at.lon]));
         }).slice(0, 8);
@@ -10463,7 +10511,7 @@ window.addEventListener("load", async function () {
           var gv = { from: isFinite(g.from) && g.from < 1e9 ? g.from : 0, to: g.to > -1e9 ? g.to : 0 };
           return '<button type="button" class="ra-sh-card" style="--c:' + c + '" data-sh-p="' + esc(r.p.i) + '"' + (one && v.url ? ' data-sh-u="' + esc(v.url) + '"' : "") + (one && !v.url ? ' data-sh-pg="1"' : "") + ' title="' + esc((one ? v.t + (v.url ? "" : ". Opens the place page, which describes this entry") : g.n + " books: " + r.k.name + ", " + d.name + ". Opens the list of them")) + '">' +
             '<span class="t"><i>' + esc(r.k.L) + "</i>" + esc(r.k.name) + (one ? "" : ' <em>\u00d7' + g.n + "</em>") + "</span>" +
-            '<span class="pl">' + esc(d.name + (d.country ? ", " + (CNAME[d.country] || d.country) : "")) + "</span>" + bar(gv, yrs) +
+            '<span class="pl">' + esc(d.name + (d.country ? ", " + (CNAME[d.country] || d.country) : "")) + "</span>" + bar(gv, yrs || (r.p.sy != null ? [r.p.sy, r.p.sy] : null)) +
             '<span class="yl">' + esc(span(gv) || "years not stated") + "</span>" +
             '<span class="src"><i style="background:' + (fs ? "#5B6BA8" : "#8A6D3B") + '"></i>' + (fs ? "FamilySearch" : esc(v.src || "Catalogue")) + (one && v.film ? " \u00b7 film " + esc(v.film) : "") + "</span></button>";
         }).concat(arch.map(function (a) {
@@ -10476,6 +10524,7 @@ window.addEventListener("load", async function () {
     }
     /* THE SAME SCREEN FOR EVERY SCOPE. Clicking the shelf showed nothing for the place or the view; now «See the list» opens the area screen for
        whichever of the three is on: the place, the map in view, or the area you drew. */
+    function sname0(P) { return P.story && P.story.name ? P.story.name + "\u2019s story" : "The story"; }
     function shelfList() {
       var P = plan();
       if (P.act === "area") { areaShow(); return; }
@@ -10486,6 +10535,7 @@ window.addEventListener("load", async function () {
         });
         return;
       }
+      if (P.act === "story") { areaOverlay(sname0(P), "The places in the story, in order, and what the Atlas holds for each.", storyPlaces(), []); return; }
       if (P.act === "place" && P.pl) {
         var pl = idx.places.filter(function (p) { return p.i === P.pl.i; })[0] || P.pl;
         areaOverlay(short(P.pl.n), "Everything the Atlas holds for " + short(P.pl.n) + ".", [pl], []);
@@ -10499,7 +10549,14 @@ window.addEventListener("load", async function () {
         areaOverlay("This view", "The places and archives on the map as you see it now. Pan or zoom, then open the list again to refresh it.", ps, ar);
       });
     }
-    function sized() { requestAnimationFrame(function () { stage.style.setProperty("--shh", el.offsetHeight + "px"); }); }
+    /* THE SHELF SITS ABOVE THE STORY'S BAR (David's screenshot: the cards ran under the journey bar). --jbh is the bar's height when it is showing; --shh, which the map's
+       other furniture keeps clear of, takes it too. */
+    function sized() {
+      requestAnimationFrame(function () {
+        var jb = document.getElementById("ra-journey"), extra = jb && !jb.hidden && jb.offsetParent !== null ? jb.offsetHeight + 14 : 0;
+        stage.style.setProperty("--jbh", extra + "px"); stage.style.setProperty("--shh", (el.offsetHeight + extra) + "px");
+      });
+    }
     function queue() { if (SH.t) clearTimeout(SH.t); SH.t = setTimeout(render, 280); }
     function setOn(v) {
       on = v; try { localStorage.setItem("ra-shelf", v ? "1" : "0"); } catch (e) {}
@@ -10531,9 +10588,10 @@ window.addEventListener("load", async function () {
       /* A CARD OPENS WHAT IT IS. David: «when i click on the timeline card e.g. brisbane births 1964 the parish, it doesnt take me to the resource?» A single book
          with a link of its own opens it. A single entry that has none (a catalogue's line about a register) opens the place page that describes it, instead of
          the list of the whole place; a card for many books still opens the list. */
-      if (P.act === "place" && c.getAttribute("data-sh-u")) { window.open(c.getAttribute("data-sh-u"), "_blank", "noopener"); return; }
-      if (P.act === "place" && c.getAttribute("data-sh-pg")) { window.open(BASE + "place/" + encodeURIComponent(pid) + "/", "_blank", "noopener"); return; }
+      if ((P.act === "place" || P.act === "story") && c.getAttribute("data-sh-u")) { window.open(c.getAttribute("data-sh-u"), "_blank", "noopener"); return; }
+      if ((P.act === "place" || P.act === "story") && c.getAttribute("data-sh-pg")) { window.open(BASE + "place/" + encodeURIComponent(pid) + "/", "_blank", "noopener"); return; }
       if (P.act === "place") { shelfList(); return; }
+      if (P.act === "story") { var sp = idx.places.filter(function (p) { return p.i === pid; })[0]; if (sp) areaOverlay(short(sp.n), "Everything the Atlas holds for " + short(sp.n) + ".", [sp], []); return; }
       var pl = idx.places.filter(function (p) { return p.i === pid; })[0];
       if (pl) { open(pl); if (pl.y != null) map.panTo([pl.y, pl.x]); }
     });
@@ -10545,6 +10603,8 @@ window.addEventListener("load", async function () {
        naming a place, both go. */
     window.raShelfForget = function () { SH.lastPl = null; if (SH.user === "place" || SH.user === "walk") SH.user = null; if (on) queue(); };
     window.raShelfOn = function () { setOn(true); };
+    /* a story arrives (or goes): {name, ids: [{i: place id, y: the year somebody was there or null}]} or null. A new story is a new scope, so the reader's earlier choice lets go. */
+    window.raShelfStory = function (s) { SH.story = s && s.ids && s.ids.length ? s : null; if (SH.story || SH.user === "story") SH.user = null; if (on) queue(); };
     /* a new area is what the reader is looking at; opening a place takes the shelf back to that place */
     window.raShelfScope = function (a) { SH.areaNew = a === "area"; SH.user = null; if (on) queue(); };
     if (btn) { btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("on", on); }

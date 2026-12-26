@@ -70,6 +70,23 @@
     return c;
   }
 
+  /* A RECENT STORY: told in the tool and kept without a Save press, the last ten. Continue opens it in the tool; Keep makes it a saved story; Remove takes it off. */
+  function recentCard(st) {
+    var c = el("article", "mrs-card mrs-recent"), head = el("div", "mrs-head");
+    head.append(el("h4", "mrs-name", st.name)); c.append(head);
+    var last = st.updated || st.created;
+    c.append(el("p", "mrs-meta", (st.gist ? st.gist + " \u00B7 " : "") + (last ? "told " + when(last) : "")));
+    var first = st.pieces[0]; if (first && first.text) c.append(el("p", "mrs-first", snippet(first.text, 240)));
+    var row = el("div", "mrs-row");
+    var go = el("a", "mrs-btn mrs-pri", "Continue this story"); go.href = readHref(st.id); go.title = "Opens it in the story tool";
+    var keep = el("button", "mrs-btn", "Keep it"); keep.type = "button"; keep.title = "Moves it to your saved stories, where it stays";
+    keep.addEventListener("click", function () { ST.keep(st.id); });
+    var rm = el("button", "mrs-link", "Remove"); rm.type = "button";
+    rm.addEventListener("click", function () { ST.remove(st.id); });
+    row.append(go, keep, rm); c.append(row);
+    return c;
+  }
+
   function draw() {
     host.textContent = "";
     var lines = P.lines(), slugs = S.scopeOf(lines, P.active(), readStored()), byName = {};
@@ -88,10 +105,19 @@
     var neu = el("a", "mrs-btn" + (all.length ? "" : " mrs-pri"), actName ? "Tell a story for " + actName : "Tell a story"); neu.href = readHref(null, act ? "&family=" + encodeURIComponent(act) : "");
     bar.append(neu);
     h.append(bar);
+    /* what was told lately comes first: it is kept as soon as the tool has read it, with no Save press */
+    var recent = ST.recent ? ST.recent() : [];
+    if (recent.length) {
+      h.append(el("h3", "mrs-sub", "Recent stories"));
+      h.append(el("p", "cap", "Every story you tell in the tool is kept here on its own, the last " + 10 + ". Keep one to move it to your saved stories. These are carried in your backup and online copy like everything else."));
+      recent.forEach(function (s) { h.append(recentCard(s)); });
+      if (mine.length || loose.length) h.append(el("h3", "mrs-sub", "Saved stories"));
+    }
     if (!mine.length && !loose.length) {
+      if (recent.length) { host.append(h); return; }
       h.append(el("p", "cap", all.length
         ? "None of your saved stories belongs to the families read here. " + others + (others === 1 ? " story belongs" : " stories belong") + " to another family: tick it in the Research menu to see it."
-        : "No stories saved yet. Tell one in the story tool, press “Save the story only”, and it appears here."));
+        : "No stories yet. Tell one in the story tool: it is kept here on its own as you tell it, and “Keep it” makes it a saved story."));
       host.append(h); return;
     }
     mine.forEach(function (s) { h.append(card(s, slugs.length > 1 ? byName[s.line] : "")); });

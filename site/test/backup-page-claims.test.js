@@ -52,7 +52,7 @@ test("the merge drawings: pages add up, notes are joined, and only marks can com
   assert.match(SRC("../public/js/stories.js"), /gone/, "stories remember a delete");
   assert.match(SRC("../public/js/errands.js"), /gone/, "errands remember a delete");
   assert.match(SRC("../src/components/ResearchSync.astro"), /a mark you delete on one device can come back from another/, "the sync card says the same thing the drawing does");
-  assert.match(page, /bk-m-warn/); assert.match(page, /can return from another/);
+  assert.match(page, /kv-m-warn/); assert.match(page, /can return from another/);
 });
 
 test("the page uses its width, holds no sentence the grid replaced, and keeps every id its script and the sync card need", () => {

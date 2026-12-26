@@ -17,6 +17,7 @@ import Base from "../layouts/Base.astro";
 import { u } from "../lib/url.js";
 import ProgressKit from "../components/ProgressKit.astro";
 import ResearchSync from "../components/ResearchSync.astro";
+import KvIcons from "../components/KvIcons.astro";
 ---
 <Base
   title="Connection &amp; Backup"
@@ -44,44 +45,37 @@ import ResearchSync from "../components/ResearchSync.astro";
       <button type="button" id="bk-fix">Back up now</button>
     </div>
 
-    {/* ICONS, DRAWN ONCE. A yes, a no, a "some of it" and a dash: the grid below reads at a glance, and every cell also says it in words for a screen reader. */}
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <symbol id="bk-yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.2 12.4l3.2 3.2 6.4-6.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="bk-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
-      <symbol id="bk-part" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
-      <symbol id="bk-arrow" viewBox="0 0 40 12"><path d="M1 6h34M29 1.5 35.5 6 29 10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="bk-both" viewBox="0 0 40 12"><path d="M5 6h30M11 1.5 4.5 6 11 10.5M29 1.5 35.5 6 29 10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    </svg>
+    <KvIcons />
 
     {/* WHERE IT LIVES AND HOW IT TRAVELS. David (26 Dec 2026): «make it clear where and how data will be saved, how it merges, what it saves»,
         and the lists of what is kept were «way too text heavy». So this is a map, not a paragraph: your browser in the middle, three routes
         out of it, and for each route what travels, where it lands and what happens on arrival. The three destinations are the same links
         the page's old tiles were (and carry the same live status words). */}
-    <section class="bk-sec" id="bk-routes" aria-labelledby="bk-routes-h">
-      <h2 class="bk-sec-h" id="bk-routes-h">Where your research lives <small>and how it travels</small></h2>
-      <div class="bk-flow">
-        <div class="bk-home">
-          <svg class="bk-ti bk-ti-lg" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.6h.01M10 6.6h.01"/></svg>
+    <section class="kv-sec" id="bk-routes" aria-labelledby="bk-routes-h">
+      <h2 class="kv-sec-h" id="bk-routes-h">Where your research lives <small>and how it travels</small></h2>
+      <div class="kv-flow">
+        <div class="kv-home">
+          <svg class="kv-ti kv-ti-lg" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.6h.01M10 6.6h.01"/></svg>
           <b>This browser</b>
-          <span class="bk-chip bk-on" id="bk-t-here">Always on</span>
-          <span class="bk-sub2">Your working copy. Everything you do is saved here first, and nothing is sent anywhere unless you choose.</span>
+          <span class="kv-chip kv-on" id="bk-t-here">Always on</span>
+          <span class="kv-sub">Your working copy. Everything you do is saved here first, and nothing is sent anywhere unless you choose.</span>
         </div>
-        <ol class="bk-lanes">
-          <li class="bk-lane bk-lane-h" aria-hidden="true"><span>What travels</span><span>Where it lands</span><span>On the other end</span></li>
-          <li class="bk-lane" id="bk-lane-file">
-            <span class="bk-way"><svg class="bk-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-arrow"/></svg><b>Back up</b><span>everything</span></span>
-            <a class="bk-dest" href="#file"><svg class="bk-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M12 11.5v5.5M9.5 14.8 12 17.3l2.5-2.5"/></svg><b>A file</b><span class="bk-d">In your Downloads. You own it.</span><span class="bk-chip" id="bk-t-file">…</span></a>
-            <span class="bk-end"><svg class="bk-i2" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#bk-yes"/></svg><span><b>Import</b> on any device: it adds to what is there, and replaces nothing.</span></span>
+        <ol class="kv-lanes">
+          <li class="kv-lane kv-lane-h" aria-hidden="true"><span>What travels</span><span>Where it lands</span><span>On the other end</span></li>
+          <li class="kv-lane" id="bk-lane-file">
+            <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg><b>Back up</b><span>everything</span></span>
+            <a class="kv-dest" href="#file"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M12 11.5v5.5M9.5 14.8 12 17.3l2.5-2.5"/></svg><b>A file</b><span class="kv-d">In your Downloads. You own it.</span><span class="kv-chip" id="bk-t-file">…</span></a>
+            <span class="kv-end"><svg class="kv-i2" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-yes"/></svg><span><b>Import</b> on any device: it adds to what is there, and replaces nothing.</span></span>
           </li>
-          <li class="bk-lane" id="bk-lane-online">
-            <span class="bk-way"><svg class="bk-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-both"/></svg><b>Sync</b><span>everything, locked first</span></span>
-            <a class="bk-dest" href="#online"><svg class="bk-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.85A6 6 0 0 1 19.6 11.5 3.8 3.8 0 0 1 17.5 19z"/><path d="M12 16.5v-5M9.8 13.4 12 11.2l2.2 2.2"/></svg><b>Online copy</b><span class="bk-d">Six words open it. No account.</span><span class="bk-chip" id="bk-t-sync">…</span></a>
-            <span class="bk-end"><svg class="bk-i2" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#bk-yes"/></svg><span><b>Every device</b> with the words keeps the same copy. Changes merge both ways, by themselves.</span></span>
+          <li class="kv-lane" id="bk-lane-online">
+            <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-both"/></svg><b>Sync</b><span>everything, locked first</span></span>
+            <a class="kv-dest" href="#online"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.85A6 6 0 0 1 19.6 11.5 3.8 3.8 0 0 1 17.5 19z"/><path d="M12 16.5v-5M9.8 13.4 12 11.2l2.2 2.2"/></svg><b>Online copy</b><span class="kv-d">Six words open it. No account.</span><span class="kv-chip" id="bk-t-sync">…</span></a>
+            <span class="kv-end"><svg class="kv-i2" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-yes"/></svg><span><b>Every device</b> with the words keeps the same copy. Changes merge both ways, by themselves.</span></span>
           </li>
-          <li class="bk-lane" id="bk-lane-share">
-            <span class="bk-way"><svg class="bk-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-arrow"/></svg><b>Share</b><span>pages and state only</span></span>
-            <a class="bk-dest" href="#share"><svg class="bk-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.7l7.4-4M8.3 13.3l7.4 4"/></svg><b>A pack</b><span class="bk-d">A small file or a link, for a cousin.</span><span class="bk-chip">Whenever you like</span></a>
-            <span class="bk-end"><svg class="bk-i2 bk-part-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#bk-part"/></svg><span><b>They merge it</b> as <i>reported by you, not checked</i>. Notes only if you tick them.</span></span>
+          <li class="kv-lane" id="bk-lane-share">
+            <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg><b>Share</b><span>pages and state only</span></span>
+            <a class="kv-dest" href="#share"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.7l7.4-4M8.3 13.3l7.4 4"/></svg><b>A pack</b><span class="kv-d">A small file or a link, for a cousin.</span><span class="kv-chip">Whenever you like</span></a>
+            <span class="kv-end"><svg class="kv-i2 kv-part-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-part"/></svg><span><b>They merge it</b> as <i>reported by you, not checked</i>. Notes only if you tick them.</span></span>
           </li>
         </ol>
       </div>
@@ -89,102 +83,102 @@ import ResearchSync from "../components/ResearchSync.astro";
 
     {/* WHAT GOES WHERE. One grid in place of the two bullet lists and the old «what is kept» card: a row per thing, a column per place.
         The first column also carries the live counts the old card held (the ids are the old ones, so the page script fills them). */}
-    <section class="bk-sec" id="kept" aria-labelledby="bk-grid-h">
-      <h2 class="bk-sec-h" id="bk-grid-h">What goes where <small>one row per thing you keep</small></h2>
-      <div class="bk-gridwrap">
-      <table class="bk-grid">
-        <thead><tr><th scope="col"><span class="sr">What</span></th><th scope="col">This browser</th><th scope="col">A file</th><th scope="col">Online copy</th><th scope="col">A pack</th></tr></thead>
+    <section class="kv-sec" id="kept" aria-labelledby="bk-grid-h">
+      <h2 class="kv-sec-h" id="bk-grid-h">What goes where <small>one row per thing you keep</small></h2>
+      <div class="kv-gridwrap">
+      <table class="kv-grid">
+        <thead><tr><th scope="col"><span class="kv-sr">What</span></th><th scope="col">This browser</th><th scope="col">A file</th><th scope="col">Online copy</th><th scope="col">A pack</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Marks, notes and family lines<span class="bk-sub2"><b id="bk-k-marks">0</b> marks across <b id="bk-k-lines">0</b> lines</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><svg class="bk-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#bk-part"/></svg><span class="bk-cell">pages and state; notes if you tick</span></td></tr>
-          <tr><th scope="row">Stories you tell<span class="bk-sub2"><b id="bk-k-stories">0</b> saved and <b id="bk-k-recent">0</b> recent</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr><th scope="row">Errands, the letters to archives<span class="bk-sub2"><b id="bk-k-errands">0</b> kept</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr><th scope="row">Map areas and saved views<span class="bk-sub2"><b id="bk-k-areas">0</b> areas, <b id="bk-k-views">0</b> views: shapes and positions only</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr><th scope="row"><a href="#canvas">Tree Canvas layouts</a><span class="bk-sub2"><b id="bk-k-canvas">0</b> saved: where the cards sit, never the people</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#bk-part"/></svg><span class="bk-cell">the newest twelve</span></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr><th scope="row">Names of your family files<span class="bk-sub2">the names only, never what is inside</span><ul id="bk-k-ged" class="bk-ged"></ul></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr><th scope="row">MyHeritage and Ancestry links<span class="bk-sub2" id="bk-k-sites">none set</span></th>
-            <td data-c="This browser"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A file"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="Online copy"><svg class="bk-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#bk-yes"/></svg></td>
-            <td data-c="A pack"><span class="bk-dash" role="img" aria-label="not included">–</span></td></tr>
-          <tr class="bk-never"><th scope="row">Your family file (GEDCOM) itself<span class="bk-sub2">the names, dates and places inside it</span></th>
-            <td data-c="This browser"><svg class="bk-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#bk-part"/></svg><span class="bk-cell">the last 3, on this device only, unless you turn it off</span></td>
-            <td class="bk-never-c" colspan="3" data-c="File, online copy and pack"><svg class="bk-x" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="never"><use href="#bk-no"/></svg><span class="bk-cell"><b>Never leaves your device.</b> Not in a file, not online, not in a pack.</span></td></tr>
-          <tr class="bk-never"><th scope="row">Search history</th>
-            <td class="bk-never-c" colspan="4" data-c="Anywhere"><svg class="bk-x" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="never"><use href="#bk-no"/></svg><span class="bk-cell"><b>Not kept anywhere.</b></span></td></tr>
+          <tr><th scope="row">Marks, notes and family lines<span class="kv-sub"><b id="bk-k-marks">0</b> marks across <b id="bk-k-lines">0</b> lines</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#kv-part"/></svg><span class="kv-cell">pages and state; notes if you tick</span></td></tr>
+          <tr><th scope="row">Stories you tell<span class="kv-sub"><b id="bk-k-stories">0</b> saved and <b id="bk-k-recent">0</b> recent</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr><th scope="row">Errands, the letters to archives<span class="kv-sub"><b id="bk-k-errands">0</b> kept</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr><th scope="row">Map areas and saved views<span class="kv-sub"><b id="bk-k-areas">0</b> areas, <b id="bk-k-views">0</b> views: shapes and positions only</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr><th scope="row"><a href="#canvas">Tree Canvas layouts</a><span class="kv-sub"><b id="bk-k-canvas">0</b> saved: where the cards sit, never the people</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#kv-part"/></svg><span class="kv-cell">the newest twelve</span></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr><th scope="row">Names of your family files<span class="kv-sub">the names only, never what is inside</span><ul id="bk-k-ged" class="bk-ged"></ul></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr><th scope="row">MyHeritage and Ancestry links<span class="kv-sub" id="bk-k-sites">none set</span></th>
+            <td data-c="This browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A file"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="Online copy"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="kept"><use href="#kv-yes"/></svg></td>
+            <td data-c="A pack"><span class="kv-dash" role="img" aria-label="not included">–</span></td></tr>
+          <tr class="kv-never"><th scope="row">Your family file (GEDCOM) itself<span class="kv-sub">the names, dates and places inside it</span></th>
+            <td data-c="This browser"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="some of it"><use href="#kv-part"/></svg><span class="kv-cell">the last 3, on this device only, unless you turn it off</span></td>
+            <td class="kv-never-c" colspan="3" data-c="File, online copy and pack"><svg class="kv-x" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="never"><use href="#kv-no"/></svg><span class="kv-cell"><b>Never leaves your device.</b> Not in a file, not online, not in a pack.</span></td></tr>
+          <tr class="kv-never"><th scope="row">Search history</th>
+            <td class="kv-never-c" colspan="4" data-c="Anywhere"><svg class="kv-x" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="never"><use href="#kv-no"/></svg><span class="kv-cell"><b>Not kept anywhere.</b></span></td></tr>
         </tbody>
       </table>
       </div>
-      <ul class="bk-legend" aria-label="Key">
-        <li><svg class="bk-y" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#bk-yes"/></svg> kept</li>
-        <li><svg class="bk-p" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#bk-part"/></svg> some of it</li>
-        <li><span class="bk-dash" aria-hidden="true">–</span> not included</li>
-        <li><svg class="bk-x" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#bk-no"/></svg> never</li>
+      <ul class="kv-legend" aria-label="Key">
+        <li><svg class="kv-y" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-yes"/></svg> kept</li>
+        <li><svg class="kv-p" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-part"/></svg> some of it</li>
+        <li><span class="kv-dash" aria-hidden="true">–</span> not included</li>
+        <li><svg class="kv-x" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-no"/></svg> never</li>
       </ul>
     </section>
 
     {/* HOW COPIES MERGE. Drawn, not described. Every claim here is what the merge code does (progress-kit.js fromJSON, stories.js, errands.js,
         research-file.js mergeMya): pages are unioned per family line; two notes are both kept; for a story, a letter or a map area the later
         edit wins and a delete is remembered; but a mark is only ever added, so a deleted mark can return from another device. */}
-    <section class="bk-sec" id="bk-merge" aria-labelledby="bk-merge-h">
-      <h2 class="bk-sec-h" id="bk-merge-h">When two copies meet <small>an import or a sync only ever adds; it never replaces</small></h2>
-      <div class="bk-mrg">
-        <article class="bk-m">
+    <section class="kv-sec" id="bk-merge" aria-labelledby="bk-merge-h">
+      <h2 class="kv-sec-h" id="bk-merge-h">When two copies meet <small>an import or a sync only ever adds; it never replaces</small></h2>
+      <div class="kv-mrg">
+        <article class="kv-m">
           <h3>Pages add up</h3>
-          <div class="bk-bars" role="img" aria-label="Example: this browser holds pages 1 to 40, the other copy holds pages 30 to 80, and after merging you hold pages 1 to 80">
-            <div class="bk-bar"><span class="bk-bl">This browser</span><span class="bk-bt"><i style="left:0;width:50%">1–40</i></span></div>
-            <div class="bk-bar"><span class="bk-bl">The other copy</span><span class="bk-bt"><i style="left:37.5%;width:62.5%">30–80</i></span></div>
-            <div class="bk-bar is-sum"><span class="bk-bl">After merging</span><span class="bk-bt"><i style="left:0;width:100%">1–80</i></span></div>
+          <div class="kv-bars" role="img" aria-label="Example: this browser holds pages 1 to 40, the other copy holds pages 30 to 80, and after merging you hold pages 1 to 80">
+            <div class="kv-bar"><span class="kv-bl">This browser</span><span class="kv-bt"><i style="left:0;width:50%">1–40</i></span></div>
+            <div class="kv-bar"><span class="kv-bl">The other copy</span><span class="kv-bt"><i style="left:37.5%;width:62.5%">30–80</i></span></div>
+            <div class="kv-bar is-sum"><span class="kv-bl">After merging</span><span class="kv-bt"><i style="left:0;width:100%">1–80</i></span></div>
           </div>
           <p>Pages you have read are added together, family line by line. Nothing is lost.</p>
         </article>
-        <article class="bk-m">
+        <article class="kv-m">
           <h3>Notes are joined</h3>
-          <div class="bk-notes" role="img" aria-label="Example: two different notes on the same volume are both kept after merging">
-            <span class="bk-note1">“Not in the 1881 index”</span><span class="bk-plus" aria-hidden="true">+</span><span class="bk-note1">“Try the 1882 book”</span>
-            <svg class="bk-arr bk-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-arrow"/></svg>
-            <span class="bk-note1 is-sum">both notes, kept together</span>
+          <div class="kv-notes" role="img" aria-label="Example: two different notes on the same volume are both kept after merging">
+            <span class="kv-note1">“Not in the 1881 index”</span><span class="kv-plus" aria-hidden="true">+</span><span class="kv-note1">“Try the 1882 book”</span>
+            <svg class="kv-arr kv-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg>
+            <span class="kv-note1 is-sum">both notes, kept together</span>
           </div>
           <p>The same volume noted on two devices keeps both notes.</p>
         </article>
-        <article class="bk-m">
+        <article class="kv-m">
           <h3>Newest edit wins</h3>
-          <div class="bk-notes" role="img" aria-label="Example: a story edited on Monday and again on Tuesday keeps the Tuesday edit, and a story you deleted stays deleted">
-            <span class="bk-note1">story, Monday</span><span class="bk-plus" aria-hidden="true">vs</span><span class="bk-note1">story, Tuesday</span>
-            <svg class="bk-arr bk-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-arrow"/></svg>
-            <span class="bk-note1 is-sum">Tuesday’s</span>
+          <div class="kv-notes" role="img" aria-label="Example: a story edited on Monday and again on Tuesday keeps the Tuesday edit, and a story you deleted stays deleted">
+            <span class="kv-note1">story, Monday</span><span class="kv-plus" aria-hidden="true">vs</span><span class="kv-note1">story, Tuesday</span>
+            <svg class="kv-arr kv-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg>
+            <span class="kv-note1 is-sum">Tuesday’s</span>
           </div>
           <p>Stories, errands and map areas: the later edit of the same one wins, and a delete stays deleted.</p>
         </article>
-        <article class="bk-m bk-m-warn">
+        <article class="kv-m kv-m-warn">
           <h3>Watch for this</h3>
-          <div class="bk-notes" role="img" aria-label="Example: a mark you delete on one device can come back from another device">
-            <span class="bk-note1 is-gone">mark, deleted here</span><span class="bk-plus" aria-hidden="true">+</span><span class="bk-note1">same mark, on your phone</span>
-            <svg class="bk-arr bk-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#bk-arrow"/></svg>
-            <span class="bk-note1 is-back">the mark is back</span>
+          <div class="kv-notes" role="img" aria-label="Example: a mark you delete on one device can come back from another device">
+            <span class="kv-note1 is-gone">mark, deleted here</span><span class="kv-plus" aria-hidden="true">+</span><span class="kv-note1">same mark, on your phone</span>
+            <svg class="kv-arr kv-down" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg>
+            <span class="kv-note1 is-back">the mark is back</span>
           </div>
           <p>Merging only adds, so a <b>mark</b> you delete on one device can return from another. Delete it on each.</p>
         </article>
@@ -238,9 +232,9 @@ import ResearchSync from "../components/ResearchSync.astro";
       <h2>Your Tree Canvas <small>saved by itself, in this browser and in the same six words</small></h2>
       <p class="cap" data-th>The <a href={u("/tree-canvas/")}>Tree Canvas</a> keeps each tree you open as its own canvas, and it comes back when you open the same tree again. There is nothing to press.</p>
       <div class="bk-two">
-        <div class="bk-chipcol is-kept">
-          <h3><svg class="bk-y" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#bk-yes"/></svg> Kept</h3>
-          <ul class="bk-chips">
+        <div class="kv-chipcol is-kept">
+          <h3><svg class="kv-y" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-yes"/></svg> Kept</h3>
+          <ul class="kv-chips">
             <li>Who is on the canvas</li>
             <li>Where each card sits</li>
             <li>Your pan and zoom</li>
@@ -250,13 +244,13 @@ import ResearchSync from "../components/ResearchSync.astro";
             <li>Your Compare choices</li>
           </ul>
         </div>
-        <div class="bk-chipcol is-not">
-          <h3><svg class="bk-x" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#bk-no"/></svg> Never uploaded</h3>
-          <ul class="bk-chips">
+        <div class="kv-chipcol is-not">
+          <h3><svg class="kv-x" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-no"/></svg> Never uploaded</h3>
+          <ul class="kv-chips">
             <li>The family file itself</li>
             <li>Names, dates or places</li>
           </ul>
-          <p class="bk-sub2">People are remembered by a short code made from the file’s own number for them. A file from your device has to be opened again: it is matched by its name, size and number of people.</p>
+          <p class="kv-sub">People are remembered by a short code made from the file’s own number for them. A file from your device has to be opened again: it is matched by its name, size and number of people.</p>
         </div>
       </div>
       <details class="bk-fold"><summary>On your other devices, and start fresh</summary>
@@ -538,124 +532,11 @@ import ResearchSync from "../components/ResearchSync.astro";
   /* FULL WIDTH. The page was held to 56rem and left a blank band down the right of an iPad; it now uses the width it has (to a ceiling that keeps a very wide
      monitor readable), and the cards that hold running text sit two to a row. */
   .bk { max-width: min(100%, 80rem); display: grid; gap: 22px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .bk-sec { display: grid; gap: 12px; }
-  .bk-sec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font-size: 1.2rem; text-wrap: balance; }
-  .bk-sec-h small { font: 400 13px/1.3 var(--sans); color: var(--ink-3); }
-  .bk-sub2 { display: block; margin-top: 3px; font: 400 12.5px/1.4 var(--sans); color: var(--ink-2); }
-  .bk-sub2 b { font-weight: 700; color: var(--ink); }
   .bk-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 18px; align-items: start; }
   .bk-acts > .bk-card { min-width: 0; }
 
-  /* THE ROUTES MAP: this browser, then three ways out of it, each read left to right: what travels, where it lands, what happens there. */
-  .bk-flow { display: grid; grid-template-columns: minmax(11rem, 14.5rem) minmax(0, 1fr); gap: 0 38px; align-items: stretch; }
-  .bk-home { position: relative; display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; padding: 20px 16px; border: 2px solid var(--accent);
-    border-radius: 16px; background: var(--panel); box-shadow: 0 3px 10px rgba(10, 20, 26, .08); }
-  .bk-home b { font: 700 17px/1.2 var(--sans); }
-  .bk-home::after { content: ""; position: absolute; top: 50%; left: 100%; width: 21px; border-top: 2px solid var(--accent); }
-  .bk-ti { box-sizing: content-box; width: 20px; height: 20px; padding: 8px; border-radius: 50%; color: var(--accent); background: var(--ground); flex: none; }
-  .bk-ti-lg { width: 26px; height: 26px; padding: 11px; }
-  .bk-lanes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; position: relative; }
-  .bk-lanes::before { content: ""; position: absolute; left: -17px; top: 50%; bottom: auto; height: 62%; transform: translateY(-50%); border-left: 2px solid var(--accent); }
-  .bk-lane { position: relative; display: grid; grid-template-columns: minmax(7.5rem, .75fr) minmax(0, 1.25fr) minmax(0, 1.3fr); gap: 0 18px; align-items: center; }
-  .bk-lane:not(.bk-lane-h)::before { content: ""; position: absolute; left: -17px; top: 50%; width: 17px; border-top: 2px solid var(--accent); }
-  .bk-lane-h { font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 0; }
-  .bk-way { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; padding-left: 10px; color: var(--accent); }
-  .bk-way .bk-arr { grid-column: 2; grid-row: 1 / span 2; }
-  .bk-way > b, .bk-way > span { grid-column: 1; }
-  .bk-way b { font: 700 15px/1.2 var(--sans); }
-  .bk-way > span { font: 400 12px/1.3 var(--sans); color: var(--ink-2); }
-  .bk-arr { color: var(--accent); }
-  .bk-dest { position: relative; display: grid; gap: 3px; padding: 12px 14px 12px 64px; border: 1.5px solid var(--rule-strong); border-radius: 12px; background: var(--panel);
-    text-decoration: none; color: var(--ink); box-shadow: 0 1px 0 rgba(10, 20, 26, .08), 0 3px 8px rgba(10, 20, 26, .07); transition: transform .12s, box-shadow .12s, border-color .12s; }
-  .bk-dest .bk-ti { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
-  .bk-dest:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 2px 0 rgba(10, 20, 26, .08), 0 6px 14px rgba(10, 20, 26, .12); }
-  .bk-dest:hover .bk-ti { background: var(--accent); color: #fff; }
-  .bk-dest:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .bk-dest b { font: 700 15px/1.2 var(--sans); color: var(--accent); }
-  .bk-d { font: 400 12.5px/1.35 var(--sans); color: var(--ink-2); }
-  .bk-chip { justify-self: start; margin-top: 2px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--ground); font: 600 11.5px/1.5 var(--sans); color: var(--ink-2); }
-  .bk-chip.bk-on { border-color: rgba(31, 157, 85, .55); background: rgba(31, 157, 85, .14); color: var(--ink); }
-  .bk-end { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: start; font: 400 13.5px/1.45 var(--sans); color: var(--ink); }
-  .bk-end b { font-weight: 700; }
-  .bk-i2 { color: #1f9d55; margin-top: 1px; }
-  .bk-i2.bk-part-i { color: #c58a00; }
-  @media (max-width: 860px) {
-    .bk-flow { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .bk-home::after, .bk-lanes::before, .bk-lane:not(.bk-lane-h)::before { display: none; }
-    .bk-lane-h { display: none; }
-    .bk-lanes { gap: 16px; }
-    .bk-lane { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--ground); }
-    .bk-way { grid-template-columns: auto minmax(0, 1fr); padding-left: 0; }
-    .bk-way .bk-arr { grid-column: 1; grid-row: 1 / span 2; transform: rotate(90deg); width: 24px; height: 8px; }
-    .bk-way > b, .bk-way > span { grid-column: 2; }
-  }
-
-  /* THE GRID: a row per thing, a column per place. Narrow screens turn each row into a small card with the four places side by side. */
-  .bk-gridwrap { border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); overflow: hidden; }
-  .bk-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--sans); }
-  .bk-grid thead th:not(:first-child) { width: 15.5%; }
-  .bk-grid thead th { padding: 10px 12px; font: 600 11.5px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); text-align: center; background: var(--ground); border-bottom: 1px solid var(--rule); }
-  .bk-grid thead th:first-child { text-align: left; width: 38%; }
-  .bk-grid tbody th { padding: 12px 14px; text-align: left; font: 600 14.5px/1.3 var(--sans); letter-spacing: normal; text-transform: none; color: var(--ink); vertical-align: middle; }
-  .bk-grid tbody th .bk-sub2 { font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--ink-2); }
-  .bk-grid tbody th a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
-  .bk-grid td { padding: 10px 8px; text-align: center; vertical-align: middle; font-size: 12px; color: var(--ink-2); }
-  .bk-grid tbody tr + tr > * { border-top: 1px solid var(--rule); }
-  .bk-grid td svg { vertical-align: middle; }
-  .bk-cell { display: block; margin-top: 3px; font: 400 12px/1.35 var(--sans); color: var(--ink-2); }
-  .bk-y { color: #1f9d55; } .bk-p { color: #c58a00; } .bk-x { color: #c0392b; }
-  .bk-dash { display: inline-block; width: 22px; font: 700 18px/22px var(--sans); color: var(--ink-3); }
-  .bk-never > * { background: rgba(192, 57, 43, .06); }
-  .bk-never-c { text-align: left !important; }
-  .bk-never-c svg { margin-right: 8px; }
-  .bk-never-c .bk-cell { display: inline; margin: 0; font-size: 13.5px; color: var(--ink); }
   .bk-ged { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
   .bk-ged :global(li) { padding: 1px 8px; border-radius: 999px; background: var(--ground); border: 1px solid var(--rule); font: 400 11.5px/1.5 var(--mono); }
-  .bk-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1 var(--sans); color: var(--ink-2); }
-  .bk-legend li { display: inline-flex; align-items: center; gap: 6px; }
-  @media (max-width: 720px) {
-    .bk-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .bk-grid, .bk-grid tbody { display: block; }
-    .bk-grid tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; padding: 12px 12px 14px; }
-    .bk-grid tbody tr + tr { border-top: 1px solid var(--rule); }
-    .bk-grid tbody tr + tr > * { border-top: 0; }
-    .bk-grid tbody th { grid-column: 1 / -1; padding: 0 0 4px; }
-    .bk-grid td { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 4px 2px; }
-    .bk-grid td::before { content: attr(data-c); font: 600 10px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
-    .bk-never-c { grid-column: 1 / -1; text-align: left !important; justify-items: start; }
-    .bk-never > td:first-of-type:not(.bk-never-c) { grid-column: 1 / -1; justify-items: start; }
-    .bk-never-c::before { display: none; }
-  }
-
-  /* HOW COPIES MERGE: four small drawings, each a before and an after. */
-  .bk-mrg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 14px; }
-  .bk-m { display: grid; align-content: start; gap: 10px; padding: 14px 16px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); min-width: 0; }
-  .bk-m h3 { margin: 0; font: 700 14.5px/1.3 var(--sans); }
-  .bk-m p { margin: 0; font: 400 13px/1.5 var(--sans); color: var(--ink-2); }
-  .bk-m-warn { border-color: #c58a00; background: rgba(232, 162, 0, .09); }
-  .bk-bars { display: grid; gap: 7px; }
-  .bk-bar { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 8px; align-items: center; font: 400 11.5px/1.2 var(--sans); color: var(--ink-2); }
-  .bk-bt { position: relative; height: 20px; border-radius: 4px; background: var(--ground); }
-  .bk-bt i { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; border-radius: 4px; background: var(--accent); color: #fff; font: 600 10.5px/1 var(--sans); font-style: normal; }
-  .bk-bar:nth-child(2) .bk-bt i { background: #6a7f8a; }
-  .bk-bar.is-sum .bk-bt i { background: #1f9d55; }
-  .bk-bar.is-sum { margin-top: 2px; padding-top: 7px; border-top: 1px dashed var(--rule-strong); font-weight: 600; color: var(--ink); }
-  .bk-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-  .bk-note1 { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--ground); font: 400 12.5px/1.3 var(--sans); }
-  .bk-note1.is-sum { border-color: #1f9d55; background: rgba(31, 157, 85, .13); font-weight: 600; }
-  .bk-note1.is-gone { text-decoration: line-through; color: var(--ink-3); border-style: dashed; }
-  .bk-note1.is-back { border-color: #c58a00; background: rgba(232, 162, 0, .18); font-weight: 600; }
-  .bk-plus { font: 700 14px/1 var(--sans); color: var(--ink-3); }
-  .bk-down { flex-basis: 100%; margin: 0 auto; transform: rotate(90deg); width: 26px; height: 8px; color: var(--ink-3); }
-
-  /* THE TREE CANVAS: chips, not sentences. */
-  .bk-chipcol h3 { display: flex; align-items: center; gap: 7px; margin: 14px 0 8px; }
-  .bk-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
-  .bk-chips li { padding: 5px 12px; border-radius: 999px; font: 500 13px/1.3 var(--sans); border: 1px solid var(--rule-strong); background: var(--ground); }
-  .is-kept .bk-chips li { border-color: rgba(31, 157, 85, .5); background: rgba(31, 157, 85, .1); }
-  .is-not .bk-chips li { border-color: rgba(192, 57, 43, .5); background: rgba(192, 57, 43, .08); }
-  .bk-chipcol .bk-sub2 { margin-top: 10px; }
 
   /* THE SIX-WORD STEPS: three numbered steps side by side instead of a numbered paragraph. */
   .bk-card :global(.sy-steps) { list-style: none; counter-reset: sy; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 10px; }

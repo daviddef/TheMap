@@ -411,8 +411,7 @@
       var pane = document.getElementById("ra-check"), body = document.getElementById("ra-check-b"), cnt = document.getElementById("ra-check-n");
       if (!pane || !body) return;
       var route = (f.route || []).filter(function (x) { return x.info; }), anc = (f.ancestors || []).filter(function (x) { return x.info; }), n = 0;
-      var hood = el("p", null, "ra-hood ra-story-list"); hood.append(el("span", null, "ra-hood-k"), el("span", (f.name ? f.name + "'s" : "The") + " places. For each: the records the Atlas lists, the churches and graveyards near it, where to ask, and the country's sources. The story below says where to search."));
-      var ul = el("ul", null, "ra-pcs"), PC = window.raPlaceCard;
+      var ul = el("ul", null, "ra-pcs ra-story-list"), PC = window.raPlaceCard;
       function plural(k, one, many) { return k.toLocaleString("en-GB") + " " + (k === 1 ? one : many); }
       function link(text, href, cls) { var a = el("a", text, cls); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
       function kmSay(km) { return km <= 0.5 ? "in the town" : km + " km"; }
@@ -425,7 +424,7 @@
         var li = el("li", null, "ra-pc"), head = el("div", null, "ra-pc-h"), ttl = el("div", null, "ra-pc-t");
         head.append(el("span", String(num), "ra-ck-i"));
         var nm = link(info.name, info.href); ttl.append(nm); if (label) ttl.append(el("span", label, "ra-pc-role"));
-        if (info.countryName) ttl.append(el("small", info.countryName, "ra-pc-where"));
+        if (info.countryName) ttl.append(el("small", ", " + info.countryName, "ra-pc-where"));
         head.append(ttl); li.append(head);
         if (who && who.length) {
           var wl = el("ul", null, "ra-pc-who");
@@ -488,7 +487,7 @@
       route.forEach(function (x, i) {
         var first = i === 0, last = i === route.length - 1 && route.length > 1;
         var role = first ? (x.role === "born" ? "Born" : "Starts") : last ? "Arrives" : "Lives";
-        add(me, x.info, role + (x.age != null ? ", " + (x.approx ? "about " : "") + "age " + x.age : ""));
+        add(me, x.info, role + (x.age > 0 ? ", " + (x.approx ? "about " : "") + "age " + x.age : ""));   /* «Born» needs no age: it is always 0 */
       });
       anc.forEach(function (x) { add(who("anc:" + x.who, subj + "'s " + x.who, ""), x.info, "Family comes from here"); });
       (f.kin || []).forEach(function (k, ki) { var rl = k.name && k.label ? String(k.label) : "", pn = who("kin:" + ki, k.name || k.label || "Family", rl ? rl.charAt(0).toUpperCase() + rl.slice(1) : ""); k.stops.forEach(function (st) { if (st.info) add(pn, st.info, (st.role === "born" ? "Born" : "Lives") + (st.year != null ? " " + st.year : "")); }); });
@@ -502,9 +501,7 @@
       }
       function paint() {
         ul.textContent = ""; n = 0;
-        if (people.length < 2) {                                    /* one person: places in their order, each with its role and age */
-          people.forEach(function (pp) { pp.stops.forEach(function (st) { n++; card(st.info, n, st.role, null, ul); }); });
-        } else if (mode === "person") {                              /* one section per person: their own places, dates and ages */
+        if (people.length < 2 || mode === "person") {              /* one section per person, headed with their name: their own places, dates and ages */
           people.forEach(function (pp) {
             var sec = el("li", null, "ra-pp"), h = el("div", null, "ra-pp-h"); h.append(el("strong", pp.name, "ra-pp-n")); if (pp.rel) h.append(el("span", pp.rel, "ra-pp-r")); sec.append(h);
             var inner = el("ul", null, "ra-pcs ra-pcs-in"); pp.stops.forEach(function (st, i) { card(st.info, i + 1, st.role, null, inner); }); sec.append(inner); ul.append(sec);
@@ -520,18 +517,20 @@
         Array.prototype.forEach.call(tog.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-m") === mode)); });
       }
       var tog = el("div", null, "ra-pc-tog"); tog.setAttribute("role", "group"); tog.setAttribute("aria-label", "Group the places");
-      [["place", "By place"], ["person", "By person"]].forEach(function (m) {
-        var b = el("button", null, "ra-pc-tb"); b.type = "button"; b.setAttribute("data-m", m[0]); b.append(icon(m[0]), el("span", m[1]));
+      [["place", "Group by place"], ["person", "Group by person"]].forEach(function (m) {
+        var b = el("button", null, "ra-pc-tb"); b.type = "button"; b.setAttribute("data-m", m[0]); b.setAttribute("aria-label", m[1]); b.title = m[1]; b.append(icon(m[0]));
         b.addEventListener("click", function () { mode = m[0]; try { localStorage.setItem("ra-kp-group", mode); } catch (e) { /* storage blocked */ } paint(); }); tog.append(b);
       });
       paint();
-      body.textContent = ""; body.append(hood); if (people.length > 1) body.append(tog); body.append(ul);
+      body.textContent = ""; body.append(ul);
+      /* the switch sits in the pane's header row, to the right of «Key places» (it cannot go inside the header button), and only while this card is showing */
+      var old = pane.querySelector(".ra-pc-tog"); if (old) old.remove(); if (people.length > 1) pane.append(tog);
       var w = pane.querySelector(".ra-check-w"); if (w) w.textContent = "Key places";
       pane.hidden = false;
       var tg = document.getElementById("ra-check-t"), opened = false; if (tg && !pane.classList.contains("on")) { tg.click(); opened = true; }
       return opened;
     }
-    function dropKeyPlaces() { dropPins(); var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) pane.hidden = true; }
+    function dropKeyPlaces() { dropPins(); var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) { pane.hidden = true; var t = pane.querySelector(".ra-pc-tog"); if (t) t.remove(); } }
     function lede(f) {
       var l = E.lede ? E.lede(f) : "";
       return l ? (f.name ? f.name + ": " : "") + l : "";

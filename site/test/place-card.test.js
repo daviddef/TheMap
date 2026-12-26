@@ -99,10 +99,18 @@ test("the Key places card: a church or graveyard is one line with the full name 
 
 test("the Key places card can group by place or by person, one person needs no switch, and the choice is kept", () => {
   const d = fs.readFileSync(path.join(here, "../public/js/story-drawer.js"), "utf8"), k = d.slice(d.indexOf("function keyPlaces"), d.indexOf("function dropKeyPlaces"));
-  assert.match(k, /\["place", "By place"\], \["person", "By person"\]/); assert.match(k, /ra-kp-group/);
-  assert.match(k, /if \(people\.length > 1\) body\.append\(tog\)/, "the switch shows only when more than one person has a place");
+  assert.match(k, /\["place", "Group by place"\], \["person", "Group by person"\]/); assert.match(k, /ra-kp-group/);
+  assert.match(k, /if \(people\.length > 1\) pane\.append\(tog\)/, "the switch is in the pane header and shows only when more than one person has a place");
+  assert.match(k, /setAttribute\("aria-label", m\[1\]\); b\.title = m\[1\]; b\.append\(icon\(m\[0\]\)\)/, "icon only, with a name for a screen reader and a hover");
+  assert.doesNotMatch(k, /places\. For each:/, "no explanatory paragraph above the cards"); assert.match(k, /people\.length < 2 \|\| mode === "person"/, "one person is headed with their name too");
   assert.match(k, /by\[k\]\.who\.push\(\{ name: st\.person\.name/, "by place, every card lists the people it matters to");
   assert.match(k, /ra-pp-h/, "by person, one section per person with their own places and ages");
   assert.doesNotMatch(k, /"His "|"Her "/, "no pronoun is guessed");
   assert.doesNotMatch(k, /innerHTML/);
+});
+
+test("«Born» carries no age, and the place and its country share one line", () => {
+  const d = fs.readFileSync(path.join(here, "../public/js/story-drawer.js"), "utf8"), css = fs.readFileSync(path.join(here, "../src/components/StoryDrawer.astro"), "utf8");
+  assert.match(d, /x\.age > 0 \? ", "/, "an age of 0 is not written"); assert.match(d, /el\("small", ", " \+ info\.countryName, "ra-pc-where"\)/);
+  assert.match(css, /\.ra-pc-t \{ display: flex; flex-wrap: wrap; align-items: baseline;/); assert.match(css, /\.ra-pc-role \{ flex-basis: 100%/);
 });

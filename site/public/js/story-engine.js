@@ -680,8 +680,9 @@
     var c = [];
     if (/ci$/.test(f)) c.push(f.slice(0, -2) + "ka");
     if (/ie$/.test(f)) c.push(f.slice(0, -2) + "a", f.slice(0, -2));
+    if (/ju$/.test(f)) c.push(f.slice(0, -1));   /* Rovinju > Rovinj first: the locative of a name ending in j keeps the j, so it comes before the shorter Rovin (a place in Ukraine) */
     if (/(?:om|em|im|ju|mu|iu)$/.test(f)) c.push(f.slice(0, -2));
-    if (/ju$/.test(f)) c.push(f.slice(0, -1));
+    var fl = /^(.*[^aeiou])([^aeiou])a$/.exec(f); if (fl) c.push(fl[1] + "a" + fl[2]);   /* the vowel a name drops in the genitive: Zadra > Zadar, Karlovca > Karlovac */
     if (/[ei]$/.test(f)) c.push(f.slice(0, -1) + "a");
     if (/[uaeio]$/.test(f)) c.push(f.slice(0, -1));
     return c.filter(function (x, i) { return x.length >= 4 && c.indexOf(x) === i; });
@@ -954,7 +955,7 @@
     sydney: ["AU", [/\b(?:nova scotia|cape breton)\b/, "CA"]], melbourne: ["AU", [/\b(?:florida)\b/, "US"], [/\bquebec\b/, "CA"]], adelaide: ["AU"], brisbane: ["AU"], hobart: ["AU"], fremantle: ["AU"], wellington: ["NZ", [/\b(?:somerset|shropshire)\b/, "GB"]], auckland: ["NZ"],
     bergen: ["NO", [/\b(?:new jersey|hackensack|paterson|bergenfield)\b/, "US"], [/\b(?:netherlands|holland|dutch|alkmaar|noord-holland)\b/, "NL"], [/\b(?:germany|german|r[uü]gen|celle)\b/, "DE"]], stavanger: ["NO"],
     siberia: ["RU", [/\b(?:mexico|sonora|chihuahua)\b/, "MX"]], gallipoli: ["TR", [/\b(?:italy|italian|puglia|apulia|lecce|taranto)\b/, "IT"]],
-    portsmouth: ["GB", [/\b(?:new hampshire|virginia|ohio|maine|rhode island|maryland|iowa)\b/, "US"]],
+    hull: ["GB", [/\b(?:quebec|gatineau|ottawa|ontario)\b/, "CA"], [/\b(?:massachusetts|iowa|georgia|illinois|texas)\b/, "US"]], portsmouth: ["GB", [/\b(?:new hampshire|virginia|ohio|maine|rhode island|maryland|iowa)\b/, "US"]],
     subotica: ["RS", [/\b(?:croatia|croatian|hrvatska|slavonia|podravina|virovitica|podravska|pitomaca|kontovac)\b/, "HR"]],
     bohemia: ["CZ", [/\b(?:new york|long island|suffolk|ronkonkoma)\b/, "US"]], moravia: ["CZ", [/\b(?:new york|iowa|cayuga)\b/, "US"]], goa: ["IN"],
     lyon: ["FR"], krakow: ["PL"], warsaw: ["PL", [/\bindiana\b/, "US"]], dublin: ["IE", [/\b(?:ohio|georgia|california)\b/, "US"]], cork: ["IE"], milan: ["IT", [/\b(?:michigan|ohio|tennessee)\b/, "US"]], florence: ["IT", [/\b(?:alabama|carolina|arizona)\b/, "US"]], birmingham: ["GB", [/\balabama\b/, "US"]], manchester: ["GB", [/\bnew hampshire\b/, "US"]],
@@ -977,6 +978,10 @@
         c.rows = [{ i: "n-siberia-ru", n: "Siberia (Russia)", cc: "RU", x: 90, y: 62, a: 1, c: 0, w: 1, country: true, gaz: true, usual: 1 }].concat(c.rows);   /* «deported to Siberia»: the region, not a hamlet in Mexico */
       if (c.word === "gallipoli" && /\b(?:fought|fighting|battle|campaign|landing|landings|anzac|anzacs|wounded|army|soldier|troops|regiment|battalion|war|1915|1916)\b/.test(all) && !/\b(?:italy|italian|puglia|apulia|lecce|taranto|salento)\b/.test(all) && !(c.rows[0] && c.rows[0].i === "n-gallipoli-tr"))
         c.rows = [{ i: "n-gallipoli-tr", n: "Gallipoli (Gelibolu)", cc: "TR", x: 26.67, y: 40.41, a: 1, c: 0, w: 1, gaz: true, usual: 1 }].concat(c.rows);   /* «fought at Gallipoli in 1915»: the Turkish peninsula, not the town in Puglia */
+      if (c.word === "hull" && ctx && ctx.map && !/\b(?:quebec|gatineau|ottawa|ontario|massachusetts|iowa|georgia|illinois|texas|canada|canadian|america|american|united states)\b/.test(all) && !c.rows.some(function (r) { return r.cc === "GB"; })) {
+        var kh = (ctx.map["kingston upon hull"] || []).filter(function (r) { return r.cc === "GB"; })[0];
+        if (kh) c.rows = [Object.assign({}, kh, { usual: 1 })].concat(c.rows);   /* «born in Hull»: the English city, which the index holds as Kingston upon Hull, not the small towns in Quebec and Iowa */
+      }
       var u = USUAL[c.word]; if (!u) return;
       var want = u[0]; for (var k = 1; k < u.length; k++) if (u[k][0].test(all)) want = u[k][1];
       var exact = function (r) { return S.fold(String(r.n)) === c.word; };
@@ -1830,14 +1835,16 @@
     return String(text).replace(/\b(left|leaving|leave|leaves)\s+(\p{Lu}[\p{L}'\u2019-]+)(,\s*\p{Lu}[\p{L}'\u2019-]+(?:\s\p{Lu}[\p{L}'\u2019-]+)?)?\s+((?:for|to)\s+(\p{Lu}[\p{L}'\u2019-]+))/gu, function (m, v, w, region, rest, dest) { return (big(w) || USUAL_HAS(w) || (!any(w) && !(ctx.given && ctx.given[S.fold(w)]))) && any(dest) ? v + " from " + w + (region || "") + " " + rest : m; });
   }
   function nominative(text, ctx) { return leftFor(nominativeCase(text, ctx), ctx); }
-  function nominativeCase(text, ctx) {
+  /* The same three-letter-or-longer place after an English preposition: a Croatian story is turned into English words BEFORE the place is read («došao iz Buzeta» > «came from Buzeta»), so the ending is mended once more on that English. */
+  var SLAV_PREP_EN = /(^|[\s(,;])((?:from|in|to|at|near))\s+(\p{Lu}[\p{L}'\u2019-]{3,})(?![\p{L}])/gu;
+  function nominativeCase(text, ctx, re) {
     if (!ctx || !ctx.map) return text;
-    return String(text).replace(new RegExp(SLAV_PREP.source, "gu"), function (m, a, prep, w) {
+    return String(text).replace(new RegExp((re || SLAV_PREP).source, "gu"), function (m, a, prep, w) {
       var f = S.fold(w), have = ctx.map[f];
             var exactRows = (have || []).filter(function (r) { return S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === f; });
       /* a place of exactly that name: leave it (Senj); a name the index only holds inside others (Dol pri Ljubljani for Ljubljani) is still a case ending.
          Unless the only places of exactly that name are tiny (no population, at most a few other names: a hamlet called Rijeke in Bosnia) and the name with its ending changed is a city (Rijeka, six digits): after u / iz / od a Slavic writer means the city. */
-      var tiny = exactRows.length > 0 && exactRows.every(function (r) { return r.gaz && !r.pop && (r.alt || 0) <= 1; });
+      var tiny = exactRows.length > 0 && exactRows.every(function (r) { return r.gaz && (!r.pop || r.pop <= 2) && (r.alt || 0) <= 1; });   /* a hamlet of a few households (Buzeta, size 2) is as small as one with no count */
       var cityBeside = tiny && stemsOf(f).some(function (c) { return (ctx.map[c] || []).some(function (r) { return (!r.gaz || r.pop >= 5) && S.fold(String(r.n).replace(/\s*\([^)]*\)/g, "").split(",")[0]) === c; }); });
       if (exactRows.length && !cityBeside) return m;
       if (ctx.given && ctx.given[f]) return m;
@@ -2015,7 +2022,9 @@
   }
   function parseStory0(text, ctx, attached) {
     text = String(text).replace(/\b(St|Ste|Mt|Ft)\.(?=\s+\p{Lu})/gu, "$1 ");   /* «St. Paul, Minnesota»: the period of an abbreviation is a space, so the town is found as «St Paul» and a state or country after it still pairs with it (same length: every position in the story stays where it was) */
-    text = glossForeign(nominative(cleanInput(titleKin(theirParent(text))), ctx));
+    var heard = nominative(cleanInput(titleKin(theirParent(text))), ctx);
+    text = glossForeign(heard);
+    if (text !== heard && /\b(?:moj[aeu]?|rođen[aoi]?|rodjen[aoi]?|došao|došla|došli|dosao|dosla|dosli|živio|živjela|zivio|zivjela)\b/i.test(heard)) text = nominativeCase(text, ctx, SLAV_PREP_EN);   /* only a story that was Croatian: an English «in Marina», or a German or Italian story, is left alone */
     var sheet = readSheet(text, ctx), looked = searchedOf(sheet ? sheet.text : text);
     text = sheet ? sheet.narrative : looked.text;
     var map = ctx && ctx.map, held = [], re = new RegExp("[,(]\\s*born\\s+" + MD_NAME + "(?!\\s*\\d|\\s+\\p{Lu})", "gu"), m;

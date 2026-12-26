@@ -25,6 +25,10 @@ publishes (cached for an hour) and the reading-the-record cards bundled at deplo
 Every answer says which file it came from and when that file was built. An empty answer is "not in the catalogue", never "does not
 exist". There is no fuzzy fallback: a name that is not exact comes back as nothing, not as the closest match.
 
+## Usage counts
+
+`GET /v1/usage?days=30` (1 to 90) says how much the files and the API are used: calls and downloads per day, by kind of client (own pages, crawler or AI assistant, another website, a script, by hand), by call or file pattern, and by country. **Counts only**: no address, no question text, no user agent, no referrer, no cookie. The Atlas's own pages and `/research-receipts/*`, `/research-sessions.json` are not counted; health and the tool list are not counted. The tallies live in one Durable Object (`UsageCounter`, SQLite, kept 120 days) hosted by this Worker; the pages Worker (`workers/pages`) reaches it through a binding (`script_name: record-atlas-api`), so **deploy this Worker first**, then the pages Worker. The `/data/` page draws the numbers. If the binding is absent nothing is counted and every answer is unchanged.
+
 ## Using it from Claude or another MCP client
 
 The MCP address is `https://api.recordatlas.org/mcp` (streamable HTTP, JSON replies, no login). In Claude: Settings, Connectors,

@@ -337,6 +337,12 @@ const API = [
     <p class="cap"><b>In Claude:</b> Settings, Connectors, add a custom connector, and paste <code>https://api.recordatlas.org/mcp</code>. The same questions are then tools Claude can use. An app that wants a larger allowance can be given a key; reading needs none.</p>
   </div>
 
+  <div class="dt-sec" id="use">
+    <div class="k-bar"><h2>How it is used</h2><span class="k-count" id="use-n">last 30 days</span></div>
+    <p class="dt-lede">Is anyone using the files and the API? This counts calls and downloads of the data, nothing else: no address, no question text, no cookie, and not the Atlas's own pages. Most used first.</p>
+    <div id="use-box" class="dt-use" aria-live="polite"><p class="dt-use-msg">Reading the counter…</p></div>
+  </div>
+
   <div class="dt-sec" id="fetch">
     <div class="k-bar"><h2>How to fetch it</h2></div>
     <pre class="ra-code" tabindex="0" aria-label="Example commands: fetch the index and the per-place files with curl"><code>{`# the first paint only — the twelve biggest places per 5-degree cell
@@ -606,6 +612,44 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
 </script>
 
 <script is:inline>
+  /* the usage panel: the counts the two Workers keep (api.recordatlas.org/v1/usage), drawn with textContent only. If the counter cannot be reached the panel says so and the page is the same. */
+  (function () {
+    var box = document.getElementById("use-box"), cap = document.getElementById("use-n");
+    if (!box || !window.fetch) return;
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function say(t) { box.textContent = ""; box.append(el("p", "dt-use-msg", t)); }
+    function fmt(n) { return Number(n).toLocaleString("en"); }
+    function list(title, rows, label) {
+      var d = el("div", "dt-use-col"); d.append(el("h3", "", title));
+      var ul = el("ul", "dt-use-list"), top = rows.length ? rows[0].n : 1;
+      rows.forEach(function (r) {
+        var li = el("li"), b = el("span", "dt-use-bar"); b.style.width = Math.max(3, Math.round(100 * r.n / top)) + "%";
+        li.append(el("span", "dt-use-l", label(r)), el("span", "dt-use-n", fmt(r.n)), b); ul.append(li);
+      });
+      d.append(ul); return d;
+    }
+    fetch("https://api.recordatlas.org/v1/usage?days=30", { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }).then(function (u) {
+      if (!u || typeof u.total !== "number") throw new Error("shape");
+      cap.textContent = "last " + u.days + " days" + (u.since ? " · counting since " + u.since : "");
+      if (!u.total) { say("Nothing counted yet" + (u.since ? " since " + u.since : "") + ". The counter started when it was switched on; the first calls will show here."); return; }
+      box.textContent = "";
+      var head = el("div", "dt-use-head");
+      [[fmt(u.total), "calls and downloads"], [fmt(u.api), "to the read API"], [fmt(u.files), "file downloads"]].forEach(function (x) { var c = el("div", "dt-use-stat"); c.append(el("b", "", x[0]), el("span", "", x[1])); head.append(c); });
+      box.append(head);
+      var days = u.byDay || [], peak = Math.max.apply(null, days.map(function (d) { return d.n; }).concat([1])), strip = el("div", "dt-use-days"); strip.setAttribute("role", "img"); strip.setAttribute("aria-label", "Calls per day, last " + u.days + " days");
+      days.forEach(function (d) { var b = el("i"); b.style.height = Math.max(2, Math.round(100 * d.n / peak)) + "%"; b.title = d.day + ": " + fmt(d.n); strip.append(b); });
+      box.append(strip);
+      var cols = el("div", "dt-use-cols");
+      if ((u.byKind || []).length) cols.append(list("Who is asking", u.byKind, function (r) { return r.label || r.kind; }));
+      if ((u.byWhat || []).length) cols.append(list("What is asked for", u.byWhat, function (r) { return (r.surface === "api" ? "API " : "") + r.what; }));
+      if ((u.byCountry || []).length) cols.append(list("Where from", u.byCountry, function (r) { return r.cc; }));
+      box.append(cols);
+      if (u.note) box.append(el("p", "cap", u.note));
+    }).catch(function () { say("The counter could not be reached just now. It lives with the API, so try again in a minute."); });
+  })();
+</script>
+
+<script is:inline>
   (function () { var c = document.getElementById("context"); if (c && location.hash === "#context") c.open = true; })();
 </script>
 
@@ -658,6 +702,22 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
   .dt-shape code { display: block; margin-top: 4px; padding: 8px 10px; font: 400 11.5px/1.6 var(--mono); color: var(--ink-2); background: var(--panel-2, var(--bg)); border-radius: 8px; overflow-wrap: anywhere; }
   .dt-none { margin: 14px 0 0; color: var(--ink-3); }
   /* THE API LIST: the call on one line (it scrolls rather than wraps), what it answers under it. */
+  .dt-use { margin-top: 10px; display: grid; gap: 14px; }
+  :global(.dt-use-msg) { margin: 0; padding: 12px 15px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; font: 400 14px/1.5 var(--sans); color: var(--ink-2); max-width: var(--measure); }
+  :global(.dt-use-head) { display: flex; flex-wrap: wrap; gap: 10px; }
+  :global(.dt-use-stat) { min-width: 0; flex: 1 1 150px; display: grid; gap: 2px; padding: 11px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+  :global(.dt-use-stat b) { font: 600 24px/1.1 var(--serif, var(--sans)); color: var(--ink); }
+  :global(.dt-use-stat span) { font: 400 13px/1.4 var(--sans); color: var(--ink-2); }
+  :global(.dt-use-days) { display: flex; align-items: flex-end; gap: 2px; height: 70px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+  :global(.dt-use-days i) { flex: 1 1 0; min-width: 2px; background: var(--accent); border-radius: 2px 2px 0 0; opacity: .85; }
+  :global(.dt-use-cols) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  :global(.dt-use-col) { min-width: 0; }
+  :global(.dt-use-col h3) { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+  :global(.dt-use-list) { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  :global(.dt-use-list li) { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; font: 400 13px/1.4 var(--sans); }
+  :global(.dt-use-l) { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+  :global(.dt-use-n) { position: relative; z-index: 1; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  :global(.dt-use-bar) { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); opacity: .5; }
   .dt-api { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px; }
   .dt-api li { min-width: 0; display: grid; gap: 3px; padding: 10px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
   .dt-api li > code { display: block; overflow-x: auto; white-space: nowrap; color: var(--accent); }

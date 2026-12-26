@@ -2698,6 +2698,20 @@
       /* «married in 1900 and left for Chicago in 1905»: the year after a marriage (or a death, a birth) is the event's, not the next place's, when a new clause (and / then / left / moved ...) stands between them; the next place keeps the year it is given */
       if ((cue || tokens.slice(Math.max(0, i - 4), i).some(function (x) { return /^(?:married|wed|wedded|born|died|buried|passed|widowed|divorced|engaged)$/.test(x); })) && !before && after && after.at - i > 3 && tokens.slice(i + 1, after.at).some(function (x) { return /^(?:and|then|but|left|moved|emigrated|migrated|went|sailed|came|settled|travelled|traveled|returned|where|when|until|till)$/.test(x); })) after = null;
       var own = (cue && after && after.at - i <= 3) ? after : (before || after);
+      /* «He arrived in 1945, arriving in Brisbane»: the place the sentence repeats is not a stop of its own (it was told already), so the year goes to the stop it names. */
+      if (!own) {
+        var rep = null, repD = 99;
+        for (var rk = ys0; rk < tokens.length && sentStart(rk) === ys0; rk++) {
+          if (Math.abs(rk - i) > 5 || Math.abs(rk - i) >= repD) continue;
+          stops.forEach(function (st) { if (!st.isCountry && st.year == null && String(st.word || "").split(" ")[0] === tokens[rk] && (rk < st.at || rk > st.at + st.len - 1)) { rep = st; repD = Math.abs(rk - i); } });
+        }
+        if (rep && (function () { var win = tokens.slice(Math.max(ys0, i - 6), i); return win.some(function (x) { return /^(?:arrived|came|reached|landed|immigrated|emigrated|settled|moved)$/.test(x); }) && !win.some(function (x) { return /^(?:born|married|wed|died|buried|baptised|baptized)$/.test(x); }); })()) own = rep;   /* only after an arrival word: «married in 1905, living in Lussino» is no arrival */
+      }
+      /* «came to Brisbane from Senj in 1945», «arrived in Brisbane from Senj in 1945»: the year is the arrival, in Brisbane; Senj is where he came from */
+      if (own && own.at > ys0 && tokens[own.at - 1] === "from" && /^(?:arrived|came|reached|landed|immigrated|emigrated|settled|moved)$/.test(tokens.slice(ys0, own.at).filter(function (x) { return /^(?:arrived|came|reached|landed|immigrated|emigrated|settled|moved)$/.test(x); })[0] || "")) {
+        var dest = null; stops.forEach(function (st) { if (st !== own && !st.isCountry && st.at < own.at && own.at - st.at <= 8 && sentStart(st.at) === ys0 && /^(?:to|in|at|into)$/.test(tokens[st.at - 1] || "")) dest = st; });
+        if (dest && dest.year == null) own = dest;
+      }
       /* THE DEPARTURE YEAR. «Left Senj for Winnipeg in 1951», «in 1951 he left Senj for Winnipeg», «emigrated from Cork to Boston in 1912», «left Cork in 1948 and arrived in Boston in 1951»: a year that goes with
          leaving a place is the year they left it, said as «until» that year, and (unless the next place has a year of its own) the year of the move to the next place too. The year stays on the place it was
          written beside; it is never dropped for the departure. */

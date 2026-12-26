@@ -14,7 +14,7 @@
   if (!P || !S || !T || !B || !host) return;
   var BASE = host.getAttribute("data-base") || "/", CC = {};
   try { CC = JSON.parse(document.getElementById("mr-cn").textContent) || {}; } catch (e) { /* names stay as codes */ }
-  var FILES = {}, META = {}, asked = {}, ARCH = null, archAsked = false, SKEY = "ra-synopsis-scope", MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var FILES = {}, META = {}, asked = {}, ARCH = null, archAsked = false, PROV = null, provAsked = false, SKEY = "ra-synopsis-scope", MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function plural(n, one, many) { return n.toLocaleString("en-GB") + " " + (n === 1 ? one : (many || one + "s")); }
@@ -47,7 +47,7 @@
         (function (pid) {
           running++;
           fetch(BASE + "p/" + pid + ".json").then(function (r) { return r.json(); })
-            .then(function (d) { FILES[pid] = d; META[pid] = { name: shortName(d.name) || pid, country: d.country, volumes: d.volumes, moreBooks: d.moreBooks, lat: d.lat, lon: d.lon }; })
+            .then(function (d) { FILES[pid] = d; META[pid] = { name: shortName(d.name) || pid, country: d.country, volumes: d.volumes, moreBooks: d.moreBooks, lat: d.lat, lon: d.lon, parishes: d.parishes, graves: d.graves }; })
             .catch(function () { FILES[pid] = { name: pid }; META[pid] = { name: pid }; })
             .then(function () { running--; if (i >= todo.length && !running) draw(); else next(); });
         })(todo[i++]);
@@ -59,6 +59,12 @@
     if (archAsked) return; archAsked = true;
     fetch(BASE + "archive-errands.json").then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) { ARCH = d; draw(); }).catch(function () { ARCH = { archives: [] }; });
+  }
+  /* the Atlas's list of sources (3,000 of them) is fetched once, only to name the national archives and libraries of the countries the research is in */
+  function wantProviders() {
+    if (provAsked) return; provAsked = true;
+    fetch(BASE + "providers.json").then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (d) { PROV = (d && d.providers) || []; draw(); }).catch(function () { PROV = []; draw(); });
   }
   function archivesFor(slugs, lines) {
     var ids = {}; lines.forEach(function (l) { if (slugs.indexOf(l.slug) > -1) (l.archives || []).forEach(function (a) { ids[a.id] = 1; }); });
@@ -171,7 +177,7 @@
 
     /* ---- the jump bar ---- */
     var nav = el("nav", "mrb-nav"); nav.setAttribute("aria-label", "On this page");
-    [["mrb-story", "The story"], ["mrb-map", "Map"], ["mrb-groups", "Families"], ["mrb-progress", "Progress"], ["mrb-gaps", "Gaps"], ["mrb-overlaps", "Overlaps"], ["mrb-next", "Next"], ["mrb-detail", "The detail"]].forEach(function (x) { nav.append(link(x[1], "#" + x[0], "mrb-jump")); });
+    [["mrb-story", "The story"], ["mrb-map", "Map"], ["mrb-groups", "Families"], ["mrb-progress", "Progress"], ["mrb-gaps", "Gaps"], ["mrb-overlaps", "Overlaps"], ["mrb-next", "Next"], ["mrb-visit", "Visit"], ["mrb-sources", "Sources"], ["mrb-detail", "The detail"]].forEach(function (x) { nav.append(link(x[1], "#" + x[0], "mrb-jump")); });
     host.append(nav);
 
     /* ---- 1. the story and the numbers ---- */
@@ -310,6 +316,75 @@
       nx.append(ol);
     }
     host.append(nx);
+
+    /* ---- 7. where to visit ---- */
+    var V = B.visit({ places: MDATA.map(function (p) { var m = META[p.pid] || {}; return { pid: p.pid, name: p.name, cc: p.cc, found: p.cls === "found", parishes: m.parishes, graves: m.graves }; }) });
+    var loadingPlaces = Object.keys(FILES).length < pids.length;
+    var vs = section("mrb-visit", "Where to visit", V.towns.length ? plural(V.towns.length, "town") + " with churches or graveyards listed" : "churches and graveyards near each town");
+    if (!V.towns.length) vs.append(el("p", "mrb-p", loadingPlaces ? "Looking up the churches and graveyards near your towns\u2026" : "None of these places has a church or graveyard listed yet."));
+    else {
+      vs.append(el("p", "mrb-p", plural(V.churches, "church", "churches") + " and " + plural(V.graveyards, "graveyard") + " near the towns you research, nearest first. Towns where you found something come first; each group is in name order."));
+      var tools = el("div", "mrb-tools"), fi = el("input", "mrb-find"); fi.type = "search"; fi.placeholder = "Find a town"; fi.setAttribute("aria-label", "Find a town in this list");
+      tools.append(fi); vs.append(tools);
+      var tl = el("ul", "mrb-towns"), shown = 8, all = V.found.concat(V.others), items = [];
+      function plist(title, xs, total, kind) {
+        var c = el("div", "mrb-tcol"); c.append(el("h4", "", title));
+        if (!xs.length) { c.append(el("p", "mrb-note", "none listed")); return c; }
+        var u = el("ul", "mrb-tl");
+        xs.forEach(function (x) {
+          var li = el("li"), nm = kind === "church" && x.wikidata ? link(x.name, x.wikidata) : (kind === "grave" && x.osm ? link(x.name, x.osm) : el("span", "", x.name));
+          if (nm.tagName === "A") { nm.target = "_blank"; nm.rel = "noopener"; }
+          li.append(nm); if (x.km != null) li.append(" ", el("small", "", x.km + " km")); if (x.map) { var m = link("map", x.map, "mrb-maplink"); m.target = "_blank"; m.rel = "noopener"; li.append(" ", m); }
+          u.append(li);
+        });
+        c.append(u); if (total > xs.length) c.append(el("p", "mrb-note", "and " + (total - xs.length) + " more on the town's page")); return c;
+      }
+      all.forEach(function (t) {
+        var li = el("li"), d = el("details", "mrb-town"), sm = el("summary");
+        sm.append(el("b", "", t.name), el("span", "mrb-tc", plural(t.nChurches, "church", "churches") + ", " + plural(t.nGraveyards, "graveyard")));
+        if (t.found) sm.append(el("span", "mrb-tag", "found something"));
+        var body = el("div", "mrb-tbody"); body.append(plist("Churches", t.churches, t.nChurches, "church"), plist("Graveyards", t.graveyards, t.nGraveyards, "grave"));
+        var all2 = link("Open " + t.name + " for its books and the villages within a day's walk", BASE + "place/" + t.pid + "/", "mrb-tall"); body.append(all2);
+        d.append(sm, body); li.append(d); li.dataset.name = t.name.toLowerCase(); tl.append(li); items.push(li);
+      });
+      var more = btn("Show all " + all.length.toLocaleString("en-GB") + " towns", function () { shown = shown >= all.length ? 8 : all.length; apply(); }, "mrb-btn mrb-btn-quiet");
+      function apply() {
+        var q = fi.value.trim().toLowerCase(), n = 0;
+        items.forEach(function (li) { var hit = !q || li.dataset.name.indexOf(q) > -1; var show = hit && (q || n < shown); if (hit) n++; li.hidden = !show; });
+        more.hidden = !!q || all.length <= 8; more.textContent = shown >= all.length ? "Show fewer" : "Show all " + all.length.toLocaleString("en-GB") + " towns";
+      }
+      fi.addEventListener("input", apply); apply();
+      vs.append(tl, more, el("p", "mrb-note", "From Wikidata and OpenStreetMap, measured from the middle of the town, and not checked on the ground. A church standing today may not be the parish of the year in a register, and many graveyards have no name listed. Look the place up before you travel."));
+    }
+    host.append(vs);
+
+    /* ---- 8. sources by country ---- */
+    var CS = B.sourcesByCountry({ places: MDATA.map(function (p) { return { pid: p.pid, cc: p.cc, marks: p.marks }; }), providers: PROV || [], marks: marks, slugs: slugs });
+    CS.forEach(function (c) { c.name = CC[c.cc] || c.cc; }); CS.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    var ss = section("mrb-sources", "Sources by country", "national archives and libraries, and what you have marked at each");
+    if (!PROV) { wantProviders(); ss.append(el("p", "mrb-p", "Loading the list of sources\u2026")); }
+    else if (!CS.length) ss.append(el("p", "mrb-p", "The countries appear once the places have loaded."));
+    else {
+      var cg = el("div", "mrb-cards mrb-countries");
+      CS.forEach(function (c) {
+        var cd = el("div", "k-card mrb-card mrb-country"); cd.append(el("h3", "", c.name), el("p", "mrb-sub", plural(c.places, "place") + " \u00b7 " + plural(c.marks, "mark") + " \u00b7 " + c.marked + " of " + plural(c.national.length, "national source") + " marked"));
+        if (c.national.length) {
+          var u = el("ul", "mrb-srcs");
+          c.national.forEach(function (x, i) {
+            var li = el("li"); if (i >= 6) li.className = "mrb-extra";
+            li.append(/^https?:/.test(x.url) ? (function () { var a = link(x.name, x.url); a.target = "_blank"; a.rel = "noopener"; return a; })() : el("span", "", x.name));
+            li.append(" ", el("span", "mrb-st mrb-st-" + (x.state ? stateClass(x.state) : "none"), x.state ? B.LABEL[x.state] || x.state : "not yet marked")); u.append(li);
+          });
+          cd.append(u);
+          if (c.national.length > 6) { var tg = btn("Show all " + c.national.length, function () { u.classList.toggle("is-all"); tg.textContent = u.classList.contains("is-all") ? "Show fewer" : "Show all " + c.national.length; }, "mrb-btn mrb-btn-quiet"); cd.append(tg); }
+        } else cd.append(el("p", "mrb-note", "No national archive or library is listed for this country yet."));
+        if (c.regional) cd.append(el("p", "mrb-note", plural(c.regional, "regional archive") + " are also listed."));
+        cd.append(link("All sources for " + c.name, BASE + "country/" + c.cc.toLowerCase() + "/sources/", "mrb-btn mrb-btn-quiet"));
+        cg.append(cd);
+      });
+      ss.append(cg, el("p", "mrb-note", "\u201cNot yet marked\u201d means you have no mark at that source, which is not the same as having looked there."));
+    }
+    host.append(ss);
 
     var dt = section("mrb-detail", "The detail", "the map, every shared place, the list by town and by what to do, your stories and letters");
     host.append(dt);

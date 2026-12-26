@@ -147,7 +147,7 @@ test("the brief is drawn with textContent only: a family or place name is the re
 
 test("the section ids the jump bar points at are all drawn", () => {
   const targets = [...view.matchAll(/\["(mrb-[a-z]+)", "/g)].map((m) => m[1]);
-  assert.deepEqual(targets, ["mrb-story", "mrb-map", "mrb-groups", "mrb-progress", "mrb-gaps", "mrb-overlaps", "mrb-next", "mrb-detail"]);
+  assert.deepEqual(targets, ["mrb-story", "mrb-map", "mrb-groups", "mrb-progress", "mrb-gaps", "mrb-overlaps", "mrb-next", "mrb-visit", "mrb-sources", "mrb-detail"]);
   for (const id of targets) assert.ok(view.includes(`section("${id}"`), `${id} is not drawn`);
 });
 
@@ -176,3 +176,49 @@ test("«Go to the letters» opens the family archives' own letters, and a place 
   assert.equal(shortName("Bribir (Skradin)"), "Bribir (Skradin)");
   assert.equal(shortName("Bakar"), "Bakar");
 });
+
+/* ---- where to visit, and the sources of each country ---- */
+test("visit: towns in name order, each town's churches and graveyards nearest first, unnamed graveyards said so, nothing about a person", () => {
+  const v = B.visit({ places: [
+    { pid: "southby", name: "Southby", cc: "XX", found: false, parishes: [{ n: "St Example", q: "Q1", km: 0.9, y: 1, x: 2 }, { n: "Old Chapel", q: "Q2", km: 0.2, y: 1.1, x: 2.1 }], graves: [{ n: null, km: 2, id: "w5", y: 1, x: 2 }, { n: "Example Cemetery", km: 1, id: "n7" }] },
+    { pid: "northton", name: "Northton", cc: "XX", found: true, parishes: [], graves: [{ n: null, km: 3.1, id: "r9" }] },
+    { pid: "emptyham", name: "Emptyham", cc: "XX", found: true, parishes: [], graves: [] },
+  ] });
+  assert.deepEqual(v.towns.map((t) => t.name), ["Northton", "Southby"], "a town with neither is left out; the rest in name order");
+  assert.deepEqual(v.towns[1].churches.map((c) => c.name), ["Old Chapel", "St Example"], "nearest first");
+  assert.deepEqual(v.towns[1].graveyards.map((g) => g.name), ["Example Cemetery", "Graveyard (no name listed)"]);
+  assert.equal(v.towns[1].churches[0].wikidata, "https://www.wikidata.org/wiki/Q2");
+  assert.match(v.towns[1].graveyards[0].osm, /openstreetmap\.org\/node\/7$/);
+  assert.match(v.towns[1].churches[0].map, /mlat=1\.1&mlon=2\.1/);
+  assert.deepEqual(v.found.map((t) => t.pid), ["northton"]); assert.deepEqual(v.others.map((t) => t.pid), ["southby"]);
+  assert.equal(v.churches, 2); assert.equal(v.graveyards, 3);
+  const many = B.visit({ places: [{ pid: "a", name: "A", parishes: Array.from({ length: 9 }, (_, i) => ({ n: "Church " + i, km: i })), graves: [] }] }).towns[0];
+  assert.equal(many.nChurches, 9); assert.equal(many.churches.length, 6, "the first six are shown, all nine are counted");
+  assert.deepEqual(B.visit({ places: [{ pid: "z", name: "Z", parishes: [{ n: "Bad", q: "javascript:1" }] }] }).towns[0].churches[0].wikidata, "", "only a real Wikidata id becomes a link");
+});
+
+test("sourcesByCountry: national archives and libraries for each country in the research, with the best state you marked, alphabetical, regional ones counted", () => {
+  const providers = [
+    { id: "nat-ex", name: "Example National Archives", url: "https://nat.example", kind: "national-archive", countries: ["XX"] },
+    { id: "lib-ex", name: "Alpha National Library", url: "https://lib.example", kind: "national-library", countries: ["XX", "YY"] },
+    { id: "reg-ex", name: "Example Regional Archive", kind: "regional-archive", countries: ["XX"] },
+    { id: "far", name: "Far Away Archive", kind: "national-archive", countries: ["ZZ"] },
+  ];
+  const marks = { "source:nat-ex": { by: { "alpha-family": { state: "blocked" }, "beta-family": { state: "found" } } }, "source:far": { by: { "alpha-family": { state: "found" } } } };
+  const r = B.sourcesByCountry({ places: [{ pid: "a", cc: "XX", marks: 3 }, { pid: "b", cc: "XX", marks: 2 }, { pid: "c", cc: "YY", marks: 1 }], providers, marks, slugs: ["alpha-family", "beta-family"] });
+  assert.deepEqual(r.map((c) => c.cc), ["XX", "YY"], "only countries the research is in, in order");
+  assert.equal(r[0].places, 2); assert.equal(r[0].marks, 5); assert.equal(r[0].regional, 1);
+  assert.deepEqual(r[0].national.map((x) => x.name), ["Alpha National Library", "Example National Archives"]);
+  assert.deepEqual(r[0].national.map((x) => x.state), ["", "found"], "a find beats «cannot get access»; an unmarked source has no state");
+  assert.equal(r[0].marked, 1); assert.equal(r[1].national.length, 1);
+});
+
+test("the page draws where to visit and the sources by country from the arithmetic, with only a real map or Wikidata link", () => {
+  assert.match(view, /B\.visit\(/); assert.match(view, /B\.sourcesByCountry\(/);
+  assert.match(view, /fetch\(BASE \+ "providers\.json"\)/, "the list of sources is fetched once, lazily");
+  assert.match(view, /"country\/" \+ c\.cc\.toLowerCase\(\) \+ "\/sources\/"/);
+  assert.match(view, /\^https\?:/, "a source's own site is linked only if it is http(s)");
+  assert.doesNotMatch(view, /innerHTML/);
+});
+
+test("the visit section says churches, not churchs", () => { assert.doesNotMatch(view, /plural\([^)]*"church"\)/); assert.match(view, /"church", "churches"/); });

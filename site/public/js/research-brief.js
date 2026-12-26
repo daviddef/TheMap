@@ -196,7 +196,45 @@
     return { scope: fams.map(function (l) { return { slug: l.slug, name: nameOf[l.slug] }; }), numbers: numbers, story: story, groups: groups, countries: countries, progress: progress, gaps: gaps, overlaps: overlaps, next: next, topCountry: topCc ? topCc.cc : "", longDate: longDate };
   }
 
-  var api = { build: build, LABEL: LABEL, BEST: BEST, longDate: longDate };
+  /* ---- WHERE TO VISIT (David, 26 Dec 2026: «showing where to visit, including churches, graveyards, etc»). The place files already carry the churches the Atlas
+     knows near a town (from Wikidata, with the distance from the town centre) and the graveyards OpenStreetMap maps (many unnamed). This arranges them, town by
+     town, nearest first; it adds nothing to either list and says nothing about who is buried or baptised where. ---- */
+  var KEEP = 6;
+  function osmObject(id) { var m = /^([nwr])(\d+)$/.exec(String(id || "")); return m ? "https://www.openstreetmap.org/" + ({ n: "node", w: "way", r: "relation" })[m[1]] + "/" + m[2] : ""; }
+  function mapLink(y, x) { return typeof y === "number" && typeof x === "number" ? "https://www.openstreetmap.org/?mlat=" + y + "&mlon=" + x + "#map=17/" + y + "/" + x : ""; }
+  function wikidata(q) { return /^Q\d+$/.test(String(q || "")) ? "https://www.wikidata.org/wiki/" + q : ""; }
+  function nearest(a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km) || words(a.name, b.name); }
+  function visit(input) {
+    var towns = (input.places || []).map(function (p) {
+      var ch = (p.parishes || []).filter(function (c) { return c && c.n; }).map(function (c) { return { name: String(c.n), km: c.km, wikidata: wikidata(c.q), map: mapLink(c.y, c.x) }; }).sort(nearest);
+      var gr = (p.graves || []).filter(function (g) { return g; }).map(function (g) { return { name: g.n ? String(g.n) : "Graveyard (no name listed)", named: !!g.n, km: g.km, osm: osmObject(g.id), map: mapLink(g.y, g.x) }; }).sort(nearest);
+      return { pid: p.pid, name: p.name, cc: p.cc, found: !!p.found, nChurches: ch.length, nGraveyards: gr.length, churches: ch.slice(0, KEEP), graveyards: gr.slice(0, KEEP) };
+    }).filter(function (t) { return t.nChurches || t.nGraveyards; });
+    towns.sort(byName(function (t) { return t.name; }));
+    return { towns: towns, found: towns.filter(function (t) { return t.found; }), others: towns.filter(function (t) { return !t.found; }), churches: towns.reduce(function (n, t) { return n + t.nChurches; }, 0), graveyards: towns.reduce(function (n, t) { return n + t.nGraveyards; }, 0) };
+  }
+
+  /* ---- SOURCES BY COUNTRY: the national archives and libraries the Atlas lists for each country the research is in, and what you have marked at each. A
+     source you have not marked is «not yet marked», never «nothing there». The regional archives are counted, not listed (hundreds), and the country's own page holds them. ---- */
+  var NATIONAL = { "national-archive": 1, "national-library": 1 };
+  function sourcesByCountry(input) {
+    var marks = input.marks || {}, slugs = input.slugs || [], byCc = {};
+    (input.places || []).forEach(function (p) { if (!p.cc) return; var c = byCc[p.cc] || (byCc[p.cc] = { cc: p.cc, places: 0, marks: 0, national: [], regional: 0, listed: 0 }); c.places++; c.marks += p.marks || 0; });
+    (input.providers || []).forEach(function (pr) {
+      (pr.countries || []).forEach(function (cc) {
+        var c = byCc[cc]; if (!c) return; c.listed++;
+        if (pr.kind === "regional-archive") c.regional++;
+        if (!NATIONAL[pr.kind]) return;
+        var m = marks["source:" + pr.id], st = [];
+        if (m && m.by) slugs.forEach(function (sl) { if (own(m.by[sl])) st.push(stateOf(m.by[sl])); });
+        c.national.push({ id: pr.id, name: pr.name, url: pr.url || "", kind: pr.kind, state: st.length ? best(st) : "" });
+      });
+    });
+    var out = Object.keys(byCc).map(function (k) { var c = byCc[k]; c.national.sort(byName(function (x) { return x.name; })); c.marked = c.national.filter(function (x) { return x.state; }).length; return c; });
+    return out.sort(byName(function (c) { return c.cc; }));
+  }
+
+  var api = { build: build, visit: visit, sourcesByCountry: sourcesByCountry, LABEL: LABEL, BEST: BEST, longDate: longDate };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raBrief = api;
 })(typeof window !== "undefined" ? window : globalThis);

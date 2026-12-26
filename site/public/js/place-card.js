@@ -75,7 +75,31 @@
     return out;
   }
 
-  var api = { facts: facts, gist: gist, KIND_WORD: KIND_WORD };
+  /* THE FLAGS ON A PLACE'S CARD (David, 26 Dec 2026: «show a flag of the now flag and then flag for each relevant group and date from the atlas»). First the flag the country flies today;
+     then one for each era of the place that holds somebody's date (born 1926 in Senj: the Kingdom of Serbs, Croats and Slovenes), with the era's name, its years and who it is
+     for. A date whose flag is today's flag adds nothing (today's already says it), and a person with no date adds nothing: nobody is put under a flag nobody told. `S` is the atlas
+     summary (flagAt, eraAt); `dated` is [{name, year}], year may be null. */
+  function flags(info, dated, S) {
+    if (!info || !info.flagRows || !info.flagRows.length || !S) return [];
+    var now = S.flagAt(info.flagRows, null);
+    if (!now) return [];
+    var out = [{ kind: "now", flag: now, label: "Now", span: info.countryName || "", who: [], from: null }], by = Object.create(null), rows = info.flagRows;
+    (dated || []).forEach(function (d) {
+      if (!d || d.year == null || !isFinite(d.year)) return;
+      var fl = S.flagAt(rows, d.year); if (!fl || fl === now) return;
+      var ix = S.eraAt(info.eras || [], d.year), e = ix > -1 ? info.eras[ix] : null, key = fl + "|" + ix, g = by[key];
+      if (!g) {
+        var fr = rows.filter(function (r) { return d.year >= r[0] && (r[1] == null || d.year < r[1]); }).sort(function (a, b) { return b[0] - a[0]; })[0];
+        g = by[key] = { kind: "then", flag: fl, label: e && e.polity ? e.polity : "Flag of the time", span: e ? e.from + "\u2013" + (e.to >= 2026 ? "now" : e.to) : "", who: [], from: fr ? fr[0] : d.year };
+        out.push(g);
+      }
+      var w = (d.name ? d.name + ", " : "") + d.year; if (g.who.indexOf(w) < 0) g.who.push(w);
+    });
+    var then = out.slice(1).sort(function (a, b) { return a.from - b.from; });
+    return [out[0]].concat(then);
+  }
+
+  var api = { facts: facts, gist: gist, flags: flags, KIND_WORD: KIND_WORD };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.raPlaceCard = api;
 })(typeof window !== "undefined" ? window : globalThis);

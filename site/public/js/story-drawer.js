@@ -445,7 +445,7 @@
         allBtn.setAttribute("data-open", anyOpen ? "1" : "0"); var t = anyOpen ? "Fold all" : "Open all"; allBtn.setAttribute("aria-label", t); allBtn.title = t;
         allBtn.textContent = ""; allBtn.append(icon(anyOpen ? "fold" : "unfold"));
       }
-      function card(info, num, label, who, into) {
+      function card(info, num, label, who, into, dated) {
         var li = el("li", null, "ra-pc"), head = el("div", null, "ra-pc-h"), ttl = el("div", null, "ra-pc-t");
         head.append(el("span", String(num), "ra-ck-i"));
         var nm = link(info.name, info.href); ttl.append(nm); if (label) ttl.append(el("span", label, "ra-pc-role"));
@@ -455,6 +455,19 @@
           var wl = el("ul", null, "ra-pc-who");
           who.forEach(function (w) { var wi = el("li"); wi.append(el("strong", w.name, "ra-pc-wn")); if (w.rel) wi.append(el("span", " (" + w.rel + ")", "ra-pc-wr")); if (w.role) wi.append(el("span", " \u00b7 " + w.role, "ra-pc-wo")); wl.append(wi); });
           var wr = line("Who", [wl]); wr.classList.add("ra-pc-rw"); li.append(wr);
+        }
+        /* THE FLAGS: today's, then one for each era that held this place on somebody's date (place-card.js `flags`); each links to that era on the country's flags page */
+        var FL = PC && PC.flags ? PC.flags(info, dated || (who || []).map(function (w) { return { name: w.name, year: w.year }; }), S) : [];
+        if (FL.length) {
+          var fl = el("ul", null, "ra-fl-list");
+          FL.forEach(function (x) {
+            var it = el("li", null, "ra-fl"), im = el("img", null, "ra-fl-i"); im.src = BASE + "fl/" + encodeURIComponent(x.flag) + ".svg"; im.alt = ""; im.width = 26; im.height = 17; im.loading = "lazy";
+            var tx = el("span", null, "ra-fl-t"), nm = info.flagSlug ? el("a", x.label, "ra-fl-n") : el("span", x.label, "ra-fl-n");
+            if (info.flagSlug) { nm.href = BASE + "flags/" + info.flagSlug + "/" + (x.from != null ? "#era-" + x.from : ""); nm.target = "_blank"; nm.rel = "noopener"; nm.title = "This flag, and who held the ground under it, on the flags page of " + (info.countryName || info.cc); }
+            tx.append(nm); if (x.span) tx.append(el("span", x.span, "ra-fl-s")); if (x.who.length) tx.append(el("span", x.who.join("; "), "ra-fl-w"));
+            it.append(im, tx); fl.append(it);
+          });
+          li.append(line(FL.length > 1 ? "Flags" : "Flag", [fl]));
         }
         var F = PC && info.lat != null ? PC.facts(info, hav) : null;
         if (F) {
@@ -507,15 +520,15 @@
          with their own dates and places)». Every stop knows its person; two ways to lay them out, and the choice is kept in this browser. */
       var subj = f.name || "The person", people = [], pk = Object.create(null), stops = [];
       function who(key, name, rel) { if (!pk[key]) { pk[key] = { key: key, name: name, rel: rel, stops: [] }; people.push(pk[key]); } return pk[key]; }
-      function add(person, info, role) { var st = { info: info, role: role, person: person }; person.stops.push(st); stops.push(st); }
+      function add(person, info, role, year) { var st = { info: info, role: role, person: person, year: year }; person.stops.push(st); stops.push(st); }
       var me = who("self", subj, "");
       route.forEach(function (x, i) {
         var first = i === 0, last = i === route.length - 1 && route.length > 1;
         var role = first ? (x.role === "born" ? "Born" : "Starts") : last ? "Arrives" : "Lives";
-        add(me, x.info, role + (x.age > 0 ? ", " + (x.approx ? "about " : "") + "age " + x.age : ""));   /* «Born» needs no age: it is always 0 */
+        add(me, x.info, role + (x.age > 0 ? ", " + (x.approx ? "about " : "") + "age " + x.age : ""), x.year);   /* «Born» needs no age: it is always 0 */
       });
       anc.forEach(function (x) { add(who("anc:" + x.who, subj + "'s " + x.who, ""), x.info, "Family comes from here"); });
-      (f.kin || []).forEach(function (k, ki) { var rl = k.name && k.label ? String(k.label) : "", pn = who("kin:" + ki, k.name || k.label || "Family", rl ? rl.charAt(0).toUpperCase() + rl.slice(1) : ""); k.stops.forEach(function (st) { if (st.info) add(pn, st.info, (st.role === "born" ? "Born" : "Lives") + (st.year != null ? " " + st.year : "")); }); });
+      (f.kin || []).forEach(function (k, ki) { var rl = k.name && k.label ? String(k.label) : "", pn = who("kin:" + ki, k.name || k.label || "Family", rl ? rl.charAt(0).toUpperCase() + rl.slice(1) : ""); k.stops.forEach(function (st) { if (st.info) add(pn, st.info, (st.role === "born" ? "Born" : "Lives") + (st.year != null ? " " + st.year : ""), st.year); }); });
       people = people.filter(function (x) { return x.stops.length; });
       var mode = "place"; try { mode = localStorage.getItem("ra-kp-group") === "person" ? "person" : "place"; } catch (e) { /* storage blocked */ }
       function icon(kind) {
@@ -533,12 +546,12 @@
         if (people.length < 2 || mode === "person") {              /* one section per person, headed with their name: their own places, dates and ages */
           people.forEach(function (pp) {
             var sec = el("li", null, "ra-pp"), h = el("div", null, "ra-pp-h"); h.append(el("strong", pp.name, "ra-pp-n")); if (pp.rel) h.append(el("span", pp.rel, "ra-pp-r")); foldable(h, sec); sec.append(h);
-            var inner = el("ul", null, "ra-pcs ra-pcs-in"); pp.stops.forEach(function (st, i) { card(st.info, i + 1, st.role, null, inner); }); sec.append(inner); ul.append(sec);
+            var inner = el("ul", null, "ra-pcs ra-pcs-in"); pp.stops.forEach(function (st, i) { card(st.info, i + 1, st.role, null, inner, [{ name: pp.name, year: st.year }]); }); sec.append(inner); ul.append(sec);
           });
           n = stops.length;
         } else {                                                     /* one card per place, with everyone it matters to */
           var by = Object.create(null), order = [];
-          stops.forEach(function (st) { var k = st.info.href || st.info.name; if (!by[k]) { by[k] = { info: st.info, who: [] }; order.push(by[k]); } by[k].who.push({ name: st.person.name, rel: st.person.rel, role: st.role }); });
+          stops.forEach(function (st) { var k = st.info.href || st.info.name; if (!by[k]) { by[k] = { info: st.info, who: [] }; order.push(by[k]); } by[k].who.push({ name: st.person.name, rel: st.person.rel, role: st.role, year: st.year }); });
           order.forEach(function (g, i) { card(g.info, i + 1, "", g.who, ul); });
           n = order.length;
         }
@@ -555,6 +568,12 @@
       if (people.length > 1) tog.append(el("span", null, "ra-pc-sep"));
       allBtn = el("button", null, "ra-pc-tb ra-pc-all"); allBtn.type = "button"; allBtn.addEventListener("click", function () { foldAll(allBtn.getAttribute("data-open") === "1"); }); tog.append(allBtn);
       paint();
+      /* the shelf follows the story: its places in order, each with the first year somebody was there (the map component's shelf, scope «story») */
+      if (window.raShelfStory) {
+        var sids = [], sseen = Object.create(null);
+        stops.forEach(function (st) { var m = /place\/([^\/]+)\//.exec(st.info.href || ""); if (!m) return; var o = sseen[m[1]]; if (!o) { o = sseen[m[1]] = { i: decodeURIComponent(m[1]), y: null }; sids.push(o); } if (st.year != null && (o.y == null || st.year < o.y)) o.y = st.year; });
+        window.raShelfStory({ name: f.name || "", ids: sids });
+      }
       body.textContent = ""; body.append(ul);
       /* the switch sits in the pane's header row, to the right of «Key places» (it cannot go inside the header button), and only while this card is showing */
       var old = pane.querySelector(".ra-pc-tog"); if (old) old.remove(); pane.append(tog);
@@ -563,7 +582,7 @@
       var tg = document.getElementById("ra-check-t"), opened = false; if (tg && !pane.classList.contains("on")) { tg.click(); opened = true; }
       return opened;
     }
-    function dropKeyPlaces() { dropPins(); var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) { pane.hidden = true; var t = pane.querySelector(".ra-pc-tog"); if (t) t.remove(); } }
+    function dropKeyPlaces() { dropPins(); if (window.raShelfStory) window.raShelfStory(null); var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) { pane.hidden = true; var t = pane.querySelector(".ra-pc-tog"); if (t) t.remove(); } }
     function lede(f) {
       var l = E.lede ? E.lede(f) : "";
       return l ? (f.name ? f.name + ": " : "") + l : "";

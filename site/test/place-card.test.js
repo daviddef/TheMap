@@ -124,3 +124,28 @@ test("a card and a person's section fold by their heading, and one icon in the h
   assert.match(css, /li\.ra-pc\.ra-collapsed > \.ra-pc-r:not\(\.ra-pc-rw\) \{ display: none/, "who stays visible on a folded card");
   assert.match(css, /li\.ra-pp\.ra-collapsed > ul\.ra-pcs-in \{ display: none/);
 });
+
+/* THE FLAGS ON A PLACE'S CARD (26 Dec 2026): today's flag first, then one per era that holds somebody's date. Invented place and country. */
+const fakeS = {
+  flagAt: (rows, y) => { const r = rows.filter((x) => y == null ? x[1] == null : y >= x[0] && (x[1] == null || y < x[1]))[0]; return r ? r[2] : null; },
+  eraAt: (eras, y) => eras.findIndex((e) => y >= e.from && y < e.to),
+};
+const flagInfo = {
+  countryName: "Exampleland", flagRows: [[1900, 1945, "old-realm"], [1945, 1990, "union"], [1990, null, "republic"]],
+  eras: [{ from: 1900, to: 1945, polity: "Old Realm" }, { from: 1945, to: 1990, polity: "The Union" }, { from: 1990, to: 2026, polity: "Republic" }],
+};
+test("flags: today's flag first, then one per era that holds a date, oldest first", () => {
+  const f = C.flags(flagInfo, [{ name: "Ivan", year: 1960 }, { name: "Ana", year: 1926 }, { name: "Marko", year: 1930 }], fakeS);
+  assert.deepEqual(f.map((x) => x.flag), ["republic", "old-realm", "union"]);
+  assert.equal(f[0].kind, "now"); assert.equal(f[0].span, "Exampleland");
+  assert.deepEqual(f[1].who, ["Ana, 1926", "Marko, 1930"]);
+  assert.equal(f[1].span, "1900\u20131945"); assert.equal(f[1].label, "Old Realm");
+});
+test("flags: a date under today's flag, or no date at all, adds nothing", () => {
+  const f = C.flags(flagInfo, [{ name: "Eva", year: 2001 }, { name: "Nobody", year: null }, { name: "Nan" }], fakeS);
+  assert.equal(f.length, 1); assert.equal(f[0].kind, "now");
+});
+test("flags: a place with no flag rows has none, and the same year twice is told once", () => {
+  assert.deepEqual(C.flags({ flagRows: [] }, [{ name: "A", year: 1930 }], fakeS), []);
+  assert.deepEqual(C.flags(flagInfo, [{ name: "A", year: 1930 }, { name: "A", year: 1930 }], fakeS)[1].who, ["A, 1930"]);
+});

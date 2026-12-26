@@ -353,4 +353,26 @@ import { u } from "../lib/url.js";
 #ra-check-b li.ra-collapsed > .ra-pc-h .ra-pc-chev, #ra-check-b li.ra-collapsed > .ra-pp-h .ra-pc-chev { transform: rotate(-90deg); }
 #ra-check-b li.ra-pc.ra-collapsed > .ra-pc-r:not(.ra-pc-rw) { display: none; }
 #ra-check-b li.ra-pp.ra-collapsed > ul.ra-pcs-in { display: none; }
+/* THE NAME PANE (public/js/name-pane.js): the same cards, with a country in the heading */
+#ra-check-b .ra-np-line { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+#ra-check-b .ra-np-steps, #ra-check-b .ra-np-books { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#ra-check-b .ra-np-book { display: flex; align-items: center; gap: 4px; min-width: 0; }
+#ra-check-b .ra-np-book > .ra-pc-pin { flex: 1 1 auto; min-width: 0; }
+#ra-check-b .ra-np-pg { flex: none; text-decoration: none; color: var(--ink-3); font-size: 12px; padding: 2px 4px; }
+#ra-check-b .ra-np-pg:hover { color: var(--accent); }
+#ra-check-b .ra-np-show { margin: 2px 0 0; padding: 4px 0 0; border: 0; background: none; text-align: left; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#ra-check-b li.ra-collapsed > .ra-np-show { display: none; }
+#ra-check-b .ra-np-fl { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr); gap: 6px; align-items: center; }
+#ra-check-b .ra-np-fc { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ra-check-b li.ra-np-flat { padding: 4px 8px; }
+#ra-check-b .ra-np-more { list-style: none; margin: 4px 0 8px; }
+/* THE FLAGS ON A CARD: today's, then the flag of each era that held the place on somebody's date */
+#ra-check-b .ra-fl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+#ra-check-b .ra-fl { display: flex; gap: 9px; align-items: flex-start; min-width: 0; }
+#ra-check-b .ra-fl-i { flex: none; width: 26px; height: 17px; object-fit: cover; border-radius: 2px; margin-top: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.2); background: var(--rule); }
+#ra-check-b .ra-fl-t { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+#ra-check-b .ra-fl-n { font-weight: 400; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+#ra-check-b a.ra-fl-n:hover { text-decoration: underline; }
+#ra-check-b .ra-fl-s, #ra-check-b .ra-fl-w { font-size: 11.5px; color: var(--ink-3); }
+#ra-check-b .ra-fl-w { color: var(--ink-2); }
 </style>

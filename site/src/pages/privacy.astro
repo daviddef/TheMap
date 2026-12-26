@@ -239,6 +239,12 @@ import KvIcons from "../components/KvIcons.astro";
     ) : (
       <p>This site does not count visits.</p>
     )}
+    <p><b>The data files and the read API keep a count too.</b> Each time someone downloads one of the
+    <a href="/data/">published data files</a> or asks the read API a question, a tally goes up by one under the
+    day, the name of the file or call (such as <code>/p/*.json</code>), a rough kind of client (the Atlas&rsquo;s own pages, a
+    crawler or AI assistant, another website, a script, or a person typing the address) and the country the request came from. That is all. It keeps no
+    address, no question text, no search term, no referring page and no cookie, and it does not count the Atlas&rsquo;s own pages loading their own data. It exists so the Atlas can see whether
+    the data is being used; the totals are shown on <a href="/data/#use">the data page</a>.</p>
     </div>
   </details>
   <details class="pv">

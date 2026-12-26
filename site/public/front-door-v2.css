@@ -287,7 +287,7 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 /* the shelf: what the Atlas holds for the place, the area or the view; a row of cards along the foot, the same margin each side */
 @media (min-width: 900px) {
   .fd2-stage .ra-shelfctl { display: block !important; }
-  .fd2-stage .ra-shelf:not([hidden]) { display: grid !important; position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 700; gap: 8px; pointer-events: none; }
+  .fd2-stage .ra-shelf:not([hidden]) { display: grid !important; position: absolute; left: 14px; right: 14px; bottom: calc(14px + var(--jbh, 0px)); z-index: 700; gap: 8px; pointer-events: none; }
   .fd2-stage .ra-sh-head { pointer-events: auto; justify-self: start; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; padding: 6px 8px 6px 14px; border-radius: 99px;
     background: var(--fd2-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--rule-strong, #b6b2a6); box-shadow: var(--fd2-shadow); }
   .fd2-stage .ra-sh-head b:first-child { font: 600 15px var(--serif, Georgia, serif); color: var(--ink, #16222a); }
@@ -360,6 +360,13 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
   .fd2-classic-foot a, body.fd2 .fd2-credits a { display: inline-block; padding: 9px 4px; }
 }
 .fd2-stage a:focus-visible, .fd2-stage button:focus-visible, .fd2-stage summary:focus-visible { outline: 2px solid var(--accent, #1f5c6b); outline-offset: 2px; }
+
+/* PLAY CLEARS THE MAP (David, 26 Dec 2026): while a story plays, everything but the map and the bar with Pause fades away; Esc or Pause brings it back.
+   Faded, not removed, so nothing jumps when it returns. */
+.fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf, .fd2-stage #ra-count, .fd2-stage .leaflet-control-container .leaflet-top, .fd2-stage .leaflet-control-container .leaflet-right { transition: opacity .25s; }
+body.fd2-playing .fd2-stage .ra-bar, body.fd2-playing .fd2-stage #ra-check, body.fd2-playing .fd2-stage #ra-shelf, body.fd2-playing .fd2-stage #ra-count,
+body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-top, body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-right { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf { transition: none; } }
 
 /* ---------- THE TIME STRIP: the ground's eras, a year ruler under them and the mass-mortality events above, on one scale ----------
    The segments are placed by year (left / width in %), so the ruler, the marker line and the event marks all line up with them. A segment
@@ -705,3 +712,6 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 .fd2-stage .ra-back-areas { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 12px/1.4 var(--sans, system-ui, sans-serif); color: var(--accent, #1f5c6b); }
 .fd2-stage .ra-back-areas:hover { text-decoration: underline; }
 
+
+/* THE NAME'S RIGHT-HAND PANE TAKES THE ROOM (David, 26 Dec 2026): with the map note gone it runs the height of the map and is wider, so more of each card shows at once */
+.fd2-stage .ra-check.ra-check-name.on { height: calc(100% - 156px); width: min(400px, 44vw); }

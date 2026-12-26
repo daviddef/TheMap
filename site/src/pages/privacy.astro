@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import site from "../data/site.json";
 import { u } from "../lib/url.js";
+import KvIcons from "../components/KvIcons.astro";
 ---
 <Base
   title="Privacy"
@@ -14,6 +15,71 @@ import { u } from "../lib/url.js";
     <li class="k-card"><span class="k-ico" aria-hidden="true">◫</span><h3>Maps and fonts</h3><p>The hosts that serve map tiles and fonts see your IP address, as for any map on the web.</p></li>
     <li class="k-card"><span class="k-ico" aria-hidden="true">☺</span><h3>No people</h3><p>The atlas holds records and the institutions that keep them, not individuals.</p></li>
   </ul>
+
+  <KvIcons />
+
+  {/* WHERE YOUR WORDS CAN GO. David (26 Dec 2026), on the Backup page: «make it clear where and how data will be saved … way too text heavy, needs to be more visual».
+      Same parts, same kit (kv-*): this browser in the middle, the four places anything can go, then one grid of what each can see. The sentences below it are
+      the full account, kept as they were; this is the picture of them, and every cell is a sentence from them. */}
+  <section class="kv-sec pv-map" aria-labelledby="pv-map-h">
+    <h2 class="kv-sec-h" id="pv-map-h">Where your words can go <small>and only when you choose</small></h2>
+    <div class="kv-flow">
+      <div class="kv-home">
+        <svg class="kv-ti kv-ti-lg" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.6h.01M10 6.6h.01"/></svg>
+        <b>Your browser</b>
+        <span class="kv-chip kv-on">Everything starts here</span>
+        <span class="kv-sub">No account, no login, no database. What you type, save and look at stays here.</span>
+      </div>
+      <ol class="kv-lanes">
+        <li class="kv-lane kv-lane-h" aria-hidden="true"><span>What travels</span><span>Where it lands</span><span>What they keep</span></li>
+        <li class="kv-lane">
+          <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-both"/></svg><b>Online copy</b><span>locked first; only if you switch it on</span></span>
+          <div class="kv-dest kv-still"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a5 5 0 1 1 1.2-9.85A6 6 0 0 1 19.6 11.5 3.8 3.8 0 0 1 17.5 19z"/></svg><b>Our storage</b><span class="kv-d">A scrambled copy, with no name or email.</span></div>
+          <span class="kv-end"><svg class="kv-i2" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-yes"/></svg><span>It <b>cannot be opened</b> without your six words. Lose them and the copy is gone.</span></span>
+        </li>
+        <li class="kv-lane">
+          <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg><b>Ask Claude</b><span>only when you press a button</span></span>
+          <div class="kv-dest kv-still"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><b>Our small service, then Claude</b><span class="kv-d">Anthropic’s AI drafts a reading and sends it back.</span></div>
+          <span class="kv-end"><svg class="kv-i2 kv-part-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-part"/></svg><span>We keep <b>counts only</b>. Anthropic’s own policy applies to the text. <b>Leave out people who may be alive.</b></span></span>
+        </li>
+        <li class="kv-lane">
+          <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg><b>A request</b><span>only when you press Send</span></span>
+          <div class="kv-dest kv-still"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><b>Our request box</b><span class="kv-d">What you typed and the page you were on.</span></div>
+          <span class="kv-end"><svg class="kv-i2 kv-part-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-part"/></svg><span><b>Shown to everyone</b>, with the date and no name. No email, IP address or cookie is kept.</span></span>
+        </li>
+        <li class="kv-lane">
+          <span class="kv-way"><svg class="kv-arr" viewBox="0 0 40 12" width="40" height="12" aria-hidden="true"><use href="#kv-arrow"/></svg><b>Loading the page</b><span>as with any website</span></span>
+          <div class="kv-dest kv-still"><svg class="kv-ti" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>Map, font and web hosts</b><span class="kv-d">Esri, OpenFreeMap, OpenTopoMap, Google Fonts, Cloudflare, GitHub Pages.</span></div>
+          <span class="kv-end"><svg class="kv-i2 kv-part-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#kv-part"/></svg><span>They see <b>your IP address</b> and the part of the map you look at. Nothing you typed or saved. We give them no account, cookie or key.</span></span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="kv-sec pv-who" aria-labelledby="pv-who-h">
+    <h2 class="kv-sec-h" id="pv-who-h">Who can see what <small>one row per thing you do</small></h2>
+    <div class="kv-gridwrap">
+      <table class="kv-grid">
+        <thead><tr><th scope="col"><span class="kv-sr">What</span></th><th scope="col">Your browser</th><th scope="col">Our service</th><th scope="col">Claude</th><th scope="col">Map, font and web hosts</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What you type in the find box<span class="kv-sub">and the layers and year you set</span></th><td data-c="Your browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg></td><td data-c="Our service"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Claude"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Map, font and web hosts"><span class="kv-dash" role="img" aria-label="no">–</span></td></tr>
+          <tr><th scope="row">Your research and stories<span class="kv-sub">marks, notes, stories, errands</span></th><td data-c="Your browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg></td><td data-c="Our service"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">an encrypted copy, only if you switch it on; we cannot open it</span></td><td data-c="Claude"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Map, font and web hosts"><span class="kv-dash" role="img" aria-label="no">–</span></td></tr>
+          <tr><th scope="row">A line or photo you ask Claude to read<span class="kv-sub">also “Tidy with AI” and “Draft a reply”</span></th><td data-c="Your browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg></td><td data-c="Our service"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">passes through; we keep counts only</span></td><td data-c="Claude"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">only when you press a button</span></td><td data-c="Map, font and web hosts"><span class="kv-dash" role="img" aria-label="no">–</span></td></tr>
+          <tr><th scope="row">The research plan<span class="kv-sub">places, relations and years; never names</span></th><td data-c="Your browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg></td><td data-c="Our service"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">passes through; counts only</span></td><td data-c="Claude"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">only when you press its button</span></td><td data-c="Map, font and web hosts"><span class="kv-dash" role="img" aria-label="no">–</span></td></tr>
+          <tr><th scope="row">A request you send<span class="kv-sub">600 characters and the page’s path</span></th><td data-c="Your browser"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg></td><td data-c="Our service"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">only when you press Send; shown publicly, with no name</span></td><td data-c="Claude"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Map, font and web hosts"><span class="kv-dash" role="img" aria-label="no">–</span></td></tr>
+          <tr><th scope="row">Your IP address<span class="kv-sub">and which part of the map you look at</span></th><td data-c="Your browser"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Our service"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Claude"><span class="kv-dash" role="img" aria-label="no">–</span></td><td data-c="Map, font and web hosts"><svg class="kv-y" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="yes"><use href="#kv-yes"/></svg><span class="kv-cell">as for any map or website</span></td></tr>
+          <tr class="kv-never"><th scope="row">Your family file (GEDCOM)<span class="kv-sub">and the names, dates and places inside it</span></th><td data-c="Your browser"><svg class="kv-p" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="only if you choose"><use href="#kv-part"/></svg><span class="kv-cell">the last 5, on this device only</span></td><td class="kv-never-c" colspan="3" data-c="Anywhere else"><svg class="kv-x" viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="never"><use href="#kv-no"/></svg><span class="kv-cell"><b>Never leaves your device.</b></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="kv-legend" aria-label="Key">
+      <li><svg class="kv-y" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-yes"/></svg> yes</li>
+      <li><svg class="kv-p" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-part"/></svg> only if you choose</li>
+      <li><span class="kv-dash" aria-hidden="true">–</span> no</li>
+      <li><svg class="kv-x" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#kv-no"/></svg> never</li>
+    </ul>
+    <p class="pv-more">Advertising, visit counts, gifts and the rest are in the full account below.</p>
+  </section>
 
   <div class="k-bar"><h2>The full account</h2><span class="k-count">open any part</span></div>
   <div class="prose pv-list">
@@ -197,7 +263,7 @@ import { u } from "../lib/url.js";
 <style>
   .pv-short .k-card { align-items: flex-start; }
   .pv-short h3 { font-size: 19px; }
-  .pv-list { display: grid; gap: 10px; max-width: var(--measure); }
+  .pv-list { display: grid; gap: 10px; max-width: none; }
   .pv { background: var(--panel); border: 1px solid var(--rule); border-radius: 18px; overflow: hidden; }
   .pv[open] { border-color: color-mix(in srgb, var(--hue) 35%, var(--rule)); }
   .pv > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 20px; }
@@ -207,6 +273,7 @@ import { u } from "../lib/url.js";
   .pv > summary h2 { margin: 0; font: 800 clamp(18px, 2.4vw, 22px)/1.25 var(--serif); letter-spacing: -.01em; }
   .pv > summary:hover h2 { color: var(--hue-ink); }
   .pv-body { padding: 2px 20px 18px; }
-  .pv-body p { font-size: 15px; line-height: 1.68; margin: 0 0 12px; }
+  .pv-body p { font-size: 15px; line-height: 1.68; margin: 0 0 12px; max-width: 78ch; }
+  .pv-more { margin: 4px 0 0; font: 400 13.5px/1.5 var(--sans); color: var(--ink-2); }
   .pv-body ul { font-size: 14px; line-height: 1.7; padding-left: 20px; margin: 0 0 12px; }
 </style>

@@ -61,6 +61,7 @@ test("Open story sits beside the filter button while a story card shows, and doe
   assert.match(us, /getElementById\("ra-layersw"\), host = fb && fb\.parentElement/);
   assert.match(us, /new MutationObserver\(openSync\)\.observe\(pills/);
   assert.match(us, /window\.raStoryBox\.handoff\(\)/);
+  assert.match(us, /#ra-pills\.ra-go-moved \.rs-go,html\.ra-go-moved \.sdk-more\{display:none\}/); assert.match(us, /pills\.classList\.toggle\("ra-go-moved", show\)/);    // the card's duplicate steps aside
   assert.match(us, /#ra-open-story\[hidden\]\{display:none\}/);
   assert.match(us, /\.ra-bar-filters\.ra-has-open\{display:flex/);   // scoped to the one container, never the hidden views row
 });

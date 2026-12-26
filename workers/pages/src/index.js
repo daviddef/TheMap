@@ -3,6 +3,8 @@
  * ORIGIN (the GitHub Pages site), which is what lets the move happen one route at a time: upload the place pages, and only those
  * are served from here. */
 
+import { clientKind, isDataFile, whatForFile, recordHit } from "../../shared/usage.js";
+
 const TYPES = {
   html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8",
@@ -70,8 +72,17 @@ export function unchanged(ifNoneMatch, etag) {
 
 const extOf = (k) => (k.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
 
+/* COUNT A DATA FILE FETCHED FROM OUTSIDE (workers/shared/usage.js): a tally of the kind of file and the kind of client, never an address. The
+   Atlas's own pages, and the family archives' receipts, are not counted. Never delays or breaks the file: it runs after the answer is sent. */
+export function track(req, env, ctx, pathname) {
+  if (!env.USAGE || !ctx || !isDataFile(pathname)) return;
+  const kind = clientKind(req.headers);
+  if (kind === "own") return;
+  ctx.waitUntil(recordHit(env, { surface: "files", what: whatForFile(pathname), kind, cc: (req.cf && req.cf.country) || "" }));
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
     const url = new URL(req.url);
     /* GitHub Pages sent www to the bare domain; keep doing so, or every page would exist at two addresses */
@@ -86,6 +97,7 @@ export default {
       if (dir) return Response.redirect(url.origin + url.pathname + "/" + url.search, 301);
     }
     if (obj) {
+      track(req, env, ctx, url.pathname);
       const h = new Headers();
       const html = /\.html?$/i.test(key);
       const encoding = html ? encodingFor(acceptedBy(req)) : null;
@@ -106,6 +118,7 @@ export default {
     /* If ORIGIN is this very site and the request came back to us, answering again would loop for ever: stop it. */
     if (req.headers.get("x-ra-hop")) return new Response("Origin loop", { status: 508 });
     const r = await fetch(originFor(env.ORIGIN, url.pathname, url.search), { method: req.method, headers: { accept: req.headers.get("accept") || "*/*", "x-ra-hop": "1" }, redirect: "manual" });
+    if (r.ok) track(req, env, ctx, url.pathname);
     const out = new Response(r.body, r);
     out.headers.set("x-served-from", "origin");
     if (corsFor(url.pathname)) out.headers.set("access-control-allow-origin", "*");

@@ -32,7 +32,7 @@
   /* The first read waits for three scripts one after another, and the engine alone is 600 KB: on a phone that is seconds of a box that seems to do nothing.
      So they are put on their way the moment the search box is clicked, and are already here when a story is pasted. Only the download starts early:
      they still run in the same order, and nothing runs until a story is read. */
-  var warmed = false, SCRIPTS = [["raAtlasSummary", "atlas-summary.js", true], ["raShardKey", "shard-key.js", false], ["raStory", "story-engine.js", true], ["raMainSearch", "main-search-kit.js", false]];
+  var warmed = false, SCRIPTS = [["raAtlasSummary", "atlas-summary.js", true], ["raShardKey", "shard-key.js", false], ["raStory", "story-engine.js", true], ["raMainSearch", "main-search-kit.js", false], ["raPlaceCard", "place-card.js", false]];
   function warm() {
     if (warmed) return; warmed = true;
     /* SCRIPTS: atlas-summary.js, shard-key.js, story-engine.js, main-search-kit.js */
@@ -176,7 +176,7 @@
         window.raFlagsFor(out);
       }
       J.draw = function (f, m, n) { var r = draw0.call(J, f, m, n); flagsFor(f); return r; };
-      J.clear = function () { var r = clear0.apply(J, arguments); flagsFor(null); return r; };
+      J.clear = function () { var r = clear0.apply(J, arguments); flagsFor(null); dropPins(); return r; };
     })();
 
     function chip(label, cls, key, onclick) {
@@ -384,40 +384,154 @@
     /* The map's right-hand pane ("Visiting") is for one place at a time. While a story is on the map it lists the story's own places in
        order instead, each with the nearest archive the Atlas knows, so it answers "where do I go for each step", not "what is near Senj". */
     function hav(a, b, c, d) { var r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 12742 * Math.asin(Math.sqrt(x)); }
-    function keyPlaces(f) {
+    /* A CHURCH OR GRAVEYARD IN THE KEY PLACES CARD SHOWS ON THE MAP when clicked (David, 26 Dec 2026): one small pin layer of the drawer's own, with the name and distance,
+       cleared with the story. Positions come from the place file (Wikidata churches, OpenStreetMap graveyards); the pin says where they came from. */
+    var pins = null;
+    function dropPins() { if (pins) { try { pins.remove(); } catch (e) { /* the map is gone */ } pins = null; } }
+    function showOnMap(items, forName) {
+      var pts = items.filter(function (x) { return x && typeof x.lat === "number" && typeof x.lon === "number"; });
+      if (!pts.length) return;
+      getMap().then(function (m) {
+        dropPins(); pins = m.L.layerGroup().addTo(m.map);
+        var lls = pts.map(function (x) {
+          var ll = m.L.latLng(x.lat, x.lon), box = document.createElement("div"), t = document.createElement("strong");
+          t.textContent = x.name || "Graveyard (no name listed)"; box.append(t);
+          var d = document.createElement("div"); d.textContent = (x.km != null ? x.km + " km from " + forName + ". " : "") + "Position from " + x.refName + "."; box.append(d);
+          if (x.ref) { var a = document.createElement("a"); a.href = x.ref; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Check it on " + x.refName; box.append(a); }
+          var mk = m.L.circleMarker(ll, { radius: 9, color: "#fff", weight: 2.5, fillColor: x.kind === "grave" ? "#E3A21A" : "#A6342B", fillOpacity: 1 }).addTo(pins);
+          mk.bindPopup(box, { className: "ra-pc-pop", autoPanPadding: [30, 30] });
+          mk._ra = pts.length === 1; return ll;
+        });
+        var W = host ? host.clientWidth : window.innerWidth, wide = W >= 800;
+        m.map.fitBounds(m.L.latLngBounds(lls), { maxZoom: pts.length === 1 ? 17 : 16, paddingTopLeft: [wide ? 450 : 30, 70], paddingBottomRight: [wide ? 380 : 30, 120], animate: true });
+        if (pts.length === 1) pins.eachLayer(function (l) { l.openPopup(); });
+      }, function () { /* no map yet: the button does nothing */ });
+    }
+    function keyPlaces(f) { 
       var pane = document.getElementById("ra-check"), body = document.getElementById("ra-check-b"), cnt = document.getElementById("ra-check-n");
       if (!pane || !body) return;
       var route = (f.route || []).filter(function (x) { return x.info; }), anc = (f.ancestors || []).filter(function (x) { return x.info; }), n = 0;
-      var hood = el("p", null, "ra-hood ra-story-list"); hood.append(el("span", null, "ra-hood-k"), el("span", (f.name ? f.name + "'s" : "The") + " places, in order, with the nearest archive the Atlas knows for each. The story below says where to search."));
-      var ul = el("ul");
-      function row(info, label) {
-        n++;
-        var li = el("li", null, "ra-ck-r" + (n % 2 === 0 ? " ra-alt" : "")), main = el("span", null, "ra-ck-main"), a = el("a", info.name); a.href = info.href; a.target = "_blank"; a.rel = "noopener";
-        main.append(a); li.append(el("span", String(n), "ra-ck-i"), main);
-        var meta = el("span", null, "ra-ck-meta"); meta.append(el("span", label, "ra-ck-n")); li.append(meta); ul.append(li);
-        if (info.lat != null) {
-          (info.provs || []).filter(function (p) { return p.at && p.at.lat != null; }).map(function (p) { return { p: p, km: hav(info.lat, info.lon, p.at.lat, p.at.lon) }; })
-            .filter(function (x) { return x.km <= 120; }).sort(function (x, y) { return x.km - y.km; }).slice(0, 1).forEach(function (x) {
-              var l2 = el("li", null, "ra-ck-r ra-ck-nonum"), m2 = el("span", null, "ra-ck-main"), a2 = el("a", x.p.name); a2.href = x.p.url; a2.target = "_blank"; a2.rel = "noopener";
-              m2.append(a2, document.createTextNode(" "), el("span", (Math.round(x.km * 10) / 10) + " km", "ra-ck-km")); l2.append(m2); ul.append(l2);
-            });
-        }
+      var hood = el("p", null, "ra-hood ra-story-list"); hood.append(el("span", null, "ra-hood-k"), el("span", (f.name ? f.name + "'s" : "The") + " places. For each: the records the Atlas lists, the churches and graveyards near it, where to ask, and the country's sources. The story below says where to search."));
+      var ul = el("ul", null, "ra-pcs"), PC = window.raPlaceCard;
+      function plural(k, one, many) { return k.toLocaleString("en-GB") + " " + (k === 1 ? one : many); }
+      function link(text, href, cls) { var a = el("a", text, cls); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+      function kmSay(km) { return km <= 0.5 ? "in the town" : km + " km"; }
+      /* THE PLACE CARD (David, 26 Dec 2026): a place used to be a name with one bare source under it («Župni ured…, Senj 0.1 km»). It is a small card now:
+         the records the Atlas lists for it, the churches and graveyards near it, where to ask and why, and the country's sources. place-card.js works the facts out. */
+      function line(label, nodes) {
+        var r = el("div", null, "ra-pc-r"); r.append(el("span", label, "ra-pc-k")); var v = el("div", null, "ra-pc-v"); nodes.forEach(function (x) { v.append(x); }); r.append(v); return r;
       }
+      function card(info, num, label, who, into) {
+        var li = el("li", null, "ra-pc"), head = el("div", null, "ra-pc-h"), ttl = el("div", null, "ra-pc-t");
+        head.append(el("span", String(num), "ra-ck-i"));
+        var nm = link(info.name, info.href); ttl.append(nm); if (label) ttl.append(el("span", label, "ra-pc-role"));
+        if (info.countryName) ttl.append(el("small", info.countryName, "ra-pc-where"));
+        head.append(ttl); li.append(head);
+        if (who && who.length) {
+          var wl = el("ul", null, "ra-pc-who");
+          who.forEach(function (w) { var wi = el("li"); wi.append(el("strong", w.name, "ra-pc-wn")); if (w.rel) wi.append(el("span", " (" + w.rel + ")", "ra-pc-wr")); if (w.role) wi.append(el("span", " \u00b7 " + w.role, "ra-pc-wo")); wl.append(wi); });
+          li.append(line("Who", [wl]));
+        }
+        var F = PC && info.lat != null ? PC.facts(info, hav) : null;
+        if (F) {
+          var R = F.records, rec = [];
+          if (R.books || R.others) {
+            var bits = [];
+            if (R.books) bits.push(plural(R.books, "FamilySearch book", "FamilySearch books"));
+            if (R.others) bits.push(plural(R.others, "other collection", "other collections") + (R.sources ? " from " + plural(R.sources, "source", "sources") : ""));
+            rec.push(el("span", bits.join(", ") + (R.from != null ? ", " + (R.from === R.to ? R.from : R.from + "\u2013" + R.to) : "") + (R.kinds.length ? ": " + R.kinds.join(", ") : "") + ". "));
+            rec.push(link("See the books", info.href));
+          } else { rec.push(el("span", "None listed for this place yet. ")); rec.push(link("Open the place", info.href)); }
+          li.append(line("Records", rec));
+          /* a church or graveyard is a button: it shows on the map, with a pin that says where its position came from */
+          function pin(x, kind) {
+            var nm = x.name || "Graveyard (no name listed)", label = nm + (x.km != null ? " \u00b7 " + x.km + " km" : "");
+            if (typeof x.lat !== "number" || typeof x.lon !== "number") return el("span", label, "ra-pc-pl");
+            var b = el("button", null, "ra-pc-pin"); b.type = "button"; b.title = label + ". Show it on the map.";
+            b.append(el("span", nm, "ra-pc-pn")); if (x.km != null) b.append(el("span", x.km + " km", "ra-pc-pk"));
+            b.addEventListener("click", function () { x.kind = kind; showOnMap([x], info.name); }); return b;
+          }
+          var ch = [];
+          if (F.churches.n) {
+            F.churches.shown.forEach(function (c) { ch.push(pin(c, "church")); });
+            if (F.churches.rest.length) {
+              var more = el("button", "and " + F.churches.rest.length + " more", "ra-pc-pin ra-pc-morebtn"); more.type = "button";
+              more.addEventListener("click", function () { var host2 = more.parentNode; F.churches.rest.forEach(function (c) { host2.insertBefore(pin(c, "church"), more); }); more.remove(); });
+              ch.push(more);
+            }
+          } else ch.push(el("span", "none listed", "ra-pc-more"));
+          li.append(line("Churches", ch));
+          if (F.graveyards.n) {
+            var gv = [el("span", plural(F.graveyards.n, "graveyard", "graveyards") + " mapped within " + Math.ceil(F.graveyards.within) + " km" + (F.graveyards.named.length ? "" : " (none has a name listed)"), "ra-pc-more")];
+            F.graveyards.named.forEach(function (g) { gv.push(pin(g, "grave")); });
+            if (F.graveyards.n > F.graveyards.named.length) {
+              var all = el("button", "Show all " + F.graveyards.n + " on the map", "ra-pc-pin ra-pc-morebtn"); all.type = "button";
+              all.addEventListener("click", function () { showOnMap(F.graveyards.all.map(function (g) { g.kind = "grave"; return g; }), info.name); }); gv.push(all);
+            }
+            li.append(line("Graveyards", gv));
+          }
+          F.ask.forEach(function (a) {
+            var v = [link(a.name, a.url || info.href), el("span", " \u00b7 " + kmSay(a.km), "ra-pc-more")];
+            if (a.note) v.push(el("p", a.note, "ra-pc-note")); else if (a.what) v.push(el("p", a.what, "ra-pc-note"));
+            li.append(line(a.role, v));
+          });
+          if (info.cc && F.sources) li.append(line("Country", [el("span", F.sources.toLocaleString("en-GB") + " sources listed for " + (info.countryName || info.cc) + ". "), link("Sources for " + (info.countryName || info.cc), BASE + "country/" + String(info.cc).toLowerCase() + "/sources/")]));
+        }
+        into.append(li);
+      }
+      /* WHOSE PLACE IS IT (David, 26 Dec 2026): «show the name of the person it applies to; group by place (Senj: Ivan and Josip) or by name (one for Ivan, one for Josip,
+         with their own dates and places)». Every stop knows its person; two ways to lay them out, and the choice is kept in this browser. */
+      var subj = f.name || "The person", people = [], pk = Object.create(null), stops = [];
+      function who(key, name, rel) { if (!pk[key]) { pk[key] = { key: key, name: name, rel: rel, stops: [] }; people.push(pk[key]); } return pk[key]; }
+      function add(person, info, role) { var st = { info: info, role: role, person: person }; person.stops.push(st); stops.push(st); }
+      var me = who("self", subj, "");
       route.forEach(function (x, i) {
         var first = i === 0, last = i === route.length - 1 && route.length > 1;
         var role = first ? (x.role === "born" ? "Born" : "Starts") : last ? "Arrives" : "Lives";
-        row(x.info, role + (x.age != null ? " · " + (x.approx ? "about " : "") + "age " + x.age : ""));
+        add(me, x.info, role + (x.age != null ? ", " + (x.approx ? "about " : "") + "age " + x.age : ""));
       });
-      anc.forEach(function (x) { row(x.info, "His " + x.who + "'s family"); });
-      (f.kin || []).forEach(function (k) { k.stops.forEach(function (st) { if (st.info) row(st.info, (((k.label ? k.label + " " : "") + (k.name || "")).trim() || "Family") + (st.role === "born" ? ", born" : "") + (st.year != null ? " " + st.year : "")); }); });
-      body.textContent = ""; body.append(hood, ul);
-      if (cnt) cnt.textContent = String(n);
+      anc.forEach(function (x) { add(who("anc:" + x.who, subj + "'s " + x.who, ""), x.info, "Family comes from here"); });
+      (f.kin || []).forEach(function (k, ki) { var rl = k.name && k.label ? String(k.label) : "", pn = who("kin:" + ki, k.name || k.label || "Family", rl ? rl.charAt(0).toUpperCase() + rl.slice(1) : ""); k.stops.forEach(function (st) { if (st.info) add(pn, st.info, (st.role === "born" ? "Born" : "Lives") + (st.year != null ? " " + st.year : "")); }); });
+      people = people.filter(function (x) { return x.stops.length; });
+      var mode = "place"; try { mode = localStorage.getItem("ra-kp-group") === "person" ? "person" : "place"; } catch (e) { /* storage blocked */ }
+      function icon(kind) {
+        var NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("width", "14"); s.setAttribute("height", "14"); s.setAttribute("aria-hidden", "true");
+        var pth = document.createElementNS(NS, "path"); pth.setAttribute("fill", "currentColor");
+        pth.setAttribute("d", kind === "place" ? "M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" : "M8 1.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2.5 14c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5z");
+        s.append(pth); return s;
+      }
+      function paint() {
+        ul.textContent = ""; n = 0;
+        if (people.length < 2) {                                    /* one person: places in their order, each with its role and age */
+          people.forEach(function (pp) { pp.stops.forEach(function (st) { n++; card(st.info, n, st.role, null, ul); }); });
+        } else if (mode === "person") {                              /* one section per person: their own places, dates and ages */
+          people.forEach(function (pp) {
+            var sec = el("li", null, "ra-pp"), h = el("div", null, "ra-pp-h"); h.append(el("strong", pp.name, "ra-pp-n")); if (pp.rel) h.append(el("span", pp.rel, "ra-pp-r")); sec.append(h);
+            var inner = el("ul", null, "ra-pcs ra-pcs-in"); pp.stops.forEach(function (st, i) { card(st.info, i + 1, st.role, null, inner); }); sec.append(inner); ul.append(sec);
+          });
+          n = stops.length;
+        } else {                                                     /* one card per place, with everyone it matters to */
+          var by = Object.create(null), order = [];
+          stops.forEach(function (st) { var k = st.info.href || st.info.name; if (!by[k]) { by[k] = { info: st.info, who: [] }; order.push(by[k]); } by[k].who.push({ name: st.person.name, rel: st.person.rel, role: st.role }); });
+          order.forEach(function (g, i) { card(g.info, i + 1, "", g.who, ul); });
+          n = order.length;
+        }
+        if (cnt) cnt.textContent = String(n);
+        Array.prototype.forEach.call(tog.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-m") === mode)); });
+      }
+      var tog = el("div", null, "ra-pc-tog"); tog.setAttribute("role", "group"); tog.setAttribute("aria-label", "Group the places");
+      [["place", "By place"], ["person", "By person"]].forEach(function (m) {
+        var b = el("button", null, "ra-pc-tb"); b.type = "button"; b.setAttribute("data-m", m[0]); b.append(icon(m[0]), el("span", m[1]));
+        b.addEventListener("click", function () { mode = m[0]; try { localStorage.setItem("ra-kp-group", mode); } catch (e) { /* storage blocked */ } paint(); }); tog.append(b);
+      });
+      paint();
+      body.textContent = ""; body.append(hood); if (people.length > 1) body.append(tog); body.append(ul);
       var w = pane.querySelector(".ra-check-w"); if (w) w.textContent = "Key places";
       pane.hidden = false;
       var tg = document.getElementById("ra-check-t"), opened = false; if (tg && !pane.classList.contains("on")) { tg.click(); opened = true; }
       return opened;
     }
-    function dropKeyPlaces() { var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) pane.hidden = true; }
+    function dropKeyPlaces() { dropPins(); var pane = document.getElementById("ra-check"); if (pane && pane.querySelector(".ra-story-list")) pane.hidden = true; }
     function lede(f) {
       var l = E.lede ? E.lede(f) : "";
       return l ? (f.name ? f.name + ": " : "") + l : "";

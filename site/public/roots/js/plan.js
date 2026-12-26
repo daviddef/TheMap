@@ -48,6 +48,7 @@ export function fit(h, kind) {
     if (h.kinds.includes(KCODE[kind])) return 'exact';
     if (h.kinds.some(c => c === 'b' || c === 'm' || c === 'd')) return 'no';        // another kind of register
     if (h.kinds.includes('i')) return 'general';                                    // an index of some kind of record
+    if (!h.kinds.length && k.want.test(title)) return 'exact';                      // no kind stated, but the title says it (Baptisms 1688-1732)
     return k.other.test(title) || !k.words.test(title) ? 'no' : 'general';          // does not say: only a title that names a register counts (a history of the town is not one)
   }
   if (k.want.test(title)) return 'exact';
@@ -164,7 +165,7 @@ export function planMarkdown(plan, opt = {}) {
     o.push('### ' + (n ? n + '. ' : '') + c.label + ': ' + c.place.name + (c.place.today && c.place.today !== c.place.name ? ', ' + c.place.today : '') + ', ' + span(c) + ' (' + c.count + ' ' + c.unit[c.count === 1 ? 0 : 1] + ')');
     o.push('- **Who:** ' + who(c));
     if (c.denoms.length) o.push('- **Registers kept by:** ' + c.denoms.join(', ') + (c.denoms.length > 1 ? ' (more than one church or office: check which one the family used)' : ''));
-    if (c.surnames.length) o.push('- **Type:** ' + c.surnames.map(x => x.forms.join(' / ')).join('; '));
+    if (c.surnames.length) o.push('- **Type:** ' + c.surnames.slice(0, 8).map(x => x.forms.join(' / ')).join('; ') + (c.surnames.length > 8 ? '; and ' + (c.surnames.length - 8) + ' more surnames' : ''));
     if (c.eras.length) o.push('- **Then:** ' + c.eras.map(e => e.label).join(', then ') + (c.events.length ? '. Also: ' + c.events.map(e => e.n + ' (' + e.f + '–' + e.t + ')').join('; ') : ''));
     if (c.sources.length) { o.push('- **Open:**'); for (const x of c.sources.slice(0, 3)) o.push('  - ' + x.title + ' — ' + x.provider + ', ' + (ACCESS[x.access] || x.access) + (x.from != null ? ', ' + x.from + '–' + (x.to == null ? 'on' : x.to) : '') + (x.fit === 'general' ? ' (a general register: check it holds this kind of record)' : '')); if (c.more) o.push('  - …and ' + c.more + ' more'); }
     else o.push('- **Open:** nothing listed in the Atlas for this place and these years (that does not mean none exist).');

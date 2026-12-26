@@ -111,6 +111,8 @@ test("a fit() judges by the kind a collection states, and by its title only to r
   assert.equal(fit({ title: "A short history of the city", kinds: [] }, "births"), "no", "a history of the town is not a register");
   assert.equal(fit({ title: "Parish registers 1700-1800", kinds: [] }, "births"), "general");
   assert.equal(fit("Baptisms 1757-1899", "births"), "exact", "a bare title (the Roots slice) is judged by its words");
+  assert.equal(fit({ title: "Baptisms 1688-1732", kinds: [] }, "births"), "exact", "no kind stated, but the title says baptisms");
+  assert.equal(fit({ title: "Marriages 1688-1732", kinds: [] }, "births"), "no");
 });
 
 test("access words come from the Atlas legend, with a provider fallback", () => {

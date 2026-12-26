@@ -39,6 +39,13 @@ self.onmessage = async e => {
       /* the Tree Canvas's Places tab (placereview.js); asked for in the background like the checklist, so a problem in it must not take the page down */
       try { self.postMessage({ type: 'places', ...session.places({ living: m.living, ancestry: m.ancestry }) }); }
       catch (err) { self.postMessage({ type: 'places-failed', msg: String(err && err.message || err), stack: String(err && err.stack || '') }); }
+    } else if (m.cmd === 'plan' && session) {
+      /* THE RESEARCH PLAN (plan.js). Living people are never planned. By default it reads only what the page already has; with m.full it also reads the Atlas's published place files
+         (/p/<id>.json and /place-ids.json), which tells the site's server log WHICH PLACES the plan needs (never a name), so the page asks first. */
+      try {
+        const get = m.full ? async p => { const r = await fetch(new URL('../' + p, base).href); return r.ok ? r.json() : null; } : null;
+        self.postMessage({ type: 'plan', full: !!m.full, plan: await session.plan({ living: false, published: get }) });
+      } catch (err) { self.postMessage({ type: 'plan-failed', msg: String(err && err.message || err), stack: String(err && err.stack || '') }); }
     } else if (m.cmd === 'pick' && session) {
       session.pick(m.raw, m.cand);
       self.postMessage({ type: 'done', first: false, ...(await session.draw()) });

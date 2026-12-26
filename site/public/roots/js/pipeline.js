@@ -5,7 +5,7 @@ import { parseGedcom } from './gedcom.js';
 import * as model from './model.js';
 import { readPeople, prepare, buildTree, exactDate } from './model.js';
 import { BUILD } from './build.js';
-import { Gazetteer, resolveAll, REAL, COARSE, REVIEW, addCountryNames, parseParts, isoOfCountry } from './resolver.js';
+import { Gazetteer, resolveAll, REAL, COARSE, REVIEW, addCountryNames, parseParts, isoOfCountry, norm } from './resolver.js';
 import { buildExport, logText } from './export.js';
 import { offerable } from './contribute.js';
 import { Overlay, suggestMerges, cleanDate, yearOf } from './workbench.js';
@@ -16,7 +16,8 @@ import { makeEnricher } from './enrich.js';
 import { detectAncestry } from './ancestry.js';
 import { detectMyHeritage } from './myheritage.js';
 import { buildConsistency } from './consistency.js';
-import { AtlasCore, targetOf, nameTargets, buildAtlas } from './atlas.js';
+import { AtlasCore, targetOf, nameTargets, buildAtlas, inside } from './atlas.js';
+import { buildPlan } from './plan.js';
 import { readTreeJson, placeMentions, describe as describeTree } from './treejson.js';
 
 /* The loading screen's two steps after the tree is built (public/js/load-tree.js): how many places are on the map, and how many people moved (a route of more than one stop, or a
@@ -195,6 +196,50 @@ export class Session {
     };
     const r = buildExport(this.parsed, ctx, { ...opt, date, overlay: this.overlay });
     return { ...r, logText: logText(r, mode) };
+  }
+
+  /* THE RESEARCH PLAN for the whole file (see plan.js). Same inputs as the fix list: only places the resolver is sure of give a campaign its place; the rest are «decide first».
+     opt.living false (the default here) leaves living people out altogether. */
+  async plan(opt = {}) {
+    const core = this.core, living = opt.living === true;
+    const resolve = raw => (this.overrides.has(raw) ? { tier: 'user', place: this.overrides.get(raw) } : this.res.get(raw));
+    const SURE = new Set([...REAL, 'user']);
+    const locate = raw => { const r = resolve(raw); if (!r || !SURE.has(r.tier)) return null; const t = targetOf(r, core.c); if (!t || t.kind !== 'place') return null; const c = core.c.countries[t.iso]; return { ...t, today: c ? c[0] : null }; };
+    const unsure = raw => { const r = resolve(raw); return r ? { tier: r.tier, cands: (r.cands || []).map(c => ({ n: c.n, region: c.region || null, k: c.k })) } : null; };
+    const period = (t, y) => { const rg = core.eraRegime(core.regionOf(t.lat, t.lon), y); if (!rg) return null; const iso = core.c.riso[rg]; return iso ? { label: (core.c.regimes[rg] || {}).label || rg, iso } : null; };
+    const colsIn = (t, from, to) => { const a = core.match(t.name, t.iso, t.lat, t.lon); if (!a) return []; return a[6].filter(c => (c[2] === null || c[2] <= to) && (c[3] === null || from <= c[3])).map(c => ({ title: c[0], url: c[1], from: c[2], to: c[3], provider: core.c.prov[c[4]] || '' })); };
+    const eventsIn = (t, from, to) => core.c.events.filter(e => e.f <= to && e.t >= from && (e.g || (e.poly && e.poly.some(r => inside(t.lat, t.lon, r))))).sort((a, b) => (b.t - b.f) - (a.t - a.f)).map(e => ({ n: e.n, ty: e.ty, f: e.f, t: e.t }));
+    const shown = p => (p.liv && !living ? 'Living person' : ((p.given || '') + ' ' + (p.sur || '')).trim() || p.id);
+    const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, families: this.families || [], year: opt.year };
+    /* The Roots data slice lists few collections per place. When the page can reach the Atlas's published place files (io.published), the plan reads those instead: they carry each
+       collection's kind of record, its years and how open it is. One pass finds the places the plan needs, one fetch per place, then the plan is made again with them. */
+    const get = opt.published || this.io.published;
+    if (get) {
+      const first = buildPlan({ ...env, colsIn: () => [] }), pub = new Map();
+      await this.loadPublished(first.places, pub, get);
+      env.colsIn = (t, from, to) => { const cs = pub.get(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon); return cs ? cs.filter(c => (c.from == null || c.from <= to) && (c.to == null || from <= c.to)) : colsIn(t, from, to); };
+    }
+    return buildPlan(env);
+  }
+
+  /* Which published file is this place? The id index lists names and other names by country; a name that fits more than one place is settled by distance (the files carry coordinates). */
+  async loadPublished(places, into, get) {
+    if (!this.pids) { const d = await get('place-ids.json'); const m = new Map(); for (const r of (d && d.places) || []) for (const n of [r[1], ...(r[5] || [])]) { const k = norm(n) + '|' + r[2]; if (!m.has(k)) m.set(k, []); m.get(k).push(r[0]); } this.pids = m; this.pfiles = new Map(); }
+    for (const t of places) {
+      const ids = [...new Set(this.pids.get(norm(t.name) + '|' + t.iso) || [])].slice(0, 5); let best = null, bd = 25;
+      for (const id of ids) {
+        let f = this.pfiles.get(id); if (f === undefined) { try { f = await get('p/' + id + '.json'); } catch (e) { f = null; } this.pfiles.set(id, f || null); }
+        if (!f) continue; const d = Math.hypot((f.lat - t.lat) * 111, (f.lon - t.lon) * 111 * Math.cos(t.lat * Math.PI / 180));
+        if (d < bd) { bd = d; best = f; }
+      }
+      if (best) {
+        /* collections (a FamilySearch collection, ranked by how near it is to the place) and volumes (the books themselves, with their waypoints) say much the same; each book is listed once */
+        const out = new Map(), K = { Births: 'b', Marriages: 'm', Deaths: 'd' }, key = h => h.title + '|' + h.from + '|' + h.to;
+        for (const c of best.collections || []) { const h = { title: c.title, url: c.url, from: c.from == null ? null : c.from, to: c.to == null ? null : c.to, provider: c.provider === 'familysearch' ? 'FamilySearch' : c.provider, access: c.access, kinds: c.kinds || [], denom: c.denom || null }; out.set(key(h), h); }
+        for (const v of best.volumes || []) { const h = { title: v.t, url: v.url, from: v.from == null ? null : v.from, to: v.to == null ? null : v.to, provider: 'FamilySearch', access: 'account', kinds: (v.kinds || []).map(k => K[k]).filter(Boolean), denom: v.conf || null }; if (!out.has(key(h))) out.set(key(h), h); }
+        into.set(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon, [...out.values()]);
+      }
+    }
   }
 
   /* The fix list for the tree they keep elsewhere. opt.living false names living people as 'Living person' and leaves their places out. */

@@ -19,7 +19,8 @@ import { rowEl, mk as fxMk } from '/tree-canvas/fixlist-rows.js';   // the Fix l
 import { personIndex } from '/tree-canvas/fixlist.js';
 import { createSwitcher } from '/tree-canvas/switcher.js';
 import { createCompass } from '/tree-canvas/compass-view.js';   // Compass: your family on the map through time (a workspace over the canvas, like the Fix list)
-import { buildOrphans } from '/roots/js/orphans.js';   // the Orphans tab: who is in no tree, by birthplace, with the Atlas's collections
+import { buildOrphans } from '/roots/js/orphans.js';
+import { createPlanView } from '/tree-canvas/plan-view.js';   // the Plan tab: one plan of attack for the whole file (read-only; made in the reader's worker)   // the Orphans tab: who is in no tree, by birthplace, with the Atlas's collections
 
 const $ = s => document.querySelector(s);
 const base = new URL('/roots/', location.href).href;   // the reader fetches its place files relative to this, as it does on /roots/
@@ -262,6 +263,8 @@ function start(bytes, name, via, link, to) {
     }
     else if (m.type === 'places') { if (window.RR) { placesMsg = m; pw.setData(m, null, ''); } }
     else if (m.type === 'places-failed') { if (window.console) console.error('places', m.msg, m.stack); }
+    else if (m.type === 'plan') plv.setPlan(m);
+    else if (m.type === 'plan-failed') { if (window.console) console.error('plan', m.msg, m.stack); plv.setFailed(m.msg); }
     else if (m.type === 'suggested') pw.suggested(m);
     else if (m.type === 'exported') exported(m);
     else if (m.type === 'error') {
@@ -273,7 +276,7 @@ function start(bytes, name, via, link, to) {
       const prevMh = mhFile; mhFile = m.mh || null; anc = m.anc || null;
       if (!prevMh || !mhFile || prevMh.guid !== mhFile.guid) { mhc = null; mhText = ''; mhNote = ''; applyTreeLink(); }   // a different tree: start from what is remembered or known for it
       window.RR = { tree: m.tree, atlas: m.atlas, loadNames, links, fixApi };
-      orphansRefresh();
+      orphansRefresh(); if (m.first) plv.reset({ noGedcom: m.kind === 'tree' });
       lastM = m; if (!$('#yf').hidden) drawYF(); if (!$('#sg').hidden) drawSG(true);
       if (m.first || !cur) { const ppl = m.report && m.report.people && m.report.people.individuals | 0; setCur(example ? null : curLink ? { t: 'link', ref: curLink } : curName ? { t: 'file', ref: curName, size: curSize, people: ppl } : null, curLink ? W.linkLabel(curLink) : curName); }
       else flushWork();
@@ -857,7 +860,7 @@ addEventListener('drop', e => { dragging(false); if ($('#start').hidden) return;
    plus, while Compare is on, what the Compare view found between the file and the archives (the canvas hands that over in memory: tcFixCompare). A tick or a "left as is" is kept under the
    same keys, in the same store, as /roots/ keeps them (decisions.js), so the two pages agree and, with the six words on, so do the devices. The canvas's side panel draws one person's own
    rows with the same row (fixApi.personRows). Nothing here is sent anywhere. ---- */
-const TABS = ['people', 'places', 'orphans'];
+const TABS = ['people', 'places', 'orphans', 'plan'];
 let fixMsg = null, cmpFix = null, placesMsg = null, fxTab = 'people', fxFrom = null, fxWas = null, pIdx = null, pIdxFor = null;
 dec.autoOn();   // keeping starts on, on this device only, unless the visitor has switched it off (decisions.js says why)
 const toCanvas = msg => { const f = $('#cv'); if (f && f.contentWindow && !f.hidden) f.contentWindow.postMessage(msg, location.origin); };
@@ -894,6 +897,12 @@ const orw = createWorkspace({
   catalogue: () => fetch(new URL('data/surname-catalogue.json', base)).then(r => r.ok ? r.json() : null).catch(() => null),
 });
 fxw.addPeer(pw); fxw.addPeer(orw);
+/* The Plan tab is not a list of decisions: it reads the plan the worker makes (plan.js) and draws it, so it has no store, no filters and no ticks. Made once per file, when the tab is first opened. */
+const plv = createPlanView({
+  root: $('#fxpane-plan'), doc: document,
+  ask: full => { if (worker && lastM && lastM.kind !== 'tree') worker.postMessage({ cmd: 'plan', full: !!full }); },
+  download: (name, text) => { const u = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); },
+});
 /* from the tree the reader made (and, once it has come, the People list's "Groups not joined", whose keys a matching row takes); people whose names the reader withheld are counted, not listed */
 function orphansRefresh() {
   const R = window.RR;
@@ -908,7 +917,9 @@ function showTab(k, focus) {
   fxTab = k;
   for (const t of TABS) { const b = $('#fxt-' + t), on = t === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#fxpane-' + t).hidden = !on; }
   for (const e of document.querySelectorAll('#fx .fxpeople-only')) e.hidden = k !== 'people';
-  const to = WS[k]; for (const o of TABS.filter(t => t !== k)) to.adopt(WS[o]);   // a row more than one list has (a place in "Choose a place" and in Places, a group in "Groups not joined" and in Orphans) is one decision
+  $('#fx-keep').hidden = k === 'plan';   // the plan keeps no decisions, so the keeping section is not for it
+  if (k === 'plan') { plv.present(); if (focus) $('#fxt-' + k).focus(); return; }   // the plan has no decisions to share
+  const to = WS[k]; for (const o of TABS.filter(t => t !== k && WS[t])) to.adopt(WS[o]);   // a row more than one list has (a place in "Choose a place" and in Places, a group in "Groups not joined" and in Orphans) is one decision
   to.present(null);
   if (focus) $('#fxt-' + k).focus();
 }

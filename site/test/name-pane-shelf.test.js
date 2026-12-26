@@ -39,3 +39,28 @@ test("shelf: it sits above the story's journey bar", () => {
   assert.match(css, /bottom: calc\(14px \+ var\(--jbh, 0px\)\)/);
   assert.match(map, /--jbh/);
 });
+
+/* 27 Dec 2026: the shelf for a name, the panes stopping above the shelf, and «Open story» beside the filter button. */
+const us = rd("../public/js/unified-search.js");
+test("shelf: a name search fills the shelf with the strongest countries' best-stocked places, and a place search lets it go", () => {
+  assert.match(map, /window\.raShelfStory\(\{ kind: "name", name: r\.n, ids: nids \}\)/);
+  assert.match(map, /ccs\.slice\(0, 4\)\.forEach\(function \(cc\) \{ booksFor\(cc\)\.slice\(0, 2\)/);
+  assert.match(map, /window\.raShelfStory\(null, "name"\)/);
+  assert.match(map, /onlyKind && !\(SH\.story && SH\.story\.kind === onlyKind\)\) return/);
+  assert.match(map, /"Where to start for "/);
+});
+test("shelf: a name has no archives to be near, so none are listed", () => {
+  assert.match(map, /P\.act === "story" && P\.story\.kind === "name" \? \[\]/);
+});
+test("the right-hand pane ends where the shelf begins", () => {
+  assert.match(css, /\.fd2-stage\.fd2-shelfon \.ra-check\.on \{ max-height: calc\(100% - 156px - var\(--shh, 230px\)/);
+  assert.match(css, /\.fd2-stage\.fd2-shelfon \.ra-check\.ra-check-name\.on \{ height: calc\(100% - 156px - var\(--shh, 230px\)/);
+});
+test("Open story sits beside the filter button while a story card shows, and does what the card's button does", () => {
+  assert.match(us, /id = "ra-open-story"/);
+  assert.match(us, /getElementById\("ra-layersw"\), host = fb && fb\.parentElement/);
+  assert.match(us, /new MutationObserver\(openSync\)\.observe\(pills/);
+  assert.match(us, /window\.raStoryBox\.handoff\(\)/);
+  assert.match(us, /#ra-open-story\[hidden\]\{display:none\}/);
+  assert.match(us, /\.ra-bar-filters\.ra-has-open\{display:flex/);   // scoped to the one container, never the hidden views row
+});

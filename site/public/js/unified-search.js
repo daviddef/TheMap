@@ -53,6 +53,9 @@
     "#ra-pills .rs-sum small{display:block;font:400 12px/1.3 var(--sans,system-ui,sans-serif);color:var(--ink-3,#666);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     "#ra-pills .rs-ib{flex:none;font:inherit;font-size:12.5px;border:0;background:none;color:var(--ink-3,#666);padding:6px 9px;border-radius:99px;cursor:pointer}" +
     "#ra-pills .rs-go{flex:none;font:inherit;font-size:12.5px;font-weight:600;border:0;background:var(--accent,#1f5c6b);color:#fff;padding:6px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}" +
+    ".ra-bar-filters.ra-has-open{display:flex;align-items:center;gap:8px}" +
+    "#ra-open-story{flex:none;font:inherit;font-size:14px;font-weight:600;border:0;background:var(--accent,#1f5c6b);color:#fff;min-height:44px;padding:0 16px;border-radius:14px;cursor:pointer;white-space:nowrap}" +
+    "#ra-open-story[hidden]{display:none}#ra-open-story:hover,#ra-open-story:focus-visible{filter:brightness(1.12);outline:2px solid var(--accent-wash,rgba(31,92,107,.25));outline-offset:1px}" +
     "#ra-pills .rs-go:hover,#ra-pills .rs-go:focus-visible{filter:brightness(1.12);outline:2px solid var(--accent-wash,rgba(31,92,107,.25));outline-offset:1px}" +
     "#ra-pills .rs-ib:hover,#ra-pills .rs-ib:focus-visible{background:var(--accent-wash,rgba(31,92,107,.12));color:var(--accent,#1f5c6b);outline:none}" +
     /* a phone: the name and its places get the whole width, and the three buttons go on a row of their own (one word a line before, 7 Dec 2026) */
@@ -233,7 +236,21 @@
   }, true);
 
   /* the pills: what the reader understood, under the box, mirrored from the panel's own pills so each one still works */
+  /* «OPEN STORY» BESIDE THE FILTER BUTTON (David, 27 Dec 2026): the card's own button sits far down the page on a phone, so the same step is one tap away next to the filter button for as long as a story card shows. */
+  var openBtn = null;
+  function openSync() {
+    var show = !pills.hidden && !!pills.querySelector(".rs-go");
+    if (!openBtn) {
+      if (!show) return;
+      var fb = document.getElementById("ra-layersw"), host = fb && fb.parentElement; if (!host) return; host.classList.add("ra-has-open");
+      openBtn = mk("button", null, "Open story \u2192"); openBtn.type = "button"; openBtn.id = "ra-open-story"; openBtn.title = "Read it on its own page: the places, the family, what was going on and a research plan";
+      openBtn.addEventListener("click", function () { if (window.raStoryBox) window.raStoryBox.handoff(); });
+      host.append(openBtn);
+    }
+    openBtn.hidden = !show;
+  }
   var pills = document.createElement("div"); pills.id = "ra-pills"; pills.hidden = true; pills.setAttribute("aria-label", "What the story says");
+  if (window.MutationObserver) new MutationObserver(openSync).observe(pills, { childList: true, attributes: true, attributeFilter: ["hidden"] });
   var barRow = find.closest(".ra-bar-row") || find.parentNode;
   barRow.parentNode.insertBefore(pills, barRow.nextSibling); barRow.parentNode.insertBefore(live, pills);
   var src = null, mo = null, seenPills = Object.create(null);

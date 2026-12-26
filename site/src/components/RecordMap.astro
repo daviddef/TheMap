@@ -1143,6 +1143,12 @@ window.addEventListener("load", async function () {
       },
       onBook: function (b) { if (b.y != null) map.flyTo([b.y, b.x], 10, { duration: .8 }); }
     };
+    /* THE SHELF FOR A NAME: the two places with the most books in each of the four strongest countries, in that order (the bottom shelf says where to start looking) */
+    if (window.raShelfStory) {
+      var nids = [], nseen = Object.create(null);
+      ccs.slice(0, 4).forEach(function (cc) { booksFor(cc).slice(0, 2).forEach(function (p) { if (!nseen[p.i]) { nseen[p.i] = 1; nids.push({ i: p.i, y: null }); } }); });
+      window.raShelfStory({ kind: "name", name: r.n, ids: nids });
+    }
     var go = function () { if (window.raNamePane) window.raNamePane.show(data); };
     if (window.raNamePane) { go(); return; }
     var sc = document.createElement("script"); sc.src = BASE + "js/name-pane.js"; sc.onload = go; document.head.appendChild(sc);
@@ -4508,6 +4514,7 @@ window.addEventListener("load", async function () {
      question» note a few hundred lines down is the same bug, found twice. */
   function retireVisit() {
     if (window.raNamePane) window.raNamePane.hide();
+    if (window.raShelfStory) window.raShelfStory(null, "name");
     clearHood(); clearCheckPins();
     var ck = document.getElementById("ra-check");
     if (ck) ck.hidden = true;
@@ -4697,6 +4704,7 @@ window.addEventListener("load", async function () {
 
   function buildCheck(d, r) {
     if (window.raNamePane) window.raNamePane.hide();
+    if (window.raShelfStory) window.raShelfStory(null, "name");
     var pane = document.getElementById("ra-check");
     var body = document.getElementById("ra-check-b");
     if (!pane || !body) return;
@@ -10440,9 +10448,9 @@ window.addEventListener("load", async function () {
       SH.t = null;
       if (!on) { el.hidden = true; stage.classList.remove("fd2-shelfon"); stage.style.removeProperty("--shh"); return; }
       var P = plan(), Y = P.act === "story" ? (yon && yon.checked && year ? years() : { yrs: null }) : years(), yrs = Y.yrs, tok = ++SH.tok, b = map.getBounds(), places = [], head;
-      var sname = P.story && P.story.name ? P.story.name + "\u2019s story" : "the story"; var title = P.act === "story" ? "On the shelf for " + esc(sname) : P.act === "walk" ? "On the shelf within a " + REACH.res.hours + " hour walk of " + esc(short(P.pl.n)) : P.act === "place" && P.pl ? "On the shelf for " + esc(short(P.pl.n)) : P.act === "area" ? "On the shelf for your area" : "On the shelf here";
+      var isName = !!(P.story && P.story.kind === "name"), sname = P.story && P.story.name ? (isName ? P.story.name : P.story.name + "\u2019s story") : "the story"; var title = P.act === "story" ? (isName ? "Where to start for " : "On the shelf for ") + esc(sname) : P.act === "walk" ? "On the shelf within a " + REACH.res.hours + " hour walk of " + esc(short(P.pl.n)) : P.act === "place" && P.pl ? "On the shelf for " + esc(short(P.pl.n)) : P.act === "area" ? "On the shelf for your area" : "On the shelf here";
       var segs = [];
-      if (P.story) segs.push(["story", sname.length > 16 ? "The story" : sname]);
+      if (P.story) segs.push(["story", isName ? "Where to start" : sname.length > 16 ? "The story" : sname]);
       if (P.pl) segs.push(["place", short(P.pl.n).length > 14 ? "This place" : short(P.pl.n)]);
       if (P.walk) segs.push(["walk", "On foot"]);
       segs.push(["view", "This view"]); segs.push(["area", "My area"]);
@@ -10486,7 +10494,7 @@ window.addEventListener("load", async function () {
           });
         });
         rows.sort(function (a, c) { return a.o - c.o || kindRank(a.k.name) - kindRank(c.k.name) || (a.v.from || 0) - (c.v.from || 0); });
-        var arch = P.act === "place" ? [] : P.act === "story" ? archives.filter(function (a) {
+        var arch = P.act === "place" ? [] : P.act === "story" && P.story.kind === "name" ? [] : P.act === "story" ? archives.filter(function (a) {
           return a.at && a.at.lat != null && storyPlaces().some(function (q) { return q.y != null && Math.abs(q.y - a.at.lat) < .6 && Math.abs(q.x - a.at.lon) < .9; });
         }).slice(0, 8) : archives.filter(function (a) {
           if (P.act === "walk") return a.at && a.at.lat != null && REACH.res.timeAt(a.at.lat, a.at.lon) != null;
@@ -10524,7 +10532,7 @@ window.addEventListener("load", async function () {
     }
     /* THE SAME SCREEN FOR EVERY SCOPE. Clicking the shelf showed nothing for the place or the view; now «See the list» opens the area screen for
        whichever of the three is on: the place, the map in view, or the area you drew. */
-    function sname0(P) { return P.story && P.story.name ? P.story.name + "\u2019s story" : "The story"; }
+    function sname0(P) { return P.story && P.story.kind === "name" ? "Where to start for " + P.story.name : P.story && P.story.name ? P.story.name + "\u2019s story" : "The story"; }
     function shelfList() {
       var P = plan();
       if (P.act === "area") { areaShow(); return; }
@@ -10535,7 +10543,7 @@ window.addEventListener("load", async function () {
         });
         return;
       }
-      if (P.act === "story") { areaOverlay(sname0(P), "The places in the story, in order, and what the Atlas holds for each.", storyPlaces(), []); return; }
+      if (P.act === "story") { areaOverlay(sname0(P), P.story && P.story.kind === "name" ? "The places with the most books where this name is recorded, strongest country first." : "The places in the story, in order, and what the Atlas holds for each.", storyPlaces(), []); return; }
       if (P.act === "place" && P.pl) {
         var pl = idx.places.filter(function (p) { return p.i === P.pl.i; })[0] || P.pl;
         areaOverlay(short(P.pl.n), "Everything the Atlas holds for " + short(P.pl.n) + ".", [pl], []);
@@ -10604,7 +10612,7 @@ window.addEventListener("load", async function () {
     window.raShelfForget = function () { SH.lastPl = null; if (SH.user === "place" || SH.user === "walk") SH.user = null; if (on) queue(); };
     window.raShelfOn = function () { setOn(true); };
     /* a story arrives (or goes): {name, ids: [{i: place id, y: the year somebody was there or null}]} or null. A new story is a new scope, so the reader's earlier choice lets go. */
-    window.raShelfStory = function (s) { SH.story = s && s.ids && s.ids.length ? s : null; if (SH.story || SH.user === "story") SH.user = null; if (on) queue(); };
+    window.raShelfStory = function (s, onlyKind) { if (!s && onlyKind && !(SH.story && SH.story.kind === onlyKind)) return; SH.story = s && s.ids && s.ids.length ? s : null; if (SH.story || SH.user === "story") SH.user = null; if (on) queue(); };
     /* a new area is what the reader is looking at; opening a place takes the shelf back to that place */
     window.raShelfScope = function (a) { SH.areaNew = a === "area"; SH.user = null; if (on) queue(); };
     if (btn) { btn.setAttribute("aria-pressed", String(on)); btn.classList.toggle("on", on); }

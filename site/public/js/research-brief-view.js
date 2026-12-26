@@ -32,6 +32,11 @@
   }
 
   /* ---- the place files: names, countries and the books each holds. A few at a time; each answer redraws once the batch is in. ---- */
+  /* «Senj (Senj)» is Senj; «Bribir (Skradin)» stays, or two different places called Bribir read as one */
+  function shortName(n) {
+    n = String(n || "").trim(); var m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(n);
+    return m && m[1].toLowerCase() === m[2].trim().toLowerCase() ? m[1] : n;
+  }
   function wantPlaces(pids) {
     var todo = pids.filter(function (p) { return p && !(p in FILES) && !asked[p]; });
     if (!todo.length) return;
@@ -42,7 +47,7 @@
         (function (pid) {
           running++;
           fetch(BASE + "p/" + pid + ".json").then(function (r) { return r.json(); })
-            .then(function (d) { FILES[pid] = d; META[pid] = { name: String(d.name || "").replace(/\s*\([^)]*\)\s*$/, "") || pid, country: d.country, volumes: d.volumes, moreBooks: d.moreBooks, lat: d.lat, lon: d.lon }; })
+            .then(function (d) { FILES[pid] = d; META[pid] = { name: shortName(d.name) || pid, country: d.country, volumes: d.volumes, moreBooks: d.moreBooks, lat: d.lat, lon: d.lon }; })
             .catch(function () { FILES[pid] = { name: pid }; META[pid] = { name: pid }; })
             .then(function () { running--; if (i >= todo.length && !running) draw(); else next(); });
         })(todo[i++]);
@@ -293,7 +298,12 @@
         var li = el("li", "k-card"), h = el("h3"); h.append(x.title); li.append(h, el("p", "mrb-why", x.why));
         if (x.examples.length) { var ex = el("ul", "mrb-ex"); x.examples.forEach(function (t) { ex.append(el("li", "", t)); }); li.append(ex); }
         if (x.go === "todo") li.append(btn("Open this in my list", function () { document.dispatchEvent(new CustomEvent("ra-show-todo")); }, "mrb-btn"));
-        else if (x.go === "errands") li.append(link("Go to the letters", "#mr-errands", "mrb-btn"));
+        else if (x.go === "errands") li.append(btn("Go to the letters", function () {
+          /* the letters drafted by the family archives sit in their own folded list, not in the box of your own errands; open that one when it is there */
+          var a = document.getElementById("mr-archive-errands"), own = document.getElementById("mr-errands"), t = a && !a.hidden ? a : own;
+          if (a && !a.hidden) a.querySelectorAll("details").forEach(function (d) { d.open = true; });
+          if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, "mrb-btn"));
         else if (x.go === "names") li.append(link("Look up other spellings", BASE + x.href, "mrb-btn"));
         ol.append(li);
       });

@@ -166,3 +166,13 @@ test("the breadth map is drawn with Leaflet from the place files' own coordinate
   assert.match(page, /leaflet\.min\.js/);
   assert.match(page, /research-map\.js/);
 });
+
+test("«Go to the letters» opens the family archives' own letters, and a place keeps its district bracket unless it only repeats the name", () => {
+  assert.match(view, /getElementById\("mr-archive-errands"\)/);
+  assert.doesNotMatch(view, /link\("Go to the letters", "#mr-errands"/, "that anchor landed on «No letters of your own yet»");
+  const fn = view.match(/function shortName\(n\) \{[\s\S]*?\n  \}/)[0];
+  const shortName = new Function(fn + "; return shortName;")();
+  assert.equal(shortName("Senj (Senj)"), "Senj");
+  assert.equal(shortName("Bribir (Skradin)"), "Bribir (Skradin)");
+  assert.equal(shortName("Bakar"), "Bakar");
+});

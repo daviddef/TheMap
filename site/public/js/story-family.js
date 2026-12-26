@@ -510,6 +510,17 @@
       head.append(what, el("span", r.badge, "sp-rm-badge")); li.append(head);
       li.append(el("p", r.why, "sp-rm-why"));
       var go = el("div", null, "sp-rm-go"); r.sources.forEach(function (x) { go.append(rmSource(x)); }); li.append(go);
+      /* MORE PLACES TO LOOK: everything else the Atlas holds for this step, behind one fold, grouped for the country, the region, the place itself and the rest. Closed until asked. */
+      if (r.more && r.more.length) {
+        var GROUPS = [["country", "For the country"], ["region", "For the region or district"], ["place", "For the place"], ["other", "Newspapers, lists and other sites"]], fold = el("details", null, "sp-rm-more"), sum = el("summary", "More places to look (" + r.more.length + ")", "sp-rm-more-s");
+        fold.append(sum);
+        GROUPS.forEach(function (g) {
+          var items = r.more.filter(function (x) { return x.group === g[0]; }); if (!items.length) return;
+          var box = el("div", null, "sp-rm-grp"); box.append(el("h4", g[1], "sp-rm-grp-h"));
+          items.forEach(function (x) { box.append(rmSource(x)); }); fold.append(box);
+        });
+        li.append(fold);
+      }
       var learn = el("p", null, "sp-rm-learn"); learn.append(el("b", "You will learn: "), D.createTextNode(r.learn + ". "), el("b", "Write down: "), D.createTextNode(r.write + "."));
       li.append(learn);
       if (m === "nil") li.append(el("p", "Nothing there? Try the other sources here, every spelling of the name, and the years either side. A different register may hold it.", "sp-rm-nil"));

@@ -70,19 +70,19 @@ for (const [label, story, father, wife, kids] of [["unknown name", OWNER, "Osric
   test(`1b · ${label}: the 1951 arrival and the move to Brisbane are the family's: they name the people who moved, never the dead father`, async () => {
     const { steps } = await walk(story);
     const [d, a, b] = steps, who = [...kids, wife].sort();
-    assert.match(a.what, /^Their arrival in South Africa$/, a.what);
+    assert.match(a.what, /\u2019s arrival in South Africa$/, a.what); assert.ok(who.every((n) => a.what.includes(n)), "the title names everyone who moved: " + a.what);
     assert.equal(a.year, 1951);
     assert.deepEqual([...a.people].sort(), who, "the people who moved");
     assert.match(a.note, new RegExp(wife), "and the step says so in words: " + a.note);
     assert.doesNotMatch(say(a) + say(b), new RegExp(father), "the dead father is not in the family's steps");
     assert.doesNotMatch(a.what + b.what, /^His |\bHis\b/, "the plural, not «His»");
-    assert.match(b.what, /^Their later move to Brisbane, Australia$/, b.what);
+    assert.match(b.what, /\u2019s later move to Brisbane, Australia$/, b.what); assert.ok(who.every((n) => b.what.includes(n)), "the title names everyone who moved: " + b.what);
     assert.equal(b.year, null, "the year is not told");
     assert.match(b.yearText, /not told/i);
     assert.match(b.note, /ships.? lists|passenger/i, "how to find it: " + b.note);
     assert.match(b.note, /naturalisation|naturalization/i, b.note);
     assert.deepEqual([...b.people].sort(), who);
-    assert.equal(d.what, "His death");
+    assert.equal(d.what, father + "\u2019s death", "the title says whose death it is");
     assert.doesNotMatch(d.what, /arrival/, "the dead man has no arrival");
   });
 

@@ -6,7 +6,7 @@ export default [
     events: [["o", "lived", null, "Wroclaw|Breslau"], ["o", "moved-from", 1945, "Wroclaw|Breslau"], ["o", "moved-to", 1945, "Hamburg"], ["o", "moved-to", null, "Toronto"]],
     places: [{ n: "Wroclaw|Breslau", cc: "PL" }, { n: "Hamburg", cc: "DE" }, { n: "Toronto", cc: "CA" }],
     mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Wroclaw|Breslau" } }],
-    line: { not: ["to (?:Wroclaw|Breslau) in 1945"] }, plan: { has: ["Her years in Wroc", "until 1945", "Her later move to Toronto"] } },
+    line: { not: ["to (?:Wroclaw|Breslau) in 1945"] }, plan: { has: ["Ottilie.s years in Wroc", "until 1945", "Ottilie.s later move to Toronto"] } },
 
   { id: "salisbury-rhodesia-until-1980-perth", tags: ["until-departure", "old-place-name", "ambiguous-place", "unknown-name"],
     text: "My father Barnaby was born in Salisbury, Rhodesia in 1950 and lived there until 1980 when he went to Perth, Australia.",
@@ -27,7 +27,7 @@ export default [
     people: [["d", "Dorothea", "great-aunt"]],
     events: [["d", "moved-to", 1912, "Winnipeg"], ["d", "moved-to", 1920, "Lviv"], ["d", "moved-to", 1923, "Winnipeg"]],
     places: [{ n: "Winnipeg", cc: "CA" }, { n: "Lviv", cc: "UA" }],
-    mustNot: [{ event: { who: "d", kinds: ["born"], place: "Lviv" } }], plan: { has: ["Her return to Winnipeg", "Her arrival in Canada"] } },
+    mustNot: [{ event: { who: "d", kinds: ["born"], place: "Lviv" } }], plan: { has: ["Dorothea.s return to Winnipeg", "Dorothea.s arrival in Canada"] } },
 
   { id: "danzig-until-1939-berlin-hamburg", tags: ["until-departure", "later-to", "old-place-name", "two-people", "group-move", "unknown-name"],
     text: "My grandparents Aldous and Hannelore lived in Danzig until 1939 when they moved to Berlin, and after the war to Hamburg.",
@@ -48,7 +48,7 @@ export default [
     people: [["o", "Ottokar", "uncle"]],
     events: [["o", "lived", null, "Senj"], ["o", "moved-from", 1960, "Senj"], ["o", "moved-to", 1960, "Zagreb"], ["o", "moved-to", null, "Munich"]],
     places: [{ n: "Senj", cc: "HR" }, { n: "Zagreb", cc: "HR" }, { n: "Munich", cc: "DE" }],
-    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Senj" } }, { event: { kinds: ["moved-to"], place: "Munich", year: 1960 } }], plan: { has: ["His years in Senj", "until 1960", "His later move to Munich"] } },
+    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Senj" } }, { event: { kinds: ["moved-to"], place: "Munich", year: 1960 } }], plan: { has: ["Ottokar.s years in Senj", "until 1960", "Ottokar.s later move to Munich"] } },
 
   { id: "nana-lika-until-1941-zadar-rome", tags: ["until-departure", "later-to", "region-place", "group-move", "nickname-relation", "war-flight"],
     text: "my nana Gertrude was in Lika till 1941, and when the war started she fled with her 3 children to Zadar, then Rome.",
@@ -77,7 +77,7 @@ export default [
     people: [["e", "Eamon", "uncle"]],
     events: [["e", "lived", null, "Hamburg"], ["e", "moved-from", 1938, "Hamburg"], ["e", "moved-to", 1938, "London"], ["e", "moved-to", null, "New York"]],
     places: [{ n: "Hamburg", cc: "DE" }, { n: "London", cc: "GB" }, { n: "New York", cc: "US" }],
-    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Hamburg" } }, { event: { kinds: ["moved-to"], place: "New York", year: 1938 } }], plan: { has: ["His years in Hamburg", "until 1938", "His later move to New York"] } },
+    mustNot: [{ event: { kinds: ["moved-to", "born"], place: "Hamburg" } }, { event: { kinds: ["moved-to"], place: "New York", year: 1938 } }], plan: { has: ["Eamon.s years in Hamburg", "until 1938", "Eamon.s later move to New York"] } },
 
   { id: "stayed-in-galway-until-wedding", tags: ["until-departure", "unknown-name"],
     text: "My grandfather Silas stayed in Galway till 1926. In 1926 he married Winifred and they moved to Leeds.",
@@ -98,5 +98,5 @@ export default [
     people: [["e", "Ezekiel", "grandfather"]],
     events: [["e", "moved-to", 1909, "Pittsburgh"], ["e", "moved-to", 1914, "Senj"]],
     places: [{ n: "Pittsburgh", cc: "US" }, { n: "Senj", cc: "HR" }],
-    mustNot: [{ event: { kinds: ["born"], place: "Senj", year: 1914 } }, { event: { kinds: ["moved-to"], place: "Pittsburgh", year: 1914 } }], plan: { has: ["His later move to Senj", "His arrival in the United States"] } },
+    mustNot: [{ event: { kinds: ["born"], place: "Senj", year: 1914 } }, { event: { kinds: ["moved-to"], place: "Pittsburgh", year: 1914 } }], plan: { has: ["Ezekiel.s later move to Senj", "Ezekiel.s arrival in the United States"] } },
 ];

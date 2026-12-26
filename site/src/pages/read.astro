@@ -1044,6 +1044,13 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .sp-rm-go { display: flex; flex-direction: column; gap: 8px; }
   .sp .sp-rm-src { display: flex; gap: 10px; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--panel-2, var(--panel)); color: var(--ink); text-decoration: none; }
   .sp .sp-rm-src:hover, .sp .sp-rm-src:focus-visible { border-color: var(--accent); }
+  .sp .sp-rm-more { margin-top: 8px; border-top: 1px dashed var(--line, rgba(128,128,128,.35)); padding-top: 8px; }
+  .sp .sp-rm-more-s { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 700 14.5px/1.3 var(--sans); color: var(--accent); list-style: none; }
+  .sp .sp-rm-more-s::-webkit-details-marker { display: none; }
+  .sp .sp-rm-more-s::before { content: "\25B8"; margin-right: 8px; transition: transform .15s; }
+  .sp .sp-rm-more[open] > .sp-rm-more-s::before { transform: rotate(90deg); }
+  .sp .sp-rm-grp { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+  .sp .sp-rm-grp-h { margin: 6px 0 0; font: 700 11.5px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
   .sp .sp-rm-src.is-first { border-color: var(--accent); }
   .sp .sp-rm-src-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .sp .sp-rm-src-t { font: 700 15.5px/1.3 var(--sans); }

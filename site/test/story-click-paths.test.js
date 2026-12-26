@@ -157,7 +157,8 @@ function stage(g, plan, o) {
 const buttonsOf = (n, re) => n.querySelectorAll("button").filter((b) => re.test(b.textContent));
 
 const stepsOf = (s) => s.by["sp-three-list"].children.filter((li) => /\bsp-rm-step\b/.test(li.className));
-const ctl = (n) => n.querySelectorAll("a").length + n.querySelectorAll("button").length;
+/* controls you can see: the links and buttons of a step, with the ones inside the closed «More places to look» fold not counted (the fold itself is one control: its summary) */
+const ctl = (n) => n.querySelectorAll("a").length + n.querySelectorAll("button").length - n.querySelectorAll(".sp-rm-more").reduce((k, d) => k + d.querySelectorAll("a").length, 0) + n.querySelectorAll(".sp-rm-more").length;
 
 test("click path · the page draws ONE roadmap: four steps, newest record first, each with real links, «Found it» and «Nothing there»; the rest one tap behind «More steps»", async () => {
   const { g, plan } = await walk(STORIES.ireland);
@@ -204,8 +205,8 @@ test("click path · the page draws ONE roadmap: four steps, newest record first,
 test("click path · the simplicity budget: the visible roadmap has few controls, no duplicate list of steps, and nothing hides behind hover", async () => {
   const { g, plan } = await walk(STORIES.ireland);
   const s = stage(g, plan), lis = stepsOf(s), visible = lis.reduce((n, li) => n + ctl(li), 0);
-  assert.equal(visible, 15, "controls in the four visible steps (links + buttons): " + visible);
-  assert.equal(ctl(lis[0]), 4, "the first step: two sources and two ticks, and nothing else (the Atlas's own page is offered only when there is nothing better)");
+  assert.equal(visible, 19, "controls in the four visible steps (links + buttons, and each step\u2019s one «More places to look» fold): " + visible);
+  assert.equal(ctl(lis[0]), 5, "the first step: two sources and two ticks, and the one fold of more places (the Atlas's own page is offered only when there is nothing better)");
   const keys = plan.roadmap.steps.map((r) => r.kind + "|" + r.year);
   assert.equal(new Set(keys).size, keys.length, "no step twice");
   assert.equal((page.match(/id="sp-three-list"/g) || []).length, 1, "one list of steps on the page");

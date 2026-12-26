@@ -30,13 +30,14 @@ const BASE_ = u("/");
   noindex
   title="My research"
   eyebrow="Kept in this browser · never sent anywhere"
-  dek="The volumes you have marked, the pages you did, and where to start again. Export it from Backup to keep it.">
+  dek="Your research as a story: who you are following, how the families group, how far it has got, where the gaps and overlaps are, and where to focus next.">
 
   <link rel="stylesheet" href={u("/vendor/leaflet/leaflet.min.css")} />
   <script src={u("/vendor/leaflet/leaflet.min.js")} defer></script>
 
   <ProgressKit />
   <link rel="stylesheet" href={u("/story-cards.css")} />
+  <link rel="stylesheet" href={u("/research-brief.css")} />
   <script is:inline src={u("/js/stories.js")}></script>
   <script is:inline src={u("/js/errands.js")}></script>
   <script is:inline src={u("/js/research-file.js")}></script>
@@ -141,6 +142,12 @@ const BASE_ = u("/");
       and the figures, the map of their places, what to do first, where they overlap (only when there are two or more), their stories, and then the
       place-by-place list. */}
   <div class="rs-panel mr-panel" id="mr-p-families">
+  {/* THE BRIEF FIRST (David, 26 Dec 2026: «a total revamp, neatening up, more user friendly, simpler to understand our research. A real story of what
+      we're researching, how the families group, where we're progressing, what's in our list, where our gaps are, where the overlaps are, where we
+      should focus next»). public/js/research-brief.js is the arithmetic (tested), research-brief-view.js draws it here: the story, the families
+      grouped by archive, how it is going, the gaps, the overlaps and the ranked next steps. What follows is "the detail": the map, the name cards,
+      the family chooser, every shared place, the by-town and by-what-to-do lists, the stories and the letters. */}
+  <div id="mr-brief" data-base={u("/")}></div>
   {/* THE MAP FIRST. David: «my research used to have a map and be way better laid out». The map is the picture of the research, so it leads the panel; the
       family picker and its tools follow. (They were the other way round after the one view for several families was made, and the map sat 1,500px down.) */}
   <div id="mr-map" hidden></div>
@@ -169,7 +176,9 @@ const BASE_ = u("/");
       tool to add more. The old addresses (#story, #story/<id>) land there. */}
   <script is:inline src={u("/js/research-synopsis.js")}></script>
   <script is:inline src={u("/js/research-todo.js")}></script>
+  <script is:inline src={u("/js/research-brief.js")}></script>
   <script is:inline src={u("/js/research-overview.js")}></script>
+  <script is:inline src={u("/js/research-brief-view.js")}></script>
   <script is:inline src={u("/js/research-stories.js")}></script>
   <script is:inline src={u("/js/research-errands.js")}></script>
   <script is:inline src={u("/js/research-archive-errands.js")}></script>

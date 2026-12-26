@@ -420,16 +420,41 @@
       function line(label, nodes) {
         var r = el("div", null, "ra-pc-r"); r.append(el("span", label, "ra-pc-k")); var v = el("div", null, "ra-pc-v"); nodes.forEach(function (x) { v.append(x); }); r.append(v); return r;
       }
+      /* COLLAPSING (David, 26 Dec 2026): a card, or a person's section, folds to its heading when the heading is clicked (a link in it still goes where it says);
+         one icon in the header pill folds or opens them all. */
+      var collapsedAll = false, allBtn = null;
+      function chev() {
+        var NS = "http://www.w3.org/2000/svg", sv = document.createElementNS(NS, "svg"); sv.setAttribute("viewBox", "0 0 16 16"); sv.setAttribute("width", "14"); sv.setAttribute("height", "14"); sv.setAttribute("aria-hidden", "true"); sv.setAttribute("class", "ra-pc-chev");
+        var pt = document.createElementNS(NS, "path"); pt.setAttribute("d", "M4 6l4 4 4-4"); pt.setAttribute("fill", "none"); pt.setAttribute("stroke", "currentColor"); pt.setAttribute("stroke-width", "1.7"); pt.setAttribute("stroke-linecap", "round"); pt.setAttribute("stroke-linejoin", "round"); sv.append(pt); return sv;
+      }
+      function foldable(head, li) {
+        head.setAttribute("role", "button"); head.tabIndex = 0; head.setAttribute("aria-expanded", "true"); head.title = "Fold or open";
+        head.append(chev());
+        function flip() { var shut = li.classList.toggle("ra-collapsed"); head.setAttribute("aria-expanded", String(!shut)); syncAll(); }
+        head.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) return; flip(); });
+        head.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === head) { e.preventDefault(); flip(); } });
+      }
+      function foldAll(shut) {
+        collapsedAll = shut;
+        Array.prototype.forEach.call(ul.querySelectorAll("li.ra-pc, li.ra-pp"), function (x) { x.classList.toggle("ra-collapsed", shut); var h = x.querySelector(":scope > .ra-pc-h, :scope > .ra-pp-h"); if (h) h.setAttribute("aria-expanded", String(!shut)); });
+        syncAll();
+      }
+      function syncAll() {
+        if (!allBtn) return;
+        var anyOpen = !!ul.querySelector("li.ra-pc:not(.ra-collapsed), li.ra-pp:not(.ra-collapsed)");
+        allBtn.setAttribute("data-open", anyOpen ? "1" : "0"); var t = anyOpen ? "Fold all" : "Open all"; allBtn.setAttribute("aria-label", t); allBtn.title = t;
+        allBtn.textContent = ""; allBtn.append(icon(anyOpen ? "fold" : "unfold"));
+      }
       function card(info, num, label, who, into) {
         var li = el("li", null, "ra-pc"), head = el("div", null, "ra-pc-h"), ttl = el("div", null, "ra-pc-t");
         head.append(el("span", String(num), "ra-ck-i"));
         var nm = link(info.name, info.href); ttl.append(nm); if (label) ttl.append(el("span", label, "ra-pc-role"));
         if (info.countryName) ttl.append(el("small", ", " + info.countryName, "ra-pc-where"));
-        head.append(ttl); li.append(head);
+        head.append(ttl); foldable(head, li); li.append(head);
         if (who && who.length) {
           var wl = el("ul", null, "ra-pc-who");
           who.forEach(function (w) { var wi = el("li"); wi.append(el("strong", w.name, "ra-pc-wn")); if (w.rel) wi.append(el("span", " (" + w.rel + ")", "ra-pc-wr")); if (w.role) wi.append(el("span", " \u00b7 " + w.role, "ra-pc-wo")); wl.append(wi); });
-          li.append(line("Who", [wl]));
+          var wr = line("Who", [wl]); wr.classList.add("ra-pc-rw"); li.append(wr);
         }
         var F = PC && info.lat != null ? PC.facts(info, hav) : null;
         if (F) {
@@ -496,6 +521,10 @@
       function icon(kind) {
         var NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("width", "14"); s.setAttribute("height", "14"); s.setAttribute("aria-hidden", "true");
         var pth = document.createElementNS(NS, "path"); pth.setAttribute("fill", "currentColor");
+        if (kind === "fold" || kind === "unfold") {            /* two chevrons toward each other (fold all) or away from each other (open all) */
+          pth.setAttribute("fill", "none"); pth.setAttribute("stroke", "currentColor"); pth.setAttribute("stroke-width", "1.6"); pth.setAttribute("stroke-linecap", "round"); pth.setAttribute("stroke-linejoin", "round");
+          pth.setAttribute("d", kind === "fold" ? "M4 3.5l4 3.5 4-3.5M4 12.5L8 9l4 3.5" : "M4 7l4-3.5L12 7M4 9l4 3.5L12 9"); s.append(pth); return s;
+        }
         pth.setAttribute("d", kind === "place" ? "M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" : "M8 1.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2.5 14c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5z");
         s.append(pth); return s;
       }
@@ -503,7 +532,7 @@
         ul.textContent = ""; n = 0;
         if (people.length < 2 || mode === "person") {              /* one section per person, headed with their name: their own places, dates and ages */
           people.forEach(function (pp) {
-            var sec = el("li", null, "ra-pp"), h = el("div", null, "ra-pp-h"); h.append(el("strong", pp.name, "ra-pp-n")); if (pp.rel) h.append(el("span", pp.rel, "ra-pp-r")); sec.append(h);
+            var sec = el("li", null, "ra-pp"), h = el("div", null, "ra-pp-h"); h.append(el("strong", pp.name, "ra-pp-n")); if (pp.rel) h.append(el("span", pp.rel, "ra-pp-r")); foldable(h, sec); sec.append(h);
             var inner = el("ul", null, "ra-pcs ra-pcs-in"); pp.stops.forEach(function (st, i) { card(st.info, i + 1, st.role, null, inner); }); sec.append(inner); ul.append(sec);
           });
           n = stops.length;
@@ -514,17 +543,21 @@
           n = order.length;
         }
         if (cnt) cnt.textContent = String(n);
-        Array.prototype.forEach.call(tog.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-m") === mode)); });
+        Array.prototype.forEach.call(tog.querySelectorAll("button[data-m]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-m") === mode)); });
+        if (collapsedAll) Array.prototype.forEach.call(ul.querySelectorAll("li.ra-pc, li.ra-pp"), function (x) { x.classList.add("ra-collapsed"); var h = x.querySelector(":scope > .ra-pc-h, :scope > .ra-pp-h"); if (h) h.setAttribute("aria-expanded", "false"); });
+        syncAll();
       }
       var tog = el("div", null, "ra-pc-tog"); tog.setAttribute("role", "group"); tog.setAttribute("aria-label", "Group the places");
-      [["place", "Group by place"], ["person", "Group by person"]].forEach(function (m) {
+      if (people.length > 1) [["place", "Group by place"], ["person", "Group by person"]].forEach(function (m) {
         var b = el("button", null, "ra-pc-tb"); b.type = "button"; b.setAttribute("data-m", m[0]); b.setAttribute("aria-label", m[1]); b.title = m[1]; b.append(icon(m[0]));
         b.addEventListener("click", function () { mode = m[0]; try { localStorage.setItem("ra-kp-group", mode); } catch (e) { /* storage blocked */ } paint(); }); tog.append(b);
       });
+      if (people.length > 1) tog.append(el("span", null, "ra-pc-sep"));
+      allBtn = el("button", null, "ra-pc-tb ra-pc-all"); allBtn.type = "button"; allBtn.addEventListener("click", function () { foldAll(allBtn.getAttribute("data-open") === "1"); }); tog.append(allBtn);
       paint();
       body.textContent = ""; body.append(ul);
       /* the switch sits in the pane's header row, to the right of «Key places» (it cannot go inside the header button), and only while this card is showing */
-      var old = pane.querySelector(".ra-pc-tog"); if (old) old.remove(); if (people.length > 1) pane.append(tog);
+      var old = pane.querySelector(".ra-pc-tog"); if (old) old.remove(); pane.append(tog);
       var w = pane.querySelector(".ra-check-w"); if (w) w.textContent = "Key places";
       pane.hidden = false;
       var tg = document.getElementById("ra-check-t"), opened = false; if (tg && !pane.classList.contains("on")) { tg.click(); opened = true; }

@@ -336,6 +336,7 @@ import { u } from "../lib/url.js";
 #ra-check > .ra-pc-tog { position: absolute; top: 5px; right: 8px; z-index: 2; display: inline-flex; gap: 1px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); }
 #ra-check:not(.on) > .ra-pc-tog, #ra-check:not(:has(.ra-story-list)) > .ra-pc-tog { display: none; }
 #ra-check > .ra-pc-tog .ra-pc-tb { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; padding: 0; color: var(--ink-3); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+#ra-check > .ra-pc-tog .ra-pc-sep { width: 1px; margin: 5px 3px; background: var(--rule); }
 #ra-check > .ra-pc-tog .ra-pc-tb[aria-pressed="true"] { background: var(--accent, #1F5C6B); color: #fff; }
 #ra-check-b ul.ra-pcs-in { margin-top: 6px; }
 #ra-check-b li.ra-pp { list-style: none; margin: 0; padding: 0; min-width: 0; }
@@ -345,4 +346,11 @@ import { u } from "../lib/url.js";
 #ra-check-b ul.ra-pc-who { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 #ra-check-b .ra-pc-wn { color: var(--ink); }
 #ra-check-b .ra-pc-wr, #ra-check-b .ra-pc-wo { color: var(--ink-3); }
+/* FOLDING: a card or a person's section folds to its heading; «Who» stays visible when a card is folded */
+#ra-check-b .ra-pc-h, #ra-check-b .ra-pp-h { cursor: pointer; }
+#ra-check-b .ra-pc-h:focus-visible, #ra-check-b .ra-pp-h:focus-visible { outline: 2px solid var(--accent, #1F5C6B); outline-offset: 2px; border-radius: 6px; }
+#ra-check-b .ra-pc-chev { margin-left: auto; flex: none; align-self: center; color: var(--ink-3); transition: transform .15s; }
+#ra-check-b li.ra-collapsed > .ra-pc-h .ra-pc-chev, #ra-check-b li.ra-collapsed > .ra-pp-h .ra-pc-chev { transform: rotate(-90deg); }
+#ra-check-b li.ra-pc.ra-collapsed > .ra-pc-r:not(.ra-pc-rw) { display: none; }
+#ra-check-b li.ra-pp.ra-collapsed > ul.ra-pcs-in { display: none; }
 </style>

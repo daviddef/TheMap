@@ -715,3 +715,7 @@ body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-top, body.fd2-pl
 
 /* THE NAME'S RIGHT-HAND PANE TAKES THE ROOM (David, 26 Dec 2026): with the map note gone it runs the height of the map and is wider, so more of each card shows at once */
 .fd2-stage .ra-check.ra-check-name.on { height: calc(100% - 156px); width: min(400px, 44vw); }
+
+/* THE RIGHT-HAND PANE STOPS ABOVE THE SHELF (David, 27 Dec 2026): with the shelf along the foot of the map the pane used to run down over its cards; it now ends where the shelf begins. */
+.fd2-stage.fd2-shelfon .ra-check.on { max-height: calc(100% - 156px - var(--shh, 230px) - 12px); }
+.fd2-stage.fd2-shelfon .ra-check.ra-check-name.on { height: calc(100% - 156px - var(--shh, 230px) - 12px); }

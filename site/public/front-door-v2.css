@@ -361,6 +361,13 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 }
 .fd2-stage a:focus-visible, .fd2-stage button:focus-visible, .fd2-stage summary:focus-visible { outline: 2px solid var(--accent, #1f5c6b); outline-offset: 2px; }
 
+/* PLAY CLEARS THE MAP (David, 26 Dec 2026): while a story plays, everything but the map and the bar with Pause fades away; Esc or Pause brings it back.
+   Faded, not removed, so nothing jumps when it returns. */
+.fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf, .fd2-stage #ra-count, .fd2-stage .leaflet-control-container .leaflet-top, .fd2-stage .leaflet-control-container .leaflet-right { transition: opacity .25s; }
+body.fd2-playing .fd2-stage .ra-bar, body.fd2-playing .fd2-stage #ra-check, body.fd2-playing .fd2-stage #ra-shelf, body.fd2-playing .fd2-stage #ra-count,
+body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-top, body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-right { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf { transition: none; } }
+
 /* ---------- THE TIME STRIP: the ground's eras, a year ruler under them and the mass-mortality events above, on one scale ----------
    The segments are placed by year (left / width in %), so the ruler, the marker line and the event marks all line up with them. A segment
    too narrow to hold its flag or name hides them (a container query on the segment) and keeps its colour, its title and its place on the
@@ -708,9 +715,3 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 
 /* THE NAME'S RIGHT-HAND PANE TAKES THE ROOM (David, 26 Dec 2026): with the map note gone it runs the height of the map and is wider, so more of each card shows at once */
 .fd2-stage .ra-check.ra-check-name.on { height: calc(100% - 156px); width: min(400px, 44vw); }
-/* PLAY CLEARS THE MAP (David, 26 Dec 2026): while a story plays, everything but the map and the bar with Pause fades away; Esc or Pause brings it back.
-   Faded, not removed, so nothing jumps when it returns. */
-.fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf, .fd2-stage #ra-count, .fd2-stage .leaflet-control-container .leaflet-top, .fd2-stage .leaflet-control-container .leaflet-right { transition: opacity .25s; }
-body.ra-playing .fd2-stage .ra-bar, body.ra-playing .fd2-stage #ra-check, body.ra-playing .fd2-stage #ra-shelf, body.ra-playing .fd2-stage #ra-count,
-body.ra-playing .fd2-stage .leaflet-control-container .leaflet-top, body.ra-playing .fd2-stage .leaflet-control-container .leaflet-right { opacity: 0; visibility: hidden; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf { transition: none; } }

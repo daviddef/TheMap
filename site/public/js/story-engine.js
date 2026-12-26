@@ -5623,14 +5623,16 @@
         E.slider.min = String(t0); E.slider.max = String(t1); setT(t0);
         E.slider.oninput = function () { if (stopPlay) stopPlay(); setT(Number(E.slider.value)); };
         var raf = null;
-        stopPlay = function () { if (raf) cancelAnimationFrame(raf); raf = null; if (E.play) E.play.textContent = "▶ Play"; };
-        if (!E.hearsOthers && typeof document !== "undefined") { E.hearsOthers = true; document.addEventListener("ra-playback", function (e) { if (e.detail && e.detail.who !== "story" && stopPlay) stopPlay(); }); }
+        stopPlay = function () { if (raf) cancelAnimationFrame(raf); raf = null; if (E.play) E.play.textContent = "▶ Play"; if (typeof document !== "undefined") document.body.classList.remove("ra-playing"); };
+        if (!E.hearsOthers && typeof document !== "undefined") { E.hearsOthers = true; document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("ra-playing") && stopPlay) stopPlay(); }); document.addEventListener("ra-playback", function (e) { if (e.detail && e.detail.who !== "story" && stopPlay) stopPlay(); }); }
         if (E.play) {
           E.play.hidden = reduce;
           E.play.onclick = function () {
             if (raf) { stopPlay(); return; }
             try { document.dispatchEvent(new CustomEvent("ra-playback", { detail: { who: "story" } })); } catch (e) { /* not in a page */ }
             E.play.textContent = "❚❚ Pause";
+            /* PLAY CLEARS THE MAP (David, 26 Dec 2026: «when pushing play all should hide until stopped»): the panels, the places pane, the shelf and the map's buttons fade out, the bar with Pause stays; Esc or Pause brings them back */
+            if (typeof document !== "undefined") document.body.classList.add("ra-playing");
             var from = Number(E.slider.value) >= t1 ? t0 : Number(E.slider.value), ts0 = null, span = (t1 - from) * (tl.mode === "age" ? 260 : tl.mode === "order" ? 280 : 450);
             function tick(ts) { if (ts0 == null) ts0 = ts; var k = Math.min(1, (ts - ts0) / span); setT(Math.round(from + (t1 - from) * k)); if (k < 1) raf = requestAnimationFrame(tick); else stopPlay(); }
             raf = requestAnimationFrame(tick);

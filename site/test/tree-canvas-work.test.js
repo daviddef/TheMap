@@ -224,10 +224,10 @@ test("the opening page has the Keep your work button and it goes to Connection &
   assert.ok(html.includes('import { u } from "../../lib/url.js"'));
 });
 
-test("Connection & Backup explains the canvas: what is kept, what is not, the six words, and how to start fresh; and it counts them", () => {
+test("Connection & Backup explains the canvas: what is kept, what is never uploaded, the six words, and how to start fresh; and it counts them", () => {
   const b = read("../src/pages/backup.astro");
   assert.ok(b.includes('id="canvas"') && b.includes("Your Tree Canvas"));
-  for (const t of ["What is kept", "What is not kept", "never uploaded", "same six words", "no email, no account", "whoever has the six words can open it", "Start fresh", "opened again"]) assert.ok(b.includes(t) || b.toLowerCase().includes(t.toLowerCase()), t);
+  for (const t of ["Kept", "Never uploaded", "never uploaded", "same six words", "no email, no account", "whoever has the six words can open it", "Start fresh", "opened again"]) assert.ok(b.includes(t) || b.toLowerCase().includes(t.toLowerCase()), t);
   assert.ok(b.includes('id="bk-k-canvas"') && b.includes("sm.canvases"));
 });
 
@@ -400,5 +400,5 @@ test("the Night sky and Place lanes views ride in `vw` too: m sky or lanes, the 
 });
 
 test("the Backup page says the chosen View is kept", () => {
-  assert.match(read("../src/pages/backup.astro"), /<b>View<\/b> you chose/);
+  assert.match(read("../src/pages/backup.astro"), /<li>Canvas or Fan view<\/li>/);
 });

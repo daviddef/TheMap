@@ -98,7 +98,12 @@
     /* THE ERRANDS (errands.js): letters to where the record is, as text, with the removals that stop a merge bringing one back */
     var ern = extras.errands;
     if (ern && (Object.keys(ern.errands || {}).length || Object.keys(ern.gone || {}).length)) out.errands = clone(ern);
-    if (extras.gedcoms && extras.gedcoms.length) out.gedcoms = clone(extras.gedcoms.slice(0, GED_MAX));
+    /* ONLY A NAME, A SIZE AND A DATE leave with a family file (the Backup page tells the reader «the names only, never what is inside»): each entry is rebuilt
+       field by field, as mergeGedcoms already does on the way in, so nothing else a stored entry might carry can ride along. */
+    if (extras.gedcoms && extras.gedcoms.length) {
+      var gn = extras.gedcoms.slice(0, GED_MAX).filter(function (g) { return g && g.name; }).map(function (g) { return { name: String(g.name).slice(0, 200), size: g.size || 0, saved: g.saved || "" }; });
+      if (gn.length) out.gedcoms = gn;
+    }
     /* THE TREE CANVAS'S SAVED WORK (public/tree-canvas/work.js), cleaned and capped. Each record is where a tree came from (a link, a file's name, an archive's
        key) and an arrangement: which people are on the canvas as short hashes of the file's own ids, where each sits, the view and the path. Never the tree. */
     var cv = capCanvas(cleanCanvas(extras.canvas));

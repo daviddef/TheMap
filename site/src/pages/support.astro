@@ -24,6 +24,8 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
   eyebrow="Free to use, and free to keep"
   dek="Nothing on the atlas is locked, whether or not you give.">
 
+  <div class="sp-cols">
+  <div class="sp-left">
   <section class="sp-hero" aria-labelledby="sp-h">
     <h2 id="sp-h" class="sp-big">Help me keep this work alive</h2>
     <p class="sp-small">Record Atlas is free: no paywall, no account, no subscription, and that will not change. It is kept going by one person. If it has saved you an evening, a gift of any size helps.</p>
@@ -40,6 +42,7 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
     <li class="k-card"><b>{sources.toLocaleString()}</b><span>sources</span></li>
     <li class="k-card"><b>Sept 2026</b><span>started</span></li>
   </ul>
+  </div>
 
   <section class="sp-words">
     <h3>About me</h3>
@@ -49,6 +52,7 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
     <h3>Why it is free</h3>
     <p>The story of our ancestors should not cost money. These are written records, many of them centuries old and long out of copyright, and they belong to everyone. What they need is to be findable, not hidden behind paywalls, hard searches, or fees for searches you could have run yourself. I am trying to build a discovery service that is free to use.</p>
   </section>
+  </div>
 
   <p class="sp-cta sp-end"><a class="sp-btn" href={url} rel="noopener"><span class="sp-dollar" aria-hidden="true">$</span>Give a gift</a>
     <span>You choose the amount. Stripe handles the payment.</span></p>
@@ -58,7 +62,11 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
 </Base>
 
 <style>
-  .sp-hero { max-width: 44rem; margin: 6px 0 26px; padding: 28px 30px 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--rule); }
+  /* TWO COLUMNS ON A WIDE SCREEN: the gift on the left, the words on the right, so the page uses its width instead of a 44rem strip with a blank band beside it. */
+  .sp-cols { display: grid; gap: 0 40px; align-items: start; }
+  .sp-cols > * { min-width: 0; max-width: 56rem; }
+  @media (min-width: 1000px) { .sp-cols { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); } .sp-cols > * { max-width: none; } .sp-words { margin-top: 6px; } }
+  .sp-hero { margin: 6px 0 26px; padding: 28px 30px 24px; border-radius: 24px; background: var(--panel); border: 1px solid var(--rule); }
   .sp-big { font: 800 clamp(28px, 4.4vw, 42px)/1.12 var(--serif); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
   .sp-small { margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink); max-width: 40rem; }
   .sp-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 22px 0 0; }
@@ -69,15 +77,15 @@ const vols = volumes >= 1e6 ? (volumes / 1e6).toFixed(2) + "M" : volumes.toLocal
   .sp-cost { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.55; color: var(--ink-2); }
   .sp-cost.sp-does { margin-top: 12px; padding-top: 0; border-top: 0; }
   .sp-cost b { color: var(--ink); }
-  .sp-stats { max-width: 44rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); margin: 0 0 8px; }
+  .sp-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); margin: 0 0 8px; }
   .sp-stats .k-card { padding: 12px 14px; gap: 2px; border-radius: 16px; }
   .sp-stats b { font: 800 clamp(20px, 2.4vw, 26px)/1.1 var(--serif); letter-spacing: -.02em; color: var(--hue-ink); }
   .sp-stats span { font: 600 11px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-  .sp-words { max-width: 44rem; margin: 26px 0 0; }
+  .sp-words { margin: 26px 0 0; }
   .sp-words h3 { font: 800 20px/1.2 var(--serif); margin: 22px 0 6px; }
   .sp-words h3:first-child { margin-top: 0; }
   .sp-words p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
   .sp-end { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; margin: 30px 0 6px; }
-  .sp-fine { max-width: 44rem; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .sp-fine { max-width: 56rem; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
   @media (max-width: 640px) { .sp-hero { padding: 20px; } }
 </style>

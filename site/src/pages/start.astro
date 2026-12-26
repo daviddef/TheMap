@@ -189,6 +189,8 @@ const n = startNumbers({ countriesKnown: countries });
   .st-story a { color: var(--ink); text-decoration: none; } .st-story b { color: var(--hue-ink); }
 
   .st-ways, .st-doors, .st-know { margin-bottom: 8px; }
+  /* the cards share the whole row: auto-fit drops the empty tracks that auto-fill left as a blank band on the right (David, 26 Dec 2026) */
+  .st-ways, .st-doors { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
   .st-ways li, .st-doors li { display: flex; }
   .st-ways .k-card, .st-doors .k-card { flex: 1; align-items: flex-start; gap: 8px; }
   .st-ways .k-card p, .st-doors .k-card p, .st-four p, .st-know p { font-size: 14px; }
@@ -196,7 +198,7 @@ const n = startNumbers({ countriesKnown: countries });
   .st-ways .k-pill { align-self: flex-start; }
   .st-doors .k-ico { width: 48px; height: 48px; font-size: 24px; }
 
-  .st-four { list-style: none; margin: 0 0 8px; padding: 0; counter-reset: four; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .st-four { list-style: none; margin: 0 0 8px; padding: 0; counter-reset: four; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
   .st-four li { counter-increment: four; padding-left: 70px; min-height: 96px; }
   .st-four li::before { content: counter(four); position: absolute; left: 18px; top: 12px; font: 800 44px/1 var(--serif); color: var(--hue-ink); opacity: .9; }
   .st-four h3 { font-size: 19px; }

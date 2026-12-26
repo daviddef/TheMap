@@ -466,6 +466,36 @@
     if (!o.book && page && all[0] !== page && !out.more.some(function (x) { return x.href === page.href; })) out.more.push({ t: page.t, href: page.href, say: page.say, atlas: true });
     return out;
   }
+  /* MORE PLACES TO LOOK, GROUPED. The first stop is always shown; everything else the Atlas holds for the step goes behind one fold, under plain headings: the country, the region or
+     district, the place itself (its own volumes for the years of the step first), and the rest (newspapers, lists, volunteer sites). Only what the data holds: a volume is listed because
+     the Atlas lists it for that place and those years, a source because it is in the provider list or the curated stops; nothing is named that is not there. */
+  var MORE_ORDER = ["country", "region", "place", "other"];
+  function moreGroups(kind, loc, year, o, spansOf, taken) {
+    var cc = (loc && (loc.cc || (loc.info && loc.info.cc))) || "", info = loc && loc.info || null, st = stateOf(cc, loc, o.text), out = [], seen = {};
+    (taken || []).forEach(function (x) { if (x && x.href) seen[x.href] = 1; });
+    function put(group, x) { if (!x || !x.href || !/^(https?:\/\/|\/)/.test(x.href) || seen[x.href]) return; seen[x.href] = 1; out.push({ group: group, t: x.t, href: x.href, say: x.say || "", meta: x.meta || "", atlas: !!x.atlas, vol: !!x.vol, first: false }); }
+    if (info && !info.isCountry) {
+      var win = year != null ? [year - 15, year + 15] : [0, 2100];
+      covering(info, kind, win, spansOf).slice(0, 6).forEach(function (h) {
+        put("place", { t: h.c.title ? clip(String(h.c.title).replace(/\s+/g, " ").trim(), 90) : "A register of " + bare(info.name), href: h.c.url || info.href, say: "The Atlas lists it for " + bare(info.name) + ": " + (KIND_PLURAL[kind] || "entries") + " " + yrs([h.lo, h.hi]) + ".", vol: true, atlas: true });
+      });
+    }
+    (STOPS[cc] || []).filter(function (s) {
+      if (s.kinds.indexOf(kind) < 0 || (s.state && s.state !== st)) return false;
+      if (year == null) return true;
+      var from = s.from[kind] != null ? s.from[kind] : s.from.all, lo = from == null ? -Infinity : from;
+      return year >= lo && (s.to == null || year <= s.to);
+    }).forEach(function (s) { put(s.state ? "region" : "country", goStop(s, kind, o)); });
+    (info && info.provs || []).forEach(function (p) {
+      if (!p || !p.url || VICTIMS.test(p.id + " " + p.name) || ACC[p.access] == null || ACC[p.access] > 3) return;
+      var dist = info && info.lat != null && p.at && p.at.lat != null ? km(info.lat, info.lon, p.at.lat, p.at.lon) : null, near = dist != null && dist <= 25;
+      /* a regional or diocesan archive is «for the region» only when it is near the place (200 km); a far one is another region's, and is left out rather than filed under the wrong heading */
+      if (/regional-archive|diocesan/.test(p.kind || "") && !(dist != null && dist <= 200)) return;
+      var group = /national-archive|national-library/.test(p.kind || "") ? "country" : /regional-archive|diocesan/.test(p.kind || "") ? "region" : near ? "place" : "other";
+      put(group, { t: p.name, href: (p.searchLink && fillLink(p.searchLink, o.names)) || p.url, say: startSay(p, ""), meta: metaOf(p, kind) });
+    });
+    var per = {}; return out.filter(function (x) { per[x.group] = (per[x.group] || 0) + 1; return per[x.group] <= 5; }).slice(0, 14);
+  }
   /* a country is not a parish: «In the parish of Ireland» is nonsense, and the United States, Australia and the like have no parish books to name */
   var NO_PARISH = /^(?:US|CA|AU|NZ|ZA)$/;
   function inParish(at) { if (!at) return ""; var n = bare(at.name); return !at.isCountry && !NO_PARISH.test(at.cc || "") ? "the parish of " + n : n; }
@@ -910,6 +940,9 @@
     var NOLOC = { info: null, cc: "", name: "" };
     function locOf(i) { return i ? { info: i, cc: i.cc, name: i.name } : NOLOC; }
     var pr = pronounOf(subject, f), bornE = evs(subject, "born"), marE = evs(subject, "married"), diedE = evs(subject, "died");
+    /* WHOSE: a step title says whose event it is. The teller: «Your»; a named person: «Ljubo’s»; a person known only by the relation: «Your grandfather’s»; only when nothing is known, «His» / «Her» / «Their». */
+    var sFirst = String(subject.name || "").trim().split(/\s+/)[0], sRel = String(subject.rel || "").replace(/-/g, " ");
+    pr.w = subject.me ? "Your" : sFirst ? sFirst + "\u2019s" : /^(?:(?:great |step |half )*(?:grand)?(?:father|mother|parent)|brother|sister|uncle|aunt|son|daughter|husband|wife|nephew|niece|cousin)/.test(sRel) ? "Your " + sRel + "\u2019s" : pr.p;
     var born = bornE && bornE.year != null ? bornE.year : (subject.role === "self" || subject.key === "ME" ? f.born : null);
     /* where an event was: the place told for it, else the place the story has the person in by that year (and whether that is told) */
     function whereWas(e, year, forDeath) {
@@ -946,6 +979,7 @@
       /* the Atlas's own page for a place is the way in only when there is nothing better to open */
       var pool = [go].concat(go.more || []), real = pool.filter(function (x) { return !(x.atlas && /^The Atlas.s page for/.test(x.t)); }); if (real.length) pool = real;
       var sources = pool.slice(0, 3).map(function (x, i) { return { t: x.t, href: x.href, say: x.say, meta: x.meta || "", atlas: !!x.atlas, first: i === 0 }; });
+      var more = moreGroups(gk, loc, year, { text: deps.text, base: deps.base, prov: deps.provById, names: names && Object.assign({ year: near }, names) }, deps.spansOf, sources);
       var cnm = cn[loc.cc] || (loc.info && loc.info.countryName) || "", cname = loc.info && loc.info.isCountry ? bare(loc.info.name) : bare(loc.name) + (cnm && fold(cnm) !== fold(bare(loc.name)) ? ", " + cnm : "");
       var note = "", country = loc.info && loc.info.isCountry;
       if (!loc.info && !loc.name) note = at.note || "No place is told. Ask the older relatives first, and look for the papers at home: a certificate or a letter names the place and the registry to ask.";
@@ -957,26 +991,28 @@
         : "No place is told. The only place in the story is " + bare(loc.name) + ".";
       if (country && kind !== "d" && !(kind === "a")) note = (note ? note + " " : "") + "The town or district comes from the steps before this one.";
       rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: !loc.info && !loc.name || (!at.told && (kind === "d" || at.guess)) ? "Place not told" : cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name,
-        why: kind === "d" && warish ? RM_WHY.d + " A death in a war or by violence may be entered in a military, partisan or civil register in the place it happened, which the story does not name, and not only in the registers of the home town." : RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
+        why: kind === "d" && warish ? RM_WHY.d + " A death in a war or by violence may be entered in a military, partisan or civil register in the place it happened, which the story does not name, and not only in the registers of the home town." : RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, more: more, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
       return rows[rows.length - 1];
     }
-    if (diedE && diedE.year != null) { var dr = add("d", diedE.year, diedE.approx, whereWas(diedE, diedE.year, true), pr.p + " death"); if (dr) dr.key = 99999; }   /* the record that opens every other step goes first */
+    if (diedE && diedE.year != null) { var dr = add("d", diedE.year, diedE.approx, whereWas(diedE, diedE.year, true), pr.w + " death"); if (dr) dr.key = 99999; }   /* the record that opens every other step goes first */
     if (!told && last) {
-      if (last && !(voyage && last.year === diedYear)) add("a", last.year, false, { loc: locOf(last.info), told: true }, pr.p + " arrival in " + the(last.info.isCountry ? bare(last.info.name) : cn[last.info.cc] || last.info.countryName || bare(last.info.name)));
+      if (last && !(voyage && last.year === diedYear)) add("a", last.year, false, { loc: locOf(last.info), told: true }, pr.w + " arrival in " + the(last.info.isCountry ? bare(last.info.name) : cn[last.info.cc] || last.info.countryName || bare(last.info.name)));
     }
     var mYear = marE && marE.year != null ? marE.year : null;
     /* a death told in another country, with no year for the move: the move is still a step, undated, between the marriage and the death */
     if (!last && diedAt && home && diedAt.cc && diedAt.cc !== home.info.cc) {
-      var ar = add("a", null, false, { loc: locOf(diedAt), told: true }, pr.p + " arrival in " + the(cn[diedAt.cc] || diedAt.countryName || bare(diedAt.name)));
+      var ar = add("a", null, false, { loc: locOf(diedAt), told: true }, pr.w + " arrival in " + the(cn[diedAt.cc] || diedAt.countryName || bare(diedAt.name)));
       if (ar) { ar.key = mYear != null ? mYear + 0.5 : born != null ? born + 20 : 0; ar.note = "No year is told for the move. It comes between the marriage and the death."; }
     }
-    if (mYear != null || marE) add("m", mYear, marE && marE.approx, whereWas(marE, mYear, false), "The marriage");
-    if (born != null) add("b", born, bornE && bornE.approx, whereWas(bornE, born, false), pr.p + " birth");
+    var spouse0 = people.filter(function (x) { return x.role === "spouse"; })[0] || (mYear != null ? people.filter(function (x) { var me2 = evs(x, "married"); return x !== subject && !x.me && x.name && me2 && me2.year === mYear; })[0] : null), sp0 = spouse0 && spouse0.name ? String(spouse0.name).trim().split(/\s+/)[0] : "";
+    var marTitle = sp0 ? (subject.me ? "Your marriage to " + sp0 : sFirst ? "The marriage of " + sFirst + " and " + sp0 : pr.w !== pr.p ? pr.w + " marriage to " + sp0 : "The marriage to " + sp0) : (pr.w !== pr.p || subject.me ? pr.w + " marriage" : "The marriage");
+    if (mYear != null || marE) add("m", mYear, marE && marE.approx, whereWas(marE, mYear, false), marTitle);
+    if (born != null) add("b", born, bornE && bornE.approx, whereWas(bornE, born, false), pr.w + " birth");
     /* THE FAMILY'S JOURNEY: the people the story says moved together («who all remained in X until 1951 when they moved to Y and later to Z»), each move one step, in the plural, naming them.
        The dead person is never one of them; a move the person's own route already holds is not drawn twice. */
     var gKeys = null;
     (told ? [] : groupKin).forEach(function (k, gi) {
-      var who = namesOf(k), lab = String(k.label || ""), pl = /^the family$/i.test(lab) ? "The family\u2019s" : /^the children$/i.test(lab) ? "The children\u2019s" : "Their", all = (k.stops || []).filter(function (x) { return x.info; }), prev = null, firstFrom = all.filter(function (x) { return x.role !== "move"; })[0] || null, nMove = 0, prevKey = firstFrom && firstFrom.until != null ? firstFrom.until : null, prevCc = firstFrom ? firstFrom.info.cc : null;
+      var who = namesOf(k), lab = String(k.label || ""), pl = /^the family$/i.test(lab) ? "The family\u2019s" : /^the children$/i.test(lab) ? "The children\u2019s" : who.length && who.length <= 4 ? list(who) + "\u2019s" : "Their", all = (k.stops || []).filter(function (x) { return x.info; }), prev = null, firstFrom = all.filter(function (x) { return x.role !== "move"; })[0] || null, nMove = 0, prevKey = firstFrom && firstFrom.until != null ? firstFrom.until : null, prevCc = firstFrom ? firstFrom.info.cc : null;
       all.filter(function (x) { return x.role === "move"; }).slice(0, 4).forEach(function (x, mi) {
         var nm = x.info.isCountry ? bare(x.info.name) : bare(x.info.name), cNm = cn[x.info.cc] || x.info.countryName || "", other = prevCc != null && x.info.cc && x.info.cc !== prevCc;
         var dup = rows.some(function (r) { return r.kind === "a" && !r.people && r.name === x.info.name && r.year === (x.year == null ? null : x.year); });
@@ -1009,7 +1045,7 @@
       }
     }
     /* the generation behind: the parents' marriage, in the place the birth was, a generation before it */
-    if (born != null) { var pb = whereWas(bornE, born, false); var pm = add("p", born - 25, true, pb, pr.p + " parents\u2019 marriage"); if (pm) pm.yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
+    if (born != null) { var pb = whereWas(bornE, born, false); var pm = add("p", born - 25, true, pb, pr.w + " parents\u2019 marriage"); if (pm) pm.yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
     /* ---- WHAT THE STORY TELLS WITHOUT A DATE ----------------------------------------------------------------------------------------------------------
        David (24 Dec 2026): every story that names a place or a person gets a roadmap, in the order a researcher works: the latest told move first (an arrival record names the birthplace), then the years in the
        place they left, the marriage of the couple the story names, the births of their children, the person's own birth, and the parents' marriage. Only what is told is told: a year or a place that is not
@@ -1023,7 +1059,7 @@
       var kidsT = people.filter(function (x) { return x.role === "child" && first1(x) && x.ofSubject !== false; });
       var unit = [subject].concat(partner || [], kidsT).filter(first1).map(first1), said2 = String(deps.text || "");
       var fam = unit.length > 1 || (!first1(subject) && /\b(?:we|our|us|family|families)\b/i.test(said2));
-      var P = subject.me ? (fam ? "Your family\u2019s" : "Your") : fam ? "The family\u2019s" : pr.p, him = fam ? "them" : pr.o, they = fam ? "they" : pr.s;
+      var P = subject.me ? (fam ? "Your family\u2019s" : "Your") : fam ? "The family\u2019s" : pr.w, him = fam ? "them" : pr.o, they = fam ? "they" : pr.s;
       /* the places the story puts the person (or the family) in, in order, with the year each is told, and the year they stayed until */
       var raw = kin && (kin.stops || []).length ? kin.stops : (f.route || []).filter(function (r) { return r.said !== "died"; });
       if (!raw.length) { var anyK = (f.kin || []).filter(function (k) { return !/^X\d/.test(k.key || "") && (k.stops || []).some(function (x) { return x.info && x.role !== "mention"; }); })[0]; if (anyK) raw = anyK.stops; }
@@ -1050,7 +1086,7 @@
       var dd = (f.route || []).filter(function (r) { return r.said === "died" && r.info; })[0];
       if (dd) dd = { info: dd.info, year: null, approx: false };   /* the reader puts another event's year (the birth, the departure) on a route stop that says «died»: the year is never told from it, only the place */
       if (dd && !rows.some(function (r) { return r.kind === "d"; })) {
-        var drow = add("d", dd.year == null ? null : dd.year, !!dd.approx, { loc: locOf(dd.info), told: true }, pr.p + " death");
+        var drow = add("d", dd.year == null ? null : dd.year, !!dd.approx, { loc: locOf(dd.info), told: true }, pr.w + " death");
         if (drow) { if (dd.year == null) drow.yearText = "year not told"; mk(drow, 99999, "rm|d|" + (dd.year == null ? "" : dd.year)); }
       }
       /* 1 · THE MOVES, the latest first once sorted: an arrival record names the birthplace and who came too */
@@ -1103,7 +1139,7 @@
       }
       function birthOf(p, key, at2) {
         var multi = tOrig.length > 1 && !bornTold ? "The story names " + list(tOrig.map(function (x) { return bare(x.info.name); })) + " without saying which was " + (p === subject && !subject.me ? pr.p.toLowerCase() : "the") + " birthplace: try each." : "";
-        var who = p === subject ? pr.p : (first1(p) || "Their") + (first1(p) ? "’s" : "");
+        var who = p === subject ? pr.w : (first1(p) || "Their") + (first1(p) ? "’s" : "");
         var title = p === subject && subject.me ? (fam ? "Your family’s births" : "Your birth") : who + " birth";
         var r = add("b", null, false, at2, title); if (!r) return;
         r.yearText = "year not told";
@@ -1119,7 +1155,7 @@
       }
       /* 6 · THE GENERATION BEHIND: the parents' marriage, where the person's birth is (and no year is told) */
       if (!subject.me && !rows.some(function (r) { return r.kind === "p"; }) && born == null) {
-        var pm2 = add("p", null, false, birthAt, pr.p + " parents\u2019 marriage");
+        var pm2 = add("p", null, false, birthAt, pr.w + " parents\u2019 marriage");
         if (pm2) { pm2.yearText = "before " + pr.p.toLowerCase() + " birth"; pm2.note = birthNote(subject, birthAt, "").replace(/^The year is not told\.$/, "The year is not told, but it is before " + pr.p.toLowerCase() + " birth.").replace(/Not told where \w+ (?:was|were) born\./, "Not told where it was."); mk(pm2, -5000, "rm|p||told"); }
       }
       /* THE ADOPTEE (the story says «adopted»): the adoption is the step with a place and a year, and the birth entry before it is what the adoption file can lead to */

@@ -526,7 +526,7 @@
      after the saved words as a new, dated piece; if the saved words were changed, they are replaced by the new version (also a dated piece). A story
      too long for the box (8,000 characters) opens empty and whatever is written is added to the end. /read/?family=<slug> starts a new story for that
      family. A first save also makes the story «current», so a second press changes it instead of saving a copy. */
-  var QS = new URLSearchParams(location.search), CUR = null, PEND_FAM = QS.get("family") || "", CHUNK = 5800;
+  var QS = new URLSearchParams(location.search), PEND_AUTO = "", CUR = null, PEND_FAM = QS.get("family") || "", CHUNK = 5800;
   function storyWords(st) { return (st && st.pieces || []).filter(function (p) { return p.kind === "story" && p.text; }).map(function (p) { return p.text; }).join("\n\n"); }
   function chunked(t) {
     t = String(t).trim(); if (t.length <= CHUNK) return t ? [t] : [];
@@ -545,7 +545,7 @@
     if (CUR) {
       n.append("Continuing \u201C" + CUR.name + "\u201D" + (CUR.appendOnly ? " (it is long, so what you write here is added to the end)" : "") + ". Save adds what you write to it. ");
       var nb = el("button", "Start a new story instead"); nb.type = "button"; nb.className = "sp-linkbtn";
-      nb.addEventListener("click", function () { CUR = null; toldStack = []; togetherKept = null; var tb2 = $("sp-together"); if (tb2) { tb2.hidden = true; tb2.textContent = ""; } saveLabel(); saveOut.textContent = ""; try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ } });
+      nb.addEventListener("click", function () { if (window.raStoryRecent) window.raStoryRecent.reset(); CUR = null; toldStack = []; togetherKept = null; var tb2 = $("sp-together"); if (tb2) { tb2.hidden = true; tb2.textContent = ""; } saveLabel(); saveOut.textContent = ""; try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ } });
       n.append(nb);
       /* the words as first written are kept when the story was tidied: they can be put back in the box (the tidied version stays saved until the next save) */
       if (toldStack[0] && text.value.trim() !== toldStack[0].trim()) {
@@ -560,7 +560,10 @@
     return (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () {
       var st = window.raStories.get(id); if (!st) { say("That story is not in this browser. It may have been deleted, or saved on another device that has not synced yet."); return false; }
       var words = storyWords(st), append = words.length > text.maxLength;
+      /* a RECENT story (told, not saved on purpose) opens as words in the box, not as a saved story: pressing Save makes a new saved one, and it stays a recent card until then */
+      if (st.auto) { PEND_AUTO = st.id; text.value = words.slice(0, text.maxLength); grow(); return true; }
       CUR = { id: id, name: st.name, base: append ? "" : words, appendOnly: append };
+      if (window.raStoryRecent) window.raStoryRecent.reset();
       if (st.line) PEND_FAM = st.line;
       text.value = append ? "" : words; grow();
       /* what was kept beside the words comes back too: the original words, each picture with Claude's reading of it, the story and pictures read together */
@@ -640,6 +643,7 @@
         id = ST.create({ name: f && f.name ? f.name + "'s story" : "", text: t.slice(0, CHUNK) });
         if (!id) { saveOut.textContent = "This browser would not keep it. Storage may be full or blocked."; return; }
         if (t.length > CHUNK) ST.addPiece(id, { kind: "story", label: "The family story (continued)", text: t.slice(CHUNK, CHUNK * 2) });
+        if (window.raStoryRecent) window.raStoryRecent.saved(t);   /* saved on purpose: its recent copy is not listed twice */
       }
       if (lastPlan && window.raStoryPlan) { var pt = window.raStoryPlan.asText(lastPlan); if (pt) ST.addPiece(id, { kind: "note", label: "Research plan (a draft by Claude Haiku)", text: pt }); }
       var kept = 0, lost = 0, same = !!(CUR && CUR.id === id), keptIds = { orig: same ? CUR.origPid : null, together: same ? CUR.togetherPid : null }, extra = [], today = new Date();
@@ -880,6 +884,7 @@
         if (my !== token) return;
         sayDone(); last = g; lastPlan = null; aiOut.hidden = true; aiOut.textContent = ""; aiBtn.textContent = "Build my research plan";
         drawAll(g);
+        if (window.raStoryRecent) window.raStoryRecent.soon();   /* kept as a recent story a few seconds after the last change */
       }).catch(function (e) { if (window.console) console.error("story draw", e); say("Some Atlas files did not load. Check your connection.", true); });
     }).catch(function (e) { if (window.console) console.error("story read", e); say("The Atlas files did not load. Check your connection.", true); });
   }
@@ -1043,6 +1048,9 @@
     ov = Object.create(null); parsed = null; shown = Object.create(null); lastSig = ""; clearReport(); hold = null; say("");
     try { sessionStorage.removeItem(DRAFT); } catch (e) { /* none */ }
     $("sp-clear").hidden = true; $("sp-link").hidden = true; $("sp-gaps").hidden = true; clueReset(); langReset(); lang.skip = Object.create(null); readingNow = ""; drawRead(null); text.focus();
+    /* a cleared box is a new story: it is no longer the saved story that was open (its words stay saved), so what is told next is kept as a recent story and a Save makes a new one */
+    if (CUR) { CUR = null; saveLabel(); saveOut.textContent = ""; try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ } }
+    if (window.raStoryRecent) window.raStoryRecent.reset();
   });
   /* A LINK THAT CARRIES THE WORDS, for sending to somebody who asked for help in a group. The words ride after the # and are never sent to a server (story-link.js). */
   $("sp-link").addEventListener("click", function () {
@@ -1165,4 +1173,38 @@
     if (text.value.trim()) { grow(); $("sp-clear").hidden = false; run(); }
   })();
   window.addEventListener("beforeunload", function () { files.forEach(function (x) { URL.revokeObjectURL(x.url); }); });
+
+  /* ---- RECENT STORIES as mini cards above the box (story-recent.js): every story told is kept on its own, the last ten ------------------------------------------------ */
+  (function recent() {
+    var host = $("sp-recent"); if (!host) return;
+    function count() {
+      var g = last, f = g && g.facts, seen = Object.create(null), places = 0;
+      ((f && f.route) || []).forEach(function (r) { var n = r && r.info && r.info.name; if (n && !seen[n]) { seen[n] = 1; places++; } });
+      var people = ((g && g.people) || []).filter(function (p) { return p && (p.name || p.role !== "self"); }).length;
+      return { people: people, places: places };
+    }
+    (window.raStories ? Promise.resolve() : loadScript("stories.js")).then(function () { return window.raStoryRecent ? null : loadScript("story-recent.js"); }).then(function () {
+      var RC = window.raStoryRecent; if (!RC) return;
+      RC.attach({
+        host: host, base: BASE,
+        words: function () { return text.value; },
+        /* nothing is kept while a saved story is open (its Save press is the choice), or before the page has read the words */
+        info: function () {
+          if (CUR || !parsed || !last) return { skip: true };
+          var f = last.facts || {}, c = count(), words = text.value.trim();
+          return { name: f.name ? f.name + "\u2019s story" : RC.snippet(words, 40), gist: RC.gist(c.people, c.places) };
+        },
+        kept: function (id) { var st = window.raStories.get(id); if (st) { CUR = { id: id, name: st.name, base: text.value.trim(), appendOnly: false }; saveLabel(); } },
+        open: function (words) {
+          CUR = null; toldStack = []; togetherKept = null; var tb2 = $("sp-together"); if (tb2) { tb2.hidden = true; tb2.textContent = ""; }
+          saveLabel(); saveOut.textContent = ""; ov = Object.create(null); lastSig = ""; clueReset();
+          text.value = words; try { sessionStorage.setItem(DRAFT, words); } catch (e) { /* none */ }
+          try { history.replaceState(null, "", location.pathname + "#story"); } catch (e) { /* none */ }
+          grow(); $("sp-clear").hidden = false; run(); try { text.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* none */ }
+        }
+      });
+      if (PEND_AUTO) RC.adopt(PEND_AUTO);
+      else if (text.value.trim() && last) RC.soon();
+    }).catch(function () { /* the tool works without the cards */ });
+  })();
 })();

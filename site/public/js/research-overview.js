@@ -23,14 +23,18 @@
   /* NOTHING CHOSEN YET MEANS THE FAMILY YOU ARE ON. «All» is a choice, never the default. */
   function readScope() { try { var s = JSON.parse(localStorage.getItem(SKEY) || "null"); if (s && typeof s === "object") return s; } catch (e) { /* none */ } var a = P.active(); return { all: false, slugs: a ? [a] : [] }; }
   function writeScope(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) { /* storage blocked: the choice lasts until the page closes */ } document.dispatchEvent(new CustomEvent("ra-scope-changed")); }
-  var scope = readScope(), openState = false;
+  var scope = readScope(), openState = false, foldOpen = false;
   function syn0(lines, slugs) {
     var names = lines.filter(function (l) { return slugs.indexOf(l.slug) > -1; }).map(function (l) { return l.name === "My research so far" ? "Research Names" : l.name; });
     return names.length > 8 ? "Reading " + names.length + " families together, from " + names[0] + " to " + names[names.length - 1] + "." : "Reading " + (names.join(", ") || "no families") + ".";
   }
 
   /* ONE DECISION, SHARED WITH THE DOSSIER: research-synopsis.js scopeOf (ticked, or all, or the family you mark under when nothing is ticked). */
-  function chosenSlugs(lines) { return S.scopeOf(lines, P.active(), scope); }
+  function chosenSlugs(lines) {
+    var r = S.scopeOf(lines, P.active(), scope);
+    /* NOTHING CHOSEN READS AS EVERYTHING: the arithmetic (research-synopsis.js build) already read an empty choice as all families, so the page said «Reading no families» over a view of all of them */
+    return r.length ? r : lines.map(function (l) { return l.slug; });
+  }
 
   /* NAMES, NOT SLUGS. The place file holds the atlas's name for a place; fetch it once for each place in the chosen families, a few at a time. */
   function wantNames(syn) {
@@ -121,15 +125,7 @@
     if (!syn.scope.length) { host.append(el("p", "cap", "Choose at least one family above.")); return; }
     wantNames(syn);
 
-    // ---- the figures
-    var t = syn.totals, fig = el("ul", "mra-fig");
-    var tiles = [[t.families, "families"], [t.places, "places"], [t.sharedPlaces, "places shared by two or more"], [t.books, "books marked"], [t.sharedBooks, "books touched by two or more"], [t.pages, "pages read for a named family"], [t.openPlaces, "places with open work"]];
-    if (syn.scope.length < 2) tiles = [[t.places, "places"], [t.books, "books marked"], [t.pages, "pages read"], [t.openPlaces, "places with open work"]];
-    tiles.forEach(function (f) {
-      var li = el("li"); li.append(el("b", "", String(f[0])), el("span", "", f[1])); fig.append(li);
-    });
-    host.append(fig);
-    host.append(el("p", "cap mra-note", "Only what was recorded is counted. A family with nothing at a place has not been recorded there, which is not the same as having been looked and found nothing. Pages read in full are shared by everyone and are not counted as any one family's."));
+    /* THE FIGURES NOW LEAD THE PAGE: the research brief (research-brief-view.js) says the same numbers first, in a story, so the row of tiles that stood here is gone. */
 
     var tools = el("div", "mra-tools");
     function tbtn(txt, fn) { var b = el("button", "mra-btn", txt); b.type = "button"; b.addEventListener("click", fn); tools.append(b); return b; }
@@ -152,8 +148,13 @@
     // ---- where they overlap: only when two or more families are read
     var several = syn.scope.length > 1;
     if (several) {
-      mid.append(el("h3", "mra-h3", "Where the families overlap"));
-      if (!syn.sharedPlaces.length) mid.append(el("p", "cap", "No place is worked by more than one of the chosen families yet."));
+      /* THE LONG LIST FOLDS. With dozens of families it ran to thousands of pixels; the brief above names the shared places and the shared books in a few lines,
+         and this fold holds the full place-by-place account, shut until asked for (the brief's «Open every shared place» button opens it). */
+      var fold = el("details", "mrb-fold mr-overlaps-fold"); fold.id = "mr-overlaps-fold"; fold.open = foldOpen;
+      fold.addEventListener("toggle", function () { foldOpen = fold.open; });
+      fold.append(el("summary", "", "Where the families overlap, place by place (" + syn.sharedPlaces.length + ")"));
+      mid.append(fold);
+      if (!syn.sharedPlaces.length) fold.append(el("p", "cap", "No place is worked by more than one of the chosen families yet."));
       syn.sharedPlaces.forEach(function (p) {
         var s = el("section", "mra-place"), h = el("h4"), a = el("a", "", p.name); a.href = BASE + "place/" + p.pid + "/"; h.append(a);
         p.slugs.forEach(function (sl) { h.append(" ", badge(nameOf[sl])); });
@@ -176,7 +177,7 @@
           p.slugs.forEach(function (sl) { if (!p.has[sl].length) return; var li = el("li"); li.append(el("b", "", nameOf[sl]), ": " + p.has[sl].join(" \u00b7 ")); each.append(li); });
           s.append(each);
         }
-        mid.append(s);
+        fold.append(s);
       });
     }
 

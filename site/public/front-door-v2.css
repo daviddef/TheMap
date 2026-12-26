@@ -705,3 +705,10 @@ body.fd2-immersive .fd2-stage::after { border-radius: 0; }
 .fd2-stage .ra-back-areas { display: block; margin: 0 0 8px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 12px/1.4 var(--sans, system-ui, sans-serif); color: var(--accent, #1f5c6b); }
 .fd2-stage .ra-back-areas:hover { text-decoration: underline; }
 
+
+/* PLAY CLEARS THE MAP (David, 26 Dec 2026): while a story plays, everything but the map and the bar with Pause fades away; Esc or Pause brings it back.
+   Faded, not removed, so nothing jumps when it returns. */
+.fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf, .fd2-stage #ra-count, .fd2-stage .leaflet-control-container .leaflet-top, .fd2-stage .leaflet-control-container .leaflet-right { transition: opacity .25s; }
+body.ra-playing .fd2-stage .ra-bar, body.ra-playing .fd2-stage #ra-check, body.ra-playing .fd2-stage #ra-shelf, body.ra-playing .fd2-stage #ra-count,
+body.ra-playing .fd2-stage .leaflet-control-container .leaflet-top, body.ra-playing .fd2-stage .leaflet-control-container .leaflet-right { opacity: 0; visibility: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fd2-stage .ra-bar, .fd2-stage #ra-check, .fd2-stage #ra-shelf { transition: none; } }

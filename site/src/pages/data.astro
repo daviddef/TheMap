@@ -269,18 +269,95 @@ const FILES = [
     what: "An Atom feed of what changed, one entry per day, generated from the git history.",
     shape: "Atom 1.0" },
 ];
+/* The cards read the same FILES list the table did; only the layout changed. A to Z by path, because that is how a person looks for one. */
+const SORTED = [...FILES].sort((a, b) => a.path.localeCompare(b.path));
+const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/* `like this` in the text becomes <code>; the strings are this repository's own, escaped first anyway. */
+const fmt = (x) => esc(x).replace(/`([^`]+)`/g, "<code>$1</code>");
+/* The licence as a short chip; the file's own full words stay in the hover. */
+const shortLic = (l) => { if (!l) return "none declared"; const t = String(l).split(/\s[—–-]\s|\.\s|;\s|\(/)[0].trim(); return t.length > 34 ? t.slice(0, 33).trim() + "…" : t; };
+/* The read API (workers/api, live at api.recordatlas.org). Same list as its README. */
+const API = [
+  ["GET /v1/place?q=Pisino&country=HR", "a place by any name it has been written under, with coordinates and time zone"],
+  ["GET /v1/find-place?q=Sandar&country=NO", "the Atlas's own place pages by name or other name; a namesake returns every candidate"],
+  ["GET /v1/place-record/<id>", "what the Atlas holds for one place: books, collections reaching it, sources held for it"],
+  ["GET /v1/place-name-at?place=Harare&year=1954", "what the place was called that year"],
+  ["GET /v1/gap-check?places=[\"Cape Town\",\"Bathurst\"]", "up to 25 place names, each held, district-only, gap, ambiguous or unmatched"],
+  ["GET /v1/providers?country=HR", "archives and sites holding records, with access class and last-checked date"],
+  ["GET /v1/surname/Lerena", "the catalogue's spellings, and look-alikes held to be different"],
+  ["GET /v1/given-name/Joannes", "every spelling of the name across languages"],
+  ["GET /v1/term?q=uxoris&record=baptism", "what a register word, abbreviation or ending means, with its sources"],
+  ["GET /v1/date?text=die 30 7bris 1671", "the date, the working, and any warnings"],
+  ["GET /v1/news?q=Brisbane&country=AU", "one or two recent headlines for a place (Guardian), cached half an hour"],
+  ["GET /v1/context", "when the data was built and how to read eras"],
+];
 ---
 <Base
   title="Use the data"
   eyebrow={`${FILES.length} public files · no key, no rate limit, no account`}
-  dek="Everything this map draws is a plain JSON file on a public URL. Take any of it, for anything, without asking.">
+  dek="Everything this map draws is a plain JSON file on a public URL, and a read API answers questions about it. Take any of it, for anything, without asking.">
 
   <ul class="k-grid dt-quick">
-    <li><a class="k-card" href={u("/connect/#files")}><span class="k-ico" aria-hidden="true">☺</span><h3>New to this?</h3><p>Connect to the Atlas says which file answers which question, with a command that fetches each one.</p></a></li>
-    <li><a class="k-card" href="#licences"><span class="k-ico" aria-hidden="true">©</span><h3>Check the licence</h3><p>More than one applies. Read the <code>licence</code> field of the file you take.</p></a></li>
-    <li><a class="k-card" href="#fetch"><span class="k-ico" aria-hidden="true">⇩</span><h3>Fetch it</h3><p>No key, no rate limit, no account. Readable from any origin.</p></a></li>
-    <li><a class="k-card" href="#files"><span class="k-ico" aria-hidden="true">▤</span><h3>Every file</h3><p>{FILES.length} files, each with its size and what it says about its own licence.</p></a></li>
+    <li><a class="k-card" href="#files"><span class="k-ico" aria-hidden="true">▤</span><h3>Take the files</h3><p>{FILES.length} plain JSON files. No key, no account, readable from any origin.</p></a></li>
+    <li><a class="k-card" href="#api"><span class="k-ico" aria-hidden="true">⌕</span><h3>Ask the API</h3><p>Look one thing up: a place, a surname, a date, a register word. Or connect Claude.</p></a></li>
+    <li><a class="k-card" href="#licences"><span class="k-ico" aria-hidden="true">©</span><h3>Check the licence</h3><p>More than one applies. Each file says which, in its <code>licence</code> field.</p></a></li>
+    <li><a class="k-card" href={u("/connect/#files")}><span class="k-ico" aria-hidden="true">☺</span><h3>New to this?</h3><p>Which file answers which question, with a command that fetches each one.</p></a></li>
   </ul>
+
+  <div class="dt-sec" id="files">
+    <div class="k-bar"><h2>The files</h2><span class="k-count" id="dt-n">{FILES.length} files, A to Z</span></div>
+    <p class="dt-lede">Click a path to open the file. The licence on each card is what the file says about itself; <a href="#licences">the licences</a> says what they mean.</p>
+    <label class="dt-filter"><span class="dt-fl">Find a file</span><input type="search" id="dt-q" placeholder="a name, a word in what it holds, a licence" autocomplete="off" spellcheck="false" /></label>
+    <ul class="dt-files" id="dt-files">
+      {SORTED.map((f) => (
+        <li class="dt-file" data-t={(f.path + " " + f.what + " " + (f.lic || "") + " " + (f.src || "")).toLowerCase()}>
+          <div class="dt-file-h">
+            {f.path.includes("<") ? <code class="dt-path">{f.path}</code> : <a class="dt-path" href={u(f.path)}>{f.path}</a>}
+            <span class="dt-size">{f.size}</span>
+            <a class="dt-lic" href="#licences" title={f.lic || "This file declares no licence"}>{shortLic(f.lic)}</a>
+          </div>
+          <p class="dt-what" set:html={fmt(f.what)} />
+          {f.src && <p class="dt-src" set:html={"From " + fmt(f.src)} />}
+          {f.shape && <details class="dt-shape"><summary>What is in it</summary><code>{f.shape}</code></details>}
+        </li>
+      ))}
+    </ul>
+    <p class="dt-none" id="dt-none" hidden>No file matches that. Try one word.</p>
+  </div>
+
+  <div class="dt-sec" id="api">
+    <div class="k-bar"><h2>The read API</h2><span class="k-count">api.recordatlas.org · no key · read only</span></div>
+    <p class="dt-lede">For one question at a time, ask instead of downloading. Every answer says which file it came from and when that file was built. An empty answer means <em>not in the catalogue</em>, never <em>does not exist</em>. It answers about places, names, dates and archives, never about people.</p>
+    <ul class="dt-api">
+      {API.map(([call, what]) => (
+        <li><code>{call}</code><span>{what}</span></li>
+      ))}
+    </ul>
+    <pre class="ra-code" tabindex="0" aria-label="Example: ask the API for a place"><code>{`curl -s 'https://api.recordatlas.org/v1/place?q=Pisino&country=HR'`}</code></pre>
+    <p class="cap"><b>In Claude:</b> Settings, Connectors, add a custom connector, and paste <code>https://api.recordatlas.org/mcp</code>. The same questions are then tools Claude can use. An app that wants a larger allowance can be given a key; reading needs none.</p>
+  </div>
+
+  <div class="dt-sec" id="fetch">
+    <div class="k-bar"><h2>How to fetch it</h2></div>
+    <pre class="ra-code" tabindex="0" aria-label="Example commands: fetch the index and the per-place files with curl"><code>{`# the first paint only — the twelve biggest places per 5-degree cell
+curl -s https://recordatlas.org/index.json | jq '.places | length'
+
+# every place: the first paint, plus every viewport cell, plus the quiet half
+curl -s https://recordatlas.org/index.json > i.json
+jq -r '.tail.cells | keys[]' i.json \
+  | xargs -I{} curl -s https://recordatlas.org/pi/{}.json \
+  | jq '.places[]' | jq -s 'length'
+
+# one place, in full
+curl -s https://recordatlas.org/p/gracisce.json
+
+# which archive held this ground, and when
+curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
+    <p class="cap">No key, no rate limit, no account, readable from any origin — these
+    are static files. For a single question use <a href="#api">the API</a>; for
+    everything, fetch the index and filter it yourself. The first paint is {sizeOf("index.json")},
+    and every place is that plus the {nTailCells.toLocaleString()} cells under <code>/pi/</code>.</p>
+  </div>
 
   <div class="dt-sec" id="licences">
     {/* A COUNT HERE GOES STALE THE NEXT TIME A SOURCE IS ADDED, and this
@@ -479,28 +556,6 @@ const FILES = [
     other end of those links, and those terms are theirs.</p>
   </div>
 
-  <div class="dt-sec" id="fetch">
-    <div class="k-bar"><h2>How to fetch it</h2></div>
-    <pre class="ra-code" tabindex="0" aria-label="Example commands: fetch the index and the per-place files with curl"><code>{`# the first paint only — the twelve biggest places per 5-degree cell
-curl -s https://recordatlas.org/index.json | jq '.places | length'
-
-# every place: the first paint, plus every viewport cell, plus the quiet half
-curl -s https://recordatlas.org/index.json > i.json
-jq -r '.tail.cells | keys[]' i.json \
-  | xargs -I{} curl -s https://recordatlas.org/pi/{}.json \
-  | jq '.places[]' | jq -s 'length'
-
-# one place, in full
-curl -s https://recordatlas.org/p/gracisce.json
-
-# which archive held this ground, and when
-curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
-    <p class="cap">No key, no rate limit, no account, readable from any origin — these
-    are static files on GitHub Pages, which is also why there is no query
-    endpoint. Fetch the index and filter it yourself; the first paint is {sizeOf("index.json")},
-    and every place is that plus the {nTailCells.toLocaleString()} cells under <code>/pi/</code>.</p>
-  </div>
-
   <details class="dt-sec dt-fold" id="context">
     <summary><h2>The context contract</h2><span class="k-count">version 1.13.0 · what held this ground in this year</span></summary>
     <p>{`/context.json`} answers «what held this ground in this year?» for the sites that quote the atlas beside a dated event. It is versioned: the <code>contract.version</code> field follows semantic versioning, and anything a consumer could notice — a renamed field, a changed id, a different lookup rule — raises it. Version <b>1.13.0</b>.</p>
@@ -521,23 +576,6 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
   | jq '.regions[] | select(.id=="calabria") | .eras[] | select(.from<=1860 and (.to==null or .to>1860))'`}</code></pre>
   </details>
 
-  <div class="dt-sec" id="files">
-    <div class="k-bar"><h2>The files</h2><span class="k-count">{FILES.length}</span></div>
-    <table class="ra-files">
-      <thead><tr><th>Path</th><th>Size</th><th>What it is</th><th>Licence</th></tr></thead>
-      <tbody>
-        {FILES.map((f) => (
-          <tr>
-            <td><code>{f.path}</code><br /><span class="ra-shape">{f.shape}</span></td>
-            <td class="ra-size">{f.size}</td>
-            <td>{f.what}{f.src && <><br /><span class="ra-shape">from {f.src}</span></>}</td>
-            <td class="ra-size">{f.lic || "this atlas — none declared"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
   <div class="dt-sec dt-now">
     <div class="k-bar"><h2>What the numbers are today</h2></div>
     <p>{nPlaces.toLocaleString()} places, {nVolumes.toLocaleString()} record volumes,
@@ -552,6 +590,20 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
     used for is the only way to know which parts are worth deepening.</p>
   </div>
 </Base>
+
+<script is:inline>
+  /* the file filter: one box, matches anywhere in a card's path, words, licence and source */
+  (function () {
+    var q = document.getElementById("dt-q"), list = document.getElementById("dt-files"), n = document.getElementById("dt-n"), none = document.getElementById("dt-none");
+    if (!q || !list) return;
+    var cards = Array.prototype.slice.call(list.children), total = cards.length;
+    q.addEventListener("input", function () {
+      var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      cards.forEach(function (c) { var t = c.getAttribute("data-t") || "", ok = words.every(function (w) { return t.indexOf(w) > -1; }); c.hidden = !ok; if (ok) shown++; });
+      n.textContent = words.length ? shown + " of " + total + " files" : total + " files, A to Z"; none.hidden = shown > 0;
+    });
+  })();
+</script>
 
 <script is:inline>
   (function () { var c = document.getElementById("context"); if (c && location.hash === "#context") c.open = true; })();
@@ -575,7 +627,6 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
   .dt-now > p { font-size: 15px; line-height: 1.65; }
   .ra-lic { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-items: start; }
   .ra-lic li { border-radius: 16px; border-top: 4px solid var(--hue); }
-  .ra-files tbody tr:hover td { background: var(--hue-wash); }
   /* One card per licence, the licence's name first, so a reuser finds theirs without reading all of them. */
   .ra-lic { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
   .ra-lic li { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 15px;
@@ -584,22 +635,31 @@ curl -s https://recordatlas.org/regions.json | jq '.regions[0]'`}</code></pre>
   .ra-code { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px;
              padding: 12px 14px; overflow-x: auto; margin: 10px 0 8px; }
   .ra-code code { font: 400 12px/1.7 var(--mono); color: var(--ink-2); white-space: pre; }
-  .ra-files { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  .ra-files th { text-align: left; font: 500 11px/1 var(--sans); color: var(--ink-3);
-                 text-transform: uppercase; letter-spacing: .06em;
-                 border-bottom: 1px solid var(--rule); padding: 0 10px 7px 0; }
-  .ra-files td { vertical-align: top; padding: 10px 10px 10px 0;
-                 border-bottom: 1px solid var(--rule);
-                 font: 400 12.5px/1.6 var(--sans); color: var(--ink-2); }
-  .ra-files code { font: 500 12px/1.5 var(--mono); color: var(--accent);
-                   word-break: break-all; }
-  .ra-shape { font: 400 10.5px/1.5 var(--mono); color: var(--ink-3);
-              display: inline-block; margin-top: 4px; word-break: break-word; }
-  .ra-size { font: 400 11.5px/1.6 var(--mono); color: var(--ink-3); white-space: nowrap; }
   @media (max-width: 700px) {
-    .ra-files, .ra-files tbody, .ra-files tr, .ra-files td { display: block; width: auto; }
-    .ra-files thead { display: none; }
-    .ra-files tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
-    .ra-files td { border: 0; padding: 2px 0; }
-  }
+          }
+
+  /* THE FILE CARDS (was a four-column table whose first column broke a path into single letters). */
+  .dt-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 6px; }
+  .dt-fl { font: 600 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .dt-filter input { flex: 1 1 280px; max-width: 520px; min-height: 40px; padding: 8px 14px; font: 400 14px/1.2 var(--sans); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; }
+  .dt-files { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 10px; }
+  .dt-file { min-width: 0; background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--hue); border-radius: 12px; padding: 12px 15px 13px; }
+  .dt-file[hidden] { display: none; }
+  .dt-file-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .dt-path { font: 600 14px/1.4 var(--mono); color: var(--accent); overflow-wrap: anywhere; text-decoration: none; }
+  a.dt-path:hover { text-decoration: underline; }
+  .dt-size { font: 400 11.5px/1.4 var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .dt-lic { margin-left: auto; font: 600 10.5px/1 var(--sans); letter-spacing: .03em; padding: 4px 8px; border-radius: 999px; background: var(--hue-wash); color: var(--hue-ink); text-decoration: none; white-space: nowrap; }
+  .dt-what { margin: 8px 0 0; font: 400 13.5px/1.6 var(--sans); color: var(--ink-2); max-width: 70ch; }
+  .dt-what :global(code), .dt-api code { font: 500 12px/1.5 var(--mono); color: var(--ink); }
+  .dt-src { margin: 4px 0 0; font: 400 12px/1.5 var(--sans); color: var(--ink-3); }
+  .dt-shape { margin-top: 8px; }
+  .dt-shape summary { cursor: pointer; font: 600 11.5px/1.6 var(--sans); color: var(--ink-3); }
+  .dt-shape code { display: block; margin-top: 4px; padding: 8px 10px; font: 400 11.5px/1.6 var(--mono); color: var(--ink-2); background: var(--panel-2, var(--bg)); border-radius: 8px; overflow-wrap: anywhere; }
+  .dt-none { margin: 14px 0 0; color: var(--ink-3); }
+  /* THE API LIST: the call on one line (it scrolls rather than wraps), what it answers under it. */
+  .dt-api { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 8px; }
+  .dt-api li { min-width: 0; display: grid; gap: 3px; padding: 10px 13px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+  .dt-api li > code { display: block; overflow-x: auto; white-space: nowrap; color: var(--accent); }
+  .dt-api li > span { font: 400 13px/1.5 var(--sans); color: var(--ink-2); }
 </style>

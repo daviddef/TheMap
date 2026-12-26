@@ -213,21 +213,22 @@ export class Session {
     const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, families: this.families || [], year: opt.year };
     /* The Roots data slice lists few collections per place. When the page can reach the Atlas's published place files (io.published), the plan reads those instead: they carry each
        collection's kind of record, its years and how open it is. One pass finds the places the plan needs, one fetch per place, then the plan is made again with them. */
-    if (this.io.published) {
+    const get = opt.published || this.io.published;
+    if (get) {
       const first = buildPlan({ ...env, colsIn: () => [] }), pub = new Map();
-      await this.loadPublished(first.places, pub);
+      await this.loadPublished(first.places, pub, get);
       env.colsIn = (t, from, to) => { const cs = pub.get(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon); return cs ? cs.filter(c => (c.from == null || c.from <= to) && (c.to == null || from <= c.to)) : colsIn(t, from, to); };
     }
     return buildPlan(env);
   }
 
   /* Which published file is this place? The id index lists names and other names by country; a name that fits more than one place is settled by distance (the files carry coordinates). */
-  async loadPublished(places, into) {
-    if (!this.pids) { const d = await this.io.published('place-ids.json'); const m = new Map(); for (const r of (d && d.places) || []) for (const n of [r[1], ...(r[5] || [])]) { const k = norm(n) + '|' + r[2]; if (!m.has(k)) m.set(k, []); m.get(k).push(r[0]); } this.pids = m; this.pfiles = new Map(); }
+  async loadPublished(places, into, get) {
+    if (!this.pids) { const d = await get('place-ids.json'); const m = new Map(); for (const r of (d && d.places) || []) for (const n of [r[1], ...(r[5] || [])]) { const k = norm(n) + '|' + r[2]; if (!m.has(k)) m.set(k, []); m.get(k).push(r[0]); } this.pids = m; this.pfiles = new Map(); }
     for (const t of places) {
       const ids = [...new Set(this.pids.get(norm(t.name) + '|' + t.iso) || [])].slice(0, 5); let best = null, bd = 25;
       for (const id of ids) {
-        let f = this.pfiles.get(id); if (f === undefined) { try { f = await this.io.published('p/' + id + '.json'); } catch (e) { f = null; } this.pfiles.set(id, f || null); }
+        let f = this.pfiles.get(id); if (f === undefined) { try { f = await get('p/' + id + '.json'); } catch (e) { f = null; } this.pfiles.set(id, f || null); }
         if (!f) continue; const d = Math.hypot((f.lat - t.lat) * 111, (f.lon - t.lon) * 111 * Math.cos(t.lat * Math.PI / 180));
         if (d < bd) { bd = d; best = f; }
       }

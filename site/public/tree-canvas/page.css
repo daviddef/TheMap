@@ -564,3 +564,27 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
   .sttool .sttxt { padding: 10px 12px; align-content: center; } .sttool b { font-size: 16px; }
   #start .sttools h2 { font-size: 22px; }
 }
+
+/* the Plan tab (plan-view.js): read-only, drawn from the worker's plan. One column of sections (Decide first, Start here, Then, overlaps, gaps), each piece of work a card. */
+#fx .fxkeep[hidden] { display: none; }
+#fx .fxplan { max-width: 78ch; }
+#fx .fxplan-top { display: grid; gap: 10px; }
+#fx .fxplan-lead { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+#fx .fxplan-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+#fx .fxplan-note { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--soft); max-width: 70ch; }
+#fx .fxplan-sum { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+#fx .fxplan-wait { color: var(--soft); }
+#fx .fxplan-sec { display: grid; gap: 10px; padding: 10px 0; border-top: 2px solid var(--line); }
+#fx .fxplan-sec > summary { cursor: pointer; font: 800 17px/1.3 var(--fx-head, inherit); color: var(--ink); padding: 4px 0; }
+#fx .fxplan-card { display: grid; gap: 6px; padding: 14px 16px; margin: 4px 0; border: 2px solid var(--line); border-radius: 14px; background: var(--card); }
+#fx .fxplan-h { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 16px; line-height: 1.3; color: var(--ink); }
+#fx .fxplan-n { flex: none; min-width: 24px; padding: 1px 0; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font: 800 13px/1.6 system-ui, sans-serif; text-align: center; }
+#fx .fxplan-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 13.5px; }
+#fx .fxplan-chip { padding: 2px 9px; border: 1.5px solid var(--line); border-radius: 99px; font: 700 12px/1.5 system-ui, sans-serif; color: var(--soft); }
+#fx .fxplan-acc-free, #fx .fxplan-acc-account { border-color: var(--accent); color: var(--ink); }
+#fx .fxplan-line { margin: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; } #fx .fxplan-line b { color: var(--soft); }
+#fx .fxplan-src, #fx .fxplan-list { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+#fx .fxplan a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; } #fx .fxplan a:hover { color: var(--accent); }
+#fx .fxplan-sub { color: var(--soft); font-weight: 600; }
+#fx .fxplan-none { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--soft); }
+@media (max-width: 520px) { #fx .fxplan-card { padding: 12px; } }

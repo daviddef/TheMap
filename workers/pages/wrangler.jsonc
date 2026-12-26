@@ -13,5 +13,7 @@
   ],
   "r2_buckets": [{ "binding": "SITE", "bucket_name": "record-atlas-site" }],
   "vars": { "ORIGIN": "https://recordatlas.org" },
+  // Counts how often the data files are fetched from outside the site: the Durable Object lives in the API Worker (deploy that first).
+  "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "UsageCounter", "script_name": "record-atlas-api" }] },
   "observability": { "enabled": false }
 }

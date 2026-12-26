@@ -12,5 +12,9 @@
   "r2_buckets": [{ "binding": "SITE", "bucket_name": "record-atlas-site" }],
   // Optional app keys, set as a secret by David: APP_KEYS = [{"name":"my-app","sha256":"<hex of the key>"}]. Never in this file.
   // Optional secret for /v1/news (place headlines): GUARDIAN_API_KEY, the Guardian Open Platform developer key. `npx wrangler secret put GUARDIAN_API_KEY`. Never in this file.
+  // The usage tallies (workers/shared/usage.js): one Durable Object, with its own small SQLite store. The site Worker reaches it by name through
+  // a binding that points at this script. Counts only; see the header of that file for what is and is not kept.
+  "durable_objects": { "bindings": [{ "name": "USAGE", "class_name": "UsageCounter" }] },
+  "migrations": [{ "tag": "usage-v1", "new_sqlite_classes": ["UsageCounter"] }],
   "observability": { "enabled": false }
 }

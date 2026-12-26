@@ -119,7 +119,7 @@ test("2 · a couple, their children and the family's move («lived in Senj until
   assert.equal(b.yearText, "years not told");
   assert.match(b.note, /guess/i);
   assert.deepEqual(steps.slice(4).map((r) => r.kind), ["b", "b", "p"].slice(0, steps.length - 4), "then the persons' own births");
-  assert.ok(steps.some((r) => r.what === "His birth") && steps.some((r) => /^Wilhelmina\u2019s birth$/.test(r.what)));
+  assert.ok(steps.some((r) => r.what === "Osric\u2019s birth") && steps.some((r) => /^Wilhelmina\u2019s birth$/.test(r.what)));
   assert.doesNotMatch(steps.map((r) => r.note).join(" "), /\bhe came from|came from Senj/, "a town a person only lived in is never «the place they came from»");
 });
 
@@ -136,7 +136,7 @@ test("3 · a place and nobody in it («We came from Cork»): the arrival, then t
 test("4 · a father with a birthplace and nothing else: his birth in Zadar, then his parents' marriage", async () => {
   const { steps } = await walk(SHAPES.fatherBorn);
   assert.deepEqual(steps.map((r) => r.kind), ["b", "p"]);
-  assert.equal(steps[0].what, "His birth"); assert.match(steps[0].place, /^Zadar/); assert.equal(steps[0].told, true, "«born in Zadar» is told");
+  assert.equal(steps[0].what, "Osric\u2019s birth"); assert.match(steps[0].place, /^Zadar/); assert.equal(steps[0].told, true, "«born in Zadar» is told");
   assert.match(steps[0].note, /year is not told/);
   assert.match(steps[1].what, /parents.? marriage/);
 });
@@ -154,7 +154,7 @@ test("5 · a person with only a death («died in 1952», no place): the death fi
 test("6 · two-sided grandparents: their marriage first, each one's birth, the places named without saying whose is whose", async () => {
   const { steps } = await walk(SHAPES.grandparents);
   assert.equal(steps[0].kind, "m"); assert.equal(steps[0].what, "The marriage of Osric and Wilhelmina");
-  assert.ok(steps.some((r) => r.what === "His birth") && steps.some((r) => r.what === "Wilhelmina\u2019s birth"));
+  assert.ok(steps.some((r) => r.what === "Osric\u2019s birth") && steps.some((r) => r.what === "Wilhelmina\u2019s birth"));
   assert.match(steps.filter((r) => r.kind === "b")[0].note, /Zadar and Cork without saying which/);
   assert.doesNotMatch(steps.filter((r) => r.what === "Wilhelmina\u2019s birth")[0].note, /\bhe\b/, "her step does not speak of «he»");
 });
@@ -204,8 +204,8 @@ test("12 · an emigration with a later return: the return, the departure, his ye
   const res = await walk(SHAPES.returned), { steps } = res;
   /* «left Zadar for Buenos Aires in 1912»: 1912 is the year he left Zadar as well as the year he arrived, so his years in Zadar run until 1912 (before, the departure year was dropped and this step was missing) */
   assert.deepEqual(sig(steps), ["a:1925", "a:1912", "l:1912", "b:-", "p:-"], steps.map(say).join("\n"));
-  assert.match(steps[0].what, /^His return to Zadar/); assert.match(steps[1].what, /^His arrival in Argentina/);
-  assert.match(steps[2].what, /^His years in Zadar/); assert.match(steps[3].place, /^Zadar/);
+  assert.match(steps[0].what, /^Ottokar\u2019s return to Zadar/); assert.match(steps[1].what, /^Ottokar\u2019s arrival in Argentina/);
+  assert.match(steps[2].what, /^Ottokar\u2019s years in Zadar/); assert.match(steps[3].place, /^Zadar/);
 });
 
 test("13 · «lived in Cork until 1960 then moved to Boston», a couple with no children, and a marriage with no place told", async () => {
@@ -286,7 +286,7 @@ test("16 · a person and no place («died in 1952»): the page still draws the r
   assert.equal(s.by["sp-three"].hidden, false, "the section is shown");
   assert.equal(s.by["sp-three-h"].textContent, "Your research roadmap"); assert.equal(s.link.textContent, "Your research roadmap");
   assert.ok(lis.length >= 2, "two steps");
-  assert.match(lis[0].querySelectorAll("h3")[0].textContent, /^His death, 1952/);
+  assert.match(lis[0].querySelectorAll("h3")[0].textContent, /^Tomas\u2019s death, 1952/);
   for (const li of lis) assert.ok(li.querySelectorAll("a").length >= 1);
   assert.doesNotMatch(s.by["sp-three-list"].textContent, /Add a place to the story|Do this first/);
 });

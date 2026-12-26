@@ -9,11 +9,16 @@
    encrypted with the six words when the reader has sync on. Deletions are remembered (`gone`, and a story's `pgone` for pieces) so a
    merge from another device cannot bring back what was removed here.
 
+   RECENT STORIES (26 Dec 2026, David: «add mini cards for our last used stories … I don't like that clicking "Tell a story" doesn't save it to research»): every story told
+   in the tool is kept on its own, as a RECENT story (`auto: true`, with a one-line `gist`), the last ten only. They live in this same store, so the research file carries
+   them (backup, devices, the six-word online copy). `list()` still means the stories you saved on purpose; `recent()` is the others; `keep(id)` makes a recent one permanent,
+   and an explicit save of the same words takes its recent copy away.
+
    A classic script (loaded with one <script> tag, evaluated by the tests); this file reads and writes localStorage only when asked to. */
 (function (root) {
   "use strict";
   var KEY = "ra-stories-v1", KINDS = ["story", "document", "photo", "note", "voice"];
-  var NAME_MAX = 80, LABEL_MAX = 80, TEXT_MAX = 6000, PIECES_MAX = 60, STORIES_MAX = 60, DATA_MAX = 24000;
+  var NAME_MAX = 80, LABEL_MAX = 80, TEXT_MAX = 6000, PIECES_MAX = 60, STORIES_MAX = 60, DATA_MAX = 24000, RECENT_MAX = 10, GONE_MAX = 400, GIST_MAX = 120;
 
   function now() { return new Date().toISOString(); }
   function rid(prefix) { var a = new Uint8Array(6); (root.crypto || { getRandomValues: function (x) { for (var i = 0; i < x.length; i++) x[i] = Math.floor(Math.random() * 256); } }).getRandomValues(a); return prefix + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
@@ -26,10 +31,11 @@
     var out = empty();
     if (!d || typeof d !== "object") return out;
     Object.keys(d.gone || {}).forEach(function (i) { if (typeof d.gone[i] === "string") out.gone[String(i).slice(0, 40)] = d.gone[i].slice(0, 30); });
-    var n = 0;
+    var n = 0, na = 0;
     Object.keys(d.stories || {}).forEach(function (id) {
-      var s = d.stories[id]; if (!s || typeof s !== "object" || n >= STORIES_MAX) return;
+      var s = d.stories[id]; if (!s || typeof s !== "object" || (s.auto === true ? na >= RECENT_MAX : n >= STORIES_MAX)) return;
       var st = { id: String(s.id || id).slice(0, 40), name: str(s.name, NAME_MAX).trim() || "Untitled story", line: str(s.line, 80), created: str(s.created, 30), updated: str(s.updated, 30), pieces: [], pgone: {} };
+      if (s.auto === true) { st.auto = true; st.gist = str(s.gist, GIST_MAX).trim(); }
       var b = Math.round(Number(s.born)); if (b >= 1500 && b <= 2100) st.born = b;
       if (s.pick && typeof s.pick === "object") { st.pick = {}; Object.keys(s.pick).slice(0, 40).forEach(function (w) { if (typeof s.pick[w] === "string") st.pick[str(w, 60)] = s.pick[w].slice(0, 80); }); }
       Object.keys(s.pgone || {}).forEach(function (p) { if (typeof s.pgone[p] === "string") st.pgone[String(p).slice(0, 40)] = s.pgone[p].slice(0, 30); });
@@ -46,8 +52,10 @@
         if (typeof p.data === "string" && p.data) st.pieces[st.pieces.length - 1].data = str(p.data, DATA_MAX);
       });
       if (out.gone[st.id] && out.gone[st.id] >= st.updated) return;
-      out.stories[st.id] = st; n++;
+      out.stories[st.id] = st; if (st.auto) na++; else n++;
     });
+    /* the memory of removals is bounded: the latest GONE_MAX, so ten recent stories rolling off each day cannot grow the file for ever */
+    var gk = Object.keys(out.gone); if (gk.length > GONE_MAX) { gk.sort(function (a, b) { return String(out.gone[b]).localeCompare(String(out.gone[a])); }); gk.slice(GONE_MAX).forEach(function (i) { delete out.gone[i]; }); }
     return out;
   }
 
@@ -66,6 +74,7 @@
         var have = {}; s.pieces.forEach(function (p) { have[p.id] = 1; });
         other.pieces.forEach(function (p) { if (!have[p.id] && !s.pgone[p.id]) s.pieces.push(clone(p)); });
         s.pieces = s.pieces.filter(function (p) { return !s.pgone[p.id]; }).sort(function (x, y) { return String(x.added).localeCompare(String(y.added)); }).slice(0, PIECES_MAX);
+        if (s.auto && !other.auto) { delete s.auto; delete s.gist; }   /* kept on one device: kept */
         if (!s.line && other.line) s.line = other.line;
         if (s.born == null && other.born != null) s.born = other.born;
         if (other.pick) s.pick = Object.assign({}, other.pick, s.pick || {});
@@ -111,7 +120,34 @@
     };
     var touch = function (s) { s.updated = now(); };
     api.load = read;
-    api.list = function () { var d = read(); return Object.keys(d.stories).map(function (i) { return d.stories[i]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); };
+    /* the stories saved on purpose, by name; the recent ones (told, not yet kept) are `recent()` */
+    api.list = function () { var d = read(); return Object.keys(d.stories).map(function (i) { return d.stories[i]; }).filter(function (s) { return !s.auto; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); };
+    /* newest first; two told in the same instant keep the order they were added in (the later one first) */
+    var newest = function (d) { var at = {}; Object.keys(d.stories).forEach(function (i, n) { at[i] = n; }); return Object.keys(d.stories).filter(function (i) { return d.stories[i].auto; }).sort(function (x, y) { return String(d.stories[y].updated).localeCompare(String(d.stories[x].updated)) || at[y] - at[x]; }); };
+    api.recent = function () { var d = read(); return newest(d).map(function (i) { return d.stories[i]; }); };
+    /* keep a story that was just told. `o.id` is the recent story being edited (its words change as the reader types); the same words already kept, saved or recent, are not kept twice. */
+    api.keepRecent = function (o) {
+      o = o || {}; var text = str(o.text, TEXT_MAX); if (text.trim().length < 20) return null;
+      var d = read(), t = now(), id = o.id && d.stories[o.id] && d.stories[o.id].auto ? o.id : null;
+      if (!id) {
+        var same = Object.keys(d.stories).filter(function (i) { return textOf(d.stories[i]).trim() === text.trim(); })[0];
+        if (same) { if (d.stories[same].auto) { d.stories[same].updated = t; write(d); } return same; }
+        id = rid("s"); d.stories[id] = { id: id, name: "Untitled story", line: "", created: t, updated: t, pieces: [], pgone: {}, auto: true, gist: "" };
+      }
+      var s = d.stories[id], first = s.pieces[0];
+      s.name = str(o.name, NAME_MAX).trim() || s.name; s.gist = str(o.gist, GIST_MAX).trim(); s.updated = t;
+      s.pieces = [{ id: first ? first.id : rid("p"), kind: "story", label: "The family story", text: text, added: first ? first.added : t }];
+      if (o.line) s.line = str(o.line, 80);
+      newest(d).slice(RECENT_MAX).forEach(function (i) { delete d.stories[i]; d.gone[i] = t; });
+      return write(d) ? id : null;
+    };
+    api.keep = function (id) { return api.update(id, function (s) { delete s.auto; delete s.gist; }); };
+    /* the words were saved on purpose: their recent copy goes */
+    api.dropRecentLike = function (text) {
+      var d = read(), t = now(), n = 0; text = String(text || "").trim(); if (!text) return 0;
+      Object.keys(d.stories).forEach(function (i) { var s = d.stories[i]; if (s.auto && textOf(s).trim() === text) { delete d.stories[i]; d.gone[i] = t; n++; } });
+      if (n) write(d); return n;
+    };
     api.get = function (id) { return read().stories[id] || null; };
     api.create = function (o) {
       o = o || {}; var d = read(), id = rid("s"), t = now();

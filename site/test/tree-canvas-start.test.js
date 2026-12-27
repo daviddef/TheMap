@@ -161,12 +161,12 @@ test("the page stays quiet about motion and keeps its colours accessible", () =>
   assert.doesNotMatch(css, /url\((?!\/tree-canvas\/fonts\/)(?!["']?data:)/, "no image or font from anywhere else");
   const body = astro.split("</head>")[1] || astro;
   assert.equal(/style="/.test(body), false, "no inline style (the page's policy, style-src 'self', blocks it)");
-  const imgs = body.match(/<img[^>]*>/g) || []; assert.equal(imgs.length, 4, "one picture per tool");
+  const imgs = body.match(/<img[^>]*>/g) || []; assert.equal(imgs.length, 5, "one picture per tool");
   for (const i of imgs) assert.match(i, /src=\{u\("\/tree-canvas\/thumbs\/[a-z]+\.jpg"\)\}/, "a picture of ours, from this site: nothing from anywhere else");
 });
 
 test("the front page shows each tool with a real picture, and the buttons all do something", () => {
-  for (const [id, v, thumb] of [["stDemo", "canvas", "canvas"], ["stDemoMap", "compass", "compass"], ["stDemoOrbit", "orbit", "orbit"], ["stAtlas", "atlas", "atlas"]]) {
+  for (const [id, v, thumb] of [["stDemo", "canvas", "canvas"], ["stDemoMap", "compass", "compass"], ["stDemoOrbit", "orbit", "orbit"], ["stDemoPlan", "plan", "plan"], ["stAtlas", "atlas", "atlas"]]) {
     assert.match(astro, new RegExp('id="' + id + '" data-v="' + v + '"'), id); assert.ok(astro.includes("/tree-canvas/thumbs/" + thumb + ".jpg"), thumb);
     const f = path.join(here, "../public/tree-canvas/thumbs/" + thumb + ".jpg"), b = fs.readFileSync(f);
     assert.equal(b[0], 0xff); assert.equal(b[1], 0xd8, thumb + " is a jpeg"); assert.ok(b.length < 90000, thumb + " stays small (" + b.length + " bytes)");
@@ -175,4 +175,20 @@ test("the front page shows each tool with a real picture, and the buttons all do
   assert.match(app, /querySelectorAll\('#start \[data-ex\]'\)/, "the GEDCOM and tree.json example buttons are in the fold, not inside #stArch");
   assert.doesNotMatch(app, /querySelectorAll\('#stArch \[data-ex\]'\)\.forEach\(b => \{ *\n? *b\.onclick/, "they were once bound to a place they are not in, and did nothing");
   assert.match(app, /function toolCard\(v, to\)/); assert.match(app, /\$\('#start'\)\.hidden = true; const f = \$\('#cv'\); if \(f\) f\.hidden = false;\n? *const b = document\.querySelector\('#sw \[data-v="' \+ v \+ '"\]'\); if \(b\) b\.click\(\);/, "with a tree open, every card (Canvas too) goes to that tool on it through the switcher's own button");
+});
+
+test("the Plan card on the front page: one tap to the Plan tab, on the invented family or on the open tree, and a Plan button on a kept file", () => {
+  assert.match(astro, /id="stDemoPlan" data-v="plan"/); assert.ok(astro.includes("/tree-canvas/thumbs/plan.jpg"));
+  assert.match(app, /\$\('#stDemoPlan'\)\.onclick = \(\) => \{/);
+  assert.match(app, /if \(!window\.RR\) \{ example = true; start\(new TextEncoder\(\)\.encode\(makeSample\(\)\)\.buffer, undefined, undefined, undefined, 'plan'\); return; \}/, "with nothing open it tries the invented family, landing on the Plan tab");
+  assert.match(app, /fxTab = 'plan'; openFX\(null\);\n\};/, "with a tree open it goes to the Plan tab of THAT tree and never swaps it for the invented one");
+  assert.match(app, /if \(openTo === 'plan'\) \{ openTo = null; fxTab = 'plan'; openFX\(null\); \}/, "once the file is read, the Fix list opens on its Plan tab");
+  assert.match(app, /btn\('trbtn', 'Plan'[^\n]*openKept\(r, 'plan'\)/, "a kept GEDCOM has a Plan button beside Fix list");
+  assert.doesNotMatch(app, /same four are one tap apart/, "the note says five (it is set again in app.js, not only in the page)");
+});
+
+test("each front-page card takes its tool's own colour: the colour rules come AFTER the generic card rule that sets --c", () => {
+  const generic = css.indexOf(".sttool { --c: var(--accent);"), colours = css.indexOf(".t-canvas { --c: #D9822B; }");
+  assert.ok(generic > -1 && colours > generic, "an earlier colour rule is overridden by the card rule (same specificity, later wins): every card was the accent orange until this was ordered");
+  for (const c of ["t-compass", "t-orbit", "t-plan", "t-atlas"]) assert.match(css, new RegExp("\\." + c + " \\{ --c: #[0-9A-Fa-f]{6}; \\}"), c + " has a colour");
 });

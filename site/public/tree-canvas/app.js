@@ -285,6 +285,7 @@ function start(bytes, name, via, link, to) {
       if (curName && m.report && m.report.people) recentMeta(curName, { people: m.report.people.individuals, from: curHead ? curHead.from : '', tree: curHead ? curHead.tree : '' });
       say('');
       { const pw = m.first ? pairsWanted() : null; if (pw) compareWith(pw.ar, null, { resume: true }).then(ok => { if (!ok) mount(); }); else mount(); }
+      if (openTo === 'plan') { openTo = null; fxTab = 'plan'; openFX(null); }   // a card's Plan button: the Fix list, on its Plan tab (a tree.json has no GEDCOM, and the tab says so)
       if (openTo === 'orbit') { openTo = null; openOR(null); }   // a card's Orbit button, or "Watch a family in orbit"
       if (openTo === 'compass') { openTo = null; openCP(null); }   // a card's Compass button, or "Watch a family move across the map": the canvas is mounted underneath, Compass over it
       /* where it came from (a link) and what was left out of a tree.json, in the visitor's words; it clears itself, the canvas keeps the screen */
@@ -481,7 +482,7 @@ function renderCurrent() {
     b.title = window.RR ? name + ', on your open tree' : name + ', tried on an invented family';
   });
   const at = $('#stAtlas'); if (at) { if (window.RR) { at.target = '_blank'; at.rel = 'noopener'; } else { at.removeAttribute('target'); at.removeAttribute('rel'); } }   // like the switcher's Atlas: a new tab while a tree is open
-  const n = $('#stToolNote'); if (n) n.textContent = window.RR ? 'These open on the tree you have open. Your file stays in this browser.' : 'Try each on an invented family: nobody in it is real. Open your own tree and the same four are one tap apart.';
+  const n = $('#stToolNote'); if (n) n.textContent = window.RR ? 'These open on the tree you have open. Your file stays in this browser.' : 'Try each on an invented family: nobody in it is real. Open your own tree and the same five are one tap apart.';
 }
 $('#stCurBack').onclick = () => { $('#start').hidden = true; const f = $('#cv'); if (f) { f.hidden = false; try { f.focus(); } catch (e) { /* ok */ } } };
 $('#stCurFile').onclick = () => openYF();
@@ -704,7 +705,7 @@ function drawTrees(box, ul, groups, kept) {
     const acts = mk('div', 'tracts');
     acts.append(btn('trbtn', 'Compass', 'Open ' + title + ' on the Compass, your family on the map through time', () => { pend = null; reopen(g, 'compass'); }));
     acts.append(btn('trbtn', 'Orbit', 'Open ' + title + ' in Orbit, your family as a sky', () => { pend = null; reopen(g, 'orbit'); }));
-    if (r) { if (r.from !== 'tree.json') acts.append(btn('trbtn', 'Fix list', 'Open ' + r.name + ' straight on its Fix list', () => openKept(r, 'fix')));   // a tree.json has no GEDCOM to check
+    if (r) { if (r.from !== 'tree.json') { acts.append(btn('trbtn', 'Fix list', 'Open ' + r.name + ' straight on its Fix list', () => openKept(r, 'fix'))); acts.append(btn('trbtn', 'Plan', 'Open ' + r.name + ' straight on its research plan: which registers to open first', () => openKept(r, 'plan'))); }   // a tree.json has no GEDCOM to check or plan
     acts.append(btn('trbtn trico', '✎', (r.note ? 'Edit the note' : 'Add a note') + ' for ' + r.name, () => {
       const inp = mk('input', 'trin'); inp.type = 'text'; inp.maxLength = 80; inp.value = r.note || ''; inp.placeholder = 'A note, e.g. Mum\'s side, from MyHeritage'; inp.setAttribute('aria-label', 'Note for ' + r.name);
       let fin = false; const save = async keep => { if (fin) return; fin = true; if (keep) await recentMeta(r.name, { note: inp.value.trim() }); drawLists(); };
@@ -846,6 +847,12 @@ function toolCard(v, to) {
 $('#stDemo').onclick = toolCard('canvas');
 $('#stDemoOrbit').onclick = toolCard('orbit', 'orbit');   // the same invented family, opened straight in Orbit
 $('#stDemoMap').onclick = toolCard('compass', 'compass');   // the same family, opened straight on Compass
+/* THE PLAN CARD: the same, but Plan is a tab of the Fix list, not a page of the switcher. With nothing open it tries the invented family and lands on the Plan tab; with a tree open it goes
+   to the Plan tab of THAT tree, and never swaps the visitor's own tree for the invented one. */
+$('#stDemoPlan').onclick = () => {
+  if (!window.RR) { example = true; start(new TextEncoder().encode(makeSample()).buffer, undefined, undefined, undefined, 'plan'); return; }
+  $('#start').hidden = true; const f = $('#cv'); if (f) f.hidden = false; fxTab = 'plan'; openFX(null);
+};
 document.querySelectorAll('#stArchBtns button').forEach(b => { b.onclick = () => openArchive(b.dataset.k); });
 $('#stForget').onclick = $('#yfForget').onclick = () => forgetFiles();
 $('#stClear').onclick = () => askClear('st');

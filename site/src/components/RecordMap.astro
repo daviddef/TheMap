@@ -10059,7 +10059,7 @@ window.addEventListener("load", async function () {
     [].forEach.call(panel.querySelectorAll(GRP_SEL), function (det) {
       var sum = det.querySelector(":scope > summary"); if (!sum) return;
       var b = sum.querySelector(".ra-grp-add"), n = grpItems(det).length;
-      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ra-grp-add vm-pill"; sum.insertBefore(b, sum.firstChild); }
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ra-grp-add vm-pill"; sum.appendChild(b); }   /* the right-hand end of the head, away from the chevron and the name that open the fold */
       var todo = n ? grpTodo(det).length : 0, on = n > 0 && !todo, txt = on ? "\u2713" : "+";
       b.hidden = !n;
       if (b.textContent !== txt) b.textContent = txt;
@@ -13270,8 +13270,9 @@ window.addEventListener("load", async function () {
   :global(.ra-area-ok) { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(31, 157, 85, .13); font: 400 13px/1.4 var(--sans); }
   :global(.ra-area-ok button) { font: 600 12.5px/1 var(--sans); margin-left: 8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); background: var(--panel); cursor: pointer; }
   :global(.ra-area-g) { margin: 0 0 8px; border-top: 1px solid var(--rule); padding-top: 8px; }
-  /* a fold whose rows cannot be added to the research (an unverified list) has no + , so its title keeps the place the + would have taken and lines up with the others */
-  :global(.ra-area-solo .ra-area-g > summary:has(> .ra-grp-add[hidden])) { padding-left: 49px; }
+  /* the + sits at the right-hand end of a head, so every head's title keeps the room the + used to take on the left and lines up with the rows under it */
+  :global(.ra-area-solo .ra-area-g > summary:has(> .ra-grp-add)) { padding-left: 49px; }
+  :global(.ra-area-g > summary > .ra-grp-add) { margin-left: 10px; }
   :global(.ra-area-g > summary) { cursor: pointer; font: 700 12px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); list-style: none; }
   :global(.ra-area-g > ul) { list-style: none; margin: 6px 0 0; padding: 0; }
   :global(.ra-area-g > ul > li) { margin: 0; padding: 2px 0; }

@@ -409,7 +409,10 @@ test("a year in the search narrows a place card's books, and the big add button 
   assert.match(src, /function areaYearRefresh\(\)/);
   assert.match(src, /\(TSV2 && R\.place \? "" : '<button type="button" class="ra-area-addb"/);
   const css = readFileSync(join(root, "public/front-door-v2.css"), "utf8");
-  assert.match(css, /\.ra-grp-add \{ flex: none; margin: 0 25px 0 0; \}/);
+  assert.match(css, /\.ra-grp-add \{ flex: none; margin: 0 0 0 16px; \}/);
+  assert.match(map, /sum\.appendChild\(b\)/, "the head's + is the last thing in the row, at its right-hand end, away from the chevron and the name");
+  assert.doesNotMatch(map, /sum\.insertBefore\(b, sum\.firstChild\)/);
+  assert.match(css, /\.ra-grp-add:not\(\.vm-pill-on\) \{ --walked: var\(--accent/, "an unadded + is the page's teal, not the brown of the old pill");
   assert.match(css, /position: absolute; left: -15px/);
 });
 

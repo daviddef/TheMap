@@ -660,9 +660,13 @@ body.fd2-playing .fd2-stage .leaflet-control-container .leaflet-top, body.fd2-pl
 .fd2-stage .ra-vbk > .at-sub { margin: 4px 0 8px; }
 
 /* the + on a top-level section's head: the row's own pill, then the chevron; the head's name and count follow */
-.fd2-stage .ra-grp-add { flex: none; margin: 0 25px 0 0; }
+.fd2-stage .ra-grp-add { flex: none; margin: 0 0 0 16px; }
 .fd2-stage .ra-grp-add[hidden] { display: none; }
-.fd2-stage details.ra-in-card > summary.lab, .fd2-stage details.ra-area-solo-l > summary, .fd2-stage details.ra-area-cov > summary { padding-left: 0; }
+/* David: the + was too close to the chevron and the name, so every tap to open a fold risked adding the lot. It now sits at the right-hand end of the head, after the count,
+   in the page's own teal (a filled disc once it has been added, as the rows' pills are). The head's name keeps the 49px the + used to take, so it still lines up with the rows. */
+.fd2-stage details .ra-grp-add:not(.vm-pill-on) { --walked: var(--accent, #1f5c6b); background: color-mix(in srgb, var(--accent, #1f5c6b) 12%, transparent); width: 28px; height: 28px; flex-basis: 28px; }
+.fd2-stage details > summary:not(:has(> b)):not(:has(> small)) > .ra-grp-add { margin-left: auto; }
+.fd2-stage details.ra-in-card > summary.lab, .fd2-stage details.ra-area-solo-l > summary, .fd2-stage details.ra-area-cov > summary { padding-left: 49px; }
 
 /* THE HEAD LINES UP WITH THE ROWS UNDER IT. David: «spacing is really inconsistent now». The head's + sits in the same column as every row's +, its name starts
    where the rows' dots do, and the count is at the same right edge as the rows' years. The fold chevron hangs in the card's left gutter so it takes no room

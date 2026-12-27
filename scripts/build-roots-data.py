@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the data the Roots & Routes GEDCOM page loads: site/public/roots/data/.
 
-    python3 scripts/build-roots-data.py [--only shards|admin|atlas|viewer|canvas|contact]
+    python3 scripts/build-roots-data.py [--only shards|admin|atlas|viewer|canvas|contact|country-sources]
 
 Reads, read-only: data/gazetteer.json.gz, data/admin-divisions.json, data/admin-names.json, data/countries.json,
 data/regions.json, data/places.json, data/providers.json, site/public/{mortality,flag-map}.json, site/public/fl/,
@@ -245,10 +245,39 @@ def contact():
     json.dump({'email': c, 'repo': site.get('repo')}, open(out, 'w', encoding='utf-8'))
     print('contact.json:', 'email set' if c else 'no email')
 
+def country_sources():
+    """A few sources to start from for every country: the plan uses them where the Atlas lists no register for a place and years. The national archive and the best free or account indexes first;
+    a regional archive only where a country has too few of the others; nothing that serves one piece of ground only. Public data from providers.json, no personal data; the same
+    file for every visitor, so reading it shows nothing about a tree."""
+    prov = json.load(open(D('providers.json'), encoding='utf-8'))['providers']
+    KIND = {'national-archive': 6, 'index': 4, 'aggregator': 4, 'catalogue': 3, 'volunteer': 3, 'diocesan': 3, 'national-library': 2, 'regional-archive': 2, 'library': 1}
+    ACC = {'free': 4, 'account': 3, 'index': 3, 'mixed': 2, 'catalogue': 2, 'onsite': 1, 'paid': 0}
+    by = {}
+    for p in prov:
+        if p.get('serves') or p.get('kind') not in KIND or not p.get('url'): continue
+        for cc in (p.get('countries') or []):
+            by.setdefault(cc, []).append(p)
+    def reach(p): n = len([c for c in (p.get('countries') or []) if c != '*']); return 3 if n == 1 else (0 if n <= 3 else -4)   # one made for this country beats one that covers a dozen
+    def rank(p): return (-(KIND[p['kind']] * 2 + ACC.get(p.get('access'), 0) + reach(p)), p['name'].lower())
+    out = {}
+    for cc, ps in by.items():
+        ps.sort(key=rank)
+        # regional archives only fill what the wider kinds leave; a country that has plenty of the others lists none of them
+        wide = [p for p in ps if p['kind'] != 'regional-archive'][:7]
+        keep = wide if len(wide) >= 4 else (wide + [p for p in ps if p['kind'] == 'regional-archive'])[:5]
+        out[cc] = [[p['name'], p['url'], p['kind'], p.get('access') or 'unsurveyed'] for p in keep]
+    first = {p['id']: p for p in prov}; star = []
+    for i in ('familysearch-catalog', 'familysearch-research-wiki'):          # the two every country shares: the catalogue of filmed registers, and the wiki's guide to each country
+        if i in first: p = first[i]; star.append([p['name'], p['url'], p['kind'], p.get('access') or 'unsurveyed'])
+    out.pop('*', None); out['*'] = star
+    path = os.path.join(OUT, 'data', 'country-sources.json')
+    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('country-sources.json: %d countries, %d bytes' % (len(out), os.path.getsize(path)))
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--only', choices=['shards', 'admin', 'atlas', 'viewer', 'canvas', 'contact', 'surnames', 'catalogues', 'pages'])
+    ap = argparse.ArgumentParser(); ap.add_argument('--only', choices=['shards', 'admin', 'atlas', 'viewer', 'canvas', 'contact', 'country-sources', 'surnames', 'catalogues', 'pages'])
     a = ap.parse_args()
-    for name, fn in (('shards', shards), ('admin', admin), ('atlas', atlas), ('viewer', viewer), ('canvas', canvas), ('contact', contact), ('surnames', surnames), ('catalogues', catalogues), ('pages', pages)):
+    for name, fn in (('shards', shards), ('admin', admin), ('atlas', atlas), ('viewer', viewer), ('canvas', canvas), ('contact', contact), ('country-sources', country_sources), ('surnames', surnames), ('catalogues', catalogues), ('pages', pages)):
         if a.only in (None, name): fn()
 
 if __name__ == '__main__': main()

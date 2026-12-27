@@ -431,7 +431,7 @@ function drawYF() {
   if (lastM && lastM.report) {
     reportInto(lastM, rep, { h: 'h3' });
     const need = (lastM.review || []).filter(i => REVIEW_TIERS.includes(i.tier)).length;
-    if (need) { const p = el('p', 'small', n0(need) + ' place texts need a look: the Atlas could not settle them. They are listed on the Places tab of the Fix list, each with the Atlas’s suggestions to copy; the correction is made in your own tree program. '); rep.append(p); }
+    if (need) { const p = el('p', 'small', n0(need) + ' place texts need a look: the Atlas could not settle them. They are listed on the Places tab of Check and plan, each with the Atlas’s suggestions to copy; the correction is made in your own tree program. '); rep.append(p); }
   } else rep.append(el('p', 'small', RR.archive ? 'An archive publishes its tree already read, so there is no import report for it: its own site holds the sources and the method.' : 'There is no report for this file.'));
   /* the export: a GEDCOM read here has one; a tree.json and an archive's tree do not */
   const on = !!(lastM && lastM.kind !== 'tree' && worker), off = $('#yfExpOff');
@@ -705,7 +705,7 @@ function drawTrees(box, ul, groups, kept) {
     const acts = mk('div', 'tracts');
     acts.append(btn('trbtn', 'Compass', 'Open ' + title + ' on the Compass, your family on the map through time', () => { pend = null; reopen(g, 'compass'); }));
     acts.append(btn('trbtn', 'Orbit', 'Open ' + title + ' in Orbit, your family as a sky', () => { pend = null; reopen(g, 'orbit'); }));
-    if (r) { if (r.from !== 'tree.json') { acts.append(btn('trbtn', 'Fix list', 'Open ' + r.name + ' straight on its Fix list', () => openKept(r, 'fix'))); acts.append(btn('trbtn', 'Plan', 'Open ' + r.name + ' straight on its research plan: which registers to open first', () => openKept(r, 'plan'))); }   // a tree.json has no GEDCOM to check or plan
+    if (r) { if (r.from !== 'tree.json') { acts.append(btn('trbtn', 'Check', 'Open ' + r.name + ' straight on its checks: people, places and orphans', () => openKept(r, 'fix'))); acts.append(btn('trbtn', 'Plan', 'Open ' + r.name + ' straight on its research plan: which registers to open first', () => openKept(r, 'plan'))); }   // a tree.json has no GEDCOM to check or plan
     acts.append(btn('trbtn trico', '✎', (r.note ? 'Edit the note' : 'Add a note') + ' for ' + r.name, () => {
       const inp = mk('input', 'trin'); inp.type = 'text'; inp.maxLength = 80; inp.value = r.note || ''; inp.placeholder = 'A note, e.g. Mum\'s side, from MyHeritage'; inp.setAttribute('aria-label', 'Note for ' + r.name);
       let fin = false; const save = async keep => { if (fin) return; fin = true; if (keep) await recentMeta(r.name, { note: inp.value.trim() }); drawLists(); };
@@ -878,7 +878,7 @@ for (const [to, pfx] of [['places', 'fxp'], ['orphans', 'fxo']]) {
   c.querySelectorAll('[aria-describedby]').forEach(e => e.setAttribute('aria-describedby', e.getAttribute('aria-describedby').replace(/^fx-/, pfx + '-')));
   dst.append(...c.childNodes);
 }
-const setTabN = (k, n) => { const b = $('#fxt-' + k + '-n'); if (!b) return; b.textContent = n > 99999 ? '99999+' : String(n); b.hidden = !n; b.parentElement.title = n + (n === 1 ? ' row' : ' rows') + ' still to do'; };
+const setTabN = (k, n) => { const b = $('#fxt-' + k + '-n'); if (!b) return; b.textContent = n > 99999 ? '99999+' : String(n); b.hidden = !n; b.parentElement.title = b.parentElement.getAttribute('aria-label') + ': ' + n + (n === 1 ? ' row' : ' rows') + ' still to do'; };
 const fxw = createWorkspace({
   root: $('#fxpane-people'), keepRoot: $('#fx-keep'), dec, fixes, links: () => links, fileName: () => curName || '', syncOn: () => syncState().on, livingHidden: () => hide,
   capInfo: rows => (window.raResearchFile && window.raResearchFile.capInfo ? window.raResearchFile.capInfo(rows) : null),   // the six-word code is only on the page when the six words are on

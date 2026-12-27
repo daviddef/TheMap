@@ -14,7 +14,8 @@ class Fake {
   set textContent(v) { this._t = String(v); this.kids = []; } get textContent() { return this._t + this.kids.map(k => (k instanceof Fake ? k.textContent : k)).join(""); }
   append(...c) { for (const x of c) this.kids.push(x); } replaceChildren(...c) { this.kids = c; this._t = ""; }
   setAttribute(k, v) { this.attrs[k] = v; }
-  set innerHTML(v) { throw new Error("innerHTML must never be used by the plan view"); }
+  set innerHTML(v) { if (!/^<svg viewBox="0 0 24 24" aria-hidden="true">[^<>]*(<(circle|path|rect|ellipse)[^<>]*\/>)+<\/svg>$/.test(String(v))) throw new Error("innerHTML may only hold the fixed icon markup, never a name or place: " + String(v).slice(0, 60)); this._t = ""; this.kids = []; this.icon = true; }
+  get classList() { const f = this; return { contains: c => new RegExp("(^|\\s)" + c + "(\\s|$)").test(f.className), add: c => { f.className += " " + c; }, remove: c => { f.className = f.className.split(/\s+/).filter(x => x !== c).join(" "); } }; }
   all(f, out = []) { for (const k of this.kids) if (k instanceof Fake) { if (f(k)) out.push(k); k.all(f, out); } return out; }
 }
 const doc = { createElement: t => new Fake(t) };
@@ -29,7 +30,7 @@ function view(extra = {}) { const root = new Fake("div"), asked = []; const v = 
 
 test("opening the tab asks the worker once, and shows a waiting line until the plan arrives", () => {
   const { root, v, asked } = view(); v.present(); v.present();
-  assert.deepEqual(asked, [false], "made once per file, by default from what the page already has");
+  assert.deepEqual(asked, [true], "made once per file, by default with the Atlas's full register lists");
   assert.match(root.textContent, /Making the plan/);
 });
 
@@ -37,14 +38,28 @@ test("the plan is drawn: summary, start here, decide first, nothing listed, and 
   const { root, v } = view(); v.present(); v.setPlan({ plan: planOf(), full: false });
   const t = root.textContent;
   assert.match(t, /5 people planned \(1 living person left out\)/);
-  assert.match(t, /Start here · 1/); assert.match(t, /Decide first · 1/); assert.match(t, /Nothing listed yet · 1/);
+  assert.match(t, /Start here · 1/); assert.match(t, /Decide first · 1/); assert.match(t, /No register listed yet · 1/);
   assert.match(t, /Baptisms and births: Northville, 1860–1866/);
   assert.match(t, /Verdan \/ Verdin/);
   const a = root.all(e => e.tag === "a")[0];
   assert.equal(a.href, "https://example.org/b"); assert.equal(a.target, "_blank"); assert.match(a.rel, /noopener/);
-  assert.match(t, /The Atlas lists no register for these places and years/, "a gap is said as none listed");
+  assert.match(t, /The Atlas has no register volume for these exact places and years yet/, "a gap is said as none listed");
+  assert.match(t, /That is a gap in the Atlas, not a sign that nothing was kept/, "and says it is the Atlas's gap");
   assert.doesNotMatch(t.replace(/It never says[^.]*\./, ""), /no records exist|does not exist|do not exist|were destroyed/i, "and never as none existing (the lead line, which says it never will, is set aside)");
   assert.match(t, /Baptisms and births: Southport, 1860–1866/, "the gap is listed by place and years");
+});
+
+test("a gap is grouped by country with the sources to start from, as links; the plan's action buttons are icons with words as tooltips", () => {
+  const gs = { XX: { name: "Xland", sources: [{ title: "National Archive of Xland", url: "https://example.org/na", kind: "national-archive", access: "free" }, { title: "Bad link", url: "javascript:alert(1)", kind: "index", access: "index" }] } };
+  const { root, v } = view(); v.present(); v.setPlan({ plan: planOf({ gapSources: gs, everywhere: [{ title: "FamilySearch Library Catalog", url: "https://example.org/fs", kind: "catalogue", access: "account" }] }), full: false });
+  const t = root.textContent;
+  assert.match(t, /Xland · 1 piece of work/); assert.match(t, /Start with:/); assert.match(t, /National Archive of Xland/); assert.match(t, /For every country/);
+  const hrefs = root.all(e => e.tag === "a").map(a => a.href);
+  assert.ok(hrefs.includes("https://example.org/na") && hrefs.includes("https://example.org/fs"), "each source is a link");
+  assert.equal(root.all(e => e.tag === "a" && /^javascript:/i.test(e.href || "")).length, 0, "a javascript: link is not drawn");
+  const ib = root.all(e => e.tag === "button" && /(^|\s)fxplan-b(\s|$)/.test(e.className));
+  assert.ok(ib.length >= 3, "copy, copy without names, add the full lists");
+  for (const b of ib) { assert.ok(b.icon, "an icon, not words"); assert.ok(b.title && b.title.length > 6, "its words are its tooltip"); assert.ok(b.attrs["aria-label"], "and its screen-reader name"); assert.equal(b.textContent, "", "no visible label"); }
 });
 
 test("a name or place from the file is text, never markup, and a non-http link is dropped", () => {
@@ -56,12 +71,22 @@ test("a name or place from the file is text, never markup, and a non-http link i
   assert.match(root.textContent, /Bad link/, "the title is still shown");
 });
 
-test("'Add the full register lists' asks for the full plan once, then says it is in use", () => {
-  const { root, v, asked } = view(); v.present(); v.setPlan({ plan: planOf(), full: false });
-  const b = find(root, "fxplan-full")[0]; assert.ok(b, "the button is there"); assert.match(b.title, /place|server/i, "it says what it reads");
-  b.onclick(); assert.deepEqual(asked, [false, true]);
-  v.setPlan({ plan: planOf(), full: true });
-  assert.equal(find(root, "fxplan-full").length, 0); assert.match(root.textContent, /Using the Atlas’s full register lists/);
+test("the full register lists are on by default; an icon turns them off, another puts them back, and the choice is kept", () => {
+  const mem = new Map(); globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
+  try {
+    const { root, v, asked } = view(); v.present(); assert.deepEqual(asked, [true], "asked with the full lists");
+    v.setPlan({ plan: planOf(), full: true });
+    assert.equal(find(root, "fxplan-full").length, 0, "no add button while they are on");
+    assert.match(root.textContent, /Using the Atlas’s full register lists/);
+    const off = find(root, "fxplan-local")[0]; assert.ok(off, "the turn-off icon is there"); assert.match(off.title, /no place files|reads no place/i, "it says what it stops");
+    off.onclick(); assert.deepEqual(asked, [true, false]); assert.equal(mem.get("ra-plan-local-only"), "1", "the choice is kept");
+    v.setPlan({ plan: planOf(), full: false });
+    assert.match(root.textContent, /only the register lists already on this page/);
+    const on = find(root, "fxplan-full")[0]; assert.ok(on && /place|server/i.test(on.title), "the add icon says what it reads");
+    on.onclick(); assert.deepEqual(asked, [true, false, true]); assert.equal(mem.has("ra-plan-local-only"), false, "turning them back on forgets the choice");
+    mem.set("ra-plan-local-only", "1");
+    const again = view(); again.v.present(); assert.deepEqual(again.asked, [false], "a visitor who turned them off is not asked again with them on");
+  } finally { delete globalThis.localStorage; }
 });
 
 test("a failed plan says so and offers to try again; a tree.json has no GEDCOM to plan from", () => {

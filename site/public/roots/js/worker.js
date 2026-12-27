@@ -40,8 +40,8 @@ self.onmessage = async e => {
       try { self.postMessage({ type: 'places', ...session.places({ living: m.living, ancestry: m.ancestry }) }); }
       catch (err) { self.postMessage({ type: 'places-failed', msg: String(err && err.message || err), stack: String(err && err.stack || '') }); }
     } else if (m.cmd === 'plan' && session) {
-      /* THE RESEARCH PLAN (plan.js). Living people are never planned. By default it reads only what the page already has; with m.full it also reads the Atlas's published place files
-         (/p/<id>.json and /place-ids.json), which tells the site's server log WHICH PLACES the plan needs (never a name), so the page asks first. */
+      /* THE RESEARCH PLAN (plan.js). Living people are never planned. With m.full (the page's default; the visitor can turn it off) it reads the Atlas's published place files
+         (/p/<id>.json and /place-ids.json), which tells the site's server log WHICH PLACES the plan needs (never a name); without it, only what the page already has. */
       try {
         const get = m.full ? async p => { const r = await fetch(new URL('../' + p, base).href); return r.ok ? r.json() : null; } : null;
         self.postMessage({ type: 'plan', full: !!m.full, plan: await session.plan({ living: false, published: get }) });

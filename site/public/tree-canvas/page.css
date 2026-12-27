@@ -534,10 +534,10 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
    Four across on a wide screen, two on a tablet, and on a phone a short row each (picture left) so all four fit one screen. */
 .sttools { display: grid; gap: 12px; justify-items: stretch; text-align: left; }
 #start .sttools h2 { font-size: 26px; text-align: center; color: var(--ink); }
-.sttoolgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sttoolgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .sttoolgrid > li { display: grid; min-width: 0; }
-.t-canvas { --c: #D9822B; } .t-compass { --c: #3A74C9; } .t-orbit { --c: #6B4FC8; } .t-atlas { --c: #4E9A3E; }   /* the switcher's colours; a class, because the page's policy allows no inline style */
 .sttool { --c: var(--accent); display: grid; grid-template-rows: auto 1fr; text-align: left; text-decoration: none; color: var(--ink); overflow: hidden; border: 2px solid var(--line); border-top: 5px solid var(--c); border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 var(--line); cursor: pointer; padding: 0; font: inherit; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.t-canvas { --c: #D9822B; } .t-compass { --c: #3A74C9; } .t-orbit { --c: #6B4FC8; } .t-atlas { --c: #4E9A3E; } .t-plan { --c: #B8386E; }   /* the switcher's colours (Plan is not in the switcher: its own berry); a class, because the page's policy allows no inline style */   /* AFTER .sttool, whose own --c would otherwise win: until 27 Dec 2026 every card was the accent orange */
 .sttool:hover { border-color: var(--c); color: var(--ink); }
 #start a.sttool, #start a.sttool:hover { text-decoration: none; }   /* the Atlas card is a link: no underline on its words */
 #start a.sttool:hover { color: var(--ink); }
@@ -553,7 +553,8 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
 .sttoolnote { font-size: 13px; text-align: center; color: var(--soft); max-width: 40em; justify-self: center; }
 @media (prefers-reduced-motion: no-preference) { .sttool:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--line); } .sttool:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--line); } }
 :root[data-theme="dark"] .stthumb img { filter: brightness(.92); }
-@media (max-width: 899px) { .sttoolgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .sttoolgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .sttoolgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) {
   .stdrop { grid-template-columns: auto minmax(0, 1fr); } .stdrop .stbtn.big { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
 }

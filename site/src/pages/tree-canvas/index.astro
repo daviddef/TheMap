@@ -36,7 +36,7 @@ import { u } from "../../lib/url.js";
         <rect class="stnode c2" x="78" y="42" width="36" height="20" rx="6"/>
       </svg>
       <h1 id="stTitle">Tree Canvas</h1>
-      <p class="stlead">One family tree, four ways to see it. Your file is read in this browser and never uploaded.</p>
+      <p class="stlead">One family tree: draw it, watch it move, see it as stars, and get a plan for where to look. Your file is read in this browser and never uploaded.</p>
     </header>
 
     <section id="stCur" class="stcard stcur" hidden aria-labelledby="stCurTitle">
@@ -56,7 +56,7 @@ import { u } from "../../lib/url.js";
     </section>
 
     <section id="stArch" class="sttools" aria-labelledby="stToolsTitle">
-      <h2 id="stToolsTitle">One tree, four ways to see it</h2>
+      <h2 id="stToolsTitle">One tree, five ways to use it</h2>
       <ul class="sttoolgrid">
         <li><button type="button" class="sttool t-canvas" id="stDemo" data-v="canvas" title="Canvas, tried on an invented family">
           <span class="stthumb"><img src={u("/tree-canvas/thumbs/canvas.jpg")} alt="" width="560" height="350" loading="lazy" decoding="async"></span>
@@ -70,12 +70,16 @@ import { u } from "../../lib/url.js";
           <span class="stthumb"><img src={u("/tree-canvas/thumbs/orbit.jpg")} alt="" width="560" height="350" loading="lazy" decoding="async"></span>
           <span class="sttxt"><b>Orbit</b><small>Every family as a sky of stars</small><em>Try it</em></span>
         </button></li>
+        <li><button type="button" class="sttool t-plan" id="stDemoPlan" data-v="plan" title="Plan, tried on an invented family">
+          <span class="stthumb"><img src={u("/tree-canvas/thumbs/plan.jpg")} alt="" width="560" height="350" loading="lazy" decoding="async"></span>
+          <span class="sttxt"><b>Plan</b><small>Which registers to open first, and why</small><em>Try it</em></span>
+        </button></li>
         <li><a class="sttool t-atlas" id="stAtlas" data-v="atlas" href={u("/")} title="Record Atlas: places, rulers and record books">
           <span class="stthumb"><img src={u("/tree-canvas/thumbs/atlas.jpg")} alt="" width="560" height="350" loading="lazy" decoding="async"></span>
           <span class="sttxt"><b>Atlas</b><small>Places, rulers and record books</small><em>Open the Atlas</em></span>
         </a></li>
       </ul>
-      <p class="sttoolnote" id="stToolNote">Try each on an invented family: nobody in it is real. Open your own tree and the same four are one tap apart.</p>
+      <p class="sttoolnote" id="stToolNote">Try each on an invented family: nobody in it is real. Open your own tree and the same five are one tap apart.</p>
     </section>
 
     <section id="stRecent" class="stplain stshelf" hidden aria-labelledby="stRecTitle">

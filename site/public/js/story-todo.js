@@ -488,14 +488,35 @@
     }).forEach(function (s) { put(s.state ? "region" : "country", goStop(s, kind, o)); });
     (info && info.provs || []).forEach(function (p) {
       if (!p || !p.url || VICTIMS.test(p.id + " " + p.name) || ACC[p.access] == null || ACC[p.access] > 3) return;
+      if (/^(?:findagrave|billiongraves|myheritage|ancestry|geni|wikitree|familysearch)$/.test(p.id)) return;   /* these have their own groups below: the ground, and other people's trees */
       var dist = info && info.lat != null && p.at && p.at.lat != null ? km(info.lat, info.lon, p.at.lat, p.at.lon) : null, near = dist != null && dist <= 25;
       /* a regional or diocesan archive is «for the region» only when it is near the place (200 km); a far one is another region's, and is left out rather than filed under the wrong heading */
       if (/regional-archive|diocesan/.test(p.kind || "") && !(dist != null && dist <= 200)) return;
       var group = /national-archive|national-library/.test(p.kind || "") ? "country" : /regional-archive|diocesan/.test(p.kind || "") ? "region" : near ? "place" : "other";
       put(group, { t: p.name, href: (p.searchLink && fillLink(p.searchLink, o.names)) || p.url, say: startSay(p, ""), meta: metaOf(p, kind) });
     });
-    var per = {}; return out.filter(function (x) { per[x.group] = (per[x.group] || 0) + 1; return per[x.group] <= 5; }).slice(0, 14);
+    /* THE GROUND, OTHER PEOPLE'S TREES AND PEOPLE TO ASK (David, 28 Dec 2026: «why aren't we graveyards, churches, neighbours, or social sites, like myheritage ... seems bare?»). Registers and archives are
+       not the only places a researcher looks: the church that kept the book and its graveyard, the next parish over, the big tree and grave sites, and the people who live there. Everything below is a link
+       to a search or a page that exists; none of it says a record is there. */
+    var pname = info && !info.isCountry ? bare(info.name) : "", pcn = (info && (info.countryName || "")) || "";
+    if (pname && /^[bmd]$/.test(kind)) {
+      put("ground", { t: "Churches and graveyards near " + pname, href: info.href || "", say: "The church that kept the book and its graveyard hold the same families: a stone or a parish office can name a parent when no index does. The Atlas page maps the churches and graveyards it knows.", atlas: true });
+      var nb = (info.neigh || []).filter(function (n) { return n && n.info && covering(n.info, kind, win2(year), spansOf).length; }).slice(0, 2);
+      nb.forEach(function (n) { put("ground", { t: "Next door: " + bare(n.info.name) + " (" + Math.max(1, Math.round(n.km)) + " km)", href: n.info.href || "", say: "The Atlas lists " + KIND_PLURAL[kind] + " for it. A family often married, baptised or buried over the boundary: a neighbour\u2019s book is a lead, not proof.", atlas: true }); });
+    }
+    var P2 = o.prov || {};
+    [["findagrave", "ground"], ["billiongraves", "ground"], ["myheritage", "trees"], ["ancestry", "trees"], ["geni", "trees"], ["wikitree", "trees"], ["familysearch", "trees"]].forEach(function (pg) {
+      var pv = P2[pg[0]]; if (!pv || !pv.url) return;
+      put(pg[1], { t: pv.name, href: (pv.searchLink && fillLink(pv.searchLink, o.names)) || pv.url, say: pg[1] === "trees" ? "Other people\u2019s family trees: a lead to a name, never proof, and living people are hidden. " + startSay(pv, "") : startSay(pv, ""), meta: metaOf(pv, kind) });
+    });
+    if (pname) {
+      var fbq = encodeURIComponent(pname + (pcn && fold(pcn) !== fold(pname) ? " " + pcn : "") + " genealogy");
+      put("ask", { t: "Facebook: search for groups about " + pname, href: "https://www.facebook.com/search/groups/?q=" + fbq, say: "A search, not a listed group: the Atlas does not know of one. Local and heritage groups often answer within a day. Read a group\u2019s rules first, and never post the details of a living person." });
+      if (o.names && o.names.surname) put("ask", { t: "Facebook: search for groups about the " + o.names.surname + " family", href: "https://www.facebook.com/search/groups/?q=" + encodeURIComponent(o.names.surname + " family history"), say: "A search for family-history groups by surname. Ask what they hold before you share what you know." });
+    }
+    var per = {}; return out.filter(function (x) { per[x.group] = (per[x.group] || 0) + 1; return per[x.group] <= 5; }).slice(0, 26);
   }
+  function win2(year) { return year != null ? [year - 15, year + 15] : [0, 2100]; }
   /* a country is not a parish: «In the parish of Ireland» is nonsense, and the United States, Australia and the like have no parish books to name */
   var NO_PARISH = /^(?:US|CA|AU|NZ|ZA)$/;
   function inParish(at) { if (!at) return ""; var n = bare(at.name); return !at.isCountry && !NO_PARISH.test(at.cc || "") ? "the parish of " + n : n; }

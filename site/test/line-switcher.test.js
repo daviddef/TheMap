@@ -62,3 +62,36 @@ test("the panel is held inside a short window", () => {
   assert.match(css, /\.ra-cb-pop > \.ra-cb-list \{[^}]*min-height: 8\.5rem/);
   assert.match(css, /@media \(max-height: 700px\) \{ \.ra-cb-arcs \{ flex-wrap: nowrap; overflow-x: auto/);
 });
+
+/* THE TICKED FAMILIES COME FIRST (David: «why if i have all defranceski selected do i not see anything chosen from the dropdown?»: the ticked
+ * names began with D, the list is alphabetical, and the screen showed only the As). Invented names. */
+function runTicked(slugs, active) {
+  const doc = fakeDom(), bar = doc.add("div", "bar"), sel = doc.createElement("select"); bar.append(sel);
+  const lines = ["Aaa", "Abb", "Acc", "Ddd", "Dee"].map((n, i) => ({ slug: n.toLowerCase(), name: n, where: "", marks: i, active: active === n.toLowerCase(), archives: [], session: false }));
+  const store = fakeStore(); store.setItem("ra-synopsis-scope", JSON.stringify({ all: false, slugs }));
+  const P = { lines: () => lines, active: () => active || "", setActive() {}, reading: () => slugs };
+  doc.readyState = "complete";
+  const window = { raProgress: P, __raLineUid: "bar", innerHeight: 600, addEventListener() {} };
+  vm.runInNewContext(read("public/js/line-switcher.js"), { window, document: doc, localStorage: store, CustomEvent: class { constructor(t) { this.type = t; } }, setTimeout: () => 0 });
+  const pop = bar.querySelector("div.ra-cb-pop");
+  bar.querySelector("button.ra-cb-btn").fire("click");
+  return { head: pop.querySelector("div.ra-cb-head"), list: pop.querySelector("ul.ra-cb-list"), q: pop.querySelector("input.ra-cb-q") };
+}
+
+test("ticked families are listed first, under their own heading, however late they come alphabetically", () => {
+  const { list } = runTicked(["ddd", "dee"], "");
+  const names = list.children.map(c => c.className.indexOf("ra-cb-grp") > -1 ? "#" + c.textContent : c.querySelector("b").textContent);
+  assert.deepEqual(names, ["#Ticked families", "Ddd", "Dee", "#The rest", "Aaa", "Abb", "Acc"]);
+});
+
+test("a search is its own order, and nothing ticked leaves the list as it was", () => {
+  const a = runTicked(["ddd", "dee"], ""); a.q.value = "d"; a.q.fire("input");
+  assert.equal(a.list.querySelectorAll("li.ra-cb-grp").length, 0);
+  const b = runTicked(["aaa", "abb", "acc", "ddd", "dee"], "");
+  assert.equal(b.list.querySelectorAll("li.ra-cb-grp").length, 0, "everything ticked: nothing to set apart");
+});
+
+test("the list says who a mark goes against: the pencil family, or that the next + will ask", () => {
+  assert.match(runTicked(["ddd"], "").head.textContent, /Marks go under: no family chosen yet\. The next \+ will ask which\./);
+  assert.match(runTicked(["ddd"], "dee").head.textContent, /Marks go under: Dee\./);
+});

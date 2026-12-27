@@ -155,6 +155,9 @@ export function countriesTouched(raw, gz) {
 }
 
 const CAND = 6;
+/* A text that names a realm ("Fiume, Hungary", "Maribor, Austria") means the land that realm held, so a place of that name in a country it held is the right place and not a stranger
+   in another country. Only the two realms whose records most often name them are listed; a place found in a country NOT listed (or in the realm itself) is judged as before. */
+const HELD = { HU: ['HR', 'SK', 'RS', 'RO', 'UA', 'SI'], AT: ['CZ', 'SK', 'SI', 'HR', 'PL', 'UA', 'IT', 'BA', 'RS', 'RO', 'HU', 'ME'] };
 const describe = (gz, p) => ({ n: p.n, y: p.y, x: p.x, k: p.k, p: p.p, region: gz.nearestAdm1(p) });
 
 /* resolve(raw, prior, gz) -> {tier, iso, place, div, cands}.  `place` is a gazetteer row, `div` an admin division. */
@@ -190,6 +193,19 @@ function resolve0(raw, prior, gz) {
       if (i > firstNamed || !hitPlaces.some(p => !iso || p.k === iso)) admHits.push([x, here, 'admin', i]);   // a later part that is both ("New York" after "Nassau County") is the division
       else { placeParts.push([i, pn, false]); admHits.push([x, here, 'admin', i, true]); }   // [4]: the part is a place first; it must not also decide the country
     } else placeParts.push([i, pn, false]);
+  }
+  if (HELD[iso]) {                                              // the text names a realm and no place of that name is in it: look in the lands it held
+    for (const [, n, v] of placeParts) {
+      if (v || homeIso(n)) continue;
+      const hits = gz.look(n) || [];
+      if (!hits.length || hits.some(p => p.k === iso)) continue;
+      const top = hits.reduce((m, p) => (pop(p) > pop(m) ? p : m), hits[0]);
+      if (!HELD[iso].includes(top.k)) continue;                  // the best-known place of that name is elsewhere (Paris): a small namesake in a held land is not the answer
+      const held = hits.filter(p => HELD[iso].includes(p.k)), by = {};
+      for (const p of held) by[p.k] = Math.max(by[p.k] || 0, pop(p));
+      const ranked = Object.entries(by).sort((x, y) => y[1] - x[1]);
+      if (ranked.length && (ranked.length === 1 || ranked[0][1] >= 20 * Math.max(1, ranked[1][1]))) { iso = ranked[0][0]; break; }
+    }
   }
   if (!iso && admHits.length) {
     const ccs = new Set();                                    // a division that belongs to one country decides it, even beside one (Albany) that belongs to several

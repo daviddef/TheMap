@@ -91,7 +91,7 @@ test("the Key places card: a church or graveyard is one line with the full name 
   const d = fs.readFileSync(path.join(here, "../public/js/story-drawer.js"), "utf8"), a = d.slice(d.indexOf("function showOnMap"), d.indexOf("function keyPlaces"));
   assert.match(a, /fitBounds/); assert.match(a, /\.textContent = /); assert.doesNotMatch(a, /innerHTML/);
   assert.match(d, /b\.title = label \+ "\. Show it on the map\./, "the full name and distance are on hover");
-  assert.match(d, /"ra-pc-pn"/); assert.match(d, /dropPins\(\); return r;/, "the pins go when the story is cleared");
+  assert.match(d, /"ra-pc-pn"/); assert.match(d, /function dropKeyPlaces\(\) \{ dropPins\(\);/, "the pins go when the story is cleared (Start over, or the words no longer tell a story)"); assert.match(d, /lastSig = sig; dropPins\(\)/, "and when a different story is read, but not on a redraw of the same one");
   const css = fs.readFileSync(path.join(here, "../src/components/StoryDrawer.astro"), "utf8");
   assert.match(css, /\.ra-pc-pn \{[^}]*text-overflow: ellipsis/); assert.match(css, /ra-pc-pin \{[^}]*font: 400 /, "no heavier than the rows around it");
   assert.match(css, /ul\.ra-pcs \{[^}]*minmax\(0, 1fr\)/, "the grid cannot be pushed wider than the pane by a long name");

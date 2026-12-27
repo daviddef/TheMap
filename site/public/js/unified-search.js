@@ -234,6 +234,8 @@
     if (e.key === "Enter" && looksLikeStory(q.value)) { e.preventDefault(); e.stopImmediatePropagation(); compact = false; read(true); q.blur(); }
     else if (e.key === "Escape" && storyMode) { e.stopImmediatePropagation(); compact = true; userToggled = true; mirror(); q.blur(); }   /* Esc steps back: the card folds, the typing and the story stay */
   }, true);
+  /* a button elsewhere (the Key places pins) asks for the story card to fold away so the map is clear */
+  document.addEventListener("ra-story-fold", function () { if (!storyMode) return; compact = true; userToggled = true; mirror(); q.blur(); });
 
   /* the pills: what the reader understood, under the box, mirrored from the panel's own pills so each one still works */
   /* «OPEN STORY» BESIDE THE FILTER BUTTON (David, 27 Dec 2026): the card's own button sits far down the page on a phone, so the same step is one tap away next to the filter button for as long as a story card shows. */

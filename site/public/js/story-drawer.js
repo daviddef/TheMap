@@ -32,7 +32,7 @@
   /* The first read waits for three scripts one after another, and the engine alone is 600 KB: on a phone that is seconds of a box that seems to do nothing.
      So they are put on their way the moment the search box is clicked, and are already here when a story is pasted. Only the download starts early:
      they still run in the same order, and nothing runs until a story is read. */
-  var warmed = false, SCRIPTS = [["raAtlasSummary", "atlas-summary.js", true], ["raShardKey", "shard-key.js", false], ["raStory", "story-engine.js", true], ["raMainSearch", "main-search-kit.js", false], ["raPlaceCard", "place-card.js", false]];
+  var warmed = false, SCRIPTS = [["raAtlasSummary", "atlas-summary.js", true], ["raShardKey", "shard-key.js", false], ["raStory", "story-engine.js", true], ["raMainSearch", "main-search-kit.js", false], ["raPlaceCard", "place-card.js", false], ["raStoryKin", "story-kin.js", false]];
   function warm() {
     if (warmed) return; warmed = true;
     /* SCRIPTS: atlas-summary.js, shard-key.js, story-engine.js, main-search-kit.js */
@@ -154,13 +154,20 @@
     var regs = null, regAsk = null;
     var files = [], ov = Object.create(null), lastSig = "", parsedNow = null, token = 0, shown = Object.create(null), last = null;
 
+    /* PINS THE WRITER ASKED FOR STAY WHERE THEY ARE SHOWN (David, 27 Dec 2026: «they disappear almost right away»). A late lookup redraws the journey, and the journey flies the map to the story's
+       own places, so the graveyards were still there but the map had gone elsewhere. While pins are showing, the journey's own moves of the view (flyToBounds, fitBounds, setView) do nothing. */
+    function heldView(m) {
+      if (!m || !m.map || typeof Proxy !== "function") return m;
+      var map = m.map, MOVES = { flyToBounds: 1, fitBounds: 1, setView: 1 };
+      return { L: m.L, map: new Proxy(map, { get: function (t, k) { if (pins && MOVES[k]) return function () { return t; }; var v = t[k]; return typeof v === "function" ? v.bind(t) : v; } }) };
+    }
     function getMap() {
       return new Promise(function (ok, fail) {
         var n = 0; (function w() { if (window.raHomeMap && window.L) ok({ L: window.L, map: window.raHomeMap }); else if (n++ > 100) fail(new Error("map")); else setTimeout(w, 100); })();
       });
     }
     var J = E.createJourney({ els: { cap: $(".sd-cap"), slider: $(".sd-year"), yearOut: $(".sd-yearout"), play: $(".sd-play"), moments: $(".sd-moments"), time: $(".sd-time"), mapBox: null },
-      getMap: getMap, askBox: report.querySelector(".rep-ask"), onBorn: function (y) { setBorn(y); }, pad: { get tl() { var W = host ? host.clientWidth : window.innerWidth; return [root.classList.contains("is-open") && W >= 800 ? 430 : 30, 50]; }, get br() { return [60, 150]; } } });
+      getMap: function () { return getMap().then(heldView); }, askBox: report.querySelector(".rep-ask"), onBorn: function (y) { setBorn(y); }, pad: { get tl() { var W = host ? host.clientWidth : window.innerWidth; return [root.classList.contains("is-open") && W >= 800 ? 430 : 30, 50]; }, get br() { return [60, 150]; } } });
 
     /* The flag cards under the map follow the story: only the countries its places are in, and all of them again when the story goes. */
     (function () {
@@ -176,7 +183,7 @@
         window.raFlagsFor(out);
       }
       J.draw = function (f, m, n) { var r = draw0.call(J, f, m, n); flagsFor(f); return r; };
-      J.clear = function () { var r = clear0.apply(J, arguments); flagsFor(null); dropPins(); return r; };
+      J.clear = function () { var r = clear0.apply(J, arguments); flagsFor(null); return r; };
     })();
 
     function chip(label, cls, key, onclick) {
@@ -332,6 +339,9 @@
       function finish() { P.finish(); }
       return LD.load().then(function (d0) {
         P.drop("data");
+        /* WHO IS WHOSE PARENT is made explicit first, as the page at /read/ does (story-kin.js): «ivan was my father» in lower case, a grandfather's list of children one of whom is the
+           writer's father, what is said of «his wife hedviga who was born in crikvenica». The map's box read the raw words, so it drew the family the page had already got right. */
+        var K = window.raStoryKin; if (K && K.rewrite) { try { var isG = function (w) { return !!(d0 && d0.given && d0.given[S.fold(w)]); }, rw = K.rewrite(t, isG, function (plain) { return !!(d0 && E.takesFamily && E.takesFamily(plain, { map: d0.map, given: d0.given, skip: d0.skip, countries: d0.countries })); }); if (rw && rw.changed) t = rw.text; } catch (e) { /* the words are read as typed */ } }
         var told = false;
         /* the lookups are begun first and tell what they are looking up before anything is drawn, so a name is never shown as settled and then taken back */
         return LD.resolveMissing(t, function (ev) {
@@ -371,7 +381,7 @@
         finish();
         var sig = [(p.near || []).map(function (n) { return n.word + n.pick + n.level + n.options.length; }).join(","), (p.route || []).map(function (x) { return x.row.i + ":" + x.age; }).join(","), p.left, p.born, p.name, (p.people || []).map(function (x) { return x.name; }).join(","), p.holds].join("|");
         if (sig === lastSig || !tellable(p)) { if (status.textContent === "Reading your story\u2026") status.textContent = ""; if (!tellable(p) && sig !== lastSig) { lastSig = ""; J.clear(); showDock(false); dropKeyPlaces(); report.hidden = true; planBox.hidden = true; fam.hidden = true; addBar.hidden = true; } return; }
-        lastSig = sig;
+        lastSig = sig; dropPins();   /* the pins belong to the story as it was read: a different story drops them, a redraw of the same one does not */
         var my = ++token; status.textContent = "Reading the Atlas\u2026";
         LD.gather(p).then(function (g) {
           if (my !== token) return;
@@ -386,24 +396,39 @@
     function hav(a, b, c, d) { var r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 12742 * Math.asin(Math.sqrt(x)); }
     /* A CHURCH OR GRAVEYARD IN THE KEY PLACES CARD SHOWS ON THE MAP when clicked (David, 26 Dec 2026): one small pin layer of the drawer's own, with the name and distance,
        cleared with the story. Positions come from the place file (Wikidata churches, OpenStreetMap graveyards); the pin says where they came from. */
-    var pins = null;
-    function dropPins() { if (pins) { try { pins.remove(); } catch (e) { /* the map is gone */ } pins = null; } }
-    function showOnMap(items, forName) {
+    var pins = null, pinsKey = "";
+    function dropPins() { if (pins) { try { pins.remove(); } catch (e) { /* the map is gone */ } pins = null; } pinsKey = ""; document.documentElement.classList.remove("ra-pins-on"); }
+    /* the room the pins can use: the map less the Key places pane on the right, the journey bar at the foot and the card at the top, as they are drawn now */
+    function freeRoom(box) {
+      var mb = box.getBoundingClientRect(), tl = [24, 24], br = [24, 24];
+      function rect(sel) { var e = document.querySelector(sel); if (!e || e.hidden) return null; var r = e.getBoundingClientRect(); return r.width > 20 && r.height > 20 ? r : null; }
+      var pane = rect("#ra-check.on"), dk = rect("#ra-journey"), top = rect("#ra-pills"), bar = document.getElementById("ra-q") ? document.getElementById("ra-q").getBoundingClientRect() : null;
+      if (pane && pane.left > mb.left + mb.width * 0.35) br[0] = Math.max(br[0], mb.right - pane.left + 16);
+      if (dk && dk.top > mb.top + mb.height * 0.5) br[1] = Math.max(br[1], mb.bottom - dk.top + 16);
+      var topEdge = Math.max(top ? top.bottom : 0, bar ? bar.bottom : 0); if (topEdge > mb.top) tl[1] = Math.max(tl[1], Math.min(topEdge - mb.top + 16, mb.height * 0.45));
+      return { tl: tl, br: br };
+    }
+    function showOnMap(items, forName, key) {
       var pts = items.filter(function (x) { return x && typeof x.lat === "number" && typeof x.lon === "number"; });
-      if (!pts.length) return;
-      getMap().then(function (m) {
-        dropPins(); pins = m.L.layerGroup().addTo(m.map);
+      if (!pts.length) return Promise.resolve();
+      if (key && pins && pinsKey === key) { dropPins(); return Promise.resolve(); }   /* the same button again takes them off */
+      try { document.dispatchEvent(new CustomEvent("ra-story-fold")); } catch (e) { /* the story card stays as it was */ }
+      return getMap().then(function (m) {
+        dropPins(); pinsKey = key || ""; document.documentElement.classList.add("ra-pins-on");
+        if (!m.map.getPane("raPins")) { var pn = m.map.createPane("raPins"); pn.style.zIndex = 650; }
+        pins = m.L.layerGroup().addTo(m.map);
         var lls = pts.map(function (x) {
           var ll = m.L.latLng(x.lat, x.lon), box = document.createElement("div"), t = document.createElement("strong");
           t.textContent = x.name || "Graveyard (no name listed)"; box.append(t);
           var d = document.createElement("div"); d.textContent = (x.km != null ? x.km + " km from " + forName + ". " : "") + "Position from " + x.refName + "."; box.append(d);
           if (x.ref) { var a = document.createElement("a"); a.href = x.ref; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Check it on " + x.refName; box.append(a); }
-          var mk = m.L.circleMarker(ll, { radius: 9, color: "#fff", weight: 2.5, fillColor: x.kind === "grave" ? "#E3A21A" : "#A6342B", fillOpacity: 1 }).addTo(pins);
+          var mk = m.L.circleMarker(ll, { pane: "raPins", radius: 9, color: "#fff", weight: 2.5, fillColor: x.kind === "grave" ? "#E3A21A" : "#A6342B", fillOpacity: 1 }).addTo(pins);
           mk.bindPopup(box, { className: "ra-pc-pop", autoPanPadding: [30, 30] });
           mk._ra = pts.length === 1; return ll;
         });
-        var W = host ? host.clientWidth : window.innerWidth, wide = W >= 800;
-        m.map.fitBounds(m.L.latLngBounds(lls), { maxZoom: pts.length === 1 ? 17 : 16, paddingTopLeft: [wide ? 450 : 30, 70], paddingBottomRight: [wide ? 380 : 30, 120], animate: true });
+        var room = freeRoom(m.map.getContainer());
+        m.map.invalidateSize({ animate: false });
+        m.map.fitBounds(m.L.latLngBounds(lls), { maxZoom: pts.length === 1 ? 17 : 16, paddingTopLeft: room.tl, paddingBottomRight: room.br, animate: true });
         if (pts.length === 1) pins.eachLayer(function (l) { l.openPopup(); });
       }, function () { /* no map yet: the button does nothing */ });
     }
@@ -443,7 +468,7 @@
         if (!allBtn) return;
         var anyOpen = !!ul.querySelector("li.ra-pc:not(.ra-collapsed), li.ra-pp:not(.ra-collapsed)");
         allBtn.setAttribute("data-open", anyOpen ? "1" : "0"); var t = anyOpen ? "Fold all" : "Open all"; allBtn.setAttribute("aria-label", t); allBtn.title = t;
-        allBtn.textContent = ""; allBtn.append(icon(anyOpen ? "fold" : "unfold"));
+        allBtn.textContent = ""; allBtn.append(icon(anyOpen ? "fold" : "unfold"), el("span", t, "ra-pc-allt"));
       }
       function card(info, num, label, who, into, dated) {
         var li = el("li", null, "ra-pc"), head = el("div", null, "ra-pc-h"), ttl = el("div", null, "ra-pc-t");
@@ -486,7 +511,7 @@
             if (typeof x.lat !== "number" || typeof x.lon !== "number") return el("span", label, "ra-pc-pl");
             var b = el("button", null, "ra-pc-pin"); b.type = "button"; b.title = label + ". Show it on the map.";
             b.append(el("span", nm, "ra-pc-pn")); if (x.km != null) b.append(el("span", x.km + " km", "ra-pc-pk"));
-            b.addEventListener("click", function () { x.kind = kind; showOnMap([x], info.name); }); return b;
+            b.addEventListener("click", function () { x.kind = kind; showOnMap([x], info.name, "one:" + kind + ":" + nm + ":" + x.lat); }); return b;
           }
           var ch = [];
           if (F.churches.n) {
@@ -503,7 +528,7 @@
             F.graveyards.named.forEach(function (g) { gv.push(pin(g, "grave")); });
             if (F.graveyards.n > F.graveyards.named.length) {
               var all = el("button", "Show all " + F.graveyards.n + " on the map", "ra-pc-pin ra-pc-morebtn"); all.type = "button";
-              all.addEventListener("click", function () { showOnMap(F.graveyards.all.map(function (g) { g.kind = "grave"; return g; }), info.name); }); gv.push(all);
+              var gkey = "graves:" + (info.href || info.name), glabel = all.textContent; if (pins && pinsKey === gkey) all.textContent = "Take these off the map"; all.addEventListener("click", function () { showOnMap(F.graveyards.all.map(function (g) { g.kind = "grave"; return g; }), info.name, gkey).then(function () { all.textContent = pinsKey === gkey ? "Take these off the map" : glabel; }); }); gv.push(all);
             }
             li.append(line("Graveyards", gv));
           }
@@ -536,7 +561,7 @@
         var pth = document.createElementNS(NS, "path"); pth.setAttribute("fill", "currentColor");
         if (kind === "fold" || kind === "unfold") {            /* two chevrons toward each other (fold all) or away from each other (open all) */
           pth.setAttribute("fill", "none"); pth.setAttribute("stroke", "currentColor"); pth.setAttribute("stroke-width", "1.6"); pth.setAttribute("stroke-linecap", "round"); pth.setAttribute("stroke-linejoin", "round");
-          pth.setAttribute("d", kind === "fold" ? "M4 3.5l4 3.5 4-3.5M4 12.5L8 9l4 3.5" : "M4 7l4-3.5L12 7M4 9l4 3.5L12 9"); s.append(pth); return s;
+          pth.setAttribute("d", kind === "fold" ? "M3 8h10M5 3.5l3 2.5 3-2.5M5 12.5L8 10l3 2.5" : "M3 8h10M5 6L8 3.5 11 6M5 10l3 2.5L11 10"); s.append(pth); return s;
         }
         pth.setAttribute("d", kind === "place" ? "M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" : "M8 1.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2.5 14c0-3 2.5-4.5 5.5-4.5s5.5 1.5 5.5 4.5z");
         s.append(pth); return s;

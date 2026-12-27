@@ -58,6 +58,9 @@
   #slider::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:30px;margin-top:8px;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
   #slider::-moz-range-thumb{width:6px;height:30px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 12px 2px rgba(255,210,122,.8)}
   .tools{display:flex;gap:8px;margin-top:4px;align-items:center}
+  .chip.playit{border-color:rgba(255,210,122,.6);color:var(--gold);font-weight:650}
+  .tools .chip{white-space:nowrap}
+  @media (max-width:480px){ body.ex #hint{display:none} }   /* the row is full: the search box already says what to type */
   .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:13px}
   .chip.on{background:rgba(255,210,122,.16);border-color:rgba(255,210,122,.5);color:var(--gold)}
   .tools .sp{flex:1}
@@ -170,7 +173,7 @@
     <div id="year">1745</div>
   </div>
   <div class="tools">
-    <button id="modebtn" class="chip">Explore</button>
+    <button id="modebtn" class="chip playit">▶ Play the history</button>
     <button id="speed" class="chip">1×</button>
     <button id="fit" class="chip on">Auto-frame</button>
     <button id="follow" class="chip" disabled>Follow</button>
@@ -207,7 +210,7 @@
     </ul>
     <ul style="margin-top:-6px"><li id="li-gal" hidden><i style="background:radial-gradient(#cfe0ff,#6c8cff 45%,transparent 72%)"></i><span><b>Galaxies.</b> Each family the records connect is its own galaxy, far from the others. Tap a galaxy from afar to fly into it, or use Galaxies for the list. A new record that joins two families would pull their galaxies together.</span></li></ul>
     <button class="go" id="go" style="margin-bottom:8px">Begin in 1745</button>
-    <button class="go" id="goex" style="margin-bottom:0;background:transparent;color:var(--gold);border:1px solid rgba(255,210,122,.5)">Explore the whole sky instead</button>
+    <button class="go" id="goex" hidden style="margin-bottom:0;background:transparent;color:var(--gold);border:1px solid rgba(255,210,122,.5)">Explore the whole sky instead</button>
     <button class="go" id="own2" hidden style="margin:8px 0 0;background:transparent;color:var(--dim);border:1px solid var(--line);min-height:44px;font-weight:600;font-size:14px">Use your own tree instead</button>
     <p class="fine">Drag to pan, pinch to zoom, tap a star to see who it is and who could have met them. Living people are shown but never named.</p>
   </div>
@@ -859,7 +862,7 @@ document.querySelector('.brand').firstChild.textContent=DATA.title||'Orbit';
 $('sub').textContent=DATA.sub||'';
 /* THE INVENTED FAMILY SAYS SO, AND OFFERS THE WAY OUT. Opened from the Atlas's Orbit button with no tree kept, the canvas shows its sample; on a tablet there is no tooltip to tell you. Inside the canvas the button asks it to go back to its opening screen (choose a file or an archive); on the standalone sample page it opens the canvas. */
 if(DATA.example||!REAL){ for(const own of [$('own'),$('own2')]){ own.hidden=false; own.onclick=()=>{ if(parent!==window) parent.postMessage({orbitOwn:true},'*'); else location.href='/tree-canvas/'; }; } }   // two buttons: the intro covers the header, and a first visit sees the intro first
-$('go').textContent='Begin in '+YMIN;
+$('go').textContent='Back to the sky';
 if(REAL){
   const n=people.size;
   $('blurb').textContent=n.toLocaleString()+' people from a one-name study, in the years their records give. Every family the records connect is its own galaxy; '+dust.n.toLocaleString()+' people no record ties to a relative yet drift as lone stars.';
@@ -1069,7 +1072,7 @@ function pick(x,y){
 function setMode(m){
   mode=m; clearBlast(); const ex=m==='explore';
   document.body.classList.toggle('ex',ex); setPlaying(false); tw=null;
-  $('modebtn').textContent=ex?'Story':'Explore'; $('hint').textContent=ex?'tap a star or search':'tap a star';
+  $('modebtn').textContent=ex?'\u25B6 Play the history':'Open the sky'; $('modebtn').classList.toggle('playit',ex); $('hint').textContent=ex?'tap a star or search':'tap a star';
   $('whole').hidden=!(ex||REAL); $('bdown').hidden=!(ex&&sel); $('bup').hidden=!(ex&&sel);
   if(ex){ auto=false; follow=false; $('follow').classList.remove('on'); $('fit').classList.remove('on');
     statsEl.innerHTML='<b>'+people.size.toLocaleString()+'</b> people'+(galaxies.length>1?' · <b>'+galaxies.length+'</b> galaxies':'')+(dust.n?' · <b>'+dust.n+'</b> lone stars':'');
@@ -1077,7 +1080,8 @@ function setMode(m){
   } else { auto=true; $('fit').classList.add('on'); lastYear=-1; resize(); }
   if(sel) showCard(sel);
 }
-$('modebtn').onclick=()=>setMode(isEx()?'story':'explore');
+/* THE SKY OPENS WHOLE; PLAYING THE HISTORY IS ONE BUTTON AWAY (David: «it should open to the whole sky by default with a play button inside orbit»). From the sky the button starts the story from the first year; from the story it opens the sky. */
+$('modebtn').onclick=()=>{ if(isEx()){ setMode('story'); Y=YMIN; lastYear=-1; setPlaying(true); } else setMode('explore'); };
 $('goex').onclick=()=>{ $('intro').hidden=true; intro=false; setMode('explore'); };
 $('bdown').onclick=()=>startBlast('down'); $('bup').onclick=()=>startBlast('up');
 // search folds accents, case and the sch/ch ~ sk/k spellings (Defranceschi = Defranceski), and ignores spaces in a particle (De Franceschi)
@@ -1162,7 +1166,7 @@ function loop(t){
   slider.value=Y;
   requestAnimationFrame(loop);
 }
-resize(); $('intro').hidden=false; select(null);
+resize(); select(null); intro=false; setMode('explore');   /* no intro card: it is the ? button's legend now */
 requestAnimationFrame(loop);
 // a link such as ...#ivan-defranceschi-1862 opens the sky on that person (ids are the archive's person slugs)
 function openFromHash(){ try{ const id=decodeURIComponent((location.hash||'').slice(1))||String(window.GT_FOCUS||''); if(!id) return; const p=people.get(id); if(!p||p.living) return;

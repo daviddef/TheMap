@@ -127,3 +127,19 @@ test("the full-screen panels sit in one row the height of the screen, so a long 
     }
   }
 });
+
+/* THE SKY OPENS WHOLE (David, 27 Dec 2026: «it should open to the whole sky by default with a play button inside orbit if I want the play»; the page used to open on a long
+   card of text that had to be scrolled before "Begin in 1412"). The card is the ? button's legend now; one button plays the history from its first year and, while it plays, opens the sky again. */
+test("Orbit opens on the whole sky, with no intro card, and one button plays the history or opens the sky", () => {
+  const read = p => fs.readFileSync(path.join(here, "..", p), "utf8");
+  for (const f of ["public/orbit/shell.html", "public/orbit/index.html"]) {
+    const page = read(f);
+    assert.match(page, /resize\(\); select\(null\); intro=false; setMode\('explore'\);/, f + ": starts in the whole sky, not on the intro card");
+    assert.doesNotMatch(page, /resize\(\); \$\('intro'\)\.hidden=false/, f + ": the card is not opened at start");
+    assert.match(page, /<button id="modebtn" class="chip playit">\u25B6 Play the history<\/button>/, f);
+    assert.match(page, /\$\('modebtn'\)\.textContent=ex\?'\\u25B6 Play the history':'Open the sky'/, f + ": the button says what it will do");
+    assert.match(page, /if\(isEx\(\)\)\{ setMode\('story'\); Y=YMIN; lastYear=-1; setPlaying\(true\); \} else setMode\('explore'\);/, f + ": from the sky it plays from the first year");
+    assert.match(page, /<button class="go" id="goex" hidden /, f + ": the old second way in is gone from the legend");
+    assert.match(page, /\$\('help'\)\.onclick=\(\)=>\{ \$\('intro'\)\.hidden=false;/, f + ": the ? still opens the legend");
+  }
+});

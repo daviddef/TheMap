@@ -125,6 +125,14 @@
           firstOther = shownLines.map(function (l) { return rd.indexOf(l.slug) < 0 && worked.indexOf(l.slug) < 0; }).indexOf(true);
         }
       }
+      /* THE TICKED FAMILIES COME FIRST. The list is alphabetical, so a ticked archive whose names begin with D sat below the screen and the list looked as if
+         nothing was ticked (David: «why if i have all defranceski selected do i not see anything chosen?»). Not while searching (a search is its own order) and
+         not while answering «which family is this mark for?» (that has its own order). The order is set when the list opens, never while a box is ticked, so rows do not move under a finger. */
+      var tickedN = 0;
+      if (!asking && !f) {
+        var tk2 = shownLines.filter(function (l) { return inScope(l.slug); });
+        if (tk2.length && tk2.length < shownLines.length) { tickedN = tk2.length; shownLines = tk2.concat(shownLines.filter(function (l) { return !inScope(l.slug); })); heads = false; }
+      }
       list.textContent = ""; head.textContent = ""; at = -1; tgCount = null; archChips = [];
       /* SEVERAL AT ONCE IS A READING, NOT A FAMILY. Marks are made against ONE family (the one chosen by clicking its name, as always), so ticking
          families here does not change that one: it chooses which families My research reads together. The tick boxes, «Select
@@ -146,6 +154,12 @@
         tg.append(bt("Select all", function () { writeScope({ all: true, slugs: [] }); }), bt("Clear", function () { writeScope({ all: false, slugs: [] }); }), cnt, go);
         tg.title = "Read several together: tick families to read them as one on My research. Clicking a family's name still chooses the one you mark under.";
         head.append(tg);
+        /* WHO A MARK GOES AGAINST, said in the list that chooses it: the ticks only choose what is read together; a mark is made under the one family with the pencil. */
+        if (!asking) {
+          var cur = lines.filter(function (l) { return l.active; })[0], under = mk("div", "ra-cb-under");
+          under.textContent = cur ? "Marks go under: " + labelOf(cur) + ". Click another family's name to change it." : "Marks go under: no family chosen yet. The next + will ask which.";
+          head.append(under);
+        }
         /* THE ARCHIVES, alphabetical: one button each, with how many of its families there are */
         var byArch = {}; lines.forEach(function (l) { (l.archives || []).forEach(function (a) { var k = archName(a); (byArch[k] = byArch[k] || []).push(l.slug); }); });
         var names = Object.keys(byArch).sort(function (a, b) { return a.localeCompare(b); });
@@ -162,6 +176,8 @@
         syncTicks();
       }
       shownLines.forEach(function (l, i) {
+        if (tickedN && i === 0) list.append(mk("li", "ra-cb-grp", "Ticked families"));
+        if (tickedN && i === tickedN) list.append(mk("li", "ra-cb-grp", "The rest"));
         if (asking && !f && firstOther !== 0 && i === 0) list.append(mk("li", "ra-cb-grp", reading().length ? "The families you are reading" : "Families with work on this book"));
         if (asking && !f && firstOther > 0 && i === firstOther) list.append(mk("li", "ra-cb-grp", "Other families"));
         if (heads && i === 0) list.append(mk("li", "ra-cb-grp", "Yours"));

@@ -1827,6 +1827,7 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
   .ra-cb-none { padding: 10px 8px; font-size: 13.5px; color: var(--ink-2); }
   .ra-cb-all { padding: 10px 8px 8px; border-bottom: 1px solid var(--rule); font: 400 12.5px/1.3 var(--sans); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
   .ra-cb-alllab { display: none; }
+  .ra-cb-under { padding: 6px 8px; border-bottom: 1px solid var(--rule); font: 400 12px/1.4 var(--sans); color: var(--ink-3); }
   .ra-cb-arcs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 8px 10px; border-bottom: 1px solid var(--rule); font: 400 12.5px/1.3 var(--sans); }
   /* a short window: the archive buttons become one row that scrolls sideways, so the list keeps its room */
   @media (max-height: 700px) { .ra-cb-arcs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } .ra-cb-arcs > * { flex: none; } }

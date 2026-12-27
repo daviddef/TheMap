@@ -455,7 +455,14 @@
                label.replace(/[&<>]/g, "") + "</option>";
       }).join("");
       var me = lines.filter(function (l) { return l.active; })[0];
-      btnLab.textContent = me ? labelOf(me) : "Choose a family";
+      /* THE BUTTON NAMES THE PENCIL FAMILY (the one marks go under). With none chosen, families can still be ticked to be READ together, and the
+         button said «Choose a family» as if the ticks had done nothing (David, 28 Dec 2026: «i have ticked defranceschi and it still says choose a
+         family»). So with no pencil family it says what is being read; the ticks still do not choose where a mark goes. */
+      var reads = me ? [] : readSet();
+      btnLab.textContent = me ? labelOf(me)
+        : reads.length === 1 ? "Reading " + labelOf(reads[0])
+        : reads.length > 1 ? "Reading " + reads.length + " families"
+        : "Choose a family";
       if (!pop.hidden) paintList();
       drawAdmin(me);
       /* the count is of what is being read: the family you mark under, or the whole set when several are ticked */

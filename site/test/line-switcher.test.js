@@ -75,7 +75,7 @@ function runTicked(slugs, active) {
   vm.runInNewContext(read("public/js/line-switcher.js"), { window, document: doc, localStorage: store, CustomEvent: class { constructor(t) { this.type = t; } }, setTimeout: () => 0 });
   const pop = bar.querySelector("div.ra-cb-pop");
   bar.querySelector("button.ra-cb-btn").fire("click");
-  return { head: pop.querySelector("div.ra-cb-head"), list: pop.querySelector("ul.ra-cb-list"), q: pop.querySelector("input.ra-cb-q") };
+  return { head: pop.querySelector("div.ra-cb-head"), list: pop.querySelector("ul.ra-cb-list"), q: pop.querySelector("input.ra-cb-q"), lab: bar.querySelector("span.ra-cb-lab") };
 }
 
 test("ticked families are listed first, under their own heading, however late they come alphabetically", () => {
@@ -89,6 +89,15 @@ test("a search is its own order, and nothing ticked leaves the list as it was", 
   assert.equal(a.list.querySelectorAll("li.ra-cb-grp").length, 0);
   const b = runTicked(["aaa", "abb", "acc", "ddd", "dee"], "");
   assert.equal(b.list.querySelectorAll("li.ra-cb-grp").length, 0, "everything ticked: nothing to set apart");
+});
+
+/* THE BUTTON SAYS WHAT IS BEING READ when no family holds the pencil (David, 28 Dec 2026: «i have ticked defranceschi and it still says choose a family»).
+ * The pencil family, when there is one, still names the button; ticks never choose where a mark goes. Invented names. */
+test("the button names the ticked family or families when none holds the pencil, and the pencil family when one does", () => {
+  assert.equal(runTicked([], "").lab.textContent, "Choose a family", "nothing ticked, nothing chosen");
+  assert.equal(runTicked(["ddd"], "").lab.textContent, "Reading Ddd");
+  assert.equal(runTicked(["ddd", "dee"], "").lab.textContent, "Reading 2 families");
+  assert.equal(runTicked(["ddd"], "dee").lab.textContent, "Dee", "the pencil family wins over the ticks");
 });
 
 test("the list says who a mark goes against: the pencil family, or that the next + will ask", () => {

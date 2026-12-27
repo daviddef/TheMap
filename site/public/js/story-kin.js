@@ -242,6 +242,13 @@
       note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "» is read as a sentence of its own: «" + who + " had " + n + " " + kids.toLowerCase() + ": " + shown + "».");
       return ". " + who + " had " + n + " " + kids.toLowerCase() + ": " + shown;
     });
+    /* «my grandfather ivan moved to chicago with his wife hedviga who was born in crikvenica in 1921»: what is said of the wife is hers. Left in the sentence it was read as the grandfather's,
+       and the grandfather was born in her town (David, 27 Dec 2026). Said as a sentence about the grandmother (or grandfather) it is read as hers. */
+    t = t.replace(/\b([Mm]y[ \t]+grand(?:father|mother)\b[^.!?\n]*?\b(?:his[ \t]+wife|her[ \t]+husband)[ \t]+)(\p{L}[\p{L}'\u2019-]*)[ \t]+who[ \t]+((?:was|is|came|died|lived|grew)\b[^,.;!?\n]*)/gu, function (all, lead, name, said) {
+      var gm = /^[Mm]y[ \t]+grand(father|mother)\b/.exec(lead), spouse = gm && gm[1] === "father" ? "grandmother" : "grandfather", nm = upper(name);
+      note("«" + name + " who " + said + "» is said of " + nm + ", your " + spouse + ".");
+      return lead + nm + ". My " + spouse + " " + nm + " " + said;
+    });
     /* «Salvatore was my grandfather», «ivan was my father, and i have a brother called anton»: a name typed small is still a name when it is a given name, and the clause may run on after a comma */
     t = t.replace(/(^|[.!?\n][ \t]*|,[ \t]*(?:and[ \t]+)?)(\p{L}[\p{L}'\u2019-]+(?:[ \t]+\p{Lu}[\p{L}'\u2019-]+)?)[ \t]+(?:was|is)[ \t]+my[ \t]+((?:(?:great[- ]*)*grand)?(?:father|mother)|dad|mum|mom)(?=[ \t]*[.!?\n,;]|[ \t]*$)/gmu, function (all, lead, name, kin) {
       var first = name.split(/[ \t]+/)[0];

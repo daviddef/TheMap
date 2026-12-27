@@ -336,6 +336,11 @@ import { u } from "../lib/url.js";
 #ra-check > .ra-pc-tog { position: absolute; top: 5px; right: 8px; z-index: 2; display: inline-flex; gap: 1px; padding: 2px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); }
 #ra-check:not(.on) > .ra-pc-tog, #ra-check:not(:has(.ra-story-list)) > .ra-pc-tog { display: none; }
 #ra-check > .ra-pc-tog .ra-pc-tb { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; padding: 0; color: var(--ink-3); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+#ra-check > .ra-pc-tog .ra-pc-tb.ra-pc-all { width: auto; padding: 0 12px 0 10px; gap: 6px; font: 600 12px/1 var(--sans); color: var(--ink-2, var(--ink-3)); }
+#ra-check > .ra-pc-tog .ra-pc-tb.ra-pc-all .ra-pc-allt { white-space: nowrap; }
+/* while the pins the writer asked for are showing, the rest of the map steps back: its markers, labels and lines are faint, the pins are not */
+html.ra-pins-on #ra-map .leaflet-marker-pane, html.ra-pins-on #ra-map .leaflet-shadow-pane, html.ra-pins-on #ra-map .leaflet-tooltip-pane { opacity: .18; transition: opacity .2s; }
+html.ra-pins-on #ra-map .leaflet-overlay-pane { opacity: .22; transition: opacity .2s; }
 #ra-check > .ra-pc-tog .ra-pc-sep { width: 1px; margin: 5px 3px; background: var(--rule); }
 #ra-check > .ra-pc-tog .ra-pc-tb[aria-pressed="true"] { background: var(--accent, #1F5C6B); color: #fff; }
 #ra-check-b ul.ra-pcs-in { margin-top: 6px; }

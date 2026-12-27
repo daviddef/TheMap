@@ -55,3 +55,15 @@ test("«their children» and a mother who is one of them read the same way; a pa
   const b = K.rewrite("My grandfather Josip came from Pazin with his wife Maria and their 2 children: Marko and Ana. My father is Luka.", isGiven).text;
   assert.match(b, /They had 2 children: Marko and Ana/, "no child is the writer's parent, so they stay the grandfather's");
 });
+
+test("«with his wife hedviga who was born in crikvenica in 1921» is said of her, not of the grandfather", async () => {
+  const t = "my grandfather ivan was from senj, he moved to chicago in 1938 with his wife hedviga who was born in crikvenica in 1921, and his 3 children, ivan, robert and ada. ivan was my father.";
+  const r = K.rewrite(t, isGiven);
+  assert.match(r.text, /My grandmother Hedviga was born in crikvenica in 1921/);
+  const { p } = await h.read(r.text);
+  const gf = (p.people || []).find((x) => x.role === "grandfather"), gm = (p.people || []).find((x) => x.role === "grandmother");
+  assert.equal(gm.place && gm.place.row.n, "Crikvenica");
+  assert.notEqual(gf.place && gf.place.row.n, "Crikvenica");
+  const mirror = K.rewrite("My grandmother Rosa was from Pazin and moved to Perth in 1950 with her husband Luka who was born in Zadar in 1920.", isGiven).text;
+  assert.match(mirror, /My grandfather Luka was born in Zadar in 1920/);
+});

@@ -3011,7 +3011,7 @@
     out.others = out.others.filter(function (o) {
       if (!o.name || !/^(?:spouse|wife|husband)$/.test(o.kin)) return true;
       var on = S.fold(o.name);
-      return !(out.people || []).some(function (pe) { var pn = S.fold(pe.name || ""); return pe.role === "spouse" && pn && (pn === on || pn.indexOf(on + " ") === 0 || on.indexOf(pn + " ") === 0); });
+      return !(out.people || []).some(function (pe) { var pn = S.fold(pe.name || ""); return (pe.role === "spouse" || /^(?:great[- ])*grand(?:father|mother)$/.test(pe.role)) && pn && (pn === on || pn.indexOf(on + " ") === 0 || on.indexOf(pn + " ") === 0); });
     });
     /* «twins Anna Novak and Maria Novak»: the second twin is named too */
     var tw = /\btwins?,?\s+(\p{Lu}[\p{Ll}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:and|&)\s+(\p{Lu}[\p{Ll}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)/u.exec(t);
@@ -4268,7 +4268,7 @@
     /* «MY FATHER IS ... HE MARRIED MY MOTHER ... I WAS BORN IN 1975. MY FATHER'S MOTHER WAS ... MY MOTHER'S FATHER WAS ...»: the teller's own tree, with the teller at the foot
        of it, not the father's life with the others beside him. It is that when both parents are the teller's («my») and the teller either tells their own birth or names
        a grandparent on each side. */
-    if ((subject === "F" || subject === "M") && myParents.F && myParents.M && (tellerBorn || /(?:^|[.!?\n]\s*|,\s*|\band\s+)i\s+(?:was|am)\s+born\b/i.test(t) || (mySides.F && mySides.M))) return null;
+    if ((subject === "F" || subject === "M") && myParents.F && myParents.M && (tellerBorn || /(?:^|[.!?\n]\s*|,\s*|\band\s+)i\s+(?:was|am)\s+born\b/i.test(t) || (mySides.F && mySides.M) || /\b(?:i\s+(?:have|got)|i['\u2019]ve\s+got)\s+(?:a|an|one|two|three|four|\d+)\s+(?:(?:older|younger|elder|little|big|twin)\s+)?(?:brothers?|sisters?)\b|\bmy\s+(?:(?:older|younger|elder|little|big|twin)\s+)?(?:brother|sister)\b/i.test(t))) return null;
     /* "My mother Ana was born in Split. My father died in 1999 in Brisbane.": the teller's OWN two parents, each told with "my", and nobody's parents
        above them. The story is the teller's family, told from the middle, not the mother's with her husband beside her: the first parent told is
        not "the subject" just because they came first, and adding a sentence about the other one must not change who the page is about.

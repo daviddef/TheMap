@@ -220,8 +220,36 @@
     t = t.replace(/^[ \t]*(paternal|maternal)[ \t]+grand(father|mother)[ \t]*:[ \t]*(\p{Lu}[\p{L}'\u2019-]+(?:[ \t]+\p{Lu}[\p{L}'\u2019-]+){0,2})[ \t]*,?[ \t]*(.*?)[ \t]*[.;]?[ \t]*$/gimu, function (all, side, g, name, rest) {
       return "My " + (side.toLowerCase() === "paternal" ? "father" : "mother") + "'s " + g.toLowerCase() + " was " + name + (rest ? ", " + rest : "") + ".";
     });
-    /* «Salvatore was my grandfather» */
-    t = t.replace(/(^|[.!?\n][ \t]*)(\p{Lu}[\p{L}'\u2019-]+)[ \t]+(?:was|is)[ \t]+my[ \t]+((?:(?:great[- ]*)*grand)?(?:father|mother)|dad|mum|mom)(?=[ \t]*[.!?\n]|[ \t]*$)/gmu, function (all, lead, name, kin) { note("«" + name + " was my " + kin + "» is the same as «my " + kin + " was " + name + "»."); return lead + "My " + kin + " was " + name; });
+    /* «..., with his wife Hedviga, and his 3 children, ivan, robert and ada.» Told in the breath of the move, the list is read as the move's company and the story turns into the
+       grandfather's own (David, 27 Dec 2026: the writer became the grandfather and the mother his wife). As a sentence of its own it is what it says: his children. */
+    t = t.replace(/(?:[ \t]*,[ \t]*(?:and[ \t]+)?|[ \t]+(?:and|with)[ \t]+)(his|her|their)[ \t]+(\d+|two|three|four|five|six|seven|eight|nine|ten)[ \t]+(children|kids|sons|daughters)[ \t]*[,:][ \t]*((?:\p{L}[\p{L}'\u2019-]*(?:[ \t]*,[ \t]*(?:and[ \t]+)?|[ \t]+and[ \t]+|[ \t]*&[ \t]*))+\p{L}[\p{L}'\u2019-]*)/giu, function (all, pos, n, kids, list, off, whole) {
+      var names = list.split(/[ \t]*,[ \t]*(?:and[ \t]+)?|[ \t]+and[ \t]+|[ \t]*&[ \t]*/).filter(Boolean);
+      if (names.length < 2 || !names.every(function (w) { return !NOTNAME.test(w) && (/^\p{Lu}/u.test(w) || isGiven(w) || SHORT.test(w)); })) return all;
+      var before = whole.slice(Math.max(0, off - 240), off), cut = Math.max(before.lastIndexOf("."), before.lastIndexOf("!"), before.lastIndexOf("?"), before.lastIndexOf("\n")), sent = before.slice(cut + 1);
+      var who = /\b(?:wife|husband|partner)\b/i.test(sent) ? "They" : /^their$/i.test(pos) ? "They" : /^his$/i.test(pos) ? "He" : "She", cap = names.map(upper), shown = cap.length > 1 ? cap.slice(0, -1).join(", ") + " and " + cap[cap.length - 1] : cap[0];
+      /* the writer's own parent is one of the children, said further on («ivan was my father», «my father was Ivan»): the others are that parent's brothers and sisters, and the
+         grandfather's wife is the grandmother. Said that way the reader draws a father with his brothers and sister, not a second «father» or a list of nameless «children». */
+      var low = names.map(function (w) { return w.toLowerCase(); }), par = null, pm;
+      var rp = /(?:^|[^\p{L}])(\p{L}[\p{L}'\u2019-]*)[ \t]+(?:was|is)[ \t]+my[ \t]+(father|mother|dad|mum|mom)(?![\p{L}])|(?:^|[^\p{L}])my[ \t]+(father|mother|dad|mum|mom)[ \t]+(?:was|is|called|named)[ \t]+(\p{L}[\p{L}'\u2019-]*)/giu;
+      while ((pm = rp.exec(whole))) { var nm = (pm[1] || pm[4] || "").toLowerCase(), kn = (pm[2] || pm[3]).toLowerCase(); if (low.indexOf(nm) > -1) { par = { name: nm, kin: /^(?:mother|mum|mom)$/.test(kn) ? "mother" : "father" }; break; } }
+      if (par && /\bmy[ \t]+grandfather\b/i.test(sent) && !/\bmy[ \t]+grand(?:father|mother)[ \t]+(?:and|&)\b/i.test(sent)) {
+        var wife = /\bhis[ \t]+wife[ \t]+(\p{L}[\p{L}'\u2019-]*)/iu.exec(sent), out = "";
+        if (wife) out += ". My grandmother was " + upper(wife[1]);
+        cap.forEach(function (w, i) { if (low[i] === par.name) return; out += ". My " + par.kin + "'s " + (fem(w) ? "sister" : "brother") + " was " + w; });
+        note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "», one of them your " + par.kin + ": the others are your " + par.kin + "'s brothers and sisters" + (wife ? ", and " + upper(wife[1]) + " is your grandmother" : "") + ".");
+        return out;
+      }
+      note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "» is read as a sentence of its own: «" + who + " had " + n + " " + kids.toLowerCase() + ": " + shown + "».");
+      return ". " + who + " had " + n + " " + kids.toLowerCase() + ": " + shown;
+    });
+    /* «Salvatore was my grandfather», «ivan was my father, and i have a brother called anton»: a name typed small is still a name when it is a given name, and the clause may run on after a comma */
+    t = t.replace(/(^|[.!?\n][ \t]*|,[ \t]*(?:and[ \t]+)?)(\p{L}[\p{L}'\u2019-]+(?:[ \t]+\p{Lu}[\p{L}'\u2019-]+)?)[ \t]+(?:was|is)[ \t]+my[ \t]+((?:(?:great[- ]*)*grand)?(?:father|mother)|dad|mum|mom)(?=[ \t]*[.!?\n,;]|[ \t]*$)/gmu, function (all, lead, name, kin) {
+      var first = name.split(/[ \t]+/)[0];
+      if (NOTNAME.test(first) || /^(?:he|she|it|that|this|who|which|there|what|one|everyone|someone|nobody)$/i.test(first) || !(/^\p{Lu}/u.test(first) || isGiven(first) || SHORT.test(first))) return all;
+      var shown = name.split(/[ \t]+/).map(upper).join(" ");
+      note("«" + name + " was my " + kin + "» is the same as «my " + kin + " was " + shown + "».");
+      return (/^[ \t]*,/.test(lead) ? ". " : lead) + "My " + kin + " was " + shown;
+    });
     /* «my father Luis is the grandson of Esteban Ortiz, who was born ...» */
     t = t.replace(/\b([Mm]y[ \t]+(?:father|dad|mother|mum|mom))[ \t]+(\p{Lu}[\p{L}'\u2019-]+)[ \t]+(?:is|was)[ \t]+(?:the[ \t]+|a[ \t]+)?grand(?:son|daughter)[ \t]+of[ \t]+(\p{Lu}[\p{L}'\u2019-]+(?:[ \t]+\p{Lu}[\p{L}'\u2019-]+)?)(?:[ \t]*,[ \t]*who\b([^.!?\n]*))?/gu, function (all, lead, name, anc, rest) {
       note("A grandson of " + anc + " through your " + lead.replace(/^my[ \t]+/i, "") + ": your great-grandparent.");

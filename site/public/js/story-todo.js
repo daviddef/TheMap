@@ -458,7 +458,7 @@
     var pageHref = info ? (info.isCountry && info.cc ? (o.base || "/") + "country/" + String(info.cc).toLowerCase() + "/" : info.href) : "";
     var page = pageHref ? { t: "The Atlas\u2019s page for " + bare(info.name), href: pageHref, say: "Every register the Atlas lists for it, who holds it and what it costs, in one place.", atlas: true, kind: kind } : null;
     var all = [];
-    if (o.book && o.book.href) all.push({ t: "The Atlas\u2019s " + (o.book.title ? "book \u201C" + clip(o.book.title, 70) + "\u201D" : "register"), href: o.book.href, say: "The Atlas lists a book that holds " + (year != null ? "the year (" + year + ")" : "these years") + ".", atlas: true, kind: kind });
+    if (o.book && o.book.href) all.push({ t: "The Atlas\u2019s " + (o.book.title ? "book \u201C" + clip(o.book.title, 70) + "\u201D" : "register"), href: o.book.href, say: "The Atlas lists a book that holds " + (year != null ? "the year (" + year + ")" : o.book.win ? "the years it could fall in (" + o.book.win[0] + "\u2013" + o.book.win[1] + ")" : "these years") + ".", atlas: true, kind: kind });
     all = all.concat(here, first);
     if (!all.length && page) all.push(page);
     if (!all.length) return null;
@@ -933,6 +933,13 @@
       else stop(f.from || info, f.born || null, "born");
     }
     var home = stops[0] || null, moves = stops.slice(1).filter(function (s) { return s.year != null; }).sort(function (a, b) { return a.year - b.year; }), last = moves[moves.length - 1] || null;
+    /* the earliest year the story tells for anyone (a move, a marriage): a person who then had children was born well before it, so an undated birth can still be looked for in the books that cover those years */
+    var anchorY = (function () {
+      var ys = [];
+      people.forEach(function (pp) { (pp.events || []).forEach(function (e) { if (e && e.year != null && e.type !== "born") ys.push(e.year); }); });
+      (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { if (st && st.year != null) ys.push(st.year); }); });
+      return ys.length ? Math.min.apply(null, ys) : null;
+    })();
     var places = Object.create(null);
     [info, f.from, f.to].concat((f.route || []).map(function (x) { return x.info; }), stops.map(function (x) { return x.info; })).forEach(function (i) { if (i && i.name && !places[i.name]) places[i.name] = i; });
     var cn = deps.countries || {};
@@ -942,7 +949,9 @@
     var pr = pronounOf(subject, f), bornE = evs(subject, "born"), marE = evs(subject, "married"), diedE = evs(subject, "died");
     /* WHOSE: a step title says whose event it is. The teller: «Your»; a named person: «Ljubo’s»; a person known only by the relation: «Your grandfather’s»; only when nothing is known, «His» / «Her» / «Their». */
     var sFirst = String(subject.name || "").trim().split(/\s+/)[0], sRel = String(subject.rel || "").replace(/-/g, " ");
-    pr.w = subject.me ? "Your" : sFirst ? sFirst + "\u2019s" : /^(?:(?:great |step |half )*(?:grand)?(?:father|mother|parent)|brother|sister|uncle|aunt|son|daughter|husband|wife|nephew|niece|cousin)/.test(sRel) ? "Your " + sRel + "\u2019s" : pr.p;
+    /* two people called Ivan (the grandfather and the father): the step says which, by how they are related to the teller */
+    var sRole = String(subject.role === "self" ? subject.rel || "" : subject.role || "").replace(/-/g, " "), sName = sFirst && !subject.me && sRole && people.filter(function (pp) { return pp !== subject && pp.name && String(pp.name).trim().split(/\s+/)[0].toLowerCase() === sFirst.toLowerCase(); }).length ? "your " + sRole + " " + sFirst : sFirst;
+    pr.w = subject.me ? "Your" : sName ? sName.replace(/^./, function (c) { return c.toUpperCase(); }) + "\u2019s" : /^(?:(?:great |step |half )*(?:grand)?(?:father|mother|parent)|brother|sister|uncle|aunt|son|daughter|husband|wife|nephew|niece|cousin)/.test(sRel) ? "Your " + sRel + "\u2019s" : pr.p;
     var born = bornE && bornE.year != null ? bornE.year : (subject.role === "self" || subject.key === "ME" ? f.born : null);
     /* where an event was: the place told for it, else the place the story has the person in by that year (and whether that is told) */
     function whereWas(e, year, forDeath) {
@@ -972,9 +981,13 @@
       return "The years and the place are not told. " + (diedYear != null ? "Look from the father\u2019s death in " + diedYear + " backwards: the story says he left them behind, so they were born before it." : "Look backwards from the first move the story tells.") + " The story puts them in " + at + until + ", so start there, but that is a guess to check.";
     }
     function add(kind, year, approx, at, title, extra) {
-      var loc = at.loc, gk = { p: "m", l: "b", o: "b" }[kind] || kind, bk = loc.info && !loc.info.isCountry && year != null ? bookSay(loc.info, gk, [year, year], deps.spansOf, []) : null;
+      var loc = at.loc, gk = { p: "m", l: "b", o: "b" }[kind] || kind, bk = loc.info && !loc.info.isCountry && year != null ? bookSay(loc.info, gk, [year, year], deps.spansOf, []) : null, win = null;
+      if (!bk && year == null && anchorY != null && loc.info && !loc.info.isCountry && (kind === "b" || kind === "p")) {
+        win = kind === "b" ? [anchorY - 85, anchorY - 16] : [anchorY - 110, anchorY - 35];
+        bk = bookSay(loc.info, gk, win, deps.spansOf, []); if (bk && bk.found) bk.win = win; else { bk = null; win = null; }
+      }
       var near = year != null ? year : null;
-      var go = (loc.info || loc.cc ? goFor(gk, loc, near, { book: bk && bk.found ? { href: bk.href, title: bk.title } : null, text: deps.text, base: deps.base, prov: deps.provById, names: names && Object.assign({ year: near }, names) }) : null) || anyPlaceGo(gk, deps);
+      var go = (loc.info || loc.cc ? goFor(gk, loc, near, { book: bk && bk.found ? { href: bk.href, title: bk.title, win: bk.win || null } : null, text: deps.text, base: deps.base, prov: deps.provById, names: names && Object.assign({ year: near }, names) }) : null) || anyPlaceGo(gk, deps);
       if (!go) return;
       /* the Atlas's own page for a place is the way in only when there is nothing better to open */
       var pool = [go].concat(go.more || []), real = pool.filter(function (x) { return !(x.atlas && /^The Atlas.s page for/.test(x.t)); }); if (real.length) pool = real;
@@ -1005,7 +1018,7 @@
       if (ar) { ar.key = mYear != null ? mYear + 0.5 : born != null ? born + 20 : 0; ar.note = "No year is told for the move. It comes between the marriage and the death."; }
     }
     var spouse0 = people.filter(function (x) { return x.role === "spouse"; })[0] || (mYear != null ? people.filter(function (x) { var me2 = evs(x, "married"); return x !== subject && !x.me && x.name && me2 && me2.year === mYear; })[0] : null), sp0 = spouse0 && spouse0.name ? String(spouse0.name).trim().split(/\s+/)[0] : "";
-    var marTitle = sp0 ? (subject.me ? "Your marriage to " + sp0 : sFirst ? "The marriage of " + sFirst + " and " + sp0 : pr.w !== pr.p ? pr.w + " marriage to " + sp0 : "The marriage to " + sp0) : (pr.w !== pr.p || subject.me ? pr.w + " marriage" : "The marriage");
+    var marTitle = sp0 ? (subject.me ? "Your marriage to " + sp0 : sFirst ? "The marriage of " + sName + " and " + sp0 : pr.w !== pr.p ? pr.w + " marriage to " + sp0 : "The marriage to " + sp0) : (pr.w !== pr.p || subject.me ? pr.w + " marriage" : "The marriage");
     if (mYear != null || marE) add("m", mYear, marE && marE.approx, whereWas(marE, mYear, false), marTitle);
     if (born != null) add("b", born, bornE && bornE.approx, whereWas(bornE, born, false), pr.w + " birth");
     /* THE FAMILY'S JOURNEY: the people the story says moved together («who all remained in X until 1951 when they moved to Y and later to Z»), each move one step, in the plural, naming them.
@@ -1092,16 +1105,24 @@
       /* 1 · THE MOVES, the latest first once sorted: an arrival record names the birthplace and who came too */
       if (!rows.some(function (r) { return r.kind === "a"; })) tMoves.forEach(function (x, mi) {
         var prev = ts[x.i - 1] || null, nm = bare(x.info.name), cNm = cn[x.info.cc] || x.info.countryName || "";
+        /* WHO MADE THIS MOVE (David, 28 Dec 2026: «he moved to chicago in 1938 with his wife hedviga and his 3 children» - the father's own wife, Cheryl, was not among them): when the kin lines of
+           several people each carry this same place and year, those people moved together, named by how they are related to the teller; the subject's partner is not assumed to be one of them. */
+        var movers = x.year == null ? [] : people.filter(function (pp) {
+          if (pp.me) return false;
+          var kk = (f.kin || []).filter(function (k) { return k.key && k.key === pp.key; })[0];
+          return kk && (kk.stops || []).some(function (st) { return st.info && st.info.name === x.info.name && st.year === x.year && st.role !== "mention"; });
+        }).map(function (pp) { var nmx = first1(pp), rl = String(pp.role || "").replace(/-/g, " "); return /^(?:self|child|spouse)$/.test(rl) || !rl ? nmx : "your " + rl + (nmx ? " " + nmx : ""); }).filter(Boolean);
+        var famM = movers.length > 1, PM = famM ? "The family\u2019s" : P;
         var back = ts.slice(0, x.i).some(function (y) { return y.info.name === x.info.name; }), other = !prev || (prev.info.cc && x.info.cc && prev.info.cc !== x.info.cc);
-        var title = back ? P + " return to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "") : mi === 0 && other ? P + " arrival in " + the(x.info.isCountry ? nm : cNm || nm) : P + (mi > 0 ? " later" : "") + " move to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "");
+        var title = back ? PM + " return to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "") : mi === 0 && other ? PM + " arrival in " + the(x.info.isCountry ? nm : cNm || nm) : PM + (mi > 0 ? " later" : "") + " move to " + nm + (cNm && fold(cNm) !== fold(nm) ? ", " + cNm : "");
         var after = x.year == null && prev && prev.until != null ? prev.until : null;
         var r = add("a", x.year, false, { loc: locOf(x.info), told: true }, title); if (!r) return;
-        var together = fam && unit.length ? list(unit) + ": the story has them moving together. Look for them on one list, as a family." : "";
+        var together = famM ? list(movers) + ": the story has them moving together. Look for them on one list, as a family." : fam && unit.length ? list(unit) + ": the story has them moving together. Look for them on one list, as a family." : "";
         var how = x.year != null ? (prev && prev.until != null && prev.until <= x.year ? "The story has " + him + " in " + bare(prev.info.name) + " until " + prev.until + " and then here, so the arrival is in " + x.year + (x.year === prev.until ? " or a little after" : "") + ": search " + x.year + " first, then the years after." : "")
           : after != null ? "The year is not told. The story has " + him + " in " + bare(prev.info.name) + " until " + after + ", so look from " + after + " on." : "No year is told: use the passenger and ships\u2019 lists and the naturalisation records of " + (cNm || nm) + " to find it.";
         r.note = [together, how].filter(Boolean).join(" ");
         if (x.year == null) r.yearText = after != null ? "after " + after : "year not told";
-        if (fam) r.people = unit.slice();
+        if (famM) r.people = movers.slice(); else if (fam) r.people = unit.slice();
         mk(r, x.year != null ? x.year : after != null ? after + 0.1 : high + 0.01 * (mi + 1), "rm|a|" + (x.year != null ? x.year : "") + "|t" + (mi + 1));
       });
       /* 2 · THE YEARS IN THE PLACE THEY LEFT: the year they left is told, the earlier years are not */
@@ -1153,6 +1174,21 @@
         var pk = (f.kin || []).filter(function (k) { return k.key && k.key === partner.key; })[0], po = pk && (pk.stops || []).filter(function (x) { return x.info && x.role !== "mention" && x.role !== "married"; })[0];
         if (po) birthOf(partner, low - 3.5, spec(po));
       }
+      /* EVERY OTHER PERSON THE STORY SENDS FROM A PLACE (David, 28 Dec 2026: «my grandfather ivan was from senj ... ivan was my father»): the roadmap is about one person, but a grandparent the story says came from a
+         town has a birth in that town's books, and the plan must not leave it out because the teller's father had the dated marriage. */
+      people.forEach(function (pp, pi) {
+        if (pp === subject || pp === partner || pp.me || !first1(pp) || !/^(?:great[- ]|grand|father|mother)/.test(String(pp.role || ""))) return;
+        var pk2 = (f.kin || []).filter(function (k) { return k.key && k.key === pp.key; })[0], o2 = pk2 && (pk2.stops || []).filter(function (x) { return x.info && x.info.name && (x.role === "origin" || x.said === "from" || x.said === "born"); })[0];
+        if (!o2) return;
+        var rel2 = String(pp.role).replace(/-/g, " "), bid = "rm|b||" + rel2.replace(/[^\w]/g, "") + first1(pp).replace(/[^\w]/g, "");
+        if (hasR(new RegExp(bid.replace(/\|/g, "\\|") + "$"))) return;
+        var r2 = add("b", null, false, { loc: locOf(o2.info), told: o2.said === "born" || o2.role === "born", by: null, guess: !(o2.said === "born" || o2.role === "born" || o2.said === "from" || o2.role === "origin") }, "Your " + rel2 + " " + first1(pp) + "\u2019s birth");
+        if (r2) {
+          r2.yearText = "year not told";
+          r2.note = "No town is told. The story gives " + bare(o2.info.name) + " as the place " + first1(pp) + " came from." + (anchorY != null ? " The year is not told: " + first1(pp) + " was an adult by " + anchorY + ", so look in the years before." : "");
+          mk(r2, low - 3.6 - pi * 0.01, bid);
+        }
+      });
       /* 6 · THE GENERATION BEHIND: the parents' marriage, where the person's birth is (and no year is told) */
       if (!subject.me && !rows.some(function (r) { return r.kind === "p"; }) && born == null) {
         var pm2 = add("p", null, false, birthAt, pr.w + " parents\u2019 marriage");
@@ -1198,7 +1234,7 @@
     (f.groupNotes || []).forEach(function (n) { out.notes.push(n); });   /* «my father was one of four brothers»: which of them he is, is not told */
     if (!an) {
       out.notes.push("The plan needs a place the Atlas knows. Add where it happened, with the country (for example “Gallignana, Croatia”).");
-      try { out.roadmap = roadmapOf(g, deps, null); } catch (e) { out.roadmap = null; }   /* a story with a name and no place still has a roadmap: the person's own records */
+      try { out.roadmap = roadmapOf(g, deps, null); } catch (e) { if (globalThis.__RMDEBUG) console.error(e.stack); out.roadmap = null; }   /* a story with a name and no place still has a roadmap: the person's own records */
       return out;
     }
     var info = an.info, cname = countries[info.cc] || info.countryName || "", where = info.name + (cname ? ", " + cname : "");
@@ -1435,7 +1471,7 @@
     var local = null; (w0 ? w0.items : []).forEach(function (i) { ((i._a && i._a.branches) || []).forEach(function (b) { if (!local && fold(b.name).indexOf(fold(info.name)) > -1) local = { b: b, i: i }; }); });
     out.today.push({ n: 4, title: "If you can go", text: local ? "Call the " + local.b.name.replace(/^./, function (c) { return c.toLowerCase(); }) + " (" + local.b.tel + "), a branch of " + local.i.title + ", and ask what it holds before you visit." : near ? "Visit or call " + near.title + " (" + near._km + " km away" + (near._a.tel ? ", " + near._a.tel : "") + ")" : "Visit the parish office in " + info.name + ".", href: local ? local.i.href : near ? near.href : "" });
     out.sections.forEach(function (s) { s.items.forEach(function (i) { delete i._a; delete i._km; }); });
-    try { out.roadmap = roadmapOf(g, deps, an); } catch (e) { out.roadmap = null; }   /* the roadmap is an extra: the plan stands without it */
+    try { out.roadmap = roadmapOf(g, deps, an); } catch (e) { if (globalThis.__RMDEBUG) console.error(e.stack); out.roadmap = null; }   /* the roadmap is an extra: the plan stands without it */
     return out;
   }
 

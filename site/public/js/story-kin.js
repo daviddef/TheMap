@@ -236,7 +236,15 @@
         var wife = /\bhis[ \t]+wife[ \t]+(\p{L}[\p{L}'\u2019-]*)/iu.exec(sent), out = "";
         if (wife) out += ". My grandmother was " + upper(wife[1]);
         cap.forEach(function (w, i) { if (low[i] === par.name) return; out += ". My " + par.kin + "'s " + (fem(w) ? "sister" : "brother") + " was " + w; });
-        note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "», one of them your " + par.kin + ": the others are your " + par.kin + "'s brothers and sisters" + (wife ? ", and " + upper(wife[1]) + " is your grandmother" : "") + ".");
+        /* «he moved to chicago in 1938 with his wife hedviga, and his 3 children, ...»: the move is told of all of them (28 Dec 2026, David: «why is there still only Ivan»). The wife and the children
+           named in the breath of the move came too, so each is said to have moved, and the reader gives each of them the place and the year instead of leaving them nameless in the family. */
+        var mv = /\b(?:moved|emigrated|migrated|went|came|travelled|traveled|sailed|relocated)[ \t]+to[ \t]+(\p{L}[\p{L}'\u2019. -]*?)(?:[ \t]+in[ \t]+(\d{4}))?(?=[ \t]*(?:,|\band\b|\bwith\b|$))/iu.exec(sent);
+        if (mv && mv[2]) {
+          var go = " moved to " + mv[1].trim() + " in " + mv[2];
+          if (wife) out += ". My grandmother " + upper(wife[1]) + go;
+          out += ". My " + par.kin + go;
+        }
+        note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "», one of them your " + par.kin + ": the others are your " + par.kin + "'s brothers and sisters" + (wife ? ", and " + upper(wife[1]) + " is your grandmother" : "") + (mv && mv[2] ? ". They all moved with him to " + mv[1].trim() + " in " + mv[2] : "") + ".");
         return out;
       }
       note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "» is read as a sentence of its own: «" + who + " had " + n + " " + kids.toLowerCase() + ": " + shown + "».");

@@ -10,7 +10,7 @@
      5. ORDER       by how many people a campaign answers and how open its sources are. "Start here" is the top few; places the file leaves unresolved are "decide first"; campaigns for
                     which the Atlas lists nothing are gaps (said as «none listed in the Atlas», never «none exist»); a source that serves several campaigns is an overlap.
 
-   RULES THAT HOLD EVERYWHERE. Living people are never planned (env.keep decides, as in the fix list). Only places the reader is SURE of (env.locate) give a campaign a place; an unsure
+   RULES THAT HOLD EVERYWHERE. Whether living people are planned is the caller's choice (env.keep decides, as in the fix list); the Tree Canvas plans them, because the plan is made on the visitor's own device and keeps nothing. Only places the reader is SURE of (env.locate) give a campaign a place; an unsure
    one is listed under "decide first" with its candidates. An estimated year widens the window and says so. Absence is never evidence: a plan says where to look, and never that a record does
    not exist. Everything it returns is plain data; the caller writes names into the page with textContent.
 
@@ -57,7 +57,7 @@ export function fit(h, kind) {
 }
 
 export function buildPlan(env) {
-  const { P, est, dest, keep, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor } = env, year = env.year || new Date().getFullYear();
+  const { P, est, dest, keep, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor, flagAt, nameForms, aroundFor, extrasFor } = env, year = env.year || new Date().getFullYear();
   const fam = new Map(); (env.families || []).forEach((f, n) => f.forEach(s => fam.set(sfold(s), n)));
   const placeKey = t => t.name + '|' + t.iso + '|' + Math.round(t.lat * 20) + ',' + Math.round(t.lon * 20);
   const Qs = [], decide = new Map(), noAnchor = { births: 0, deaths: 0, marriages: 0 };
@@ -120,23 +120,39 @@ export function buildPlan(env) {
     }
   }
 
+  /* ALSO LOOK: what sits around the pieces of work, so the plan is more than a list of registers: the names the place went by then, neighbouring places to try, who keeps the books, churches and cemeteries near, local transcriptions, and the country's own sources. Every part is optional: a part the page could not fill is left out. */
+  const alsoOf = c => {
+    const a = {}, ar = aroundFor ? aroundFor(c.t, c.lo, c.hi) : null, ex = extrasFor ? extrasFor(c.t) : null;
+    const older = [...new Set([...(ar ? ar.names : []), ...(ex ? ex.older : [])])].filter(n => n && n !== c.t.name).slice(0, 8);
+    if (older.length) a.names = older;
+    if (ar && ar.near.length) a.near = ar.near;
+    if (ex) for (const k of ['keptBy', 'churches', 'graves', 'local']) if (ex[k] && ex[k].length) a[k] = ex[k];
+    const cs = sourcesFor && c.t.iso ? sourcesFor(c.t.iso).slice(0, 4) : [];
+    if (cs.length) a.country = { iso: c.t.iso, name: c.t.today || c.t.iso, sources: cs };
+    return a;
+  };
+
   const finish = c => {
     const ppl = new Map(); for (const q of c.qs) { const o = ppl.get(q.p.id) || { id: q.p.id, name: q.who, years: [], why: new Set(), estimated: false }; o.years.push(q.lo + (q.hi - q.lo) / 2); o.why.add(q.kind); o.estimated = o.estimated || q.estimated; ppl.set(q.p.id, o); }
     const weight = c.qs.reduce((a, q) => a + WEIGHT[q.kind], 0);
     const surs = new Set(); for (const q of c.qs) if (q.p.sur) surs.add(q.p.sur);
-    const forms = [...surs].sort(az).map(s => { const f = fam.get(sfold(s)); const all = f === undefined ? [] : (env.families[f] || []); return { sur: s, forms: [...new Set([s, ...all])].sort(az) }; });
+    /* the names to type: the surname as written and every spelling the Atlas catalogue knows (forms), then ones worth a try that have not been met on a record (tries); and the same for each first name */
+    const nf = (kind, n) => (nameForms ? nameForms(kind, n) : { forms: [], tries: [] });
+    const forms = [...surs].sort(az).map(s => { const f = fam.get(sfold(s)); const all = f === undefined ? [] : (env.families[f] || []); const x = nf('sur', s); return { sur: s, forms: [...new Set([s, ...all, ...x.forms])].sort(az), tries: x.tries.filter(t => ![s, ...all, ...x.forms].includes(t)) }; });
+    const gvs = new Set(); for (const q of c.qs) { const g = String(q.p.given || '').trim().split(/\s+/)[0]; if (g) gvs.add(g); }
+    const givens = [...gvs].sort(az).map(g => ({ given: g, ...nf('given', g) })).filter(x => x.forms.length || x.tries.length);
     const hold = (colsIn ? colsIn(c.t, c.lo, c.hi) : []).map(h => ({ ...h, fit: fit(h, c.k), access: accessOf(h) })).filter(h => h.fit !== 'no')
       .map(h => { const a = Math.max(h.from == null ? c.lo : h.from, c.lo), b = Math.min(h.to == null ? c.hi : h.to, c.hi), cover = Math.max(0, (b - a + 1) / (c.hi - c.lo + 1)); return { ...h, cover: Math.round(cover * 100) / 100 }; })
       .sort((a, b) => (b.fit === 'exact') - (a.fit === 'exact') || b.cover - a.cover || ACCESS_W[b.access] - ACCESS_W[a.access] || az(a.title, b.title));
     const best = hold[0], access = best ? best.access : 'none', denoms = [...new Set(hold.slice(0, 8).map(h => DENOM[h.denom] || h.denom).filter(Boolean))].sort(az);
-    const eras = []; for (const y of [c.lo, Math.round((c.lo + c.hi) / 2), c.hi]) { const r = period ? period(c.t, y) : null; if (r && !eras.some(e => e.label === r.label)) eras.push({ label: r.label, iso: r.iso, at: y }); }
+    const eras = []; for (const y of [c.lo, Math.round((c.lo + c.hi) / 2), c.hi]) { const r = period ? period(c.t, y) : null; if (r && !eras.some(e => e.label === r.label)) eras.push({ label: r.label, iso: r.iso, at: y, flag: flagAt ? flagAt(c.t, y) : null }); }
     const ev = (eventsIn ? eventsIn(c.t, c.lo, c.hi) : []).slice(0, 4);
     const score = Math.round(weight * (best ? ACCESS_W[access] * (0.5 + 0.5 * best.cover) : ACCESS_W.none) * 100) / 100;
     return {
       id: c.k[0] + '-' + placeKey(c.t).replace(/[^a-z0-9]+/gi, '').toLowerCase().slice(0, 24) + '-' + c.lo,
       kind: c.k, label: KIND[c.k].label, place: { name: c.t.name, iso: c.t.iso, today: c.t.today || null }, from: c.lo, to: c.hi,
       people: [...ppl.values()].map(o => ({ id: o.id, name: o.name, why: [...o.why].sort(), estimated: o.estimated })).sort((a, b) => az(a.name, b.name)),
-      count: ppl.size, unit: c.k === 'marriages' ? ['couple', 'couples'] : ['person', 'people'], surnames: forms, eras, events: ev, denoms, sources: hold.slice(0, 6), more: Math.max(0, hold.length - 6), access, score, at: { lat: c.t.lat, lon: c.t.lon },
+      count: ppl.size, unit: c.k === 'marriages' ? ['couple', 'couples'] : ['person', 'people'], also: alsoOf(c), surnames: forms, givens, eras, flagToday: flagAt ? flagAt(c.t, year) : null, events: ev, denoms, sources: hold.slice(0, 40), more: Math.max(0, hold.length - 40), access, score, at: { lat: c.t.lat, lon: c.t.lon },
       estimated: c.qs.some(q => q.estimated),
     };
   };
@@ -162,7 +178,7 @@ export function buildPlan(env) {
   };
 }
 
-/* The plan as Markdown, for a person to read, print or paste. Names are those of the dead the caller already chose to keep; the text is a plan, so it only ever says where to look. */
+/* The plan as Markdown, for a person to read, print or paste. Names are those of the people the caller chose to keep; the text is a plan, so it only ever says where to look. */
 export function planMarkdown(plan, opt = {}) {
   const o = [], s = plan.summary, span = c => (c.from === c.to ? c.from : c.from + '–' + c.to);
   const who = c => c.people.slice(0, opt.names === false ? 0 : 8).map(p => p.name + (p.estimated ? ' (year estimated)' : '')).join('; ') + (opt.names === false ? c.count + ' ' + c.unit[1] : c.count > 8 ? ' and ' + (c.count - 8) + ' more' : '');
@@ -170,7 +186,17 @@ export function planMarkdown(plan, opt = {}) {
     o.push('### ' + (n ? n + '. ' : '') + c.label + ': ' + c.place.name + (c.place.today && c.place.today !== c.place.name ? ', ' + c.place.today : '') + ', ' + span(c) + ' (' + c.count + ' ' + c.unit[c.count === 1 ? 0 : 1] + ')');
     o.push('- **Who:** ' + who(c));
     if (c.denoms.length) o.push('- **Registers kept by:** ' + c.denoms.join(', ') + (c.denoms.length > 1 ? ' (more than one church or office: check which one the family used)' : ''));
-    if (c.surnames.length) o.push('- **Type:** ' + c.surnames.slice(0, 8).map(x => x.forms.join(' / ')).join('; ') + (c.surnames.length > 8 ? '; and ' + (c.surnames.length - 8) + ' more surnames' : ''));
+    if (c.surnames.length) o.push('- **Surname, as written and as a register may have it:** ' + c.surnames.slice(0, 8).map(x => x.forms.join(' / ')).join('; ') + (c.surnames.length > 8 ? '; and ' + (c.surnames.length - 8) + ' more surnames' : ''));
+    const tr = [...new Set(c.surnames.flatMap(x => x.tries || []))]; if (tr.length) o.push('- **Also try (not yet seen on a record):** ' + tr.slice(0, 12).join(', ') + (tr.length > 12 ? ', and ' + (tr.length - 12) + ' more' : ''));
+    if (opt.names !== false && c.givens && c.givens.length) o.push('- **First names, as a register may write them:** ' + c.givens.slice(0, 8).map(x => x.given + ' = ' + [...x.forms, ...x.tries.map(t => t + ' (try)')].slice(0, 10).join(', ')).join('; '));
+    const al = c.also || {}, list = (xs, f, n) => xs.slice(0, n).map(f).join('; ');
+    if (al.names && al.names.length) o.push('- **The place was also written as:** ' + al.names.join(', ') + ' (search the registers under these too)');
+    if (al.near && al.near.length) o.push('- **Neighbouring places to check too:** ' + list(al.near, x => x.name + ' (' + x.km + ' km' + (x.regs ? ', ' + x.regs + ' register list' + (x.regs === 1 ? '' : 's') : '') + ')', 6));
+    if (al.keptBy) o.push('- **Where the books are kept now:** ' + list(al.keptBy, x => x.office + (x.kind ? ' (' + x.kind + ')' : ''), 3));
+    if (al.churches) o.push('- **Churches near (to write to or visit):** ' + list(al.churches, x => x.n + (x.km != null ? ' (' + x.km + ' km)' : ''), 6));
+    if (al.graves) o.push('- **Cemeteries near:** ' + list(al.graves, x => x.n + (x.km != null ? ' (' + x.km + ' km)' : ''), 6));
+    if (al.local) o.push('- **Local and offline sources:** ' + list(al.local, x => x.name + (x.from != null ? ' (' + x.from + '–' + (x.to == null ? 'on' : x.to) + ')' : '') + (x.url ? ' ' + x.url : ''), 6));
+    if (al.country) o.push('- **Country sources, ' + al.country.name + ':** ' + list(al.country.sources, x => x.title + (x.url ? ' ' + x.url : ''), 4));
     if (c.eras.length) o.push('- **Then:** ' + c.eras.map(e => e.label).join(', then ') + (c.events.length ? '. Also: ' + c.events.map(e => e.n + ' (' + e.f + '–' + e.t + ')').join('; ') : ''));
     if (c.sources.length) { o.push('- **Open:**'); for (const x of c.sources.slice(0, 3)) o.push('  - ' + x.title + ' — ' + x.provider + ', ' + (ACCESS[x.access] || x.access) + (x.from != null ? ', ' + x.from + '–' + (x.to == null ? 'on' : x.to) : '') + (x.fit === 'general' ? ' (a general register: check it holds this kind of record)' : '')); if (c.more) o.push('  - …and ' + c.more + ' more'); }
     else o.push('- **Open:** nothing listed in the Atlas for this place and these years (that does not mean none exist).');

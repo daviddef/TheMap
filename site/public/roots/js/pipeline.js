@@ -209,10 +209,38 @@ export class Session {
     const period = (t, y) => { const rg = core.eraRegime(core.regionOf(t.lat, t.lon), y); if (!rg) return null; const iso = core.c.riso[rg]; return iso ? { label: (core.c.regimes[rg] || {}).label || rg, iso } : null; };
     const colsIn = (t, from, to) => { const a = core.match(t.name, t.iso, t.lat, t.lon); if (!a) return []; return a[6].filter(c => (c[2] === null || c[2] <= to) && (c[3] === null || from <= c[3])).map(c => ({ title: c[0], url: c[1], from: c[2], to: c[3], provider: core.c.prov[c[4]] || '' })); };
     const eventsIn = (t, from, to) => core.c.events.filter(e => e.f <= to && e.t >= from && (e.g || (e.poly && e.poly.some(r => inside(t.lat, t.lon, r))))).sort((a, b) => (b.t - b.f) - (a.t - a.f)).map(e => ({ n: e.n, ty: e.ty, f: e.f, t: e.t }));
+    /* the spellings to look for, from the Atlas's catalogues of surnames and first names (the same ones the fix list's help reads). forms = one name met on records, or a plain rule (an index folding the
+       accents, a Latin case ending); tries = a lead, never met on a record. A name no catalogue holds still gets its accent-free form, which an index may use. */
+    const h = this.help || { given: [], sur: [] }, fold = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (!this.nmaps) { this.nmaps = { sur: new Map(), given: new Map() }; for (const [k, list] of [['sur', h.sur], ['given', h.given]]) for (const f of list || []) for (const [x] of f.m) this.nmaps[k].set(fold(x), f); }
+    const nameForms = (kind, name) => {
+      const base = fold(name), f = this.nmaps[kind].get(base), seen = new Set([base]), forms = [], tries = [];
+      const add = (to, x) => { const k = fold(x); if (k && !seen.has(k)) { seen.add(k); to.push(x); } };
+      if (f) { for (const [x, st] of f.m) if (st === 'same' || st === 'attested' || st === 'rule') add(forms, x); for (const [x, st] of f.m) if (st === 'lead') add(tries, x); }
+      const plain = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); if (plain !== name && !forms.some(x => x.toLowerCase() === plain.toLowerCase())) forms.push(plain);   // the accent-free form an index may use
+      return { forms: forms.slice(0, 24), tries: tries.slice(0, 12) };
+    };
+    /* the id of the flag over a place in a year (the Atlas's own flag files, /fl/<id>.svg): the regime's flag where the era table names one, else the country's, as the canvas's flags do */
+    const flagAt = (t, y) => { const rg = core.eraRegime(core.regionOf(t.lat, t.lon), y), iso0 = core.c.territory[t.iso] || t.iso; let iso = rg ? core.c.riso[rg] : null; if (!iso || !core.c.flagMap[iso]) iso = iso0; return core.flagAtYear(iso, y) || core.flagAtYear(iso0, y) || null; };
     const shown = p => (p.liv && !living ? 'Living person' : ((p.given || '') + ' ' + (p.sur || '')).trim() || p.id);
     let csrc = null; try { csrc = await this.io.json('data/country-sources.json'); } catch (e) { csrc = null; }   // a few sources to start from for each country: one file, the same for everyone, so reading it says nothing about a tree
     const sourcesFor = iso => ((csrc && csrc[iso]) || []).map(([title, url, kind, access]) => ({ title, url, kind, access }));
-    const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor, families: this.families || [], year: opt.year };
+    /* AROUND A PLACE, from the Atlas file already on the page (nothing is asked for): the names it went by in these years, and the places within 25 km that have register lists of their own */
+    const kmB = (la, lo, lb, ob) => { const x = (ob - lo) * Math.cos(((la + lb) / 2) * Math.PI / 180), y = lb - la; return Math.hypot(x, y) * 111.2; };
+    const aroundFor = (t, from, to) => {
+      const ap = core.match(t.name, t.iso, t.lat, t.lon), names = [];
+      if (ap) for (const [f, u, n] of ap[8] || []) if ((f == null || f <= to) && (u == null || from < u) && n && n !== t.name && !names.includes(n)) names.push(n);
+      const near = [];
+      for (const p of core.c.places) {
+        if (Math.abs(p[3] - t.lat) > 0.25 || ap && p[0] === ap[0]) continue;
+        const km = kmB(t.lat, t.lon, p[3], p[4]); if (km > 25 || (km < 1.5 && p[1] === t.name)) continue;
+        near.push({ id: p[0], name: p[1], iso: p[2], km: Math.round(km), regs: (p[6] || []).length });
+      }
+      near.sort((a, b) => (b.regs > 0) - (a.regs > 0) || a.km - b.km || (a.name < b.name ? -1 : 1));
+      return { names, near: near.slice(0, 6) };
+    };
+    const extrasFor = t => (this.pextra && this.pextra.get(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon)) || null;
+    const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor, flagAt, nameForms, aroundFor, extrasFor, families: this.families || [], year: opt.year };
     /* The Roots data slice lists few collections per place. When the page can reach the Atlas's published place files (io.published), the plan reads those instead: they carry each
        collection's kind of record, its years and how open it is. One pass finds the places the plan needs, one fetch per place, then the plan is made again with them. */
     const get = opt.published || this.io.published;
@@ -240,6 +268,13 @@ export class Session {
         for (const c of best.collections || []) { const h = { title: c.title, url: c.url, from: c.from == null ? null : c.from, to: c.to == null ? null : c.to, provider: c.provider === 'familysearch' ? 'FamilySearch' : c.provider, access: c.access, kinds: c.kinds || [], denom: c.denom || null }; out.set(key(h), h); }
         for (const v of best.volumes || []) { const h = { title: v.t, url: v.url, from: v.from == null ? null : v.from, to: v.to == null ? null : v.to, provider: 'FamilySearch', access: 'account', kinds: (v.kinds || []).map(k => K[k]).filter(Boolean), denom: v.conf || null }; if (!out.has(key(h))) out.set(key(h), h); }
         into.set(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon, [...out.values()]);
+        /* the rest of what the place file says, for the plan's «Also look»: older names, who keeps the books, churches and cemeteries near, local transcriptions (all public, all about the place) */
+        const keep = (list, n, f) => (Array.isArray(list) ? list.slice(0, n).map(f) : []);
+        (this.pextra = this.pextra || new Map()).set(t.name + '|' + t.iso + '|' + t.lat + ',' + t.lon, {
+          older: keep((best.names || []).filter(x => x && x.kind === 'older'), 8, x => x.n),
+          keptBy: keep(best.held_by, 3, h => ({ office: h.office, kind: h.kind, what: h.what, url: h.url || null })),
+          churches: keep(best.parishes, 6, x => ({ n: x.n, km: x.km })), graves: keep(best.graves, 6, x => ({ n: x.n, km: x.km })),
+          local: keep(best.local, 6, l => ({ name: l.name, url: l.url || null, kinds: l.kinds || [], from: l.from == null ? null : l.from, to: l.to == null ? null : l.to, access: l.access || null })) });
       }
     }
   }

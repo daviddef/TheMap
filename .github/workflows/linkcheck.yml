@@ -1,6 +1,6 @@
 name: Link rot
 
-# Every source row says when a human last checked it, and nothing in the world
+# Every source row says when it was last checked, and by whom, and nothing in the world
 # will change that date by itself. This is the thing that notices.
 on:
   schedule:
@@ -22,9 +22,13 @@ jobs:
       - name: Re-test every source
         id: check
         run: |
+          # `cmd | tee` makes $? the exit status of tee, which is always 0: the old line therefore reported "failed=0" whatever the checker
+          # found, and no issue was ever opened (28 Dec 2026). Run it to a file, keep ITS status, then show the file.
           set +e
-          python3 scripts/check-links.py --json linkcheck.json | tee report.txt
-          echo "failed=$?" >> "$GITHUB_OUTPUT"
+          python3 scripts/check-links.py --json linkcheck.json > report.txt 2>&1
+          code=$?
+          cat report.txt
+          echo "failed=$code" >> "$GITHUB_OUTPUT"
         continue-on-error: true
 
       - name: Open or update the issue
@@ -70,4 +74,14 @@ jobs:
         if: always()
         with:
           name: linkcheck
-          path: linkcheck.json
+          path: |
+            linkcheck.json
+            report.txt
+          if-no-files-found: warn
+
+      # A crashed checker must turn the run red. Exit 1 means sources are broken (the issue above says which); exit 2 means the checker died.
+      - name: Fail the run if the checker itself crashed
+        if: steps.check.outputs.failed == '2'
+        run: |
+          echo "The link checker crashed; see report.txt in the linkcheck artifact."
+          exit 1

@@ -71,8 +71,9 @@ const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day:
     <section class="hk-card hk-wide">
     <h2>How it is checked</h2>
     <ul>
-      <li>Every source row must say what a visitor pays to use it, and the page it was read from. A row that was never looked at is marked as such,
-      and the share of those is capped.</li>
+      <li>Every source row must say what a visitor pays to use it and when it was last checked. Where a reader saw the page, the row also quotes the
+      sentence and names the page. Most rows were read by an AI agent, and only a few by a person; each source page says which. A row that was
+      never looked at is marked as such, and the share of those is capped.</li>
       <li>A data check and a test suite run before every publish. If either fails, nothing is published.</li>
       <li>Only positive evidence is written down. A search that found nothing is recorded as a search that found nothing, never as a finding.</li>
       <li>Contact details are taken only from an institution's own publication of itself or from open datasets, are limited to role addresses and

@@ -262,7 +262,7 @@ const conf = {
   <DataCredits />
 
   <aside class="k-foot">
-    <p>Links rot, portals move, and free things become paid, so every row says when a person last checked it.</p>
+    <p>Links rot, portals move, and free things become paid, so every row says when it was last checked and by whom: most rows were read by an AI agent and are not yet reviewed by a person, and each page says which.</p>
     <p>The build refuses any row without a date. <a href={u("/add/")}>Found one that has changed? Say so →</a></p>
   </aside>
   </div>
@@ -274,11 +274,11 @@ const conf = {
       <p>It lists the <b>institutions and portals</b>: archives, libraries, indexes, volunteer projects and the commercial sites. The individual
       collections inside them, and the registers walked page by page, are on each place's own page.</p>
       <p>{triaged.toLocaleString("en")} have at least had their door rattled: alive or dead, a page or a JavaScript application, open or refusing
-      robots. That makes a queue somebody can work, not a surveyed source: the class reads <b>not yet checked</b> until a person has read the site and
+      robots. That makes a queue somebody can work, not a surveyed source: the class reads <b>not yet checked</b> until a reader (a person or an AI agent) has read the site and
       written down the sentence that settles it.</p>
       <p><b>Declining after looking is a result; declining without looking is a gap.</b> Sources that refuse automated access are recorded as
       declined, with what was found, rather than worked around.</p>
-    <p><b>Links rot, portals move, and free things become paid</b>, so every row says when a person last checked it. The build refuses any row without a date.
+    <p><b>Links rot, portals move, and free things become paid</b>, so every row says when it was last checked and by whom (a person or an AI agent). The build refuses any row without a date.
       <a href={u("/add/")}>Found one that has changed? Say so →</a></p>
   </dialog>
 

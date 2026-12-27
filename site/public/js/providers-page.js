@@ -292,7 +292,8 @@
       var rg = REG.regimes[e.regime] || {};
       var filed = (e.filedUnder || []).length
         ? "<span>" + e.filedUnder.map(function (f) { return '<a href="' + BASE + "archive/" + esc(f) + '/">' + esc((byId[f] || {}).name || f) + "</a>"; }).join(" · ") + "</span>"
-        : '<span class="none">no registers survive</span>';
+        : e.noRegisters ? '<span class="none">no registers exist for these years</span>'
+        : '<span class="none unm" title="The Atlas has not yet worked out which archive filed this period. That is not the same as nothing existing.">not yet mapped</span>';
       return '<tr><td class="m"><a href="' + BASE + "?layers=shelf,jurisdiction&amp;years=" + e.from + "," + e.to + "&amp;view=" + m[0] + "," + m[1] + ',8" title="See ' + esc(r.label) + " between " + e.from + " and " + e.to + '">' + e.from + "–" + e.to + "</a></td>" +
         '<td><span class="reg" style="--c:var(' + esc(rg.var || "--ink-3") + ')"><i></i>' + esc(e.polity || rg.label || "") + "</span></td>" +
         "<td>" + filed + (e.note ? '<p class="enote' + (/^THE /.test(e.note) ? " trap" : "") + '">' + esc(e.note) + "</p>" : "") + "</td></tr>";

@@ -2323,6 +2323,7 @@ def main():
                 err(f"provider {p['id']}: searchKind without a searchLink")
 
     rids = set()
+    _unmapped_eras = 0
     for r in regions["regions"]:
         if r["id"] in rids:
             err(f"region {r['id']}: duplicate id")
@@ -2341,7 +2342,19 @@ def main():
             for f in e["filedUnder"]:
                 if f not in pids:
                     err(f"region {r['id']} {e['from']}: filedUnder '{f}' is not a provider")
+            # THREE STATES (28 Dec 2026): an era with no filing body is either «no registers exist» (`noRegisters`, which needs a note
+            # saying why) or «not yet mapped» (nothing claimed). The pages used to print «no registers survive» for both, which told a
+            # reader that nothing exists where nobody had looked: the one confusion the Atlas exists to prevent.
+            if e.get("noRegisters"):
+                if e["filedUnder"]:
+                    err(f"region {r['id']} {e['from']}: noRegisters is set but the era names an archive it is filed under")
+                if not (e.get("note") or "").strip():
+                    err(f"region {r['id']} {e['from']}: noRegisters needs a note saying why no registers exist")
+            elif not e["filedUnder"]:
+                _unmapped_eras += 1
 
+    if _unmapped_eras:
+        warn(f"{_unmapped_eras} region eras name no archive and claim no absence: the pages print them as «not yet mapped», never as «no registers exist»")
     # Witnesses for the rule that a rough ring may not claim a neighbour's ground: two Croatian towns and one Bosnian.
     for town, lat, lon, cc, in_bosnia in (("Nova Gradiska", 45.25876, 17.37984, "HR", False),
                                           ("Korcula", 42.9622, 17.1350, "HR", False),

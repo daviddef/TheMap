@@ -28,6 +28,9 @@ So there are three kinds of bad news and only two of them are failures:
                 that a human can tell the difference.
 
     python3 scripts/check-links.py [--json out.json] [--quiet]
+
+Exit codes: 0 every source answered or was only challenged; 1 something is really broken; 2 THE CHECKER CRASHED (it has never been allowed to
+look like a clean run since 28 Dec 2026).
 """
 import argparse, json, os, subprocess, sys, time
 
@@ -49,20 +52,25 @@ def probe(url, timeout=25):
     runner. Follows redirects, prints the final status, and gives us a little
     of the body to look for a challenge in."""
     try:
+        # BYTES, not text=True: a PDF, an image or a Latin-1 page is not UTF-8, and decoding it strictly raised UnicodeDecodeError around
+        # provider 14 of 3,030 in every weekly run from 5 Oct to 21 Dec 2026, so the checker never got past the first dozen sources while
+        # GitHub showed it green. A body we cannot read as text is still a body; it is decoded with errors="replace" below.
         r = subprocess.run(
             ["curl", "-sSL", "--max-time", str(timeout), "--compressed",
              "-A", UA, "-w", "\n__STATUS__%{http_code}", url],
-            capture_output=True, text=True, timeout=timeout + 10)
+            capture_output=True, timeout=timeout + 10)
     except subprocess.TimeoutExpired:
         return None, "", "timed out"
-    out = r.stdout or ""
+    except OSError as e:                                     # curl missing or not runnable: the checker's fault, said as such
+        return None, "", f"could not run curl: {e}"[:120]
+    out = (r.stdout or b"").decode("utf-8", errors="replace")
     status = None
     if "__STATUS__" in out:
         body, _, code = out.rpartition("__STATUS__")
         status = int(code.strip() or 0) or None
         out = body[-4000:]
     if not status:
-        return None, "", (r.stderr or "no response").strip()[:120]
+        return None, "", ((r.stderr or b"").decode("utf-8", errors="replace") or "no response").strip()[:120]
     return status, out.lower(), None
 
 
@@ -124,10 +132,15 @@ def main():
     provs = json.load(open("data/providers.json"))["providers"]
     rows = []
     for p in provs:
-        verdict, detail = judge(*probe(p["url"]))
-        if verdict in ("server-error", "unverified"):        # one retry, politely
-            time.sleep(3)
+        # ONE BAD SOURCE MUST NEVER END THE RUN. Whatever a single probe raises is that source's result («unverified»: the checker could
+        # not tell), recorded and reported, and the next source is checked.
+        try:
             verdict, detail = judge(*probe(p["url"]))
+            if verdict in ("server-error", "unverified"):    # one retry, politely
+                time.sleep(3)
+                verdict, detail = judge(*probe(p["url"]))
+        except Exception as e:                               # noqa: BLE001 - deliberately broad, see above
+            verdict, detail = "unverified", f"checker error: {type(e).__name__}: {e}"[:140]
         rows.append({"id": p["id"], "name": p["name"], "url": p["url"],
                      "verdict": verdict, "detail": detail, "checked": p["checked"]})
         if not a.quiet and verdict != "challenged":
@@ -205,4 +218,19 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Say non-ASCII names (Zbirka, Archivio, Biblioteka...) on a runner whose locale is plain ASCII, instead of dying on the first one.
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    try:
+        main()
+    except SystemExit:
+        raise
+    except BaseException:
+        # A crash is not «no broken links». Exit 2 is the workflow's signal that the CHECKER failed, so the run goes red and says so.
+        import traceback
+        traceback.print_exc()
+        print("\nTHE LINK CHECKER ITSELF CRASHED, so this run says nothing about the sources.")
+        sys.exit(2)

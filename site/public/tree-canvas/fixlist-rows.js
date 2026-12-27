@@ -16,12 +16,19 @@ const ICON = {
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   open: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5V4.5h8l8.5 8.5-8 8z"/><path d="M8 8.5v.01"/></svg>',
+  people: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4 2 4 4.8"/></svg>',
+  places: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  orphans: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-1a6 6 0 0 1 12 0v1" stroke-dasharray="2 3"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.8"/></svg>',
+  anon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6 1.2 0 2.3.3 3.2.9"/><path d="M16 13l5 5M21 13l-5 5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>',
+  lists: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="11" cy="6" rx="6" ry="2.5"/><path d="M5 6v6c0 1.4 2.7 2.5 6 2.5M17 6v3M5 12v6c0 1.4 2.7 2.5 6 2.5M17 15v6M14 18h6"/></svg>',
 };
 export const FX_ICON = ICON;
 const MAXP = 3;
 
 export function mk(doc, tag, cls, text) { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function ibtn(doc, icon, title, onclick, cls) { const b = mk(doc, 'button', 'fx-ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = ICON[icon]; b.title = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; }
+export function ibtn(doc, icon, title, onclick, cls) { const b = mk(doc, 'button', 'fx-ib' + (cls ? ' ' + cls : '')); b.type = 'button'; b.innerHTML = ICON[icon]; b.title = title; b.setAttribute('aria-label', title); b.onclick = onclick; return b; }
 function ilink(doc, icon, title, href) { const a = mk(doc, 'a', 'fx-ib'); a.innerHTML = ICON[icon]; a.title = title; a.setAttribute('aria-label', title); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
 function link(doc, text, href, title) { const a = mk(doc, 'a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (title) a.title = title; return a; }
 const okHref = u => /^https?:\/\//i.test(u) ? u : (/^\/[^/]/.test(u || '') ? 'https://recordatlas.org' + u : '');

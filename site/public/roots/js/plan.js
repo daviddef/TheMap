@@ -57,7 +57,7 @@ export function fit(h, kind) {
 }
 
 export function buildPlan(env) {
-  const { P, est, dest, keep, shown, locate, unsure, period, colsIn, eventsIn } = env, year = env.year || new Date().getFullYear();
+  const { P, est, dest, keep, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor } = env, year = env.year || new Date().getFullYear();
   const fam = new Map(); (env.families || []).forEach((f, n) => f.forEach(s => fam.set(sfold(s), n)));
   const placeKey = t => t.name + '|' + t.iso + '|' + Math.round(t.lat * 20) + ',' + Math.round(t.lon * 20);
   const Qs = [], decide = new Map(), noAnchor = { births: 0, deaths: 0, marriages: 0 };
@@ -143,6 +143,11 @@ export function buildPlan(env) {
   const all = campaigns.map(finish).sort((a, b) => b.score - a.score || b.count - a.count || az(a.place.name, b.place.name) || a.from - b.from);
   const withSrc = all.filter(c => c.sources.length), gaps = all.filter(c => !c.sources.length);
 
+  /* Where the Atlas lists no register for a place and years there are still places to start: the country's own sources, and the two every country shares. The plan says which. */
+  const gapSources = {};
+  if (sourcesFor) for (const c of gaps) { const k = c.place.iso; if (k && !gapSources[k]) gapSources[k] = { name: c.place.today || k, sources: sourcesFor(k) }; }
+  const everywhere = sourcesFor && gaps.length ? sourcesFor('*') : [];
+
   /* overlaps: one source that serves several campaigns is one trip */
   const by = new Map();
   for (const c of withSrc) for (const s of c.sources.slice(0, 3)) { const k = s.url || s.title; if (!by.has(k)) by.set(k, { title: s.title, url: s.url || null, provider: s.provider, access: s.access, campaigns: [], people: new Set() }); const o = by.get(k); if (!o.campaigns.includes(c.id)) { o.campaigns.push(c.id); c.people.forEach(p => o.people.add(p.id)); } }
@@ -153,7 +158,7 @@ export function buildPlan(env) {
     summary: { people, skippedLiving, questions: Qs.length, campaigns: all.length, withSources: withSrc.length, gaps: gaps.length, decide: decide.size, noAnchor },
     start: withSrc.slice(0, 5), later: withSrc.slice(5),
     decide: [...decide.values()].map(d => ({ raw: d.raw, tier: d.tier, why: d.why, cands: d.cands, people: d.people.size })).sort((a, b) => b.people - a.people || az(a.raw, b.raw)),
-    gaps, overlaps,
+    gaps, gapSources, everywhere, overlaps,
   };
 }
 
@@ -176,7 +181,21 @@ export function planMarkdown(plan, opt = {}) {
   if (plan.start.length) { o.push('## Start here', ''); plan.start.forEach((c, i) => camp(c, i + 1)); }
   if (plan.overlaps.length) { o.push('## One source, several pieces of work', ''); for (const x of plan.overlaps.slice(0, 10)) o.push('- ' + x.title + ' (' + x.provider + ', ' + (ACCESS[x.access] || x.access) + '): ' + x.campaigns.length + ' pieces, ' + x.people + ' people'); o.push(''); }
   if (plan.later.length) { o.push('## Then', ''); plan.later.slice(0, 30).forEach(c => camp(c)); }
-  if (plan.gaps.length) { o.push('## Nothing listed yet', 'The Atlas lists nothing for these places and years. They are the ones to send to the Atlas, or to search by letter or in person.', ''); for (const c of plan.gaps.slice(0, 30)) o.push('- ' + c.label + ': ' + c.place.name + ', ' + span(c) + ' (' + c.count + ')'); o.push(''); }
+  if (plan.gaps.length) {
+    o.push('## No register listed yet', 'The Atlas has no register volume for these exact places and years yet. That is a gap in the Atlas, not a sign that nothing was kept. Start from the sources for each country, then search by letter or in person, and tell the Atlas what you find.', '');
+    const link = x => (x.url ? '[' + x.title + '](' + x.url + ')' : x.title) + ' (' + x.kind.replace(/-/g, ' ') + ', ' + (ACCESS[x.access] || x.access) + ')';
+    const groups = new Map(); for (const c of plan.gaps) { const k = c.place.iso || '?'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    const named = [...groups.entries()].map(([k, cs]) => [(plan.gapSources && plan.gapSources[k] && plan.gapSources[k].name) || k, k, cs]).sort((a, b) => az(a[0], b[0]));
+    for (const [nm, k, cs] of named) {
+      o.push('### ' + nm + ' · ' + cs.length + (cs.length === 1 ? ' piece of work' : ' pieces of work'));
+      const src = (plan.gapSources && plan.gapSources[k] && plan.gapSources[k].sources) || [];
+      if (src.length) o.push('Start with: ' + src.slice(0, 5).map(link).join('; ') + '.');
+      for (const c of cs.slice(0, 12)) o.push('- ' + c.label + ': ' + c.place.name + ', ' + span(c) + ' (' + c.count + ')');
+      if (cs.length > 12) o.push('- …and ' + (cs.length - 12) + ' more');
+      o.push('');
+    }
+    if ((plan.everywhere || []).length) o.push('For every country: ' + plan.everywhere.map(link).join('; ') + '.', '');
+  }
   const na = s.noAnchor; if (na.births + na.deaths + na.marriages) o.push('_Left out for want of any year to anchor on: ' + [na.births && na.births + ' births', na.marriages && na.marriages + ' marriages', na.deaths && na.deaths + ' deaths'].filter(Boolean).join(', ') + '._', '');
   return o.join('\n');
 }

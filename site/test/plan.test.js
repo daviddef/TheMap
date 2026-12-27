@@ -51,7 +51,21 @@ test("a place with nothing listed is a gap, said as 'none listed', never as 'non
   assert.equal(plan.start.length, 0);
   assert.equal(plan.gaps.length, 1);
   const md = planMarkdown(plan);
-  assert.match(md, /Nothing listed yet/);
+  assert.match(md, /No register listed yet/);
+  assert.doesNotMatch(md, /no records exist|does not exist|were destroyed/i);
+});
+
+test("a gap is not a dead end: the country's own sources are listed under it, and the two every country shares", () => {
+  const sources = { XX: [{ title: "National Archive of Xland", url: "https://example.org/na", kind: "national-archive", access: "free" }, { title: "Xland Index", url: "https://example.org/ix", kind: "index", access: "account" }], "*": [{ title: "FamilySearch Library Catalog", url: "https://example.org/fs", kind: "catalogue", access: "account" }] };
+  const plan = buildPlan(env([person("I1", { by: 1860, bpRaw: "Southport, XX", dy: 1920 })], { sourcesFor: iso => sources[iso] || [] }));
+  assert.equal(plan.gaps.length, 1);
+  assert.deepEqual(Object.keys(plan.gapSources), ["XX"]);
+  assert.equal(plan.gapSources.XX.sources.length, 2);
+  assert.equal(plan.everywhere.length, 1);
+  const md = planMarkdown(plan);
+  assert.match(md, /### .* · 1 piece of work/);
+  assert.match(md, /Start with: \[National Archive of Xland\]\(https:\/\/example\.org\/na\) \(national archive, images, free, no account\)/);
+  assert.match(md, /For every country: \[FamilySearch Library Catalog\]/);
   assert.doesNotMatch(md, /no records exist|does not exist|were destroyed/i);
 });
 

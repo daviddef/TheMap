@@ -212,12 +212,12 @@ import { u } from "../../lib/url.js";
   <div class="fxwrap">
     <header class="fxhead">
       <button type="button" class="stbtn" id="fx-back">← Back to the canvas</button>
-      <h1 id="fxTitle" tabindex="-1">Fix list</h1>
+      <h1 id="fxTitle" tabindex="-1">Check and plan</h1>
       <div class="fxtabs" role="tablist" aria-label="Which list">
-        <button type="button" role="tab" class="fxtab" id="fxt-people" aria-selected="true" aria-controls="fxpane-people">People <span class="fxtn" id="fxt-people-n" hidden></span></button>
-        <button type="button" role="tab" class="fxtab" id="fxt-places" aria-selected="false" aria-controls="fxpane-places" tabindex="-1">Places <span class="fxtn" id="fxt-places-n" hidden></span></button>
-        <button type="button" role="tab" class="fxtab" id="fxt-orphans" aria-selected="false" aria-controls="fxpane-orphans" tabindex="-1">Orphans <span class="fxtn" id="fxt-orphans-n" hidden></span></button>
-        <button type="button" role="tab" class="fxtab" id="fxt-plan" aria-selected="false" aria-controls="fxpane-plan" tabindex="-1">Plan</button>
+        <button type="button" role="tab" class="fxtab fxi" id="fxt-people" aria-selected="true" aria-controls="fxpane-people" aria-label="People" title="People to check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.2c2.4.2 4 2 4 4.8"/></svg> <span class="fxtn" id="fxt-people-n" hidden></span></button>
+        <button type="button" role="tab" class="fxtab fxi" id="fxt-places" aria-selected="false" aria-controls="fxpane-places" aria-label="Places" title="Places to check" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg> <span class="fxtn" id="fxt-places-n" hidden></span></button>
+        <button type="button" role="tab" class="fxtab fxi" id="fxt-orphans" aria-selected="false" aria-controls="fxpane-orphans" aria-label="Orphans" title="Orphans: people not yet joined to the tree" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-1a6 6 0 0 1 12 0v1" stroke-dasharray="2 3"/></svg> <span class="fxtn" id="fxt-orphans-n" hidden></span></button>
+        <button type="button" role="tab" class="fxtab fxi" id="fxt-plan" aria-selected="false" aria-controls="fxpane-plan" aria-label="Plan" title="Research plan" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.8"/></svg></button>
       </div>
     </header>
 
@@ -234,7 +234,7 @@ import { u } from "../../lib/url.js";
     <div id="fxpane-people" class="fxpane" role="tabpanel" aria-labelledby="fxt-people">
       <header class="fxhead">
         <p class="stsub" id="fx-sub"></p>
-        <div class="fxprog"><div class="fxbar" id="fx-bar" role="progressbar" aria-label="Fix list progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="fx-prog" role="status"></span></div>
+        <div class="fxprog"><div class="fxbar" id="fx-bar" role="progressbar" aria-label="Check and plan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="fx-prog" role="status"></span></div>
         <p class="stsub" id="fx-hint" hidden>Names are plain text for now. Add your MyHeritage tree link in <button type="button" class="stlink" id="fx-settings">Settings</button> and each person in your file becomes a link to their profile.</p>
         <p class="stsub" id="fx-living" hidden><span></span> <button type="button" class="stlink" id="fx-living-set">Change this in Settings</button></p>
       </header>

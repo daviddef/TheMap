@@ -210,7 +210,9 @@ export class Session {
     const colsIn = (t, from, to) => { const a = core.match(t.name, t.iso, t.lat, t.lon); if (!a) return []; return a[6].filter(c => (c[2] === null || c[2] <= to) && (c[3] === null || from <= c[3])).map(c => ({ title: c[0], url: c[1], from: c[2], to: c[3], provider: core.c.prov[c[4]] || '' })); };
     const eventsIn = (t, from, to) => core.c.events.filter(e => e.f <= to && e.t >= from && (e.g || (e.poly && e.poly.some(r => inside(t.lat, t.lon, r))))).sort((a, b) => (b.t - b.f) - (a.t - a.f)).map(e => ({ n: e.n, ty: e.ty, f: e.f, t: e.t }));
     const shown = p => (p.liv && !living ? 'Living person' : ((p.given || '') + ' ' + (p.sur || '')).trim() || p.id);
-    const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, families: this.families || [], year: opt.year };
+    let csrc = null; try { csrc = await this.io.json('data/country-sources.json'); } catch (e) { csrc = null; }   // a few sources to start from for each country: one file, the same for everyone, so reading it says nothing about a tree
+    const sourcesFor = iso => ((csrc && csrc[iso]) || []).map(([title, url, kind, access]) => ({ title, url, kind, access }));
+    const env = { P: this.P, est: this.est, dest: this.dest, keep: p => living || !p.liv, shown, locate, unsure, period, colsIn, eventsIn, sourcesFor, families: this.families || [], year: opt.year };
     /* The Roots data slice lists few collections per place. When the page can reach the Atlas's published place files (io.published), the plan reads those instead: they carry each
        collection's kind of record, its years and how open it is. One pass finds the places the plan needs, one fetch per place, then the plan is made again with them. */
     const get = opt.published || this.io.published;

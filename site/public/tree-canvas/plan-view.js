@@ -2,7 +2,7 @@
    It is drawn from the plan the worker made, with textContent and attributes only (never HTML), so a place text or a name from the file cannot become markup. Nothing is sent anywhere: the
    plan is made on this device, and "Add the Atlas's full register lists" (off until asked) reads the Atlas's public place files, which shows the site which PLACES the plan needs, never a name.
    The page hands this module: root (the pane), ask(full) (posts to the worker), doc. */
-import { mk, copyText } from './fixlist-rows.js';
+import { mk, copyText, ibtn } from './fixlist-rows.js';
 import { planMarkdown, ACCESS } from '../roots/js/plan.js';
 
 const span = c => (c.from === c.to ? String(c.from) : c.from + '–' + c.to);
@@ -43,7 +43,7 @@ export function createPlanView({ root, ask, doc = document, download }) {
       }
       if (c.sources.length > 4 || c.more) ul.append(el('li', 'fxplan-sub', '…and ' + (c.sources.length - 4 + c.more) + ' more'));
       a.append(ul);
-    } else a.append(el('p', 'fxplan-none', 'Nothing listed in the Atlas for this place and these years. That does not mean none exist.'));
+    } else a.append(el('p', 'fxplan-none', 'No register is listed in the Atlas for this place and these years. That does not mean none exist: see the country sources under “No register listed yet”.'));
     return a;
   }
   function section(title, note, open) {
@@ -61,11 +61,12 @@ export function createPlanView({ root, ask, doc = document, download }) {
     if (failed) { root.append(el('p', 'stsub', 'The plan could not be made: ' + failed)); const b = btn('Try again', '', () => run(full)); root.append(b); return; }
     if (!plan) { root.append(el('p', 'stsub fxplan-wait', asked ? 'Making the plan…' : 'The plan is made on this device when you open this tab.')); return; }
     const s = plan.summary, bar = el('div', 'fxplan-bar');
+    const ib = (icon, title, fn, cls, short) => { const b = ibtn(doc, icon, title, fn, 'fxplan-b' + (cls ? ' ' + cls : '')); b.setAttribute('aria-label', short || title); return b; };   // an icon only: the words are its tooltip and its screen-reader name
     bar.append(
-      btn('Copy as text', 'The plan as Markdown, with names', e => copyText(doc, planMarkdown(plan), e.currentTarget), 'fxplan-b'),
-      btn('Copy without names', 'Counts instead of names, to share a plan without the people', e => copyText(doc, planMarkdown(plan, { names: false }), e.currentTarget), 'fxplan-b'));
-    if (download) bar.append(btn('Download', 'research-plan.md', () => download('research-plan.md', planMarkdown(plan)), 'fxplan-b'));
-    if (!full) bar.append(btn('Add the Atlas’s full register lists', 'Reads the Atlas’s public place files for the places in this plan (about 4 MB, then one small file per place). The site’s server log can then see which PLACES you looked up, never a name.', () => run(true), 'fxplan-b fxplan-full'));
+      ib('copy', 'Copy as text: the plan as Markdown, with names', e => copyText(doc, planMarkdown(plan), e.currentTarget), '', 'Copy as text'),
+      ib('anon', 'Copy without names: counts instead of names, to share a plan without the people', e => copyText(doc, planMarkdown(plan, { names: false }), e.currentTarget), '', 'Copy without names'));
+    if (download) bar.append(ib('download', 'Download the plan as a Markdown file (research-plan.md)', () => download('research-plan.md', planMarkdown(plan)), '', 'Download'));
+    if (!full) bar.append(ib('lists', 'Add the Atlas’s full register lists: '+'Reads the Atlas’s public place files for the places in this plan (about 4 MB, then one small file per place). The site’s server log can then see which PLACES you looked up, never a name.', () => run(true), 'fxplan-full', 'Add the Atlas’s full register lists'));
     head.append(bar);
     if (full) head.append(el('p', 'fxplan-note', 'Using the Atlas’s full register lists for the places in this plan.'));
     else head.append(el('p', 'fxplan-note', 'This plan uses the register lists already on this page. “Add the Atlas’s full register lists” finds more books for each place; it reads public place files, so the site can see which places (never names) you looked up.'));
@@ -86,10 +87,21 @@ export function createPlanView({ root, ask, doc = document, download }) {
       d.append(ul); root.append(d);
     }
     if (plan.gaps.length) {
-      const d = section('Nothing listed yet · ' + plan.gaps.length, 'The Atlas lists no register for these places and years. They are the ones to search by letter or in person, or to tell the Atlas about.', false), ul = el('ul', 'fxplan-list');
-      for (const c of plan.gaps.slice(0, 40)) { const li = el('li'); li.append(el('b', null, c.label + ': ' + c.place.name + ', ' + span(c)), el('span', 'fxplan-sub', ' · ' + plural(c.count, c.unit[0], c.unit[1]))); ul.append(li); }
-      if (plan.gaps.length > 40) ul.append(el('li', 'fxplan-sub', '…and ' + (plan.gaps.length - 40) + ' more, in the copied text'));
-      d.append(ul); root.append(d);
+      const d = section('No register listed yet · ' + plan.gaps.length, 'The Atlas has no register volume for these exact places and years yet. That is a gap in the Atlas, not a sign that nothing was kept. Start from the sources for each country, then search by letter or in person, and tell the Atlas what you find.', false);
+      const srcLine = (x, li) => { const href = okHref(x.url); if (href) { const a = el('a', null, x.title); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); } else li.append(el('b', null, x.title)); li.append(el('span', 'fxplan-sub', ' · ' + String(x.kind || '').replace(/-/g, ' ') + ' · ' + (ACCESS[x.access] || x.access || ''))); };
+      const groups = new Map(); for (const c of plan.gaps) { const k = c.place.iso || '?'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+      const gs = plan.gapSources || {}, named = [...groups.entries()].map(([k, cs]) => [(gs[k] && gs[k].name) || k, k, cs]).sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en'));
+      for (const [nm, k, cs] of named) {
+        d.append(el('h4', 'fxplan-cty', nm + ' · ' + plural(cs.length, 'piece of work', 'pieces of work')));
+        const src = (gs[k] && gs[k].sources) || [];
+        if (src.length) { d.append(el('p', 'fxplan-sub', 'Start with:')); const sl = el('ul', 'fxplan-list'); for (const x of src.slice(0, 5)) { const li = el('li'); srcLine(x, li); sl.append(li); } d.append(sl); }
+        const ul = el('ul', 'fxplan-list');
+        for (const c of cs.slice(0, 12)) { const li = el('li'); li.append(el('b', null, c.label + ': ' + c.place.name + ', ' + span(c)), el('span', 'fxplan-sub', ' · ' + plural(c.count, c.unit[0], c.unit[1]))); ul.append(li); }
+        if (cs.length > 12) ul.append(el('li', 'fxplan-sub', '…and ' + (cs.length - 12) + ' more, in the copied text'));
+        d.append(ul);
+      }
+      if ((plan.everywhere || []).length) { d.append(el('h4', 'fxplan-cty', 'For every country')); const el2 = el('ul', 'fxplan-list'); for (const x of plan.everywhere) { const li = el('li'); srcLine(x, li); el2.append(li); } d.append(el2); }
+      root.append(d);
     }
   }
   function run(f) { full = !!f; asked = true; failed = ''; plan = f ? plan : null; draw(); ask(full); }

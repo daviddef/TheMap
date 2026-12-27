@@ -1,0 +1,228 @@
+# Roadmap: Record Atlas as a recognised source for genealogical research
+
+Written 28 December 2026 from four parallel audits (live UX, feature and code health, data and trust, the field of peers),
+each measured, plus my own re-checks of the findings that matter most. Raw notes for each audit are in the session
+scratchpad (`ux-audit.md`, `feature-code-audit.md`, `data-trust-audit.md`, `landscape.md`).
+
+**Evidence tags used below.** **[V]** I re-checked it myself against the source or the live site. **[A]** reported by an
+audit agent with a measurement, not re-checked by me. **[S]** suspected, from reading code, not run.
+
+---
+
+## 1. The position in one page
+
+**What the Atlas already is.** The only place that joins four things for a village in a given year: *what it was called*,
+*whose archive held its registers*, *where those registers are now*, and *whether you can see them tonight and at what cost*.
+Peers cover slices. GOV and JewishGen date the jurisdiction. Matricula and Antenati hold images but make you already know the
+parish. FamilySearch's Research Wiki is prose and its editing was frozen in 2024. Cyndi's List is a directory that says nothing
+about what is behind a link. Nobody turns a typed family story into a sourced "do this now" plan in the browser with no account.
+That is a real, unclaimed position. The field's own research says the commonest unsolved problem is *not knowing which archive
+holds what*, then place and border changes, then "is it online?". Those are the three things the Atlas does.
+
+**Why it is not yet recognised.** Not because the idea is wrong. Four reasons, all fixable:
+
+1. **It does not show its working.** No "cite this page", no licence, no named maintainer, no editorial or corrections policy,
+   a dead change feed, and claims about who checked a row that the data contradicts. A librarian cannot put it in a handout
+   without being able to say who stands behind it.
+2. **Some of what it says is not true to its own rule.** "No registers survive" is printed for eras nobody researched; the site
+   says "a person last checked" about rows that AI agents checked; the link checker has never raised an alert. The Atlas's
+   whole promise is that *a grey dot means nobody has looked, not that nothing is there*. The main feature breaks that promise.
+3. **The first screen does not say what it is.** A stranger lands on a satellite map with eight icon buttons, and in some
+   places is shown the owner's own research as if it were theirs.
+4. **Its best feature, the research plan, is accurate only about two times in three.** A reader who is handed a wrong plan once
+   will not come back. Recognition is earned by the plan being right.
+
+**The strategy.** Recognition for a reference tool comes from *being trustworthy and citable first, then being linked*. So the
+order is: **stop the harm, say what it is, make the plan masterful, become citable, then ask to be recommended.** Asking for
+links before the trust fixes would waste the one chance at a first impression with societies and libraries.
+
+---
+
+## 2. What the audits found (headline numbers)
+
+| Area | Finding | Tag |
+|---|---|---|
+| Scale | 3,030 providers in 237 countries; 58,928 place pages; 994 regions with 5,945 era rows; 3.51M FamilySearch volumes; 77.7% of places carry a volume | A |
+| Honest headline | 85.1% of the ground has never been surveyed; unsurveyed provider share fell from 51.3% to 3.8% | A |
+| Thin where researchers look | Hungary 37 place pages; Ireland 224 of 2,162 places with volumes; Norway 824 places, no volumes; Slovenia 40 of 257; Mexico 17 providers; Slovakia 13; Czechia 21; 4 countries and 106 more with three or fewer providers | A |
+| "No registers survive" | Printed for every era with no filing body: 1,891 of 5,945 (31.8%); only 496 have a note that supports it; ~1,395 are simply unresearched | **V** |
+| Who checked | 1,327 rows say an AI agent, 600 more say Claude; 4 say "read by a person". The providers page says "a person last checked" on every row | **V** (wording) / A (counts) |
+| Evidence missing | 869 of 2,914 classified providers have no quotation and no `verified` mark | A |
+| Link checker | Crashes around provider 14 of 3,030 in all six logs read; `failed=$?` captures `tee`, so it can never open an issue; last real sweep 23 Sep | **V** (tee bug) / A (crash) |
+| Link health sample | 40 URLs: 33 OK, 1 dead, 3 blocked, 2 server errors, 1 timeout | A |
+| Change feed | `feed.xml` has one entry, last updated 16 Sep, and place pages say "Follow what changes" | **V** |
+| Citability | No cite-this-page, no `CITATION.cff`, no licence file, no dataset version or DOI, sitemap `lastmod` is the build date | A |
+| Licences | Wikipedia (CC BY-SA) not credited on `/data/` or the footer though used; Commons, Antenati credits missing from footer | A |
+| Reader accuracy | Fuzz run: 15% of stories fully clean, person recall 64.9% (en 86, hr 65, it 55, de 55), 46 of 148 gold stories known-fail, no CI floor | A |
+| Birth dropped | "born 12 March 1880 in Zadar and died in 1949" gives a person with only `died1949` | **V** |
+| Privacy claim | Tree Canvas outer page allows `https:` for open-from-link; the canvas document that holds the file allows only itself (re-checked, so milder than first reported) | **V** |
+| Public page leaks | `/errands/` is public and says "Sending one is David's decision"; `/worklist/` 38,997 words; `/my-research/` seeds a stranger with the owner's 100 families | **V** (errands) / A |
+| Front door | Home `h1` is screen-reader-only; the promise lives only in `<title>`; eight icon-only header buttons | **V** (h1) / A |
+| Place page | Senj is 8,578 px tall (14,948 on phone), the volume list at y=3,946, "Senj (Senj)" in the title, the Croatia sources section twice | A |
+| Text and targets | Share of phone text under 12px: country sources 84.5%, flags 62.7%; 5,000+ undersized tap targets across name, surname, places and providers lists | A |
+| iPad | Top bar hidden below 1180px so iPad gets the phone menu; paragraphs 907-1,053px wide | A |
+| Solid | 0 console errors anywhere, no horizontal overflow, focus visible on every page, reduced motion honoured, no unnamed buttons | A |
+| CI | PR checks run one test; the full suite and data gate run after merge, so one failure blocks every deploy | A |
+| Shape of the code | `story-engine.js` 7,042 lines; `RecordMap.astro` 13,454 lines; four separate plan renderers; 126 of 267 test files assert on source text | A |
+
+---
+
+## 3. The rules this roadmap follows
+
+1. **Evidence before polish.** A page that is beautiful and wrong costs more than one that is plain and right.
+2. **Three states, always.** *None exist* / *Nobody has looked* / *Known and read by <who>, on <date>, from <page>*.
+   Every surface that shows a claim must be able to say which.
+3. **One front door per job.** Find a record; plan research; read a register; understand a name; keep a story. One place each.
+   Everything else is a link inside those.
+4. **Answer first, then the argument.** Every page leads with the thing the reader came for.
+5. **Nothing a stranger sees is about the owner.** Owner tools live behind their own door.
+6. **Cheap to check, hard to forget.** Every trust claim gets an automated test, so it cannot quietly rot again.
+7. **Fewer deploys.** Batch merges; each merge is a deploy.
+8. **Declare the machine.** Say where an AI wrote, read or checked something. Declaring it is a strength; hiding it is the risk.
+
+---
+
+## 4. The roadmap
+
+Sizes: **S** under a day, **M** one to three days, **L** a week or more. Items in a phase are ordered by value, not dependency;
+dependencies are named. Item numbers are stable; use them in PRs and the worklist.
+
+### Phase 0 - Stop the harm (this week; mostly S)
+
+These make existing statements true. None needs a design decision except 0.4 and 0.6.
+
+| # | Do | Why | Size |
+|---|---|---|---|
+| 0.1 | **Three states on era rows.** Replace "no registers survive" on the place and region pages with *none exist* (needs a supporting note) / *not yet researched* / the filing body. Backfill the 1,395 unresearched eras as "not yet researched" automatically, and add a gate that an empty `filedUnder` must carry a note or the "not researched" flag. | The Atlas's central rule is broken by its central feature **[V]** | S |
+| 0.2 | **Correct "a person last checked".** Say who surveyed (AI agent or person), show the quotation and source page on provider pages and cards (the data already holds them), and rewrite the sentence on `/providers/` and `/how-its-kept/` to match. | The page contradicts its own data **[V]** | S |
+| 0.3 | **Repair the link checker.** Fix the decode crash, `set -o pipefail`, make the issue step fire, publish `linkcheck.json`, and restore the FamilySearch collections-gone check. Add a test that the workflow can fail. | Never alerted since September **[V/A]** | S |
+| 0.4 | **Make owner pages not public.** Take `/errands/`, `/worklist/`, `/my-work/`, `/changelog/` out of the public build (or behind a token the owner uses). Decision: do you want a public progress page at all? If yes, one clean "Progress" page replaces five. | A stranger can read the owner's unsent letters **[V]** | S |
+| 0.5 | **Stop seeding strangers with the owner's research.** `/my-research/` should start empty for a visitor; the published `research-sessions.json` merge becomes an opt-in the owner switches on. The home card, Senj tick and Tree Canvas "Research name" list stop showing owner marks. | First impression is someone else's research **[A]** | M |
+| 0.6 | **Tree Canvas CSP: pin it.** *Re-graded after checking.* The bare `https:` is on the outer page only, for "Open a file from a link"; the document that parses and draws the GEDCOM (`roots/canvas.html`) allows `connect-src 'self'` and nothing else, so the audit overstated this. A test now pins that structure. Open question for you: keep open-from-link (needs `https:` on the shell) or drop it for a strictly offline page. | The promise holds where the file lives **[V]** | S |
+| 0.7 | **Reader: the birth must survive a full date.** Fix the five date formats that drop the birth, the "A who died in 1990, was born in Cork" misreading, and the "Ana's father Josip" lost person. Add each as a gold story. | Wrong people in a plan **[V]** for the first, **[A]** for the rest | M |
+| 0.8 | **Request box.** `personal()` rejects any year range ("1784-1912", "12.03.1880") as a phone number. Narrow it to real phone shapes. | The one route for a records request fails on dates **[A]** | S |
+| 0.9 | **GEDCOM text encoding.** Decode ANSEL files properly so č, š, ž survive older software. | Silent corruption of Slavic names **[A]** | S |
+| 0.10 | **Fix `feed.xml`.** Real entries from what's-new, correct links, correct dates; or remove the "Follow what changes" link until it works. Fix sitemap `lastmod` to real change dates. | A dead feed signals an abandoned site **[V]** | S |
+| 0.11 | **Data fixes found in spot checks.** Rarotonga latitude sign; Newberry dead link; Suriname stale notice; the two questionable era claims (`ve-perija`, Zbruch). | Single errors, each easy to find by a reader | S |
+| 0.12 | **Tell the truth in the footer.** "No cookies" is true only of the visit counter; name Google Fonts, the allowance call on `/read/`, Esri tiles and the ad stack where they apply. Re-read the privacy page against the live network list. | Trust page must match reality **[A]** | S |
+
+### Phase 1 - Say what it is (weeks 1-4)
+
+| # | Do | Why | Size |
+|---|---|---|---|
+| 1.1 | **A front door that answers "what is this?".** One visible sentence ("Where your family's records are kept, and how to see them"), one search box, three labelled intents (*Find a record*, *Plan my research*, *Read an old register*), the same on phone and desktop. The `h1` becomes visible. The header drops to four menus plus labelled buttons. | A stranger sees a satellite map **[V h1 / A]** | M |
+| 1.2 | **Retire the clutter.** Redirect `/classic/`, `/v2/`, `/looking-for/`, `/survey/`, `/jurisdictions/`, `/about/`; fold `/surname-families/` and `/place-names/` into `/your-name/`; fold `/surnames/` into `/data/`; merge `/my-work/` into `/start/`. | Eleven pages are reachable from nowhere and several do one job **[A]** | M |
+| 1.3 | **Place page: answer card first.** One card: the records for the year you chose, whether online, what it costs, who to write to. Everything else under "More about this ground", collapsed. Dedupe the volume counts and the doubled sources section; fix "Senj (Senj)". | The answer is at y=3,946 **[A]** | L |
+| 1.4 | **iPad is not a phone.** Show the top bar from 768px; cap reading width at ~70 characters everywhere; stop the Tree Canvas toolbar overlapping its wordmark. | The owner tests on an iPad; the audit found the phone layout there **[A]** | M |
+| 1.5 | **Trust pages.** *How we check* (the real process, AI and human), *Editorial policy*, *Corrections policy with a response time*, *Who is behind this* (a named maintainer and, when you have them, advisers), *Licence*. Linked from the footer of every page. | The single biggest gap against Cyndi's List, WikiTree and the FamilySearch Wiki **[A]** | M |
+| 1.6 | **Cite this page.** On every place, archive, region and country page: an Evidence Explained-style string, a permalink, a retrieved date and the dataset snapshot. One shared component. | A genealogist cannot cite what has no citation **[A]** | M |
+| 1.7 | **A correction link on every page type** (region, surname, country, provider as well as place), feeding one public corrections log. | Only place and given-name pages have one **[A]** | M |
+| 1.8 | **Declare a licence.** `LICENSE`, a licence field in the JSON files, `CITATION.cff`, licence/version/`dateModified` in the Dataset JSON-LD; credit Wikipedia, Commons and Antenati where they are used. Decision: pick the licence (CC BY 4.0 for the compilation is the cleanest fit for "take it and cite it"). | `/data/`, `feed.xml` and `context.json` currently say three different things **[A]** | S |
+| 1.9 | **Small text and tap targets.** Floor of 12px for content text and 40px for targets on lists; fix the two real contrast failures (`N marks` chips, `/history/` axis labels). | 84.5% of country-sources text is under 12px **[A]** | M |
+| 1.10 | **Layout shift.** Reserve space on `/name/`, `/my-research/`, `/providers/`, `/contacts/` (CLS 0.52, 0.42, 0.21, 0.19). | Pages jump as they load **[A]** | M |
+
+### Phase 2 - Make the plan masterful (months 1-3)
+
+This is the differentiator. A plan that is right, short and tied to the actual register is what a researcher will remember.
+
+| # | Do | Why | Size |
+|---|---|---|---|
+| 2.1 | **A CI accuracy floor for the reader.** Commit a baseline from `story-fuzz` (person recall, place-in-right-box, unknown places reported) and fail a PR that lowers it. Add all gold stories to PR checks. | 15% fully clean and no floor means regressions are invisible **[A]** | M |
+| 2.2 | **Fix the weak language classes.** Person recall is 86% in English and 55% in German and Italian. Make the stop-word and relation tables per language (the "Seine Frau reads as Paris" and "llegó a Buenos Aires desde Udine" directions), starting with German, Italian, Spanish, Croatian. | The Atlas's audience is multilingual by nature **[A]** | L |
+| 2.3 | **Place resolution.** Close the known "not yet fixed" list (Bavaria, Montevideo, Butte, Lugo, Perth, "Chile unrecognised", the 1905/1910 year slip, lower-cased "senj"); never open a plan at a catalogue dated before the event. | Wrong plans are worse than none **[A]** | L |
+| 2.4 | **One plan, one shape.** Four renderers (story, roots checklist, Tree Canvas, my-research brief) become one "roadmap" structure: *the question*, *the register*, *where it is*, *can you see it*, *what to try next*, *if it fails*. One module, many skins. | Four renderers drift and none is the best **[A]** | L |
+| 2.5 | **"Write to this archive."** On every archive page and from every plan step that ends in paper: a letter generator in the archive's language with the right address, what to ask for, what to offer, and what the answer usually is. Replaces the `/contacts/` coverage report as the user-facing route. | "Who do I write to?" has no path today **[A]** | L |
+| 2.6 | **Flagship answer pages.** "Who held the registers of *X* in *year Y*, what is online, what it costs." A one-line answer, the source, the date, and the next step, generated from existing data for the top few thousand places. These match the exact questions researchers type. | The query shape that earns links and AI citations (inference) **[A]** | L |
+| 2.7 | **Tree Canvas in the family.** Same header, footer, fonts and palette; `canonical` and Open Graph; one `h1` and one `main`; open in the same tab; label the plan badge. It is the second front door, not a separate product. | Currently a separate product with its own look **[A]** | M |
+| 2.8 | **GEDCOM plan that explains itself.** After load, the first screen says what it found (people, places, gaps) and what to do first, not an empty canvas under "Who are you looking for?". Show the 8-second parse. | The plan is hidden behind an unlabelled "15" **[A]** | M |
+| 2.9 | **Evidence-first data.** Require a quotation or `verified` mark for any access class (backfill the 869); show "checked N months ago" per row; raise the stale gate floors (`providers` 190, `regions` 32); add the checks the gate lacks (live URLs, provider position against country). | A reference must be able to show its evidence **[A]** | M |
+| 2.10 | **Search that disambiguates.** "Senj 1880" must offer *Senj, Croatia* first with country shown, never frame the map on Norway; the same for any ambiguous name. Lead with the register, then the access. | Three taps and nine characters for a single answer **[A]** | M |
+
+### Phase 3 - Become citable and linkable (months 2-6)
+
+| # | Do | Why | Size |
+|---|---|---|---|
+| 3.1 | **A DOI per data release.** Zenodo via GitHub releases; the DOI and version printed on `/data/` and in `CITATION.cff`. Tag a release monthly. | The way World Historical Gazetteer and Pleiades became citable **[A]** | S |
+| 3.2 | **Dataset structured data.** Dataset JSON-LD with identifier, licence, temporal and spatial coverage on `/data/`; Place and Organization where they fit. Skip FAQPage (rich results restricted) and treat `llms.txt` as an hour's work with unproven value. | Google Dataset Search guidance **[A]** | S |
+| 3.3 | **Open the API properly.** An OpenAPI spec for "holder by place and year" and name variants; finish the MCP write-proposal path. Many genealogy MCP servers exist; none does jurisdiction-by-year. | Makes the Atlas the thing other tools call **[A]** | M |
+| 3.4 | **Wikidata crosswalk.** Publish place to Wikidata QID, GOV ID and GeoNames ID as open data (14 of 25 sampled providers already have a QID). Propose a property later, only once others use it. | Linked-data authority without conflict of interest **[A]** | M |
+| 3.5 | **Public coverage and gaps page.** The honest map: researched / not yet researched / none exist, by country, with the "what we need" list (the 4 empty countries, Hungary, Ireland volumes, Norway, Slovenia, Mexico, Argentina, Slovakia, Czechia). A page that invites help. | Galicia Genealogy's coverage map is the model **[A]** | M |
+| 3.6 | **Target-country depth.** One country at a time to a standard: every region with era basis, every major archive surveyed by a person, holdings for the top thirty places. Order by researcher demand: Ireland, Hungary, Poland, Italy, Norway, Slovenia, Slovakia, Czechia, Mexico, Argentina. | Thin exactly where researchers look **[A]** | L (per country) |
+| 3.7 | **Region pages show their working.** Era basis, evidence class, research date, margins and a permanent era id as a citation. Mark documented placeholders (the Istria 1200 start) as placeholders. | The core feature prints approximations as fact **[A]** | M |
+| 3.8 | **Outreach to resource lists.** Libraries and archives keep "genealogy resources" pages (national archives, state and national libraries, university libraries, county libraries). Send each a one-page note with the cite string and the corrections policy. Start only after Phase 1 is live. | Low effort, medium value; needs the trust pages first **[A]** | S (per batch) |
+| 3.9 | **Show a human behind it.** Name the maintainer; recruit three to five advisers (one per major region) from societies, with their permission, listed with what they review. Publish the review date next to the era rows they checked. | The signal Cyndi's List and WikiTree rely on **[A]** | M |
+
+### Phase 4 - Be recommended (months 6-12)
+
+| # | Do | Why | Size |
+|---|---|---|---|
+| 4.1 | **Human verification programme.** Per country, a person reads the top archive pages and region eras and marks them verified with a name and a date. Show the share verified per country on the coverage page. | Turns "AI-assisted" into "reviewed" **[A]** | L |
+| 4.2 | **Talks.** Propose "where the records are when the border moved" to societies and conferences. Most 2027 calls closed (RootsTech 2027 closed 29 Jun 2026; Legacy's 2026 call closed 1 Sep 2025). Aim at NGS and APG calls (open in August) and the 2028 calls in spring to autumn 2027; webinars and society newsletters meanwhile. | The BYU borders webinar (Jan 2026) shows the topic is programmed **[A]** | M |
+| 4.3 | **An annual "State of the records" report.** Coverage, what changed, what closed, what we got wrong. A reason for others to cite and link. | Cyndi's List-style stewardship over time **[A]** | M |
+| 4.4 | **Community corrections.** Public log, response times kept, contributors named (with consent). Close the loop on the request box. | A living source, not a snapshot **[A]** | M |
+| 4.5 | **Independent coverage, then Wikipedia.** Seek write-ups from society newsletters and a genealogy blog or two; only then consider a Wikipedia external link or Wikidata property, within the conflict-of-interest rules. | Wikipedia needs independent, non-trivial coverage **[A]** | slow |
+| 4.6 | **Succession.** Open data plus DOI releases means the work outlives its maintainer; say so on the trust page. | Sustainability risk for a one-person project **[A]** | S |
+
+---
+
+## 5. What to stop doing
+
+- **Stop adding surfaces.** There are already five story surfaces, four plan renderers and several search boxes. New work goes into the front doors, not beside them.
+- **Stop adding tests that grep source text** as the only protection for behaviour (126 of 267 test files). Replace with behaviour tests as each area is touched.
+- **Stop shipping AI-checked data under a human-checked label.** Say what was done; do not hide it.
+- **Pause the Record Reader** past what exists (48 of ~150 terms in two months) until the plan and trust work is done; it is the weakest return for the effort so far.
+- **Pause blocked harvests** (Antenati, Poland, Argentina). Do what can be done by hand and by person-read survey rather than fight a gate.
+- **Retire** `/roots/`, `deploy.yml` (manual fallback), and the 79 "leftovers" batch notes once archived.
+
+---
+
+## 6. How we will know it is working
+
+| By | Measure | Target |
+|---|---|---|
+| End Phase 0 | Era rows that print "none exist" without a supporting note | 0 |
+| End Phase 0 | Weekly link-check run opens an issue when links fail (tested) | yes |
+| End Phase 0 | Tree Canvas network requests while a GEDCOM is loaded | only same-origin |
+| End Phase 1 | Home page first-screen test with five strangers: "what is this for?" answered correctly | 5 of 5 |
+| End Phase 1 | Place page: the register and its access visible without scrolling on phone | yes |
+| End Phase 1 | Pages with a cite string, a correction link, a "checked" date | every place, archive, region, country |
+| End Phase 2 | Reader fuzz: fully clean stories; person recall (de, it) | 15% to 40%; 55% to 80% |
+| End Phase 2 | Plans that open at a catalogue dated before the event | 0 |
+| End Phase 3 | Data releases with a DOI; Dataset JSON-LD valid | monthly; yes |
+| End Phase 3 | Share of eras read by a named person | 25% in target countries |
+| End Phase 4 | Independent mentions: society newsletters, library resource lists | 10 |
+| End Phase 4 | Return visitors who built a plan and came back within 30 days | tracked with GoatCounter events |
+
+---
+
+## 7. Decisions only you can make
+
+1. **Named maintainer and a contact address.** The trust pages and the correction route need both. (`contact.email` is already the blocker on the "people who know cannot correct the Atlas" item.)
+2. **The licence.** CC BY 4.0 for the compilation is my recommendation; FamilySearch titles in `/p/*.json` need separate care because the page itself says they are not an open licence.
+3. **Do owner pages stay public?** Errands, worklist, my-work, changelog. My recommendation: no; one clean "Progress" page.
+4. **Ads and trust.** The site config says AdSense is off, the audit saw a full ad stack and three Google cookies on country pages, and the privacy page's "no cookies" framing covers only the counter. A reference tool aiming at libraries and societies will be judged on this. Decide before Phase 3 outreach.
+5. **AI disclosure.** I recommend saying plainly which data was machine-read and which person-read, per row. It costs a little pride and buys a lot of trust.
+6. **Whether `/my-research/` is for strangers.** My recommendation: yes, empty at first; the owner's marks are an opt-in.
+
+---
+
+## 8. Risks
+
+- **FamilySearch.** Link-only for images, as already required. The Atlas republishes 3.5M FamilySearch title strings; check that against their terms before any Phase 3 outreach.
+- **Bot-gates.** Sources that block automation stay declined and recorded, never spoofed.
+- **Living people.** The GEDCOM plan runs on the device; the CSP fix (0.6) makes that enforceable.
+- **One-person project.** Open data, DOI releases and named advisers are the succession story.
+- **Staleness.** The FamilySearch Wiki's 2024 freeze is the cautionary example; the link checker (0.3) and visible "checked N months ago" (2.9) are the guard.
+- **Evidence limits of this audit.** UX measured in Chrome emulation, not real iPad Safari or a screen reader; the AI-citation studies are vendor-run and weak; several peer figures are secondhand. Treat **[A]** items as to be re-checked when each is picked up.
+
+---
+
+## 9. Suggested order of the first three merges
+
+Because each merge is a deploy, bundle:
+
+1. **Truth bundle:** 0.1, 0.2, 0.3, 0.6, 0.10, 0.12, with their tests. Everything a sceptical reader would catch.
+2. **Owner out, stranger in:** 0.4, 0.5, 1.2, 1.1. The first screen and the public surface.
+3. **Reader bundle:** 0.7, 0.8, 0.9, then 2.1 so it stays fixed.
+
+Then Phase 1 trust pages (1.5-1.8) as one release, so the cite string, licence, policy and corrections arrive together.

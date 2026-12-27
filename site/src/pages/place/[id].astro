@@ -408,7 +408,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
               <td>
                 {e.filedUnder.length
                   ? e.filedUnder.map((f, i) => (<>{i > 0 && " · "}<a href={u(`/archive/${f}/`)}>{PROV[f].name}</a></>))
-                  : <span class="none">no registers survive</span>}
+                  : e.noRegisters ? <span class="none">no registers exist for these years</span> : <span class="none unm" title="The Atlas has not yet worked out which archive filed this period. That is not the same as nothing existing.">not yet mapped</span>}
                 {e.note && <p class={"enote" + (e.note.startsWith("THE ") ? " trap" : "")}>{e.note}</p>}
               </td>
             </tr>

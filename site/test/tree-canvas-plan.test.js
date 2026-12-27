@@ -106,11 +106,41 @@ test("the page has the tab and the pane, the worker has the command, and app.js 
   assert.match(html, /id="fxt-plan"[^>]*aria-controls="fxpane-plan"/); assert.match(html, /id="fxpane-plan"[^>]*role="tabpanel"/);
   assert.match(app, /createPlanView/); assert.match(app, /m\.type === 'plan'/); assert.match(app, /m\.type === 'plan-failed'/); assert.match(app, /cmd: 'plan'/);
   assert.match(app, /TABS = \['people', 'places', 'orphans', 'plan'\]/);
-  assert.match(worker, /m\.cmd === 'plan'/); assert.match(worker, /living: false/, "living people are never planned");
+  assert.match(worker, /m\.cmd === 'plan'/); assert.match(worker, /living: true/, "living people are planned: the plan is made on the visitor's device and keeps nothing");
   assert.match(css, /\.fxplan-card/);
 });
 
 test("without 'full' the worker reads no place file: only the opt-in path gets a fetcher", () => {
   const worker = read("public/roots/js/worker.js");
   assert.match(worker, /const get = m\.full \? async/, "the fetcher exists only when m.full is set");
+});
+
+test("«and N more» is a button that opens the rest of the registers and the rest of the names; the count is a pill; flags show only with the full lists on", () => {
+  const srcs = Array.from({ length: 7 }, (_, n) => ({ title: "Register " + n, url: "https://example.org/r" + n, from: 1840, to: 1880, provider: "FamilySearch", fit: "exact", access: "free" }));
+  const people = Array.from({ length: 11 }, (_, n) => ({ id: "I" + n, name: "Person " + n, why: ["births"], estimated: false }));
+  const c = camp({ sources: srcs, more: 0, people, count: 11, eras: [{ label: "The Old Kingdom", iso: "XX", at: 1860, flag: "xx-1" }], flagToday: "xx-2", place: { name: "Northville", iso: "XX", today: "Xland" } });
+  const links = root => root.all(e => e.tag === "a").length;
+  const on = view(); on.v.present(); on.v.setPlan({ plan: planOf({ start: [c] }), full: true });
+  assert.equal(links(on.root), 4, "four registers show first");
+  const more = find(on.root, "fxplan-more");
+  assert.equal(more.length, 2, "one for the registers, one for the names");
+  const reg = more.find(b => /3 more/.test(b.textContent) && /…/.test(b.textContent)); reg.onclick();
+  assert.equal(links(on.root), 7, "the rest of the registers open in place");
+  find(on.root, "fxplan-more").find(b => /3 more/.test(b.textContent)).onclick();
+  assert.match(on.root.textContent, /Person 10/, "the rest of the names open too");
+  assert.ok(find(on.root, "fxplan-count").length === 1 && /11 people/.test(find(on.root, "fxplan-count")[0].textContent), "the people count is a pill");
+  const imgs = on.root.all(e => e.tag === "img"); assert.deepEqual(imgs.map(i => i.src).sort(), ["/fl/xx-1.svg", "/fl/xx-2.svg"], "then and today");
+  assert.match(on.root.textContent, /Then The Old Kingdom/); assert.match(on.root.textContent, /Today Xland/);
+  const off = view(); off.v.present(); off.v.setPlan({ plan: planOf({ start: [c] }), full: false });
+  assert.equal(off.root.all(e => e.tag === "img").length, 0, "no flag is asked for when the full lists are off");
+  assert.match(off.root.textContent, /Today Xland/);
+});
+
+test("«Also look» is one folded block on a card, with links only for http addresses", () => {
+  const also = { names: ["Nordstadt"], near: [{ id: "e", name: "Eastbury", iso: "XX", km: 9, regs: 2 }], keptBy: [{ office: "Register office", kind: "register office", url: "https://example.org/ro" }], churches: [{ n: "St Anne", km: 1 }], graves: [{ n: "Old cemetery", km: 2 }], local: [{ name: "Bad", url: "javascript:alert(1)", from: 1800, to: 1880 }], country: { iso: "XX", name: "Xland", sources: [{ title: "Archive of Xland", url: "https://example.org/xa" }] } };
+  const { root, v } = view(); v.present(); v.setPlan({ plan: planOf({ start: [camp({ also })] }), full: true });
+  const d = find(root, "fxplan-also"); assert.equal(d.length, 1);
+  assert.match(d[0].textContent, /Also look: neighbours, old names, who keeps the books, churches, cemeteries, local sources, country sources/);
+  for (const re of [/Nordstadt/, /Eastbury · 9 km · 2 register lists/, /Register office \(register office\)/, /St Anne · 1 km/, /Old cemetery/, /Archive of Xland/]) assert.match(d[0].textContent, re);
+  const hrefs = d[0].all(e => e.tag === "a").map(a => a.href); assert.deepEqual(hrefs.sort(), ["https://example.org/ro", "https://example.org/xa"], "the javascript: address is not a link");
 });

@@ -151,3 +151,53 @@ test("the example family goes through the reader into a plan with sources, gaps 
   assert.match(md, /^# Research plan/);
   assert.doesNotMatch(md, /undefined|NaN|\[object/);
 });
+
+test("living people are planned when the caller keeps them (the Tree Canvas does: the plan is made on the visitor's device and keeps nothing)", () => {
+  const ps = [person("I1", { by: 1860, bpRaw: "Northville, XX", dy: 1920 }), person("I2", { by: 1990, bpRaw: "Northville, XX", dy: null, liv: true, given: "Livia" })];
+  const plan = buildPlan({ ...env(ps), keep: () => true });
+  assert.equal(plan.summary.skippedLiving, 0);
+  assert.equal(plan.summary.people, 2);
+  assert.match(JSON.stringify(plan), /Livia/, "she is in a piece of work");
+});
+
+test("each piece of work lists the spellings to look for: the catalogue's forms, ones worth a try, and the first names' forms", () => {
+  const ps = [person("I1", { by: 1860, bpRaw: "Northville, XX", dy: 1920, given: "Mirko", sur: "Kovač" })];
+  const nameForms = (kind, n) => (kind === "sur" ? { forms: ["Kovac", "Kovacs"], tries: ["Kowatsch"] } : { forms: ["Mirco"], tries: ["Mirek"] });
+  const plan = buildPlan({ ...env(ps), nameForms }), c = plan.start.concat(plan.later, plan.gaps)[0];
+  assert.deepEqual(c.surnames[0].forms.sort(), ["Kovac", "Kovacs", "Kovač"].sort());
+  assert.deepEqual(c.surnames[0].tries, ["Kowatsch"]);
+  assert.equal(c.givens[0].given, "Mirko"); assert.deepEqual(c.givens[0].forms, ["Mirco"]);
+  const md = planMarkdown(plan);
+  assert.match(md, /Also try \(not yet seen on a record\):\*\* Kowatsch/); assert.match(md, /First names, as a register may write them:\*\* Mirko = Mirco, Mirek \(try\)/);
+  assert.doesNotMatch(planMarkdown(plan, { names: false }), /Mirko/, "the copy without names carries no first names");
+});
+
+test("each piece of work carries the flag over the place at that time and today (the Atlas's flag ids)", () => {
+  const ps = [person("I1", { by: 1860, bpRaw: "Northville, XX", dy: 1920 })];
+  const plan = buildPlan({ ...env(ps), flagAt: (t, y) => "flag-" + y }), c = plan.start.concat(plan.later, plan.gaps)[0];
+  assert.ok(c.eras.length && c.eras.every(e => /^flag-\d+$/.test(e.flag)));
+  assert.match(c.flagToday, /^flag-\d{4}$/);
+});
+
+test("a card carries up to forty registers, not six, so «and N more» can open them", () => {
+  const cols = Array.from({ length: 12 }, (_, n) => ({ title: "Register " + n, url: "https://example.org/r" + n, from: 1850, to: 1880, provider: "X", access: "free", kinds: ["b"] }));
+  const ps = [person("I1", { by: 1860, bpRaw: "Northville, XX", dy: 1920 })];
+  const plan = buildPlan({ ...env(ps), colsIn: () => cols }), c = plan.start[0];
+  assert.equal(c.sources.length, 12); assert.equal(c.more, 0);
+});
+
+test("each piece of work says where else to look: the names then, neighbours, who keeps the books, churches, cemeteries, local sources and the country's own", () => {
+  const ps = [person("I1", { by: 1860, bpRaw: "Northville, XX", dy: 1920 })];
+  const aroundFor = () => ({ names: ["Nordstadt"], near: [{ id: "eastbury", name: "Eastbury", iso: "XX", km: 9, regs: 2 }] });
+  const extrasFor = () => ({ older: ["Nordstadt", "Northwick"], keptBy: [{ office: "Northville register office", kind: "register office", what: "keeps the books", url: "https://example.org/ro" }], churches: [{ n: "St Anne", km: 1 }], graves: [{ n: "Old cemetery", km: 2 }], local: [{ name: "Northville transcriptions", url: "https://example.org/t", kinds: ["baptisms"], from: 1800, to: 1880, access: "index" }] });
+  const sourcesFor = iso => [{ title: "Archive of Xland", url: "https://example.org/xa", kind: "national-archive", access: "free" }];
+  const plan = buildPlan({ ...env(ps), aroundFor, extrasFor, sourcesFor }), c = plan.start.concat(plan.later, plan.gaps)[0], al = c.also;
+  assert.deepEqual(al.names, ["Nordstadt", "Northwick"], "a name is listed once");
+  assert.equal(al.near[0].name, "Eastbury"); assert.equal(al.keptBy[0].office, "Northville register office");
+  assert.equal(al.churches[0].n, "St Anne"); assert.equal(al.graves[0].n, "Old cemetery"); assert.equal(al.local[0].name, "Northville transcriptions");
+  assert.equal(al.country.sources[0].title, "Archive of Xland");
+  const md = planMarkdown(plan);
+  for (const re of [/also written as:\*\* Nordstadt, Northwick/, /Neighbouring places to check too:\*\* Eastbury \(9 km, 2 register lists\)/, /Where the books are kept now:\*\* Northville register office/, /Churches near[^:]*:\*\* St Anne/, /Cemeteries near:\*\* Old cemetery/, /Local and offline sources:\*\* Northville transcriptions/, /Country sources, XX:\*\* Archive of Xland/]) assert.match(md, re);
+  const bare = buildPlan(env(ps)).start.concat(buildPlan(env(ps)).later, buildPlan(env(ps)).gaps)[0];
+  assert.deepEqual(bare.also, {}, "a part the page could not fill is left out");
+});

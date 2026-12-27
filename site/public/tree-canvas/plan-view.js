@@ -26,26 +26,67 @@ export function createPlanView({ root, ask, doc = document, download }) {
     h.append(el('span', null, c.label + ': ' + c.place.name + (c.place.today && c.place.today !== c.place.name ? ', ' + c.place.today : '') + ', ' + span(c)));
     a.append(h);
     const meta = el('p', 'fxplan-meta');
-    meta.append(el('b', null, c.count + ' ' + c.unit[c.count === 1 ? 0 : 1]));
-    if (c.eras.length) meta.append(el('span', 'fxplan-chip', c.eras.map(e => e.label).join(', then ')));
+    meta.append(el('span', 'fxplan-chip fxplan-count', c.count + ' ' + c.unit[c.count === 1 ? 0 : 1]));   // the count is a little pill, first in the row
+    /* the flags are the Atlas's own (/fl/<id>.svg), shown only while the full lists are on, so the offline icon still means no request leaves the page */
+    const flagImg = id => { if (!full || id == null || !/^[\w.-]+$/.test(String(id))) return null; const i = el('img', 'fxplan-flag'); i.alt = ''; i.src = '/fl/' + id + '.svg'; i.loading = 'lazy'; return i; };
+    if (c.eras.length) {
+      const chip = el('span', 'fxplan-chip fxplan-then'); chip.append(el('i', null, 'Then '));
+      c.eras.forEach((e, n) => { const f = flagImg(e.flag); if (n) chip.append(', then '); if (f) chip.append(f); chip.append(e.label); });
+      meta.append(chip);
+    }
+    if (c.place.today) { const chip = el('span', 'fxplan-chip fxplan-today'); chip.append(el('i', null, 'Today ')); const f = flagImg(c.flagToday); if (f) chip.append(f); chip.append(c.place.today); meta.append(chip); }
     meta.append(el('span', 'fxplan-chip fxplan-acc-' + c.access, ACCESS[c.access] || c.access));
     if (c.estimated) meta.append(el('span', 'fxplan-chip', 'some years estimated'));
     a.append(meta);
     const line = (k, t) => { const p = el('p', 'fxplan-line'); p.append(el('b', null, k + ' '), t); return p; };
-    const shown = c.people.slice(0, MORE).map(p => p.name).filter(Boolean);
-    if (shown.length) a.append(line('Who', shown.join('; ') + (c.count > shown.length ? ' and ' + (c.count - shown.length) + ' more' : '')));
-    if (c.surnames.length) a.append(line('Type', c.surnames.slice(0, MORE).map(x => x.forms.join(' / ')).join('; ') + (c.surnames.length > MORE ? '; and ' + (c.surnames.length - MORE) + ' more surnames' : '')));
+    /* a short list with «and N more» that opens the rest where it stands (the plan carries every name, so there is nothing to fetch) */
+    const listLine = (k, items, sep, tail) => {
+      const p = el('p', 'fxplan-line'), head = () => el('b', null, k + ' ');
+      if (items.length <= MORE) { p.append(head(), items.join(sep)); return p; }
+      const m = btn('and ' + (items.length - MORE) + ' more' + tail, 'Show all ' + items.length, () => p.replaceChildren(head(), items.join(sep)), 'fxplan-more');
+      p.append(head(), items.slice(0, MORE).join(sep) + ' ', m);
+      return p;
+    };
+    const names = c.people.map(p => p.name).filter(Boolean);
+    if (names.length) a.append(listLine('Who', names, '; ', ''));
+    if (c.surnames.length) a.append(listLine('Surname', c.surnames.map(x => x.forms.join(' / ')), '; ', ' surnames'));
+    const tries = [...new Set(c.surnames.flatMap(x => x.tries || []))];
+    if (tries.length) a.append(listLine('Also try', tries, ', ', ' spellings'));
+    /* a first name can have dozens of forms (Latin cases, other languages): the first ten on the card, the count of the rest, every one in the copied text */
+    const gv = (c.givens || []).map(x => x.given + ': ' + (x.forms.slice(0, 10).join(', ') || 'no form met on a record') + (x.forms.length > 10 ? ' and ' + (x.forms.length - 10) + ' more' : '') + (x.tries && x.tries.length ? ' (+' + x.tries.length + ' leads, in the copied text)' : ''));
+    if (gv.length) a.append(listLine('First names', gv, '; ', ' names'));
+    /* ALSO LOOK: one folded block, so the card stays short: neighbours, old names, who keeps the books, churches, cemeteries, local sources, the country's own */
+    const al = c.also || {}, bits = [];
+    const link = (t, u) => { const h = okHref(u); if (!h) return el('span', null, t); const l = el('a', null, t); l.href = h; l.target = '_blank'; l.rel = 'noopener noreferrer'; return l; };
+    const row = (k, nodes) => { const p = el('p', 'fxplan-line'); p.append(el('b', null, k + ' ')); nodes.forEach((n, i) => { if (i) p.append('; '); p.append(n); }); return p; };
+    if (al.names && al.names.length) bits.push(row('Also written as', [el('span', null, al.names.join(', ') + ' (search the registers under these too)')]));
+    if (al.near && al.near.length) bits.push(row('Neighbours', al.near.map(x => el('span', null, x.name + ' · ' + x.km + ' km' + (x.regs ? ' · ' + x.regs + (x.regs === 1 ? ' register list' : ' register lists') : '')))));
+    if (al.keptBy) bits.push(row('Books kept now by', al.keptBy.map(x => link(x.office + (x.kind ? ' (' + x.kind + ')' : ''), x.url))));
+    if (al.churches) bits.push(row('Churches near', al.churches.map(x => el('span', null, x.n + (x.km != null ? ' · ' + x.km + ' km' : '')))));
+    if (al.graves) bits.push(row('Cemeteries near', al.graves.map(x => el('span', null, x.n + (x.km != null ? ' · ' + x.km + ' km' : '')))));
+    if (al.local) bits.push(row('Local sources', al.local.map(x => link(x.name + (x.from != null ? ' · ' + x.from + '–' + (x.to == null ? 'on' : x.to) : ''), x.url))));
+    if (al.country) bits.push(row('Country sources, ' + al.country.name, al.country.sources.map(x => link(x.title, x.url))));
+    if (bits.length) { const d = el('details', 'fxplan-also'), sm = el('summary', null, 'Also look: ' + [al.near && 'neighbours', al.names && 'old names', al.keptBy && 'who keeps the books', al.churches && 'churches', al.graves && 'cemeteries', al.local && 'local sources', al.country && 'country sources'].filter(Boolean).join(', ')); d.append(sm, ...bits); a.append(d); }
     if (c.denoms.length) a.append(line('Kept by', c.denoms.join(', ') + (c.denoms.length > 1 ? ' (more than one church or office: check which the family used)' : '')));
     if (c.events.length) a.append(line('Also then', c.events.map(e => e.n + ' (' + e.f + '–' + e.t + ')').join('; ')));
     if (c.sources.length) {
       const ul = el('ul', 'fxplan-src');
-      for (const s of c.sources.slice(0, 4)) {
+      const item = s => {
         const li = el('li'), href = okHref(s.url);
         if (href) { const l = el('a', null, s.title); l.href = href; l.target = '_blank'; l.rel = 'noopener noreferrer'; li.append(l); } else li.append(el('span', null, s.title));
         li.append(el('span', 'fxplan-sub', ' · ' + (s.provider || '') + (s.from != null ? ', ' + s.from + '–' + (s.to == null ? 'on' : s.to) : '') + (s.fit === 'general' ? ' · a general register: check it holds this kind of record' : '')));
-        ul.append(li);
+        return li;
+      };
+      for (const s of c.sources.slice(0, 4)) ul.append(item(s));
+      /* «and N more» is a button: it opens the rest of the list in place */
+      if (c.sources.length > 4 || c.more) {
+        const left = c.sources.length - 4, tail = () => el('li', 'fxplan-sub', '…and ' + c.more + ' more on this place’s page in the Atlas');
+        if (left > 0) {
+          const li = el('li');
+          li.append(btn('…and ' + (left + c.more) + ' more', 'Show the other registers', () => ul.replaceChildren(...c.sources.map(item), ...(c.more ? [tail()] : [])), 'fxplan-more'));
+          ul.append(li);
+        } else ul.append(tail());
       }
-      if (c.sources.length > 4 || c.more) ul.append(el('li', 'fxplan-sub', '…and ' + (c.sources.length - 4 + c.more) + ' more'));
       a.append(ul);
     } else a.append(el('p', 'fxplan-none', 'No register is listed in the Atlas for this place and these years. That does not mean none exist: see the country sources under “No register listed yet”.'));
     return a;
@@ -59,7 +100,7 @@ export function createPlanView({ root, ask, doc = document, download }) {
   function draw() {
     root.replaceChildren();
     const head = el('div', 'fxplan-top');
-    head.append(el('p', 'fxplan-lead', 'One plan for the whole file: where to look, in what order, and what was going on there. It says where to look. It never says a record does not exist.'));
+    head.append(el('p', 'fxplan-lead', 'One plan for the whole file: where to look, in what order, and what was going on there. It says where to look. It never says a record does not exist. Living people are planned too: the plan is made on this device and keeps nothing.'));
     root.append(head);
     if (noGedcom) { root.append(el('p', 'stsub', 'A tree.json has no GEDCOM places and years to plan from. Open a GEDCOM to get a plan.')); return; }
     if (failed) { root.append(el('p', 'stsub', 'The plan could not be made: ' + failed)); const b = btn('Try again', '', () => run(full)); root.append(b); return; }
@@ -73,7 +114,7 @@ export function createPlanView({ root, ask, doc = document, download }) {
     if (!full) bar.append(ib('lists', 'Add the Atlas’s full register lists: '+'Reads the Atlas’s public place files for the places in this plan (about 4 MB, then one small file per place). The site’s server log can then see which PLACES you looked up, never a name.', () => run(true), 'fxplan-full', 'Add the Atlas’s full register lists'));
     else bar.append(ib('offline', 'Use only the lists already on this page: reads no place files, so the site sees nothing. The plan may list fewer registers.', () => run(false), 'fxplan-local', 'Use only the lists already on this page'));
     head.append(bar);
-    if (full) head.append(el('p', 'fxplan-note', 'Using the Atlas’s full register lists for the places in this plan. That reads public place files, so the site can see which places (never names) you looked up; the cloud icon turns it off.'));
+    if (full) head.append(el('p', 'fxplan-note', 'Using the Atlas’s full register lists for the places in this plan. That reads public place and flag files, so the site can see which places (never names) you looked up; the cloud icon turns it off.'));
     else head.append(el('p', 'fxplan-note', 'This plan uses only the register lists already on this page, and reads no place files. The database icon adds the Atlas’s full register lists, which finds more books for each place.'));
     head.append(el('p', 'fxplan-sum', plural(s.people, 'person', 'people') + ' planned' + (s.skippedLiving ? ' (' + plural(s.skippedLiving, 'living person', 'living people') + ' left out)' : '') + '. ' + plural(s.questions, 'open question', 'open questions') + ' become ' + plural(s.campaigns, 'piece of work', 'pieces of work') + ': ' + s.withSources + ' with a register listed, ' + s.gaps + ' with none listed, ' + plural(s.decide, 'place', 'places') + ' to decide first.'));
     if (!s.campaigns && !s.decide) { root.append(el('p', 'stsub', 'Nothing to plan: no person here has a place and a year to look for.')); return; }

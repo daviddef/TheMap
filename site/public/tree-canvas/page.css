@@ -596,3 +596,12 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
 #fx .fxtab.fxi .fxtn { position: absolute; top: -7px; right: -7px; min-width: 20px; padding: 0 5px; font-size: 11px; line-height: 1.6; }
 #fx .fxplan-none { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--soft); }
 @media (max-width: 520px) { #fx .fxplan-card { padding: 12px; } }
+
+/* «and N more» in a plan card: a button that looks like a link and opens the rest of the list */
+#fx button.stbtn.fxplan-more { font: inherit; font-size: 0.92em; background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 2px; color: #a8601a; text-decoration: underline; cursor: pointer; min-height: 32px; }
+#fx .fxplan-chip.fxplan-count { background: var(--accent, #d9822b); border-color: var(--accent, #d9822b); color: #fff; }
+#fx .fxplan-also { margin: 8px 0 2px; padding-top: 6px; border-top: 1px dashed var(--line); }
+#fx .fxplan-also > summary { cursor: pointer; font-weight: 700; color: var(--soft); min-height: 32px; }
+#fx .fxplan-also .fxplan-line { margin: 4px 0; }
+#fx .fxplan-flag { height: 14px; width: auto; max-width: 26px; vertical-align: -2px; margin-right: 5px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+#fx .fxplan-chip i { font-style: normal; font-weight: 600; opacity: .75; margin-right: 4px; }

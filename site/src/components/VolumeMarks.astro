@@ -46,15 +46,16 @@ import { u } from "../lib/url.js";
      contrast-corrected twice against this exact ground (4.84:1 on the paper,
      5.53:1 on the panel); inventing a fourth amber would be inventing a
      fourth thing to get wrong. Finished is the green. */
-  .vm-pill { --walked: #6E6047; }
+  /* NOT YET ON THE LIST IS THE SITE'S OWN TEAL (David, 27 Dec 2026: «a nicer colour»), the same as the count beside a section head, where the old brown read as a smudge. */
+  .vm-pill { --walked: #1F5C6B; }
   .vm-pill-part { --walked: #7E5A20; }
   .vm-pill-on { --walked: #176B3A; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .vm-pill { --walked: #AC9C7D; }
+    :root:not([data-theme="light"]) .vm-pill { --walked: #6FB6C6; }
     :root:not([data-theme="light"]) .vm-pill-on { --walked: #4FB477; }
     :root:not([data-theme="light"]) .vm-pill-part { --walked: #D9A441; }
   }
-  :root[data-theme="dark"] .vm-pill { --walked: #AC9C7D; }
+  :root[data-theme="dark"] .vm-pill { --walked: #6FB6C6; }
   :root[data-theme="dark"] .vm-pill-on { --walked: #4FB477; }
   :root[data-theme="dark"] .vm-pill-part { --walked: #D9A441; }
 

@@ -1,6 +1,7 @@
 /* The Plan tab: one plan of attack for the whole file (the reader's plan(), roots/js/plan.js). READ-ONLY: it never edits, picks, joins or draws anything on the canvas, and it keeps nothing.
    It is drawn from the plan the worker made, with textContent and attributes only (never HTML), so a place text or a name from the file cannot become markup. Nothing is sent anywhere: the
-   plan is made on this device, and "Add the Atlas's full register lists" (off until asked) reads the Atlas's public place files, which shows the site which PLACES the plan needs, never a name.
+   plan is made on this device. By default it also reads the Atlas's public place files for the places in the plan (the full register lists), which shows the site which PLACES the plan needs, never a name;
+   the "use only the lists on this page" icon turns that off, and the choice is kept in this browser.
    The page hands this module: root (the pane), ask(full) (posts to the worker), doc. */
 import { mk, copyText, ibtn } from './fixlist-rows.js';
 import { planMarkdown, ACCESS } from '../roots/js/plan.js';
@@ -11,6 +12,9 @@ const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const MORE = 8;
 
 export function createPlanView({ root, ask, doc = document, download }) {
+  const KEY = 'ra-plan-local-only';   // set when the visitor chose to read no place files
+  const localOnly = () => { try { return globalThis.localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+  const keepLocal = on => { try { if (on) globalThis.localStorage.setItem(KEY, '1'); else globalThis.localStorage.removeItem(KEY); } catch (e) { /* the choice lasts this page only */ } };
   let plan = null, full = false, asked = false, failed = '', noGedcom = false;
   const el = (tag, cls, text) => mk(doc, tag, cls, text);
   const btn = (text, title, fn, cls) => { const b = el('button', 'stbtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (title) b.title = title; b.onclick = fn; return b; };
@@ -67,9 +71,10 @@ export function createPlanView({ root, ask, doc = document, download }) {
       ib('anon', 'Copy without names: counts instead of names, to share a plan without the people', e => copyText(doc, planMarkdown(plan, { names: false }), e.currentTarget), '', 'Copy without names'));
     if (download) bar.append(ib('download', 'Download the plan as a Markdown file (research-plan.md)', () => download('research-plan.md', planMarkdown(plan)), '', 'Download'));
     if (!full) bar.append(ib('lists', 'Add the Atlas’s full register lists: '+'Reads the Atlas’s public place files for the places in this plan (about 4 MB, then one small file per place). The site’s server log can then see which PLACES you looked up, never a name.', () => run(true), 'fxplan-full', 'Add the Atlas’s full register lists'));
+    else bar.append(ib('offline', 'Use only the lists already on this page: reads no place files, so the site sees nothing. The plan may list fewer registers.', () => run(false), 'fxplan-local', 'Use only the lists already on this page'));
     head.append(bar);
-    if (full) head.append(el('p', 'fxplan-note', 'Using the Atlas’s full register lists for the places in this plan.'));
-    else head.append(el('p', 'fxplan-note', 'This plan uses the register lists already on this page. “Add the Atlas’s full register lists” finds more books for each place; it reads public place files, so the site can see which places (never names) you looked up.'));
+    if (full) head.append(el('p', 'fxplan-note', 'Using the Atlas’s full register lists for the places in this plan. That reads public place files, so the site can see which places (never names) you looked up; the cloud icon turns it off.'));
+    else head.append(el('p', 'fxplan-note', 'This plan uses only the register lists already on this page, and reads no place files. The database icon adds the Atlas’s full register lists, which finds more books for each place.'));
     head.append(el('p', 'fxplan-sum', plural(s.people, 'person', 'people') + ' planned' + (s.skippedLiving ? ' (' + plural(s.skippedLiving, 'living person', 'living people') + ' left out)' : '') + '. ' + plural(s.questions, 'open question', 'open questions') + ' become ' + plural(s.campaigns, 'piece of work', 'pieces of work') + ': ' + s.withSources + ' with a register listed, ' + s.gaps + ' with none listed, ' + plural(s.decide, 'place', 'places') + ' to decide first.'));
     if (!s.campaigns && !s.decide) { root.append(el('p', 'stsub', 'Nothing to plan: no person here has a place and a year to look for.')); return; }
 
@@ -104,10 +109,10 @@ export function createPlanView({ root, ask, doc = document, download }) {
       root.append(d);
     }
   }
-  function run(f) { full = !!f; asked = true; failed = ''; plan = f ? plan : null; draw(); ask(full); }
+  function run(f) { full = !!f; keepLocal(!f); asked = true; failed = ''; plan = f ? plan : null; draw(); ask(full); }
   return {
-    /* the Plan tab is opened: make the plan once per file (and again, with the full lists, on request) */
-    present() { if (!asked && !noGedcom) run(false); else draw(); },
+    /* the Plan tab is opened: make the plan once per file, with the full register lists unless the visitor turned them off (and again whenever they switch) */
+    present() { if (!asked && !noGedcom) run(!localOnly()); else draw(); },
     setPlan(m) { plan = m.plan; full = !!m.full; failed = ''; draw(); },
     setFailed(msg) { failed = String(msg || 'unknown error').slice(0, 300); draw(); },
     /* a new file, or the living filter changed: forget the plan */

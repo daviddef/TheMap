@@ -22,6 +22,7 @@ const ICON = {
   plan: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.8"/></svg>',
   anon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6 1.2 0 2.3.3 3.2.9"/><path d="M16 13l5 5M21 13l-5 5"/></svg>',
   download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>',
+  offline: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M7 18.5h9.5a3.5 3.5 0 0 0 1.6-6.6M9 7.4A5.5 5.5 0 0 1 17 10"/><path d="M7 18.5A4.2 4.2 0 0 1 5.8 11"/></svg>',
   lists: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="11" cy="6" rx="6" ry="2.5"/><path d="M5 6v6c0 1.4 2.7 2.5 6 2.5M17 6v3M5 12v6c0 1.4 2.7 2.5 6 2.5M17 15v6M14 18h6"/></svg>',
 };
 export const FX_ICON = ICON;

@@ -30,7 +30,7 @@ function view(extra = {}) { const root = new Fake("div"), asked = []; const v = 
 
 test("opening the tab asks the worker once, and shows a waiting line until the plan arrives", () => {
   const { root, v, asked } = view(); v.present(); v.present();
-  assert.deepEqual(asked, [false], "made once per file, by default from what the page already has");
+  assert.deepEqual(asked, [true], "made once per file, by default with the Atlas's full register lists");
   assert.match(root.textContent, /Making the plan/);
 });
 
@@ -71,12 +71,22 @@ test("a name or place from the file is text, never markup, and a non-http link i
   assert.match(root.textContent, /Bad link/, "the title is still shown");
 });
 
-test("'Add the full register lists' asks for the full plan once, then says it is in use", () => {
-  const { root, v, asked } = view(); v.present(); v.setPlan({ plan: planOf(), full: false });
-  const b = find(root, "fxplan-full")[0]; assert.ok(b, "the button is there"); assert.match(b.title, /place|server/i, "it says what it reads");
-  b.onclick(); assert.deepEqual(asked, [false, true]);
-  v.setPlan({ plan: planOf(), full: true });
-  assert.equal(find(root, "fxplan-full").length, 0); assert.match(root.textContent, /Using the Atlas’s full register lists/);
+test("the full register lists are on by default; an icon turns them off, another puts them back, and the choice is kept", () => {
+  const mem = new Map(); globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
+  try {
+    const { root, v, asked } = view(); v.present(); assert.deepEqual(asked, [true], "asked with the full lists");
+    v.setPlan({ plan: planOf(), full: true });
+    assert.equal(find(root, "fxplan-full").length, 0, "no add button while they are on");
+    assert.match(root.textContent, /Using the Atlas’s full register lists/);
+    const off = find(root, "fxplan-local")[0]; assert.ok(off, "the turn-off icon is there"); assert.match(off.title, /no place files|reads no place/i, "it says what it stops");
+    off.onclick(); assert.deepEqual(asked, [true, false]); assert.equal(mem.get("ra-plan-local-only"), "1", "the choice is kept");
+    v.setPlan({ plan: planOf(), full: false });
+    assert.match(root.textContent, /only the register lists already on this page/);
+    const on = find(root, "fxplan-full")[0]; assert.ok(on && /place|server/i.test(on.title), "the add icon says what it reads");
+    on.onclick(); assert.deepEqual(asked, [true, false, true]); assert.equal(mem.has("ra-plan-local-only"), false, "turning them back on forgets the choice");
+    mem.set("ra-plan-local-only", "1");
+    const again = view(); again.v.present(); assert.deepEqual(again.asked, [false], "a visitor who turned them off is not asked again with them on");
+  } finally { delete globalThis.localStorage; }
 });
 
 test("a failed plan says so and offers to try again; a tree.json has no GEDCOM to plan from", () => {

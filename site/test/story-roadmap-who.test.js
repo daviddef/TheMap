@@ -17,7 +17,7 @@ const PV = JSON.parse(fs.readFileSync(path.join(here, "../public/providers.json"
 const provById = Object.fromEntries((PV.providers || PV).map((p) => [p.id, p]));
 const DEPS = { base: "/", spansOf: h.F.spansOf, archives: [], cemeteries: null, mort: null, pickVolumes: h.A.pickVolumes, serves: h.A.serves, provById };
 const LINK = /^(https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:[\/?#]\S*)?|\/\S*)$/i;
-const GROUPS = ["country", "region", "place", "other"];
+const GROUPS = ["country", "region", "place", "ground", "trees", "ask", "other"];
 
 async function walk(text) {
   const isG = (w) => !!h.ctx.given[h.A.fold(w)];

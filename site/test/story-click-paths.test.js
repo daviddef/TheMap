@@ -180,7 +180,7 @@ test("click path · the page draws ONE roadmap: four steps, newest record first,
   for (const li of lis) {
     const links = li.querySelectorAll("a");
     assert.ok(links.length >= 1, "no step without a link to open");
-    for (const a of links) { assert.match(a.href, /^https:\/\//); assert.equal(a.target, "_blank"); assert.match(a.rel, /noopener/); }
+    for (const a of links) { if (/^\/place\//.test(a.href)) continue; /* the Atlas's own page for a place or a next-door parish (28 Dec 2026): opens in the same tab */ assert.match(a.href, /^https:\/\//); assert.equal(a.target, "_blank"); assert.match(a.rel, /noopener/); }
     assert.equal(buttonsOf(li, /^Found it$/).length, 1); assert.equal(buttonsOf(li, /^Nothing there$/).length, 1);
     assert.match(li.textContent, /You will learn:/); assert.match(li.textContent, /Write down:/); assert.match(li.textContent, /Next:|as far back/);
     assert.doesNotMatch(li.textContent, /parish of Ireland|Who to ask|The Atlas lists no/);

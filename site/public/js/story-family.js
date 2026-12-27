@@ -512,7 +512,7 @@
       var go = el("div", null, "sp-rm-go"); r.sources.forEach(function (x) { go.append(rmSource(x)); }); li.append(go);
       /* MORE PLACES TO LOOK: everything else the Atlas holds for this step, behind one fold, grouped for the country, the region, the place itself and the rest. Closed until asked. */
       if (r.more && r.more.length) {
-        var GROUPS = [["country", "For the country"], ["region", "For the region or district"], ["place", "For the place"], ["other", "Newspapers, lists and other sites"]], fold = el("details", null, "sp-rm-more"), sum = el("summary", "More places to look (" + r.more.length + ")", "sp-rm-more-s");
+        var GROUPS = [["country", "For the country"], ["region", "For the region or district"], ["place", "For the place"], ["ground", "On the ground: churches, graveyards, next door"], ["trees", "Family trees and other people\u2019s research"], ["ask", "Ask people"], ["other", "Newspapers, lists and other sites"]], fold = el("details", null, "sp-rm-more"), sum = el("summary", "More places to look (" + r.more.length + ")", "sp-rm-more-s");
         fold.append(sum);
         GROUPS.forEach(function (g) {
           var items = r.more.filter(function (x) { return x.group === g[0]; }); if (!items.length) return;

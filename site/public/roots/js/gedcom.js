@@ -17,6 +17,31 @@ function sniffHeader(bytes) {            // the CHAR value as the file itself de
   return { char: m ? m[1].trim().toUpperCase() : null, vers: v ? v.trim() : null };
 }
 
+/* ANSEL (ANSI Z39.47), the character set old genealogy programs wrote when a file said «1 CHAR ANSEL» (28 Dec 2026: read as Windows-1252 it turned the Slavic č š ž into «é» and «è» and
+   lost them). Its accents are separate bytes (E0-FE) that come BEFORE the letter they sit on, so «č» is the caron byte (E9) then «c». Each is turned into the matching combining mark and put after its
+   letter, and the line is composed again (NFC). Bytes below A1 are ASCII. */
+const ANSEL_MARK = { 0xE0: 0x309, 0xE1: 0x300, 0xE2: 0x301, 0xE3: 0x302, 0xE4: 0x303, 0xE5: 0x304, 0xE6: 0x306, 0xE7: 0x307, 0xE8: 0x308, 0xE9: 0x30C, 0xEA: 0x30A, 0xEB: 0xFE20, 0xEC: 0xFE21, 0xED: 0x315, 0xEE: 0x30B, 0xEF: 0x310, 0xF0: 0x327, 0xF1: 0x328, 0xF2: 0x323, 0xF3: 0x324, 0xF4: 0x325, 0xF5: 0x333, 0xF6: 0x332, 0xF7: 0x326, 0xF8: 0x31C, 0xF9: 0x32E, 0xFA: 0xFE22, 0xFB: 0xFE23, 0xFE: 0x313 };
+const ANSEL_CHAR = { 0xA1: 0x141, 0xA2: 0xD8, 0xA3: 0x110, 0xA4: 0xDE, 0xA5: 0xC6, 0xA6: 0x152, 0xA7: 0x2B9, 0xA8: 0xB7, 0xA9: 0x266D, 0xAA: 0xAE, 0xAB: 0xB1, 0xAC: 0x1A0, 0xAD: 0x1AF, 0xAE: 0x2BC, 0xB0: 0x2BB, 0xB1: 0x142, 0xB2: 0xF8, 0xB3: 0x111, 0xB4: 0xFE, 0xB5: 0xE6, 0xB6: 0x153, 0xB7: 0x2BA, 0xB8: 0x131, 0xB9: 0xA3, 0xBA: 0xF0, 0xBC: 0x1A1, 0xBD: 0x1B0, 0xC0: 0xB0, 0xC1: 0x2113, 0xC2: 0x2117, 0xC3: 0xA9, 0xC4: 0x266F, 0xC5: 0xBF, 0xC6: 0xA1, 0xCF: 0xDF };
+export function decodeAnsel(body) {
+  const out = []; let marks = [], unknown = 0;
+  const flush = () => { marks = []; };
+  for (let i = 0; i < body.length; i++) {
+    const b = body[i];
+    if (b >= 0xE0 && ANSEL_MARK[b]) { marks.push(String.fromCharCode(ANSEL_MARK[b])); continue; }
+    let ch;
+    if (b < 0x80) ch = String.fromCharCode(b); else if (ANSEL_CHAR[b]) ch = String.fromCharCode(ANSEL_CHAR[b]); else { ch = '\uFFFD'; unknown++; }
+    out.push(ch + marks.join('')); flush();
+  }
+  return { text: out.join('').normalize('NFC'), unknown };
+}
+/* does a file that says ANSEL look like it? an accent byte (E0-FE) is followed by a letter it sits on. Windows-1252 text mislabelled ANSEL has its «é» in the middle or at the end of a word,
+   followed by anything; with no accent bytes at all there is nothing to decide and ANSEL (which is ASCII there) is as good as any. */
+function looksAnsel(body) {
+  let acc = 0, onLetter = 0;
+  for (let i = 0; i < body.length - 1; i++) { const b = body[i]; if (b >= 0xE0 && b <= 0xFE && ANSEL_MARK[b]) { acc++; const n = body[i + 1]; if ((n >= 0x41 && n <= 0x5A) || (n >= 0x61 && n <= 0x7A)) onLetter++; } }
+  return acc === 0 || onLetter / acc >= 0.85;
+}
+
 export function decodeBytes(bytes) {
   const rep = { bom: false, declared: null, used: 'utf-8', invalidBytes: 0, relinedLines: 0 };
   let start = 0, text;
@@ -27,6 +52,7 @@ export function decodeBytes(bytes) {
   }
   const body = bytes.subarray(start);
   const sn = sniffHeader(body); rep.declared = sn.char; rep.version = sn.vers;
+  if (sn.char && /^ANSEL/.test(sn.char) && looksAnsel(body)) { const d = decodeAnsel(body); rep.used = 'ansel'; rep.invalidBytes = d.unknown; return { text: d.text, rep }; }
   const legacy = sn.char && /^(ANSI|ASCII|ANSEL|WINDOWS|CP1252|IBM|LATIN|ISO)/.test(sn.char);
   if (legacy) { rep.used = 'windows-1252'; return { text: new TextDecoder('windows-1252').decode(body), rep }; }
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(body); return { text, rep }; }

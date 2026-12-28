@@ -250,6 +250,21 @@
       note("«" + pos.toLowerCase() + " " + n + " " + kids.toLowerCase() + ", " + list + "» is read as a sentence of its own: «" + who + " had " + n + " " + kids.toLowerCase() + ": " + shown + "».");
       return ". " + who + " had " + n + " " + kids.toLowerCase() + ": " + shown;
     });
+    /* «my grandmother Ana, who died in 1990, was born in Cork» and «my father Josip, who was born in Zadar, died in 1949»: two things told of the one person, the verb of the sentence last. The reader took the year
+       of the aside for the year of the birth (28 Dec 2026: a stop «born 1990» for a woman who DIED in 1990). Said as one sentence («was born in Cork and died in 1990») each year is its own. */
+    t = t.replace(/,[ \t]*who[ \t]+(died|passed[ \t]+away)((?:[ \t]+in)?[ \t]+\d{4})[ \t]*,[ \t]*(was[ \t]+born[ \t]+[^.,;!?\n]+)/gi, function (all, v, yr, born) {
+      note("«who " + v + yr + ", " + born + "» is read as one sentence: «" + born + " and " + v + yr + "».");
+      return " " + born + " and " + v + yr;
+    });
+    t = t.replace(/,[ \t]*who[ \t]+(was[ \t]+born[ \t]+[^.,;!?\n]+?)[ \t]*,[ \t]+((?:died|passed[ \t]+away)[ \t]+[^.,;!?\n]+)/gi, function (all, born, died) {
+      note("«who " + born + ", " + died + "» is read as one sentence: «" + born + " and " + died + "».");
+      return " " + born + " and " + died;
+    });
+    /* «my mother Ana's father Josip was born in Zadar»: two steps back. The name Ana is the mother's, not a word «Ana's» glued to the front of a person. */
+    t = t.replace(/\b([Mm]y[ \t]+)(father|mother|dad|mum|mom)[ \t]+(\p{Lu}[\p{L}-]+)['\u2019]s[ \t]+(father|mother|dad|mum|mom)[ \t]+(?=\p{Lu})/gu, function (all, my, rel, name, rel2) {
+      note("«" + my + rel + " " + name + "'s " + rel2 + "» is read as «" + my + rel + " was " + name + "» and «" + my + rel + "'s " + rel2 + "».");
+      return my + rel + " was " + name + ". " + my + rel + "'s " + rel2 + " ";
+    });
     /* «my grandfather ivan moved to chicago with his wife hedviga who was born in crikvenica in 1921»: what is said of the wife is hers. Left in the sentence it was read as the grandfather's,
        and the grandfather was born in her town (David, 27 Dec 2026). Said as a sentence about the grandmother (or grandfather) it is read as hers. */
     t = t.replace(/\b([Mm]y[ \t]+grand(?:father|mother)\b[^.!?\n]*?\b(?:his[ \t]+wife|her[ \t]+husband)[ \t]+)(\p{L}[\p{L}'\u2019-]*)[ \t]+who[ \t]+((?:was|is|came|died|lived|grew)\b[^,.;!?\n]*)/gu, function (all, lead, name, said) {

@@ -40,6 +40,9 @@ test("personal details are refused, not stored", async () => {
   assert.equal(personal("write to me at someone@example.org"), true);
   assert.equal(personal("see https://example.org/x"), true);
   assert.equal(personal("call 0400 123 456"), true);
+  /* a year range or a date is a question, not a phone number (28 Dec 2026) */
+  for (const q of ["births 1784-1912", "registers 1784 - 1912 for Senj", "born 12.03.1880", "married 1880-03-12", "died 12/3/1880 in Cork", "1784\u20131912"]) assert.equal(personal(q), false, q);
+  for (const q of ["call 0400 123 456", "phone +61 2 9876 5432", "id 123456789", "call 0400 123 456 about 1784-1912"]) assert.equal(personal(q), true, q);
   assert.equal(personal("sources for Senj in the 1950s?"), false);
   assert.equal(personal("the 1863 baptism, page 24"), false);
   const { env, post } = rig();

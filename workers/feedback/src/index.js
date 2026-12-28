@@ -42,7 +42,9 @@ const json = (obj, status, extra) => new Response(JSON.stringify(obj), { status,
 /* what must never be stored: an email address, a link, a run of seven or more digits (a phone, an id, a card) */
 export function personal(text) {
   const t = String(text || "");
-  return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(t) || /https?:\/\/|www\./i.test(t) || /\d[\d\s().-]{6,}\d/.test(t);
+  /* a year range («1784-1912»), a date («12.03.1880», «1880-03-12», «12/3/1880») is the question, not a phone number: they are taken out before the digits are counted */
+  const digits = t.replace(/\b\d{4}\s*[-\u2013\u2014]\s*\d{4}\b/g, " ").replace(/\b\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{2,4}\b/g, " ").replace(/\b\d{4}\s*-\s*\d{1,2}\s*-\s*\d{1,2}\b/g, " ");
+  return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(t) || /https?:\/\/|www\./i.test(t) || /\d[\d\s().-]{6,}\d/.test(digits);
 }
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 

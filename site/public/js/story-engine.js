@@ -2926,7 +2926,16 @@
         if (!x.surname && x.role === "father" && s0.surname) { x.surname = s0.surname; x.presumed = true; x.name = x.given + " " + x.surname; }
         pl.push({ role: x.role, name: x.name, given: x.given, surname: x.surname, presumed: x.presumed, place: null, events: [] });
       });
-      if (told.born) s0.bornText = told.born;
+      if (told.born) {
+        s0.bornText = told.born;
+        /* «was born 12 March 1880 in Zadar»: the full date is taken out of the sentence as text, and the person was left with no birth at all (28 Dec 2026). The year in it is the year of the birth, and the place the
+           story put the birth in (the first stop, said «born») is its place, exactly as for «was born in 1880 in Zadar». */
+        var by0 = /\b(1[5-9]\d\d|20[0-2]\d)\b/.exec(told.born);
+        if (by0 && !(s0.events || []).some(function (e) { return e.type === "born"; })) {
+          var r0 = route[0], bp = r0 && r0.role === "born" && r0.row ? { row: r0.row, alts: r0.alts, word: r0.word } : null;
+          (s0.events || (s0.events = [])).push({ type: "born", year: Number(by0[1]), approx: /\b(?:about|around|circa|abt|approx|c\.|ca\.)/i.test(told.born), place: bp });
+        }
+      }
       /* «his father Marko and mother Ana, née Babić»: the second parent, where the first is already the father on the tree */
       var both = new RegExp("\\b(?:[Hh]is|[Hh]er)\\s+father,?\\s+(\\p{Lu}[\\p{L}'\u2019-]+)(?:\\s+\\p{Lu}[\\p{L}'\u2019-]+)?\\s*,?\\s+and\\s+(?:(?:his|her)\\s+)?mother,?\\s+(\\p{Lu}[\\p{L}'\u2019-]+)(?:\\s+(\\p{Lu}(?!\\p{Ll}*e\\s)[\\p{L}'\u2019-]+))??" + TK_NEE, "u").exec(typed);
       if (both && !pl.some(function (q) { return q.role === "mother"; }) && pl.some(function (q) { return q.role === "father" && q.given === both[1]; })) {

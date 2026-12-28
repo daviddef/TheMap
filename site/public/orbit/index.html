@@ -124,9 +124,12 @@
   #res .more{color:var(--faint);font-size:11.5px;padding:2px 4px}
   #card .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #card .nav button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
-  #card .up{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
-  #card .up .upb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border-radius:999px;border:1px solid var(--line);font-size:13px}
-  #card .up .upb .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:19px;line-height:1}
+  #card .dl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #card .up{display:flex;gap:6px;margin:0}
+  #card .up .upb{display:inline-flex;align-items:center;gap:1px;min-height:40px;justify-content:center;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+  #card .up .upb .nm{font-size:13px;margin-left:4px;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #card .up .upb .ar{font-size:15px;line-height:1;color:var(--ink)}
+  #card .up .upb .ic{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1}
   #card .up .upb.f .ic{background:rgba(94,200,216,.18);color:#5ec8d8}
   #card .up .upb.m .ic{background:rgba(224,112,176,.18);color:#e070b0}
   #card .up .upb:disabled{opacity:.5}
@@ -965,11 +968,11 @@ function showCard(p){
     [['f',kin.f,'\u2642','Father'],['m',kin.m,'\u2640','Mother']].forEach(([k,q,ic,lab])=>{ if(!q) return;
       const b=document.createElement('button'); b.type='button'; b.className='upb '+k;
       const i=document.createElement('span'); i.className='ic'; i.textContent=ic; i.setAttribute('aria-hidden','true'); b.appendChild(i);
-      const t=document.createElement('span'); t.textContent=q.living?lab+' (private)':lab+' \u00b7 '+q.name.split(' ')[0]; b.appendChild(t);
+      const t=document.createElement('span'); t.className='ar'; t.textContent='\u2191'; b.appendChild(t); const nm=document.createElement('span'); nm.className='nm'; nm.textContent=q.living?'private':q.name.split(' ')[0]; b.appendChild(nm);
       if(q.living){ b.disabled=true; b.title=lab+' is a living person, shown but never named'; }
       else { b.title='Go up the tree to '+q.name; b.setAttribute('aria-label','Go up the tree to '+lab.toLowerCase()+', '+q.name); b.onclick=()=>goPerson(q); }
       up.appendChild(b); });
-    cardEl.appendChild(up); }
+    d.classList.add('dl'); d.appendChild(up); }
   const add=(label,txt)=>{ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; e.appendChild(b); e.appendChild(document.createTextNode(txt)); cardEl.appendChild(e); };
   const nm=q=>q.living?'a living person':q.name;
   const addP=(label,parts)=>{ const el=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; el.appendChild(b);

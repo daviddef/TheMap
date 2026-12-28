@@ -571,7 +571,7 @@ const unmapped = attestedCcs.filter((cc) => !mapped.has(cc));
           {" "}{ccs.length === 1 ? "the one country" : `the ${ccs.length} countries`}
           {" "}where the eleven registers and eight archives behind this atlas
           attest the name. Most of the world has no surname register this
-          project can read, and <a href={u("/surnames/")}>the ones that do and
+          project can read, and <a href={u("/data/#surnames")}>the ones that do and
           will not are listed with the reason</a>.
         
         </p>
@@ -804,7 +804,7 @@ const unmapped = attestedCcs.filter((cc) => !mapped.has(cc));
 
   <p style="margin-top:28px"><a class="bigl" href={u(`/?q=${encodeURIComponent(r.n)}`)}>
     Find {r.n} on the map →</a></p>
-  <p class="cap"><a href={u("/surnames/")}>The surname dataset</a> · CC0, and downloadable</p>
+  <p class="cap"><a href={u("/data/#surnames")}>The surname dataset</a> · CC0, and downloadable</p>
   <CiteThis title={`${r.n} (surname)`} what="surname page" />
 </Base>
 

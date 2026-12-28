@@ -101,7 +101,7 @@ export function tourMarkup({ n, ex, sr, b, data }) {
         <p class="cap" data-at="6.9">Spelt by the clerk, not the family.</p>
         <p class="cap" data-at="10.2">A first name does the same.</p>
       </div>
-      <p class="atl">Example surname, from the catalogue. On the Atlas: <a href="${b}/your-name/">Names</a> &middot; <a href="${b}/surname-families/">Surname families</a></p>
+      <p class="atl">Example surname, from the catalogue. On the Atlas: <a href="${b}/your-name/">Names</a> &middot; <a href="${b}/your-name/#families">Surname families</a></p>
     </div>
   </section>
 
@@ -345,9 +345,9 @@ export function tourMarkup({ n, ex, sr, b, data }) {
         <li><a href="${b}/connect/"><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>Connect</a></li>
       </ul>
       <div class="coda tl" data-at="2.0">
-        <p style="margin:0"><b>Where it came from</b>One family's archive, opened to the world. There are <a href="${b}/my-work/">nine such archives</a>.</p>
+        <p style="margin:0"><b>Where it came from</b>One family's archive, opened to the world. There are <a href="${b}/start/#archives">nine such archives</a>.</p>
         <p style="margin:0"><b>How it is built</b>A static site: no server, no database, no account. Public JSON, <a href="https://github.com/daviddef/TheMap">in a public repository</a>, gated before it ships. Natural Earth, GeoNames (CC BY 4.0), OpenStreetMap.</p>
-        <p style="margin:0;grid-column:1/-1">Behind the atlas: <a href="${b}/progress/">Progress</a> &middot; <a href="${b}/my-work/">My work</a> &middot; <a href="${b}/whats-new/">What's new</a></p>
+        <p style="margin:0;grid-column:1/-1">Behind the atlas: <a href="${b}/progress/">Progress</a> &middot; <a href="${b}/whats-new/">What's new</a></p>
       </div>
     </div></div>
     <div class="narr">

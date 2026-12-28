@@ -87,7 +87,7 @@ test("A to Z names, dated place names and the sources page: a filter or search i
   const nm = read("src/pages/name/index.astro");
   assert.match(nm, /id="nm-q"/);
   assert.match(nm, /class="k-pill"/);
-  const pn = read("src/pages/place-names.astro");
+  const pn = read("src/components/PlaceNames.astro");   /* the list moved from /place-names/ into a fold of /your-name/ */
   assert.match(pn, /id="pn-q"/);
   assert.match(pn, /border-top: 5px solid var\(--hue\)/);
   assert.doesNotMatch(pn + nm + read("src/components/CountryCards.astro") + read("src/pages/your-name.astro"), /--c:var\(--h-/, "no rotating rainbow of pill colours: one hue per page");

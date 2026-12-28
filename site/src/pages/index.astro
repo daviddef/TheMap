@@ -1,9 +1,8 @@
 ---
 /* THE FRONT DOOR: one search box and one card that asks why you are here, over the Atlas's map and every tool it has.
 
-   It was /v2/ while it was a trial and became the home page on 23 Nov 2026. The old layout is kept at /classic/ (the same map and tools,
-   not indexed). The map, search, filters, layers, saved views and areas, the year control, the visiting checklist, My research colouring,
-   the story panel and the basemaps are the one RecordMap component both pages render; /front-door-v2.css and /js/front-door-v2.js lay the
+   It was /v2/ while it was a trial and became the home page on 23 Nov 2026. The old layout is retired and its address redirects here. The map, search, filters, layers, saved views and areas, the year control, the visiting checklist, My research colouring,
+   the story panel and the basemaps are the one RecordMap component; /front-door-v2.css and /js/front-door-v2.js lay the
    shell over it. The page's words (components/HomeAbout.astro) used to sit under the map and now live on /help/, so the map has the screen; the
    structured data stays here because this is the page a search engine meets first. */
 import Base from "../layouts/Base.astro";
@@ -89,7 +88,6 @@ const stamp = new Date().toISOString().slice(0, 10);   /* the build date: the ve
   <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
   <VolumeMarks />
   <StoryDrawer />
-  <p class="fd2-classic-foot">Prefer the old layout? <a href={u("/classic/")}>Classic view</a></p>
 
   <link rel="stylesheet" href={base + "front-door-v2.css"} />
   <script is:inline>document.body.classList.add("fd2");</script>

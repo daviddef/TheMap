@@ -2,7 +2,7 @@
 /* The surname half of "Say your name": type a spelling, see the catalogued family it belongs to and what each form rests on.
  *
  * Read from data/surname-families.json (the one catalogue, written only through scripts/surname_variants.py) by way of
- * lib/surname-families.js, so this box, /surname-families/ and every surname page say the same thing. The two keys are the
+ * lib/surname-families.js, so this box, the surname-families list on /your-name/ and every surname page say the same thing. The two keys are the
  * catalogue's own: formKey (case, spaces, hyphens, apostrophes) finds a form; searchKey (also drops accents) is the fallback,
  * and a hit that needed it SAYS so, because in the catalogue an accent is a spelling.
  */
@@ -38,7 +38,7 @@ const live = chips.filter((c) => exact[formKey(c)]);
   <p class="syn-share" hidden><button type="button" class="ssn-copy">Copy link</button> <span class="syn-url mono"></span></p>
   <div class="ssn-out" aria-live="polite"></div>
   <p class="syn-foot small dim">{fams.length} families · {forms} forms, each with the evidence behind it.
-    <a href={u("/surname-families/")}>Browse every family</a>.</p>
+    <a href={u("/your-name/#families")}>Browse every family</a>.</p>
 </div>
 
 <script>

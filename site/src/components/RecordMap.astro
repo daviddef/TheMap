@@ -7792,7 +7792,7 @@ window.addEventListener("load", async function () {
         (same.length ? '<p class="ra-nc-f">' + same.slice(0, 8).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p>" : "") +
         /* THE SPELLINGS COUNTED ARE SHOWN (David, 4 Dec 2026: «i cant click to see the 15?»): the count opens to the forms themselves, and the link still goes to their evidence. */
         (att ? '<details class="ra-nc-more"><summary>' + att + " " + T(att === 1 ? "more spelling met on this line's records" : "more spellings met on this line's records") + '</summary><p class="ra-nc-f">' + attForms.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</p></details>" : "") +
-        '<p class="ra-nc-n"><a href="' + esc(BASE + "surname-families/#" + fam.id) + '">' + T("Every spelling, with its evidence") + "</a></p></div>";
+        '<p class="ra-nc-n"><a href="' + esc(BASE + "your-name/#" + fam.id) + '">' + T("Every spelling, with its evidence") + "</a></p></div>";
     }
     /* A SURNAME THE CATALOGUE DOES NOT HOLD STILL GETS AN ANSWER (David, 4 Dec 2026: «boris selaj»): it says plainly that the catalogue lists only families a
        record has shown, and offers the respellings a clerk would have written, as forms to type and never as findings. */

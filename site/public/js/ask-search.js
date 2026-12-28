@@ -518,7 +518,7 @@
     if (a.notSame.length) nodes.push(mk("p", null, "Not the same name: " + a.notSame.slice(0, 6).join(", ") + "."));
     var r = mk("div", "ra-ask-row");
     r.append(link("Every spelling and where " + a.name + " is found", BASE + "surname/" + a.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-") + "/", "ra-ask-b"),
-             link("All the name families", BASE + "surname-families/#" + a.id, "ra-ask-b g"));
+             link("All the name families", BASE + "your-name/#" + a.id, "ra-ask-b g"));
     nodes.push(r); return nodes;
   }
   /* THE LAST RESORT (3 Dec 2026): when no exact rule fits, the reader may press «Ask Claude». That sends THIS ONE QUESTION, and nothing else, through

@@ -47,7 +47,7 @@ export const inventoryRows = [
        one region for a span of years, with the archives that hold its paper: the unit the map and the history play are built on. */
     [regions.regions.reduce((n, r) => n + (r.eras || []).length, 0), "eras", "/providers/#regions", "spans of years when one ruler held a region, each with the archives that kept its paper", "the Imotski frontier: Ottoman, then Venetian, then Austrian"],
     [places, "places", "/places/", "towns and villages, each with the books and archives that cover it", "Senj, in Croatia"],
-    [Object.keys(placeNames.places).length, "places with dated names", "/place-names/", "a place's name in the year of the record", "Fiume before 1945 is today's Rijeka"],
+    [Object.keys(placeNames.places).length, "places with dated names", "/your-name/#places", "a place's name in the year of the record", "Fiume before 1945 is today's Rijeka"],
   ]],
   /* «volume» and «archive» are the two words a first-time reader cannot tell apart: a volume is a book; an archive is where books are kept. */
   ["The records", [
@@ -57,7 +57,7 @@ export const inventoryRows = [
     [provs.providers.length, "sources", "/providers/", `archives, libraries, indexes and portals: ${provs.providers.filter(p => p.access === "free").length} free to use with no account, ${provs.providers.filter(p => p.access !== "unsurveyed").length} with the cost to look worked out`, "Antenati: free, no account"],
   ]],
   ["Names and flags", [
-    [surnameCount, "surnames", "/surnames/", `${snFamilies.counts.families} families of spellings`, "Blažević has its own page"],
+    [surnameCount, "surnames", "/data/#surnames", `${snFamilies.counts.families} families of spellings`, "Blažević has its own page"],
     [gnFamilies.counts.families, "given names", "/your-name/", `${gnFamilies.counts.forms.toLocaleString()} forms in many languages`, "Ivan, Johann and Giovanni are one name"],
     /* THE SAME NUMBERS THE FLAGS SECTION BELOW SAYS ("211 countries and 34 hubs"). This tile read counts.withFlag (210, the cards
        whose flag is an inline drawing: France's is a named reference, so it was left out) beside a section that counted 211, and

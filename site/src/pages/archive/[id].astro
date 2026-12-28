@@ -6,6 +6,7 @@ import { brief } from "../../lib/brief.js";
    this direction of the same facts: what this archive holds, what ground it
    covers, what it costs to look, and which of our places carry its volumes. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { u } from "../../lib/url.js";
 import { checkedLine, evidenceOf } from "../../lib/who-checked.js";
 import full from "../../data/places-full.json";
@@ -154,6 +155,7 @@ const KIND = {
 
   <p class="k-pills" style="margin-top:30px"><a class="k-pill is-plain" href={u("/providers/")}>All sources</a>
     <a class="k-pill is-plain" href={u("/")}>The map</a></p>
+  <CiteThis title={prov.name} what="archive page" />
 </Base>
 
 <style>

@@ -15,6 +15,7 @@ import { readFileSync, readdirSync } from "node:fs";
    which empire held it in which years, WHICH ARCHIVE that means, and every
    surviving volume with what it costs to open it. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { flagFor } from "../../lib/flags.js";
 import ProgressKit from "../../components/ProgressKit.astro";
 import VolumeMarks from "../../components/VolumeMarks.astro";
@@ -734,6 +735,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     <a class="k-pill is-plain" href={u("/places/")}>All {full.places.length} places</a>
     <a class="k-pill is-plain" href={u("/add/")}>Correct something on this page</a></p>
   <VolumeMarks />
+  <CiteThis title={`${place.name}, ${where}`} changed={place.last} what="place page" />
 </Base>
 
 <style>

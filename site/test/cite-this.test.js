@@ -1,0 +1,29 @@
+/* Cite this page and a correction link on every page type (roadmap 1.6 and 1.7, 28 Dec 2026). */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const rd = (p) => fs.readFileSync(new URL(p, import.meta.url), "utf8");
+const comp = rd("../src/components/CiteThis.astro"), js = rd("../public/js/cite.js");
+
+test("the four page types that answer a question each carry the cite box", () => {
+  for (const [f, label] of [["place/[id]", "place page"], ["archive/[id]", "archive page"], ["region/[id]", "region page"], ["country/[cc]", "country page"]]) {
+    const s = rd(`../src/pages/${f}.astro`);
+    assert.match(s, /import CiteThis from "\.\.\/\.\.\/components\/CiteThis\.astro"/, f);
+    assert.match(s, new RegExp("<CiteThis [^>]*what=\"" + label + "\""), f + " names its kind of page");
+  }
+});
+
+test("the citation is Evidence Explained in shape, plain text, with a permalink and no build date", () => {
+  assert.match(comp, /Record Atlas, &ldquo;\{safe\},&rdquo; \{what\}, <i>Record Atlas<\/i> \(/);
+  assert.match(comp, /accessed <span class="ra-cite-d">/, "the accessed date is the reader's, filled in by script");
+  assert.ok(!/new Date\(|toISOString|Date\.now/.test(comp), "no build date is printed: a build stays byte-identical");
+  assert.match(js, /new Date\(\)/, "the reader's own date");
+  assert.match(js, /navigator\.clipboard/); assert.match(js, /selectNodeContents/, "a refused clipboard falls back to selecting the text");
+});
+
+test("a repeated district bracket is not carried into the citation, and a correction opens a public issue with the page in it", () => {
+  assert.match(comp, /replace\(\/\^\(\.\+\?\) \\\(\\1\\\)\/, "\$1"\)/);
+  assert.match(comp, /site\.repo \+ "\/issues\/new\?title="/);
+  assert.match(comp, /Report an error on this page/);
+});

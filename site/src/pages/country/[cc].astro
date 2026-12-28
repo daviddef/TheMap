@@ -9,6 +9,7 @@ import { brief } from "../../lib/brief.js";
    collections, the institutions, the record regions and the places — which is
    more than any single layer of the map can show at once. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { flagFor, flagPage, hubFor } from "../../lib/flags.js";
 import { u } from "../../lib/url.js";
 import full from "../../data/places-full.json";
@@ -405,6 +406,7 @@ const nf = (n) => n.toLocaleString();
 
   <p class="k-pills" style="margin-top:30px"><a class="k-pill is-plain" href={u("/countries/")}>Every country</a>
     <a class="k-pill is-plain" href={u("/")}>The map</a></p>
+  <CiteThis title={NAME} what="country page" />
 </Base>
 
 <style>

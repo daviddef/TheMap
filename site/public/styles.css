@@ -1997,3 +1997,11 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 .drawer .dquick .dq:focus-visible{outline:3px solid var(--accent,#1f5c6b);outline-offset:2px;border-radius:10px}
 /* the text rows these four replace are hidden (a browser without :has keeps them, which only repeats a link) */
 .drawer .dgrp:not(.dquick):has(> a[href$="/read/"]),.drawer .dgrp:not(.dquick):has(> a[href$="/tree-canvas/"][target="_blank"]),.drawer .dgrp:has(> .ra-theme-row),.drawer .dgrp:has(> .ra-sources-row){display:none}
+
+/* A TABLET IS NOT A PHONE (roadmap 1.4, 28 Dec 2026). The full bar (five menus and the eight icon buttons) needs about 1,133px, so under 1180px the whole nav
+   went into the burger, and an iPad in either direction got the phone's header. Between a phone and the full bar the five MENUS stay in the bar as words, and the icon
+   buttons (which the drawer already carries below 1180px) stay behind the burger. The brand, menus, volumes pill, save dot and burger fit from 768px. */
+@media (min-width:761px) and (max-width:1180px){
+  header.site nav.topnav{display:flex!important;flex:0 1 auto;min-width:0;margin-left:8px}
+  header.site nav.topnav > :not(.menu):not(.menulink){display:none!important}
+}

@@ -2,6 +2,7 @@
 /* One page per record region — the jurisdiction table, one region at a time,
    with the places that sit on that ground. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { u } from "../../lib/url.js";
 import full from "../../data/places-full.json";
 import regions from "../../../public/regions.json";
@@ -163,6 +164,7 @@ const centre = [
 
   <p class="k-pills" style="margin-top:30px"><a class="k-pill is-plain" href={u("/providers/#regions")}>All record regions</a>
     <a class="k-pill is-plain" href={u("/")}>The map</a></p>
+  <CiteThis title={region.label} what="region page" />
 </Base>
 
 <style>

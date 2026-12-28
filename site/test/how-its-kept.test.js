@@ -27,3 +27,14 @@ test("built: the page's HTML has real words, one h1, and no ad", { skip: !exists
   assert.ok(text.split(/\s+/).filter(Boolean).length > 350);
   assert.ok(!/adsbygoogle/.test(html));
 });
+
+/* 1.5 and 1.8 of the roadmap (28 Dec 2026): the person behind the Atlas is named, a correction has a stated response time, and the licence is declared. */
+test("it names the person behind it, gives a response time for corrections and declares the licence", () => {
+  assert.match(page, /<b>David Defranceski<\/b> is an independent family-history researcher/);
+  assert.match(page, /answer within 14 days/);
+  assert.match(page, /Report an error/);
+  assert.match(page, /licensed <a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"[^>]*>CC BY 4\.0<\/a>/);
+  const cff = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  assert.match(cff, /license: CC-BY-4\.0/);
+  assert.match(cff, /family-names: Defranceski/);
+});

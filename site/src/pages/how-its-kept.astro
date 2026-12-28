@@ -86,12 +86,22 @@ const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day:
     <p>If an archive has moved, a phone number is wrong, or a register is listed under the wrong place, say so on
     <a href={u("/add/")}>Add or correct a source</a>{noteHref ? <span>, or <a href={noteHref}>write to the person who runs the atlas</a></span> : ""}. A
     correction goes into the data, the checks run again, and the change appears on What's new. There is no account to make and no queue to join.</p>
+    <p>Every place, archive, region and country page also has a <b>Cite this page</b> box with a <b>Report an error</b> link, which opens a public note
+    on GitHub that anyone can read. The aim is to answer within 14 days; a clear mistake is fixed and listed on What's new.</p>
     </section>
     <section class="hk-card">
     <h2>Who is behind it</h2>
+    <p><b>David Defranceski</b> is an independent family-history researcher who built Record Atlas so that researchers can build on one another's work, with no institution behind it.</p>
     <p>One person runs it, as a free tool for family historians. The map, the place and surname pages, the reading help and the contact registers
     are made here from open data and from the archives' own catalogues; each page names where its facts come from. <a href={u("/start/#who")}>About and contact</a> says more, and
     <a href={u("/support/")}>Help me keep this work alive</a> explains how it is paid for.</p>
+    </section>
+    <section class="hk-card">
+    <h2>Licence and reuse</h2>
+    <p>The Atlas's own work, meaning its arrangement, notes, checks and readings, is licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>:
+    copy it, build on it and share it, and credit it as <i>Record Atlas, recordatlas.org</i>. Data that came from other sources keeps its own licence, shown file by file on
+    <a href={u("/data/")}>Use the data</a>. The Atlas points to records and holds none, so this gives you no rights over a record an archive keeps.
+    Each page's <b>Cite this page</b> box gives a ready citation.</p>
     </section>
   </div>
 </Base>

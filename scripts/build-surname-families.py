@@ -3,7 +3,7 @@
 
 The catalogue is written only through scripts/surname_variants.py. This keeps just what a page needs to show a family's spellings: the headline,
 each form with its status, and the forms the archives decided are a different name (with the reason). No evidence text and nothing about a person:
-the evidence stays in the catalogue and on /surname-families/.
+the evidence stays in the catalogue and on /your-name/ (Every surname family).
 """
 import json, os, datetime
 

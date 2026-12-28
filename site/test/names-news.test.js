@@ -26,7 +26,7 @@ test("given names and dated place names get their own entries; undated place nam
   });
   assert.equal(r.length, 2);
   assert.ok(r.some((e) => e.href === "/your-name/" && /Giovanni \(Zuane\)/.test(e.headline)));
-  assert.ok(r.some((e) => e.href === "/place-names/" && /Harare \(also Salisbury\)/.test(e.headline)));
+  assert.ok(r.some((e) => e.href === "/your-name/#places" && /Harare \(also Salisbury\)/.test(e.headline)));
 });
 
 test("catalogue additions are tagged research, so «new» stays for what a reader can now do", () => {

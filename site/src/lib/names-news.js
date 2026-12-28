@@ -67,7 +67,7 @@ export function namesNews(cats) {
     if (d.forms > BULK) headline = `${plural(d.forms, "spelling")} of ${plural(fams.length, "surname")} added to the catalogue`;
     else headline = `New ${d.forms === 1 ? "spelling" : "spellings"}: ` +
       listed(fams.map((n) => `${n} (${d.fams[n].sort().join(", ")})`), 4);
-    out.push({ date, kind: "research", headline: clip(headline), href: "/surname-families/",
+    out.push({ date, kind: "research", headline: clip(headline), href: "/your-name/#families",
       what: "The spellings below are now treated as the same family name when you search, with the evidence for each on its family page.",
       items: fams.slice(0, 250).map((n) => ({ t: n, w: d.fams[n].sort().join(", "), q: "s" })), more: Math.max(0, fams.length - 250), how: howText(d.src, "spelling") });
   }
@@ -96,7 +96,7 @@ export function namesNews(cats) {
     const headline = d.names > BULK
       ? `${plural(d.names, "old place name")} added for ${plural(ps.length, "place")}, so a record is searched under the name of its year`
       : `New place ${d.names === 1 ? "name" : "names"}: ` + listed(ps.map((n) => `${n} (also ${d.places[n].sort().join(", ")})`), 4);
-    out.push({ date, kind: "research", headline: clip(headline), href: "/place-names/" });
+    out.push({ date, kind: "research", headline: clip(headline), href: "/your-name/#places" });
   }
   return out;
 }

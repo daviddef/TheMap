@@ -10,7 +10,6 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
-const home = read("src/pages/classic.astro");   /* the old layout, kept at /classic/ */
 const v2 = read("src/pages/index.astro");       /* the front door, the home page since 23 Nov 2026 */
 
 /* the props passed to <RecordMap ... />, as a sorted list of name=expression */
@@ -20,33 +19,30 @@ function mapProps(src) {
   return [...m[1].matchAll(/(\w+)=\{([^}]*(?:\([^)]*\))?[^}]*)\}/g)].map((x) => x[1] + "=" + x[2].replace(/\s+/g, "")).sort();
 }
 
-test("v2 renders the home page's own map with exactly the home page's data sources", () => {
-  const a = mapProps(home), b = mapProps(v2);
-  assert.ok(a.length >= 15, "the home page passes its sources to the map");
-  assert.deepEqual(b, a);
+test("the home page renders the map with every data source the map takes", () => {
+  assert.ok(mapProps(v2).length >= 15, "the home page passes its sources to the map");
 });
 
-test("v2 carries every component the home page carries, apart from the prose it repeats", () => {
+test("the home page carries every component of the map's shell", () => {
   for (const c of ["RecordMap", "ProgressKit", "VolumeMarks", "StoryDrawer", "InventoryPill"]) {
-    assert.match(home, new RegExp("<" + c + "[\\s/]"), c + " is on the home page");
-    assert.match(v2, new RegExp("<" + c + "[\\s/]"), c + " is on v2");
+    assert.match(v2, new RegExp("<" + c + "[\\s/]"), c + " is on the home page");
   }
 });
 
-test("the front door is the indexed home page and the classic view is its not-indexed twin; /v2/ sends on", () => {
-  assert.match(home, /href=\{u\("\/"\)\}/, "the classic view links back to the front door");
-  assert.match(home, /<Base\b[^>]*\bnoindex\b/, "the classic view is not indexed");
-  assert.match(v2, /href=\{u\("\/classic\/"\)\}[^>]*>Classic view/, "the front door offers the classic view");
+test("the front door is the indexed home page; /classic/ and /v2/ send on with their query", () => {
   assert.doesNotMatch(v2, /<Base\b[^>]*\bnoindex\b/, "the home page is indexed");
+  assert.doesNotMatch(v2, /\/classic\//, "the home page no longer offers a second layout");
   assert.match(v2, /title="Record Atlas"/);
   assert.doesNotMatch(v2, /Front door v2|fd2-top/, "no trial labels on the home page");
   assert.match(v2, /"@type": "SearchAction"/, "the structured data moved with the home page");
   assert.doesNotMatch(v2, /<HomeAbout/, "the page's words moved to Help so the map has the room");
   assert.match(read("src/pages/help.astro"), /<HomeAbout \/>/, "...and are on the Help page");
-  assert.doesNotMatch(home, /SearchAction|<HomeAbout/, "the classic view carries neither");
-  const old = read("src/pages/v2.astro");
-  assert.match(old, /location\.replace\(home \+ location\.search \+ location\.hash\)/, "an old /v2/ link keeps its query");
-  assert.match(old, /noindex/);
+  for (const f of ["v2", "classic"]) {
+    const old = read("src/pages/" + f + ".astro");
+    assert.match(old, /location\.replace\(home \+ location\.search \+ location\.hash\)/, "an old /" + f + "/ link keeps its query");
+    assert.match(old, /noindex/);
+    assert.doesNotMatch(old, /RecordMap/, "/" + f + "/ is a redirect, not a second map");
+  }
 });
 
 test("the map look is one button in the icon column, and the strip it opens is hidden until asked for", () => {

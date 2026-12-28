@@ -23,7 +23,11 @@ const LEFT_OUT = {
   "looking-for": "redirects to the story page, /read/#story, and turns old links into a sentence; noindex (24 Nov 2026)",
   "requests": "what visitors have asked for through the request box, in their own words; noindex, a search engine has no need to hold them (18 Dec 2026)",
   "v2": "the old trial address of the front door; it sends on to the home page and is noindex (23 Nov 2026)",
-  "classic": "the home page's old layout, kept for anyone who prefers it; the same map, noindex (23 Nov 2026)",
+  "classic": "redirects to the home page with its query kept; noindex (retired 29 Dec 2026)",
+  "my-work": "redirects to the archives section of /start/; noindex (29 Dec 2026)",
+  "surname-families": "redirects to the Names page, where the families list is a fold; noindex (29 Dec 2026)",
+  "place-names": "redirects to the Names page, where the dated place names are a fold; noindex (29 Dec 2026)",
+  "surnames": "redirects to the surname dataset fold of /data/; noindex (29 Dec 2026)",
   "about": "redirects to /start/, which is the one page for what the atlas is; canonical points there",
 };
 

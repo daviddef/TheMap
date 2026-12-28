@@ -41,8 +41,8 @@ const datedNames = Object.keys(placeNames.places || {}).length;
     <li><b>Find a place and see who covers it.</b> Search the map above, or <a href={u("/places/")}>browse every place</a>. Each page lists the
     archives and registers that cover it. The <a href={u("/countries/")}>country pages</a> do the same for a whole country.</li>
     <li><b>Check what a place was called in the year of the record.</b> A register that says Fiume before 1945 is describing today's Rijeka.
-    <a href={u("/place-names/")}>Place names by year</a> holds {n(datedNames)} places whose names changed, with the dates.</li>
-    <li><b>Follow a surname's spellings.</b> <a href={u("/surnames/")}>Surnames</a> covers {n(surnames)} names, the spellings registers have
+    <a href={u("/your-name/#places")}>Place names by year</a> holds {n(datedNames)} places whose names changed, with the dates.</li>
+    <li><b>Follow a surname's spellings.</b> <a href={u("/data/#surnames")}>Surnames</a> covers {n(surnames)} names, the spellings registers have
     used and the countries that record them. <a href={u("/your-name/")}>Given names</a> work the same way: Ivan, Johann and Giovanni are one
     name.</li>
     <li><b>Open your own tree.</b> The <a href={u("/tree-canvas/")}>Tree Canvas</a> draws a GEDCOM file on one canvas and joins each person's

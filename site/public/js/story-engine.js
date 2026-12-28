@@ -6223,7 +6223,7 @@
         if (info.cc && !(info.row && info.row.gaz)) link(info.countryName || info.cc, base + "country/" + String(info.cc).toLowerCase() + "/");
         if (info.flagSlug) link("Flags of " + (info.countryName || info.cc), base + "flags/" + info.flagSlug + "/");
         if (info.region && info.region.id) link(String(info.region.label || "The region").split(" \u2014 ")[0], base + "region/" + encodeURIComponent(info.region.id) + "/");
-        if (info.named && info.named.length) link("Names by date", base + "place-names/");
+        if (info.named && info.named.length) link("Names by date", base + "your-name/#places");
         box.append(links);
         return box;
       }

@@ -43,7 +43,7 @@ export const nav = [
   /* NAMES IS ONE DOOR, NOT THREE PAGES. «Surnames» opened the dataset page, «Say your name» was reachable only from the home
      page, and the spellings catalogue was reachable from neither. A person holding a name does not know which of them to
      want. /your-name/ is the one page now (a Given name / Surname switch, the finder that answers on the map, the spellings
-     and what each rests on); /surnames/ stays at its address as the dataset page it always was. */
+     and what each rests on); the surname dataset is a fold of /data/ (/surnames/ redirects there). */
   ["Names", "/your-name/"],
   /* NO ROOTS & ROUTES ENTRY (19 Nov 2026, David: "remove roots and Routes from the header"). The Tree Canvas took over everything it did; its door is the orange canvas button in the icon row (Base.astro, dq-canvas),
      and /roots/ is still reached from the canvas page ("Tree views (older page)"). */

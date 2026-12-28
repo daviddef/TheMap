@@ -80,7 +80,7 @@ test("built: the Help page's HTML holds the written section (moved off the front
   assert.ok(!/adsbygoogle|adslot/.test(m[0]), "no ad in the section");
   /* it comes after the page's own opening, inside the main landmark */
   assert.ok(html.indexOf('id="about-the-atlas"') > html.indexOf("<main"), "after the main landmark opens");
-  for (const href of ["/start/", "/places/", "/countries/", "/surnames/", "/tree-canvas/", "/data/", "/privacy/"]) {
+  for (const href of ["/start/", "/places/", "/countries/", "/data/#surnames", "/tree-canvas/", "/data/", "/privacy/"]) {
     assert.ok(m[0].includes(`href="${href}"`), `no link to ${href}`);
   }
 });

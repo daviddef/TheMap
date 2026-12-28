@@ -13,7 +13,15 @@ import { startNumbers } from "../lib/start-data.js";
 import { countries } from "../lib/inventory.js";
 import AboutMe from "../components/AboutMe.astro";
 import { noteHref, noteTitle, noteAsk } from "../lib/contact.js";
+import showcase from "../data/archives-showcase.json";
 const n = startNumbers({ countriesKnown: countries });
+/* THE FAMILY ARCHIVES THIS ATLAS CAME OUT OF. /my-work/ listed them on a page of its own; it is a section of this page now, and /my-work/
+   redirects here. Every entry is read from the showcase file, nothing is typed. "Our Family" is the landing site the eight archives meet in. */
+const kids = {
+  id: "our-family", name: "Our Family", url: "https://daviddef.github.io/Our-Family/", where: "written for children",
+  what: "The landing site the eight archives meet in, written so that a six-year-old can follow their own family back: which is the thing people actually want, and the thing a list of parish registers does not convey.",
+};
+const archives = [kids, ...showcase.archives];
 ---
 <Base
   title="Start here"
@@ -99,7 +107,7 @@ const n = startNumbers({ countriesKnown: countries });
     <li><a class="k-pill is-plain" href={u("/history/")}>History</a></li>
     <li><a class="k-pill is-plain" href={u("/connect/")}>Connect to the data</a></li>
     <li><a class="k-pill is-plain" href={u("/providers/#regions")}>{n.regions} record regions</a></li>
-    <li><a class="k-pill is-plain" href={u("/surnames/")}>The surname dataset</a></li>
+    <li><a class="k-pill is-plain" href={u("/data/#surnames")}>The surname dataset</a></li>
   </ul>
 
   <div class="k-bar"><h2>Whose flag flew over it</h2></div>
@@ -111,8 +119,26 @@ const n = startNumbers({ countriesKnown: countries });
   <div class="k-bar"><h2>Where it came from</h2></div>
   <div class="k-hi is-plain">
     <p>Out of <a href="https://daviddef.github.io/TheDefranceski/map/">one family’s archive</a>. Its Croatian depth ({n.hrPlaces} places, {n.hrVolumes} volumes) is that archive’s work, imported once; what was family-specific was dropped.</p>
-    <p>There are <a href={u("/my-work/")}>{n.archivesWord} such archives</a>, and what they share is why this atlas exists.</p>
+    <p>There are <a href="#archives">{n.archivesWord} such archives</a>, below, and what they share is why this atlas exists.</p>
+    <p>Eight of those archives hit the same three geographic walls: the place had changed its name, the border had moved so the records sat in another country's archive, and "online" meant four or five different things. Record Atlas is that part of the work, taken out and pointed at the world. The family facts stayed in the archives; what came out was the geography.</p>
   </div>
+
+  <div class="k-bar" id="archives"><h2>{archives.length} archives, each with its own wall</h2><span class="k-count">four continents</span></div>
+  <ul class="k-grid st-works">
+    {archives.map((a) => (
+      <li>
+        <a href={a.url} class="k-card is-link">
+          <h3>{a.name}</h3>
+          <p class="st-where">{a.where}</p>
+          <p>{a.what}</p>
+          {a.names && a.names.length > 1 && (
+            <span class="k-pills">{a.names.map((x) => <span class="k-pill is-plain">{x}</span>)}</span>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p>Know a record set this map is missing? <a href={u("/add/")}>Add a source</a>. It is the most useful thing a stranger can do for it, and it costs nothing.</p>
 
   <div class="k-bar"><h2>What it does not know</h2></div>
   <div class="k-hi">
@@ -153,7 +179,6 @@ const n = startNumbers({ countriesKnown: countries });
   <div class="k-bar"><h2>Behind the atlas</h2></div>
   <ul class="k-pills st-also">
     <li><a class="k-pill is-plain" href={u("/progress/")}>Progress</a></li>
-    <li><a class="k-pill is-plain" href={u("/my-work/")}>My work</a></li>
     <li><a class="k-pill is-plain" href={u("/whats-new/")}>What's new</a></li>
   </ul>
 </Base>
@@ -209,6 +234,12 @@ const n = startNumbers({ countriesKnown: countries });
   .st-key-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--panel); font: 600 13px/1 var(--sans); color: var(--ink); }
   .st-key-chips li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--k); border: 2px solid var(--ink-2); box-sizing: border-box; }   /* the ring keeps the dark greens visible on the dark ground */
 
+  .st-works { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .st-works > li { display: flex; }
+  .st-works .k-card { flex: 1; }
+  .st-where { font: 600 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2) !important; }
+  .st-works .k-pills { margin-top: 6px; gap: 6px; }
+  .st-works .k-pill { font-size: 12px; padding: 3px 9px; }
   .st-also { margin: 14px 0 6px; }
   .st-who { scroll-margin-top: 80px; }
   .st-more { margin: 10px 0 8px; max-width: 78ch; }

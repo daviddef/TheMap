@@ -648,7 +648,7 @@
     var li = el("li");
     if (x.family) {
       li.append(el("b", x.written), document.createTextNode(" is in a catalogued family (" + x.family.name + ")" + (x.family.forms.length ? ". Other spellings: " + x.family.forms.map(function (f) { return f.form + " (" + f.status + ")"; }).join(", ") + "." : ". No other spelling is catalogued.")));
-      li.append(document.createTextNode(" "), link("The families page", BASE + "surname-families/"));
+      li.append(document.createTextNode(" "), link("The families page", BASE + "your-name/#families"));
     } else {
       li.append(el("b", x.written), document.createTextNode(" is not in a catalogued family yet, so no spelling is confirmed. "));
       if (x.page) li.append(link("Its surname page", BASE + x.page), document.createTextNode(" shows where it is found. ")); else li.append(link("Say your name", BASE + "your-name/?kind=surname"), document.createTextNode(" shows the sounds-alike. "));

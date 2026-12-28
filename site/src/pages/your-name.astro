@@ -12,6 +12,10 @@ import SayYourName from "../components/SayYourName.astro";
 import SayYourSurname from "../components/SayYourSurname.astro";
 import SayYourFullName from "../components/SayYourFullName.astro";
 import SmartFind from "../components/SmartFind.astro";
+import SurnameFamilies from "../components/SurnameFamilies.astro";
+import PlaceNames from "../components/PlaceNames.astro";
+import { atlas as idx } from "../lib/atlas.js";
+import placeNames from "../../../data/place-names.json";
 import { allFamilies } from "../lib/surname-families.js";
 import { u } from "../lib/url.js";
 
@@ -19,6 +23,7 @@ const file = [path.join(process.cwd(), "public", "given-names.json"), path.join(
   .find((p) => fs.existsSync(p));
 const data = JSON.parse(fs.readFileSync(file, "utf8"));
 const nFam = allFamilies().length;
+const nDated = (placeNames.places || []).length;
 const surChips = ["Defranceschi", "Lerena", "Blažević", "Kosina"];
 const fullChips = ["Ivan Blažević", "Katarina Marija Kosina", "Giuseppe De Franceschi"];
 const chips = ["Ivan", "Giuseppe", "Antonio", "Franciscus", "Matija", "Katarina", "Zdravko", "Maria"];
@@ -47,9 +52,10 @@ const chips = ["Ivan", "Giuseppe", "Antonio", "Franciscus", "Matija", "Katarina"
   <div class="k-bar"><h2>Browse instead</h2></div>
   <ul class="k-grid yn-go">
     <li><a class="k-card is-link" href={u("/name/")}><h3>Given names, A to Z</h3><p>{data.rows.length} names, each with a page of its own.</p></a></li>
-    <li><a class="k-card is-link" href={u("/surname-families/")}><h3>Surname spellings</h3><p>{nFam} families, with the evidence for each form.</p></a></li>
+    <li><a class="k-card is-link" href="#families"><h3>Surname spellings</h3><p>{nFam} families, with the evidence for each form.</p></a></li>
+    <li><a class="k-card is-link" href="#places"><h3>Places, by year</h3><p>{nDated} places whose name changed, with the dates.</p></a></li>
     <li><a class="k-card is-link" href={u("/story/")}><h3>Stories of names</h3><p>How names changed on the way, with sources.</p></a></li>
-    <li><a class="k-card is-link" href={u("/surnames/")}><h3>The data</h3><p>Free to reuse: given-names.json and the surname files.</p></a></li>
+    <li><a class="k-card is-link" href={u("/data/#surnames")}><h3>The data</h3><p>Free to reuse: given-names.json and the surname files.</p></a></li>
   </ul>
 
   <details id="yn-one" class="yn-more">
@@ -75,6 +81,16 @@ const chips = ["Ivan", "Giuseppe", "Antonio", "Franciscus", "Matija", "Katarina"
                  hint="A surname, a country or a place: Blažević · Peeters · Croatia" />
     </div>
   </details>
+
+  <details id="families" class="yn-more yn-list">
+    <summary><span class="k-pill">Every surname family</span> {nFam} families: which spellings are one name, and what each rests on</summary>
+    <SurnameFamilies />
+  </details>
+
+  <details id="places" class="yn-more yn-list">
+    <summary><span class="k-pill">Places, by year</span> what a place was called in the year of the record</summary>
+    <PlaceNames />
+  </details>
 </Base>
 
 <style is:global>
@@ -94,6 +110,20 @@ const chips = ["Ivan", "Giuseppe", "Antonio", "Franciscus", "Matija", "Katarina"
   #yn-sur label.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ynsw button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 </style>
+
+<script is:inline>
+  /* A link to a card or a section inside a closed fold (/surname-families/#lerena, /place-names/#c-hr, /surnames/#surnames) opens the fold and
+     scrolls to the target. It runs as the page is read, again when it has loaded, and when the address changes, and does nothing when the target is not on this page. */
+  (function () {
+    function go() {
+      var id = decodeURIComponent((location.hash || "").slice(1)), el = id && document.getElementById(id);
+      if (!el) return;
+      for (var d = el.tagName === "DETAILS" ? el : el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+      el.scrollIntoView();
+    }
+    go(); addEventListener("hashchange", go); addEventListener("load", go);   /* again once the page has finished growing, so the target is not left below the fold */
+  })();
+</script>
 
 <script>
   /* One page, two catalogues. Without script both panels simply stack. The choice lives in the address (?kind=surname, or an ?s= or

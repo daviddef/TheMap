@@ -94,7 +94,7 @@ export function loadInputs() {
     gazetteer: gazetteerCounts(),
     countryPoints: (readJson("country-points.json", { optional: true }) || {}).countries || [],
     syncWords: readJson("sync-words.json", { optional: true }) || {},
-    /* the same count /my-work/ lists: the family archives in the showcase, plus Our Family, the landing site they meet in */
+    /* the same count the archives section of /start/ lists: the family archives in the showcase, plus Our Family, the landing site they meet in */
     archives: shows ? (shows.archives || []).length + 1 : 0,
     repo: (readJson("site.json", { optional: true }) || {}).repo,
   };

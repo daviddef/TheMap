@@ -253,7 +253,7 @@ export const SERVICES = [
         curl: `curl -s ${API}/v1/surname/Lerena`,
         response: `{
   "source": "/surname-families.json", "asOf": "2026-12-02", "ambiguous": false,
-  "families": [ { "id": "lerena", "name": "Lerena", "page": "/surname-families/#lerena",
+  "families": [ { "id": "lerena", "name": "Lerena", "page": "/your-name/#lerena",
     "forms": [ ["Lerena","same"], ["Llerena","same"], ["Lereña","attested"], … ],
     "notTheSameName": [ { "name": "Herencia", "why": "The Spanish word for inheritance. …" }, … ] } ]
 }`,

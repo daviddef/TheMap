@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { versionIntegration } from './build-version.mjs';
+import { ownerPages } from './owner-pages.mjs';
 
 /* GitHub Pages project site. When recordatlas.org is bought and pointed here,
    set base to '/' and site to 'https://recordatlas.org' — nothing else moves,
@@ -9,7 +10,12 @@ export default defineConfig({
   build: { format: 'directory' },
 
   /* WRITES /version.json AT THE END OF EVERY BUILD, for the "new version available" note (public/js/update-notice.js). See build-version.mjs. */
-  integrations: [versionIntegration()],
+  integrations: [versionIntegration(), ownerPages()],
+
+  /* THE OWNER'S WORKING PAGES ARE NOT IN THE PUBLIC SITE (roadmap 0.4, 28 Dec 2026). /errands/, /worklist/ and /changelog/ held the
+     owner's drafted letters and quoted messages; a stranger could read them. They now live in src/owner-pages/ and are routed only
+     when RA_OWNER_PAGES=1 (see owner-pages.mjs). Anyone who still has the old addresses lands on /progress/. */
+  redirects: process.env.RA_OWNER_PAGES === '1' ? {} : { '/errands': '/progress/', '/worklist': '/progress/', '/changelog': '/progress/' },
 
   /* SCOPE STYLES WITH A CLASS, NOT A LONG ATTRIBUTE ON EVERY ELEMENT.
      Astro's default writes `data-astro-cid-v66fqpgh` onto each element a

@@ -36,6 +36,17 @@ const BASE_ = u("/");
   <script src={u("/vendor/leaflet/leaflet.min.js")} defer></script>
 
   <ProgressKit />
+  {/* A BROWSER STARTS EMPTY (roadmap 0.5). The family archives' published research is an example a visitor may add, never a default. */}
+  <p class="mr-opt" id="mr-opt" hidden>Nothing here yet, and nothing is sent anywhere. Want to see how it looks with real research in it?
+    <button type="button" id="mr-opt-on" class="k-pill is-plain">Add the family archives' published research as an example</button></p>
+  <script is:inline>
+    (function () {
+      var box = document.getElementById("mr-opt"), btn = document.getElementById("mr-opt-on");
+      function paint() { var on = window.raProgress && window.raProgress.familySessions(); var n = window.raProgress ? window.raProgress.lines().filter(function (l) { return l.marks > 0; }).length : 0; box.hidden = !!on || n > 0; }
+      btn.addEventListener("click", function () { window.raProgress.familySessions(true); box.hidden = true; });
+      window.addEventListener("load", paint); document.addEventListener("ra-progress-changed", paint);
+    })();
+  </script>
   <link rel="stylesheet" href={u("/story-cards.css")} />
   <link rel="stylesheet" href={u("/research-brief.css")} />
   <script is:inline src={u("/js/stories.js")}></script>
@@ -1569,6 +1580,7 @@ const BASE_ = u("/");
 </Base>
 
 <style>
+  .mr-opt { margin: 0 0 14px; font-size: 14px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   /* Set apart from the dossier above it, because it is a different kind of
      thing: finished pages rather than progress, and on another site. */
   .mrext { margin: 34px 0 0; padding: 16px 18px; border: 1px solid var(--rule);

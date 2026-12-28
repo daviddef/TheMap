@@ -24,7 +24,7 @@ export const WORKING = {
 
 test("each working page asks not to be indexed, and still lets its links be followed", () => {
   for (const name of Object.keys(WORKING)) {
-    const page = src(`pages/${name}.astro`);
+    const page = name === "my-research" ? src(`pages/${name}.astro`) : src(`owner-pages/${name}.astro`);
     assert.match(page, /<Base\s+noindex\b/, `${name}.astro does not pass noindex to Base`);
   }
   /* the one place the site writes the tag, so «noindex» here is the same tag /countries/ and the empty place pages use */
@@ -54,6 +54,8 @@ test("the ad list is flags only, and /country/ pages", () => {
 
 test("built: the working pages are noindex in the shipped HTML and in no sitemap", { skip: !built }, () => {
   for (const name of Object.keys(WORKING)) {
+    /* the owner's three pages are not in the public build any more (owner-pages.mjs); /my-research/ still is */
+    if (name !== "my-research") { assert.ok(!/<h1[^>]*>(Errands|Work list|What changed)/.test(existsSync(new URL(`${name}/index.html`, DIST)) ? readFileSync(new URL(`${name}/index.html`, DIST), "utf8") : ""), `${name}/ shipped its owner page`); continue; }
     const html = readFileSync(new URL(`${name}/index.html`, DIST), "utf8");
     assert.match(html, /<meta name="robots" content="noindex, follow"/, `${name}/ is not noindex in the built page`);
   }

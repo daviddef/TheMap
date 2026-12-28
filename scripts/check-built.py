@@ -276,19 +276,20 @@ def sitemaps_are_submittable():
 def search_quality_gate():
     """What a search engine, and an ad reviewer, reads in the pages that ship (AdSense review of 22 Nov 2026, «Low-value content»).
 
-    1. The atlas's own working pages (/worklist/, /errands/, /changelog/) are noindex in the built HTML and in no sitemap.
+    1. The atlas's own working pages (/worklist/, /errands/, /changelog/) are not in the build (they redirect to /progress/) and are in no sitemap.
     2. A place page's meta description (and og:description) says the same number of record volumes as the paragraph under its title, and never
        «0 record volumes». It read the collections listed on the page, capped at 20, while the paragraph read the detail file's total.
     3. The front page's static HTML holds the written section below the map, with real words and no ad in it.
     """
-    # 1
+    # 1: the owner's three working pages are not in the public build (roadmap 0.4, 28 Dec 2026): the old address is a redirect to /progress/
     for name in ("worklist", "errands", "changelog"):
         f = os.path.join(DIST, name, "index.html")
-        if not os.path.exists(f):
-            err(f"/{name}/ was not built")
-            continue
-        if not re.search(r'<meta name="robots" content="noindex', open(f, encoding="utf-8").read()):
-            err(f"/{name}/ is a working page and is not marked noindex")
+        if os.path.exists(f):
+            html = open(f, encoding="utf-8").read()
+            if "/progress/" not in html or len(html) > 4000:
+                err(f"/{name}/ shipped as a page: it is the owner's working page and must be a redirect to /progress/")
+    if not os.path.exists(os.path.join(DIST, "progress", "index.html")):
+        err("/progress/ was not built: it replaces the owner's working pages")
     for sm in glob.glob(os.path.join(DIST, "sitemap-*.xml")):
         body = open(sm, encoding="utf-8").read()
         for name in ("worklist", "errands", "changelog"):

@@ -347,7 +347,7 @@ export function tourMarkup({ n, ex, sr, b, data }) {
       <div class="coda tl" data-at="2.0">
         <p style="margin:0"><b>Where it came from</b>One family's archive, opened to the world. There are <a href="${b}/my-work/">nine such archives</a>.</p>
         <p style="margin:0"><b>How it is built</b>A static site: no server, no database, no account. Public JSON, <a href="https://github.com/daviddef/TheMap">in a public repository</a>, gated before it ships. Natural Earth, GeoNames (CC BY 4.0), OpenStreetMap.</p>
-        <p style="margin:0;grid-column:1/-1">Behind the atlas: <a href="${b}/worklist/">What is being done</a> &middot; <a href="${b}/errands/">Letters to send</a> &middot; <a href="${b}/my-work/">My work</a> &middot; <a href="${b}/changelog/">What changed</a></p>
+        <p style="margin:0;grid-column:1/-1">Behind the atlas: <a href="${b}/progress/">Progress</a> &middot; <a href="${b}/my-work/">My work</a> &middot; <a href="${b}/whats-new/">What's new</a></p>
       </div>
     </div></div>
     <div class="narr">

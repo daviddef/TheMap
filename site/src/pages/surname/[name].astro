@@ -14,6 +14,7 @@ import { surnamePageRows } from "../../lib/surname-pages.js";
    the ones where this dataset knows something a reader could not get from a
    phone book. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import SurnameMap from "../../components/SurnameMap.astro";
 import { u } from "../../lib/url.js";
 import { atlas as idx } from "../../lib/atlas.js";
@@ -804,6 +805,7 @@ const unmapped = attestedCcs.filter((cc) => !mapped.has(cc));
   <p style="margin-top:28px"><a class="bigl" href={u(`/?q=${encodeURIComponent(r.n)}`)}>
     Find {r.n} on the map →</a></p>
   <p class="cap"><a href={u("/surnames/")}>The surname dataset</a> · CC0, and downloadable</p>
+  <CiteThis title={`${r.n} (surname)`} what="surname page" />
 </Base>
 
 <style>

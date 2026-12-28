@@ -14,6 +14,14 @@ test("the four page types that answer a question each carry the cite box", () =>
   }
 });
 
+test("surname, given-name and flag pages carry it too (roadmap 1.7: a correction link on every page type)", () => {
+  for (const [f, label] of [["surname/[name]", "surname page"], ["name/[id]", "given-name page"], ["flags/[slug]", "flag page"]]) {
+    const t = rd(`../src/pages/${f}.astro`);
+    assert.match(t, /import CiteThis from "\.\.\/\.\.\/components\/CiteThis\.astro"/, f);
+    assert.match(t, new RegExp("<CiteThis [^>]*what=\"" + label + "\""), f);
+  }
+});
+
 test("the citation is Evidence Explained in shape, plain text, with a permalink and no build date", () => {
   assert.match(comp, /Record Atlas, &ldquo;\{safe\},&rdquo; \{what\}, <i>Record Atlas<\/i> \(/);
   assert.match(comp, /accessed <span class="ra-cite-d">/, "the accessed date is the reader's, filled in by script");

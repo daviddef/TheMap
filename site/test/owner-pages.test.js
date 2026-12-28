@@ -50,3 +50,16 @@ test("the built-output gate does not expect the owner pages' styles in the built
   const gate = readFileSync(new URL("../../scripts/check-built.py", import.meta.url), "utf8");
   assert.match(gate, /"\/owner-pages\/" in f\.replace/);
 });
+
+/* The second failed deploy: «selectors declared in a style block never reach the built CSS — er-dl (declared in site/src/components/Errands.astro)». A component
+   only the owner pages import is no more in the public build than they are. It lives beside them, or this fails before a deploy does. */
+test("no component under src/components is used only by the owner pages", () => {
+  const seen = [];
+  const walk = (d) => { for (const e of readdirSync(new URL(`../${d}/`, import.meta.url), { withFileTypes: true })) { if (e.isDirectory()) walk(`${d}/${e.name}`); else if (/\.(astro|js|mjs)$/.test(e.name)) seen.push(`${d}/${e.name}`); } };
+  walk("src");
+  const targets = (f) => [...rd(f).matchAll(/from\s+["']([^"']+\.astro)["']/g)].map((m) => new URL(m[1], new URL(`../${f}`, import.meta.url)).pathname);
+  const own = new Set(seen.filter((f) => f.startsWith("src/owner-pages/")).flatMap(targets));
+  const rest = new Set(seen.filter((f) => !f.startsWith("src/owner-pages/")).flatMap(targets));
+  const only = [...own].filter((t) => t.includes("/src/components/") && !rest.has(t));
+  assert.deepEqual(only, [], "move these beside the owner pages");
+});

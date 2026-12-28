@@ -119,7 +119,7 @@
   var card = el("div", "fd2-card");
   var head = el("div", "fd2-hd",
     '<p class="fd2-eyebrow">Record Atlas</p><h2 class="fd2-h">Why are you here?</h2>' +
-    '<p class="fd2-sub">Pick the closest, or just type in the box above.</p>');
+    '<p class="fd2-sub">Where your family\u2019s records are kept, and how to see them. Pick the closest, or just type in the box above.</p>');
   var tiles = el("div", "fd2-tiles");
   DOORS.forEach(function (d, i) {
     var b = el(d.act === "go" ? "a" : "button", "fd2-tile k-" + d.kind + (d.wide ? " wide" : ""),

@@ -15,6 +15,7 @@ import InventoryPill from "../components/InventoryPill.astro";
 import { u } from "../lib/url.js";
 import { places, volumes, countries, archives } from "../lib/inventory.js";
 const base = u("/");
+const stamp = new Date().toISOString().slice(0, 10);   /* the build date: the version of the dataset a visitor cites */
 ---
 <Base
   bare
@@ -44,6 +45,10 @@ const base = u("/");
           + `${countries} countries. Free to search and openly published.`,
         url: "https://recordatlas.org/",
         isAccessibleForFree: true,
+        license: "https://creativecommons.org/licenses/by/4.0/",
+        version: stamp, dateModified: stamp,
+        creditText: "Record Atlas, recordatlas.org",
+        isBasedOn: "https://recordatlas.org/data/",
         creator: { "@id": "https://recordatlas.org/#org" },
         distribution: {
           "@type": "DataDownload", encodingFormat: "application/json",
@@ -52,7 +57,7 @@ const base = u("/");
   }}
   wide>
 
-  <h1 class="ra-sr">Where the records are</h1>
+  <h1 class="ra-sr fd2-h1">Where your family's records are kept, and how to see them</h1>
   <InventoryPill slot="inv" />
   <ProgressKit />
 

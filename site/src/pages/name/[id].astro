@@ -8,6 +8,7 @@
  * name, and a list to search with. Nothing about a person is on it. */
 import { inShard } from "../../lib/shard.js";
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { u } from "../../lib/url.js";
 import { names, confidence, hostOf } from "../../lib/given-names.js";
 import { nameIndexable } from "../../lib/index-rules.js";
@@ -147,6 +148,7 @@ const dek = `${row.canon}: ${distinct.size} form${distinct.size === 1 ? "" : "s"
     <p class="cap">The catalogue behind this page is free to reuse (<a href={u("/given-names.json")}>given-names.json</a>) and every form carries its
     evidence there. Nothing about a person is kept in it; the people above come from Wikidata and are kept apart. To correct a form or add one, see <a href={u("/add/")}>how to add</a>.</p>
   </section>
+  <CiteThis title={`${row.canon} (given name)`} what="given-name page" />
 </Base>
 
 <style>

@@ -1,0 +1,34 @@
+/* Roadmap 1.3 (28 Dec 2026): the place page answers first. The register list follows the summary instead of sitting under four thousand pixels of advice;
+ * a district bracket that only repeats the name is dropped from the heading; the country's sources have one heading, not two. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const src = readFileSync(new URL("../src/pages/place/[id].astro", import.meta.url), "utf8");
+const at = (needle) => { const i = src.indexOf(needle); assert.ok(i > 0, "missing: " + needle); return i; };
+
+test("the volumes come straight after the summary, before the advice and the table of who held the ground", () => {
+  const glance = at("<PlaceGlance"), vols = at('<section id="ra-vols">'), begin = at("<WhereToBegin"), held = at('<section id="held">');
+  assert.ok(glance < vols && vols < begin && vols < held, "order: summary, volumes, then the rest");
+});
+
+test("«Senj (Senj)» is shown as «Senj»", () => {
+  assert.match(src, /const shown = String\(place\.name\)\.replace\(\/\^\(\.\+\?\) \\\(\\1\\\)\/, "\$1"\);/);
+  assert.match(src, /title=\{titleName\}/);
+  const shown = (n) => String(n).replace(/^(.+?) \(\1\)/, "$1");
+  assert.equal(shown("Senj (Senj)"), "Senj");
+  assert.equal(shown("Pazin (Pazin)"), "Pazin");
+  assert.equal(shown("Rovinj (Rovigno)"), "Rovinj (Rovigno)", "a bracket that is another name stays");
+});
+
+test("the country's sources have one heading: the pointer is shown only when the full list is not", () => {
+  assert.match(src, /sourcesMoved && !\(national\.length > 0 && !nationalShared\)/);
+});
+
+/* Roadmap 1.1 (28 Dec 2026): the home page says in one visible sentence what it is: the h1 on a phone, the card's sub line on a wide screen. */
+test("the front door says what the Atlas is, in one sentence, on both layouts", () => {
+  const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
+  assert.match(home, /<h1 class="ra-sr fd2-h1">Where your family's records are kept, and how to see them<\/h1>/);
+  assert.match(readFileSync(new URL("../public/js/front-door-v2.js", import.meta.url), "utf8"), /Where your family\\u2019s records are kept, and how to see them\./);
+  assert.match(readFileSync(new URL("../public/front-door-v2.css", import.meta.url), "utf8"), /@media \(max-width: 760px\) \{ \.ra-sr\.fd2-h1/);
+});

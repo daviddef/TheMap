@@ -8,6 +8,7 @@ import { parseLink, profileUrl, treeUrl } from '/roots/js/myheritage.js';
 import { personUrl } from '/roots/js/ancestry.js';
 import { loadTrees, saveTreeLink, loadSite, saveSite } from '/roots/js/remember.js';
 import { parseLink as parseFileLink, fetchBytes, fileNameOf } from '/roots/js/openlink.js';
+import { takeHandoff } from '/roots/js/handoff.js';
 import * as CS from '/tree-canvas/compare-set.js';   // reading several archives for the paired Compare view
 import * as W from '/tree-canvas/work.js';   // (parseLink above is the MyHeritage one)
 import { reportInto, el, n0 } from '/roots/js/report-view.js';   // the import report, drawn by the same code as /roots/
@@ -1112,6 +1113,15 @@ async function atlasTarget() {
     showStart(); const box = $('#stUrl'); box.value = asked.slice(0, 2000); const p = parseFileLink(box.value);
     linkMsg(p.ok ? 'This page was opened with a link to a file on ' + p.host + '. Nothing has been fetched yet: press Open link if you want it.' : p.error, !p.ok);
     $('#stGo').focus();
+  } else if (new URLSearchParams(location.search).get('handoff')) {
+    /* A GEDCOM CHOSEN ON THE HOME PAGE'S «+» (handoff.js): it was put in this browser's own storage for this one hop, is taken out and deleted here, and opens straight on the Plan tab. The parameter is dropped so a reload
+       does not look for it again. «Keep the last files» still decides whether the file is kept afterwards (start() saves it only then). */
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    (async () => {
+      const h = await takeHandoff();
+      if (!h) { await showStart(); say('The file you chose on the home page did not arrive. Choose it here instead.', true); return; }
+      example = false; recentSave(h.name, h.bytes.slice(0)); start(h.bytes, h.name, undefined, undefined, 'plan');
+    })();
   } else if (new URLSearchParams(location.search).get('resume')) {
     /* THE WAY BACK FROM THE ATLAS (and the Atlas's own Canvas and Compass buttons): the tree you were last on is kept in this browser (the same tcRecent), so a hop from another page
        opens it again, on the canvas or, with to=compass, on Compass, or, with to=fix, on its Fix list. Nothing is kept when "Keep the last files" is off, and then this says so and shows the front page. */

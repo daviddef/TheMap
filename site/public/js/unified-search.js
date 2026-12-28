@@ -30,6 +30,7 @@
     ".ra-find #ra-q,.ra-bar #ra-q,.ra-bar-find #ra-q{padding-right:64px!important;text-overflow:ellipsis}" +
     /* the box: a Story badge and an accent edge say which of the three things the box is doing */
     ".ra-find.ra-story-on #ra-q{border-color:var(--accent,#1f5c6b)!important;box-shadow:0 0 0 3px var(--accent-wash,rgba(31,92,107,.14));padding-right:128px!important}" +
+    ".ra-q-ged{position:absolute;left:0;right:0;top:100%;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--surface,#fff);border:1px solid var(--line,#d9d4c7);color:var(--ink,#1c2b2a);font:500 13px/1.35 var(--sans,system-ui,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:5}" +
     ".ra-q-badge{position:absolute;right:64px;top:calc(var(--ra-ctl,38px) / 2);transform:translateY(-50%);font:600 10.5px/1 var(--sans,system-ui,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--accent,#1f5c6b);background:var(--accent-wash,rgba(31,92,107,.12));border-radius:99px;padding:5px 9px;pointer-events:none}" +
     ".ra-q-badge[hidden]{display:none}" +
     /* the empty-box panel: three doors */
@@ -104,8 +105,8 @@
 
   /* the "+" for a photo or a document */
   var add = document.createElement("button"); add.type = "button"; add.className = "ra-q-add"; add.textContent = "+";
-  add.setAttribute("aria-label", "Add a photo or document to a story"); add.title = "Add a photo or document to a story";
-  var file = document.createElement("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.multiple = true; file.hidden = true;
+  add.setAttribute("aria-label", "Add a photo or document to a story, or a GEDCOM to get a research plan"); add.title = "Add a photo or document to a story, or a GEDCOM to get a research plan";
+  var file = document.createElement("input"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp,.ged,.gedcom"; file.multiple = true; file.hidden = true;
   find.append(add, file);
   var badge = document.createElement("span"); badge.className = "ra-q-badge"; badge.textContent = "Story"; badge.hidden = true; find.append(badge);
   add.addEventListener("click", function () { file.click(); });
@@ -113,7 +114,19 @@
   /* The list is copied FIRST. input.files, a drop's dataTransfer.files and a paste's clipboardData.files are all emptied the moment their handler returns
      (the input's own "file.value = ''" does it on the very next line), and the story reader loads its scripts before it looks at them: an uncopied list
      arrived empty, so a picture added from the search box was silently dropped. */
-  function addFiles(fl) { var snap = [].slice.call(fl || []); if (snap.length && window.raStoryBox) window.raStoryBox.addFiles(snap).then(show).catch(function () {}); }
+  function addFiles(fl) {
+    var snap = [].slice.call(fl || []);
+    /* A GEDCOM is not a picture of a story: it goes to the Tree Canvas, which opens it on its Plan tab (handoff.js keeps it in this browser only, for the one hop). */
+    var ged = snap.filter(function (f) { return /\.(?:ged|gedcom)$/i.test(f && f.name || ""); })[0];
+    if (ged) { snap = snap.filter(function (f) { return !/\.(?:ged|gedcom)$/i.test(f && f.name || ""); }); sendGedcom(ged); }
+    if (snap.length && window.raStoryBox) window.raStoryBox.addFiles(snap).then(show).catch(function () {});
+  }
+  function sendGedcom(f) {
+    var t = document.createElement("div"); t.className = "ra-q-ged"; t.setAttribute("role", "status"); t.textContent = "Opening " + f.name + " in the Tree Canvas, on its research plan\u2026"; find.append(t);
+    Promise.all([f.arrayBuffer(), import("/roots/js/handoff.js")]).then(function (r) { return r[1].putHandoff(f.name, r[0]); })
+      .then(function () { location.href = "/tree-canvas/?handoff=1&to=plan"; })
+      .catch(function () { t.textContent = "This browser would not hold the file for the hop. Open the Tree Canvas and choose it there."; setTimeout(function () { t.remove(); }, 8000); });
+  }
   find.addEventListener("dragover", function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") > -1) e.preventDefault(); });
   find.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
   q.addEventListener("paste", function (e) { var fs = e.clipboardData && e.clipboardData.files; if (fs && fs.length) { e.preventDefault(); addFiles(fs); } });

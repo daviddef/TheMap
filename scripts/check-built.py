@@ -165,6 +165,9 @@ def selectors_declared():
     for f in glob.glob("site/src/**/*.astro", recursive=True):
         if os.path.relpath(f).replace(os.sep, "/") in skip:
             continue
+        # the owner's working pages are not in the public build (owner-pages.mjs), so their styles cannot reach the built CSS
+        if "/owner-pages/" in f.replace(os.sep, "/"):
+            continue
         src = open(f, encoding="utf-8").read()
         for m in re.finditer(r"<style\b[^>]*>(.*?)</style>", src, re.S):
             body = re.sub(r"/\*.*?\*/", " ", m.group(1), flags=re.S)

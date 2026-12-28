@@ -43,3 +43,10 @@ test("nothing public links to a page that is no longer there", () => {
   dirs.forEach(walk);
   assert.deepEqual(bad, []);
 });
+
+/* The first deploy after the move failed in the built-output gate: «selectors declared in a style block never reach the built CSS — cl-day (declared in
+   site/src/owner-pages/changelog.astro)». The gate read every .astro file under src/, including pages the public build no longer contains. */
+test("the built-output gate does not expect the owner pages' styles in the built CSS", () => {
+  const gate = readFileSync(new URL("../../scripts/check-built.py", import.meta.url), "utf8");
+  assert.match(gate, /"\/owner-pages\/" in f\.replace/);
+});

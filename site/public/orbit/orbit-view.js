@@ -1,13 +1,15 @@
 /* orbit-view.js: Orbit as a workspace over the Tree Canvas, beside Compass. It reads the SAME loaded file (window.RR.tree, window.RR.atlas) and shows the family as a sky.
    The page itself (/orbit/shell.html, shown through the stub /orbit/embed.html because the canvas's policy allows only same-origin frames) runs in a sandboxed iframe with no access to the canvas: it is handed the data as text and can only ask to open a link in a new tab. Nothing is uploaded;
-   the only requests are the shell, the Atlas's flag list and the flag pictures. The data is built once per loaded file and kept, so a hop away and back draws nothing again. */
-import { buildOrbitData } from '/orbit/orbit-data.js';
+   the only requests are the shell, the Atlas's flag list, the flag pictures and the Atlas's list of place ids (one public file, so a birthplace can link to its page; nothing about the tree is in any request). The data is built once per loaded file and kept, so a hop away and back draws nothing again. */
+import { buildOrbitData, placeLookup } from '/orbit/orbit-data.js';
 
 export function createOrbit(deps) {   // deps: { root, source() -> {tree, atlas} | null, close(), example() -> true while the canvas shows its invented family, own() -> back to the opening screen }
   const root = deps.root;
   let shellP = null, erasP = null, frame = null, keyTree = null, stats = null, loading = false;
   const shell = () => shellP || (shellP = fetch('/orbit/shell.html').then(r => { if (!r.ok) throw new Error('shell ' + r.status); return r.text(); }));
   const eras = () => erasP || (erasP = fetch('/flag-eras.json').then(r => (r.ok ? r.json() : null)).catch(() => null));   // flags still draw without it, just without the ruler's name
+  let idsP = null;
+  const ids = () => idsP || (idsP = fetch('/place-ids.json').then(r => (r.ok ? r.json() : null)).then(d => placeLookup(d)).catch(() => null));   // places still draw without it, just without a link to their page
   addEventListener('message', ev => { if (frame && ev.source === frame.contentWindow && ev.data && ev.data.orbitOwn === true && deps.own) deps.own(); });   // the page's "Use your own tree" button
   const note = (txt, busy) => { root.textContent = ''; const p = document.createElement('p'); p.className = 'or-note'; p.textContent = txt; p.setAttribute('role', busy ? 'status' : 'alert'); root.appendChild(p); };
 
@@ -17,8 +19,8 @@ export function createOrbit(deps) {   // deps: { root, source() -> {tree, atlas}
     if (frame && keyTree === src.tree) { if (focusId) frame.contentWindow.postMessage({ orbitFocus: String(focusId) }, '*'); try { frame.focus(); } catch (e) { /* ok */ } return; }
     if (loading) return; loading = true; note('Drawing your family as a sky…', true);
     try {
-      const [html, fe] = await Promise.all([shell(), eras()]);
-      const { data, stats: st } = buildOrbitData(src.tree, src.atlas, { flagEras: fe, title: (src.tree.meta && src.tree.meta.title) || '', example: !!(deps.example && deps.example()) });
+      const [html, fe, lookup] = await Promise.all([shell(), eras(), ids()]);
+      const { data, stats: st } = buildOrbitData(src.tree, src.atlas, { flagEras: fe, placeLookup: lookup, title: (src.tree.meta && src.tree.meta.title) || '', example: !!(deps.example && deps.example()) });
       stats = st;
       if (!data.persons.length) { note('Nobody in this file can be drawn: Orbit leaves out people who may be alive' + (st.undated ? ' and people with no birth year' : '') + '.'); loading = false; return; }
       const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ' ');

@@ -124,6 +124,14 @@
   #res .more{color:var(--faint);font-size:11.5px;padding:2px 4px}
   #card .nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #card .nav button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font-size:12.5px}
+  #card .up{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+  #card .up .upb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+  #card .up .upb .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:19px;line-height:1}
+  #card .up .upb.f .ic{background:rgba(94,200,216,.18);color:#5ec8d8}
+  #card .up .upb.m .ic{background:rgba(224,112,176,.18);color:#e070b0}
+  #card .up .upb:disabled{opacity:.5}
+  #card a.pl{color:var(--gold);text-decoration:none;border-bottom:1px dotted rgba(255,210,122,.5)}
+  #card a.flrow{color:inherit;text-decoration:none}
   #card .nav button.tl{border-color:rgba(255,210,122,.55);color:var(--gold);margin-top:2px}
   #card .nav button b{color:var(--faint);font-weight:500;margin-right:4px}
 
@@ -322,7 +330,7 @@ function extLink(p,text){ const u=pageUrl(p); if(!u||p.living) return null; cons
 const people=new Map(), marrs=[], marrById=new Map();
 DATA.persons.forEach(r=>people.set(r.id,{id:r.id,name:r.name,sex:r.sex,b:r.b,d:r.d,ev:r.ev,pmId:r.pm||null,
   estB:!!r.eB,estD:!!r.eD,cause:r.cause||'unknown',living:!!r.living,place:r.place||'',href:r.href||'',note:r.note||'',
-  line:r.line||0,rec:r.rec||1,fb:r.fb||null,fd:r.fd||null,pb:r.pb||'',pd:r.pd||'',marriages:[],seed:hash(r.id)}));
+  line:r.line||0,rec:r.rec||1,pid:r.pid||'',fb:r.fb||null,fd:r.fd||null,pb:r.pb||'',pd:r.pd||'',marriages:[],seed:hash(r.id)}));
 DATA.marriages.forEach(r=>{
   const a=people.get(r.a), b=r.b?people.get(r.b):null;
   const m={id:r.id,a,b,year:r.year,yEst:!!r.yEst,place:r.place||'',hue:r.hue||[200,200,200],kids:[],nodes:[]};
@@ -941,11 +949,27 @@ $('whole').onclick=()=>{ const f=fitAll(); flyTo(f.x,f.y,f.z); };
 
 function layoutCard(){ cardEl.style.bottom=(panel.getBoundingClientRect().height+8)+'px'; }
 function lifeText(p){ return p.living?'born '+p.b+' · living':(p.estB?'about ':'')+p.b+' – '+(p.estD?'about ':'')+p.d; }
+/* THE FATHER AND THE MOTHER OF A STAR, by the sex the file records; a parent whose sex is not recorded fills whichever place is still empty */
+function parentsOf(p){ const m=p.pm; if(!m) return {f:null,m:null}; let f=null,mo=null; const two=[m.a,m.b].filter(Boolean);
+  two.forEach(q=>{ if(/^m/i.test(q.sex||'')&&!f) f=q; else if(/^f/i.test(q.sex||'')&&!mo) mo=q; });
+  two.forEach(q=>{ if(q===f||q===mo) return; if(!f) f=q; else if(!mo) mo=q; });
+  return {f,m:mo}; }
+const atlasLink=(href,text,cls)=>{ const a=document.createElement('a'); a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=text; if(cls) a.className=cls; return a; };
 function showCard(p){
   cardEl.hidden=false; cardEl.textContent='';
   const x=document.createElement('button'); x.className='x'; x.textContent='×'; x.setAttribute('aria-label','Close'); x.onclick=()=>select(null); cardEl.appendChild(x);
   const h=document.createElement('h3'); h.textContent=p.living?'A living person':p.name; const hl=extLink(p); if(hl) h.appendChild(hl); cardEl.appendChild(h);
   const d=document.createElement('div'); d.className='dates'; d.textContent=lifeText(p)+(p.d!=null?' · aged '+(p.d-p.b):''); cardEl.appendChild(d);
+  const kin=parentsOf(p);
+  if(kin.f||kin.m){ const up=document.createElement('div'); up.className='up'; up.setAttribute('role','group'); up.setAttribute('aria-label','Up the tree: go to a parent');
+    [['f',kin.f,'\u2642','Father'],['m',kin.m,'\u2640','Mother']].forEach(([k,q,ic,lab])=>{ if(!q) return;
+      const b=document.createElement('button'); b.type='button'; b.className='upb '+k;
+      const i=document.createElement('span'); i.className='ic'; i.textContent=ic; i.setAttribute('aria-hidden','true'); b.appendChild(i);
+      const t=document.createElement('span'); t.textContent=q.living?lab+' (private)':lab+' \u00b7 '+q.name.split(' ')[0]; b.appendChild(t);
+      if(q.living){ b.disabled=true; b.title=lab+' is a living person, shown but never named'; }
+      else { b.title='Go up the tree to '+q.name; b.setAttribute('aria-label','Go up the tree to '+lab.toLowerCase()+', '+q.name); b.onclick=()=>goPerson(q); }
+      up.appendChild(b); });
+    cardEl.appendChild(up); }
   const add=(label,txt)=>{ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; e.appendChild(b); e.appendChild(document.createTextNode(txt)); cardEl.appendChild(e); };
   const nm=q=>q.living?'a living person':q.name;
   const addP=(label,parts)=>{ const el=document.createElement('p'); const b=document.createElement('b'); b.textContent=label+' '; el.appendChild(b);
@@ -956,14 +980,17 @@ function showCard(p){
   const navSlot=document.createElement('div'); cardEl.appendChild(navSlot);
   if(p.living) add('Private.','Living people are shown in the sky but never named.');
   if(p.fb&&FL[p.fb]){
-    const row=(fid,lead,yr,pol)=>{ const r=document.createElement('div'); r.className='flrow'; const f=flagEl(fid,36); if(f) r.appendChild(f);
+    const row=(fid,lead,yr,pol)=>{ const fm=/^([a-z0-9-]+?)--(era-\d+)$/.exec(fid); const r=fm?atlasLink('/flags/'+fm[1]+'.html#'+fm[2],'','flrow'):document.createElement('div'); if(fm){ r.title='Open this flag and its history in the Record Atlas'; } else r.className='flrow'; const f=flagEl(fid,36); if(f) r.appendChild(f);
       const tx=document.createElement('span'); const b=document.createElement('b'); b.textContent=lead+' '+yr; tx.appendChild(b); tx.appendChild(document.createTextNode(' · '+(pol||(FL[fid].pol+(FL[fid].dates?' ('+FL[fid].dates+')':''))))); r.appendChild(tx); cardEl.appendChild(r); };
     row(p.fb,'Born',p.b,p.pb);
     if(p.fd&&FL[p.fd]) row(p.fd,'Died',p.d,p.pd);
     const fn=document.createElement('p'); fn.style.fontSize='11px'; fn.style.color='var(--faint)'; fn.textContent='Flag and region: the Record Atlas, matched on the place and the year.'; cardEl.appendChild(fn);
   }
   if(p.note&&!p.living){ const e=document.createElement('p'); e.style.fontStyle='italic'; e.textContent=p.note; cardEl.appendChild(e); }
-  if(p.place) add('Born in',p.place+(p.estB?' (date about)':''));
+  if(p.place){ if(p.pid){ const e=document.createElement('p'); const b=document.createElement('b'); b.textContent='Born in '; e.appendChild(b);
+      e.appendChild(atlasLink('/place/'+p.pid+'/',p.place+' \u2197','pl')); if(p.estB) e.appendChild(document.createTextNode(' (date about)'));
+      e.appendChild(document.createTextNode(' \u00b7 ')); e.appendChild(atlasLink('/place/'+p.pid+'/#ra-vols','registers and archives there \u2197','pl')); cardEl.appendChild(e); }
+    else add('Born in',p.place+(p.estB?' (date about)':'')); }
   if(p.rec>1) add('Seen '+p.rec+' times.','The archive holds '+p.rec+' records that look like this one person (same parents, name and birth year), shown here as one star.');
   const rec=REAL?p.ev-1:p.ev, word=p.ev<=1?'a faint cloud, one trace':p.ev<=3?'a few records':p.ev<=5?'well documented':'densely documented';
   const el=document.createElement('p'); el.appendChild(document.createTextNode((REAL?'Sources on file: ':'Records: ')+rec+' — '+word));
@@ -974,12 +1001,13 @@ function showCard(p){
   if(REAL){
     if(p.gal.dust) add('Lone star.','No parent, child or spouse is recorded for this person yet, so no galaxy holds them. A new record could tie them in.');
     else add('Galaxy:',p.gal.place+' · '+p.gal.b0+'–'+p.gal.b1+' · '+p.gal.n+' people');
+    if(!p.href&&!p.living){ const e=document.createElement('p'); e.style.cssText='font-size:11.5px;color:var(--faint)'; e.textContent='No person page to open: this tree is a file kept in this browser. A family archive that publishes its tree links every star to its own page.'; cardEl.appendChild(e); }
     if(p.href&&DATA.host){ const e=document.createElement('p'); const a=document.createElement('a'); a.href=DATA.host+p.href; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Open their page in the archive ↗'; a.style.color='var(--gold)'; e.appendChild(a); cardEl.appendChild(e); }
   }
   if(isEx()){
     const nav=document.createElement('div'); nav.className='nav';
     const chip=(lab,q)=>{ if(!q||q.living) return; const w=document.createElement('span'); w.className='rel'; const b=document.createElement('button'); const l=document.createElement('b'); l.textContent=lab; b.appendChild(l); b.appendChild(document.createTextNode(first(q)+' '+q.b)); b.title='Focus the sky on them and their family'; b.onclick=()=>goPerson(q); w.appendChild(b); const a=extLink(q,'page ↗'); if(a) w.appendChild(a); nav.appendChild(w); };
-    if(p.pm){ chip('parent',p.pm.a); chip('parent',p.pm.b); p.pm.kids.filter(k=>k!==p).forEach(k=>chip('sibling',k)); }
+    if(p.pm){ /* the father and mother are the two icons at the top of the card */ p.pm.kids.filter(k=>k!==p).forEach(k=>chip('sibling',k)); }
     else if(!p.living){ const n=document.createElement('p'); n.style.cssText='font-size:12px;color:var(--faint);margin:0 0 6px;width:100%'; n.textContent='No parents are recorded for this person yet, so there is no household above them.'; nav.appendChild(n); }
     p.marriages.forEach(m=>{ const sp=m.a===p?m.b:m.a; chip('partner',sp); m.kids.forEach(kd=>chip('child',kd)); });
     if(nav.children.length) navSlot.appendChild(nav);

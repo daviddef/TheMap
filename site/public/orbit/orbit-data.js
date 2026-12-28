@@ -19,6 +19,19 @@ export function flagInfo(flagEras) {
   return m;
 }
 
+/* idsDoc: the Atlas's /place-ids.json ({cols, places: [[id, name, country, adm1, adm2, other names]]}). Returns lookup(placeText, country) -> the Atlas place id, or null.
+   A match is a place of that country whose name (the text before a district bracket, «Senj (Senj)» -> «Senj») or one of its other names folds to the first part of the place text,
+   and it is used only when exactly one place matches: two Springfields in one country are never guessed between. */
+export function placeLookup(idsDoc) {
+  const idx = new Map();
+  for (const r of (idsDoc && Array.isArray(idsDoc.places) ? idsDoc.places : [])) {
+    if (!Array.isArray(r) || typeof r[0] !== 'string' || !/^[A-Za-z0-9._-]{1,120}$/.test(r[0])) continue;
+    const names = new Set([String(r[1] || '').replace(/\s*\([^)]*\)\s*$/, ''), ...(Array.isArray(r[5]) ? r[5] : [])].map(fold).filter(Boolean));
+    for (const n of names) { const k = String(r[2] || '') + '|' + n; const l = idx.get(k); if (l) { if (!l.includes(r[0])) l.push(r[0]); } else idx.set(k, [r[0]]); }
+  }
+  return (text, cc) => { const hit = idx.get(String(cc || '') + '|' + fold(String(text || '').split(',')[0])); return hit && hit.length === 1 ? hit[0] : null; };
+}
+
 export function buildOrbitData(tree, atlas, o = {}) {
   const now = o.now || new Date().getFullYear();
   const all = (tree && Array.isArray(tree.people) ? tree.people : []);
@@ -97,6 +110,9 @@ export function buildOrbitData(tree, atlas, o = {}) {
     const dEst = num(p.dy) == null, d = dEst ? p.by + 80 : p.dy;
     const q = { id: p.id, name: ((p.given || '') + ' ' + (p.sur || '')).trim() || 'Unnamed', sex: p.sex || '', b: p.by, d, ev: Math.min(7, 1 + (Array.isArray(p.srcs) ? p.srcs.length : 0)), pm: pm.get(p.id) || null,
       eB: !!p.bye, eD: dEst || !!p.dye, place: p.bp || '', line: Number.isInteger(p.line) ? p.line : 0, rec: p._rec, href: host && typeof p.page === 'string' ? p.page : '', note: typeof p.note === 'string' ? p.note : '', occ: p.occ || '' };
+    /* the Atlas's own page for the place, when the place text matched an Atlas place: the card links to it and to the registers there */
+    const pidOf = t => { const pl = t && table.get(t); if (!pl) return null; if (typeof pl.id === 'string' && /^[A-Za-z0-9._-]{1,120}$/.test(pl.id)) return pl.id; return o.placeLookup && pl.cn ? o.placeLookup(t, pl.cn) : null; };
+    const pid = pidOf(p.bp); if (pid) q.pid = pid;
     const fb = flagFor(p.bp, p.by); if (fb) q.fb = fb;
     const fd = flagFor(p.dp || p.bp, d); if (fd && fd !== fb) q.fd = fd;
     return q;

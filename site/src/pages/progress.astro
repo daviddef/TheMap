@@ -1,0 +1,56 @@
+---
+/* PROGRESS: ONE PUBLIC PAGE IN PLACE OF THE OWNER'S WORKING PAGES (roadmap 0.4, 28 Dec 2026).
+ *
+ * /errands/, /worklist/ and /changelog/ were written for the person running the Atlas: drafted letters, the owner's messages quoted
+ * in a to-do list, one commit per line. A stranger could read all of it. They are no longer in the public build (owner-pages.mjs).
+ * This page keeps the part a reader can use: how much is done, how much is open, and what changed lately. Counts and dates only;
+ * no letter text, no quoted message, no name. */
+import Base from "../layouts/Base.astro";
+import { u } from "../lib/url.js";
+import work from "../data/worklist.json";
+import errands from "../data/errands.json";
+import news from "../data/whats-new.json";
+
+const by = (s) => work.rows.filter((r) => r.state === s).length;
+const done = by("done");
+const running = by("running");
+const next = by("next");
+const waiting = by("blocked");
+const open = running + next + waiting;
+const c = errands.counts;
+const recent = news.entries.slice(0, 12);
+const fmt = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+---
+<Base title="Progress" eyebrow={`${done} done · ${open} open`}
+      dek="What has been done to the Atlas, what is open, and what changed lately. Counts and dates only; the working notes are kept by the person who runs it.">
+
+  <div class="k-bar"><h2>The work list</h2><span class="k-count">{done + open} items</span></div>
+  <ul class="k-pills pg-counts">
+    <li><span class="k-pill">{done} done</span></li>
+    <li><span class="k-pill is-plain">{running} running now</span></li>
+    <li><span class="k-pill is-plain">{next} next</span></li>
+    <li><span class="k-pill is-plain">{waiting} waiting on someone else</span></li>
+  </ul>
+
+  <div class="k-bar"><h2>Letters to archives</h2><span class="k-count">{c.letters} written</span></div>
+  <p>{c.sent} sent, {c.answered} answered, {c.drafted} still drafts. A letter is for a record that cannot be found by reading what is published.
+  The Atlas never sends one for you: <a href={u("/my-research/")}>My research</a> has a plain template for your own.</p>
+
+  <div class="k-bar"><h2>What changed lately</h2><a class="k-count" href={u("/whats-new/")}>All changes</a></div>
+  <ul class="pg-news">
+    {recent.map((e) => (
+      <li><time datetime={e.date}>{fmt(e.date)}</time> <a href={u(e.href)}>{e.headline}</a></li>
+    ))}
+  </ul>
+
+  <p class="cap">Gaps in what is known live on <a href={u("/coverage/")}>Gaps</a> and <a href={u("/countries/")}>Countries</a>.
+  Errors and corrections are welcome on every place, archive, region and country page: open its <b>Cite this page</b> box and choose Report an error.</p>
+</Base>
+
+<style is:global>
+  .pg-counts { gap: 8px; margin-bottom: 8px; }
+  .pg-news { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+  .pg-news li { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; line-height: 1.4; }
+  .pg-news time { color: var(--ink-2); font-size: 13px; }
+  @media (max-width: 560px) { .pg-news li { grid-template-columns: 1fr; gap: 2px; } }
+</style>

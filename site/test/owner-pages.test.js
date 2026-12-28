@@ -1,0 +1,45 @@
+/* The owner's working pages are not in the public site (roadmap 0.4, 28 Dec 2026). A stranger could read the owner's drafted letters
+   and the messages quoted in the work list. They are routed only when RA_OWNER_PAGES=1; old addresses land on /progress/. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+
+const rd = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const OWNER = ["errands", "worklist", "changelog"];
+
+test("the three owner pages are not under src/pages, so the public build does not contain them", () => {
+  for (const n of OWNER) {
+    assert.ok(!existsSync(new URL(`../src/pages/${n}.astro`, import.meta.url)), `${n}.astro is still a public page`);
+    assert.ok(existsSync(new URL(`../src/owner-pages/${n}.astro`, import.meta.url)), `${n}.astro is missing from owner-pages`);
+  }
+});
+
+test("they are routed only for the owner, and old addresses redirect to Progress", () => {
+  const mod = rd("owner-pages.mjs");
+  assert.match(mod, /RA_OWNER_PAGES !== '1'\) return/, "the integration must do nothing unless RA_OWNER_PAGES=1");
+  const cfg = rd("astro.config.mjs");
+  assert.match(cfg, /ownerPages\(\)/);
+  for (const n of OWNER) assert.match(cfg, new RegExp(`'/${n}': '/progress/'`), `${n} does not redirect`);
+});
+
+test("Progress carries counts and dates only: no letter text, no quoted message", () => {
+  const page = rd("src/pages/progress.astro");
+  assert.doesNotMatch(page, /errands\.groups|\.rows\.map|\.note\b|\.body\b|\.ref\b/, "Progress must not print a letter or a work-list note");
+  assert.match(page, /errands\.counts/);
+});
+
+test("nothing public links to a page that is no longer there", () => {
+  const dirs = ["src/pages", "src/components", "src/lib", "src/layouts"];
+  const bad = [];
+  const walk = (d) => {
+    for (const e of readdirSync(new URL(`../${d}/`, import.meta.url), { withFileTypes: true })) {
+      if (e.isDirectory()) walk(`${d}/${e.name}`);
+      else if (/\.(astro|js|mjs)$/.test(e.name)) {
+        const t = rd(`${d}/${e.name}`);
+        for (const n of OWNER) if (new RegExp(`(href|u\\()=?[{\\(]?["'\`]?[^"'\`]*/${n}/`).test(t)) bad.push(`${d}/${e.name} -> /${n}/`);
+      }
+    }
+  };
+  dirs.forEach(walk);
+  assert.deepEqual(bad, []);
+});

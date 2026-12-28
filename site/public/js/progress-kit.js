@@ -709,7 +709,22 @@
       parseRanges: parseRanges,
       fmt: fmt,
       resume: resume,
-      covered: covered
+      covered: covered,
+      /* THE FAMILY SESSIONS' PUBLISHED WORK IS AN OPT-IN (roadmap 0.5, 28 Dec 2026). A visitor used to open My research and find the
+         owner's eight family archives already in the switcher, on the home card and in the Tree Canvas list: someone else's research as the
+         first impression. Now a browser starts empty. Turn it on once with the button on My research, or with ?family-sessions=on on any
+         page (the owner does this once per browser); ?family-sessions=off stops further updates (what was merged stays, it is yours now). */
+      familySessions: function (on) {
+        if (arguments.length) { try { localStorage.setItem("ra-family-sessions", on ? "1" : "0"); } catch (e) {} }
+        var now = false; try { now = localStorage.getItem("ra-family-sessions") === "1"; } catch (e) {}
+        if (now && arguments.length) foldInSessions();
+        return now;
+      }
     };
-      foldInSessions();
+    (function () {
+      var q = /[?&]family-sessions=(on|off)\b/.exec(typeof location !== "undefined" ? location.search : "");
+      if (q) { try { localStorage.setItem("ra-family-sessions", q[1] === "on" ? "1" : "0"); } catch (e) {} }
+      var on = false; try { on = localStorage.getItem("ra-family-sessions") === "1"; } catch (e) {}
+      if (on) foldInSessions();
+    })();
   })();

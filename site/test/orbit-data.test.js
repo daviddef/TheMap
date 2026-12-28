@@ -12,7 +12,8 @@ const pub = p => path.join(here, "..", "public", p);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "orbit-data-"));
 const src = fs.readFileSync(pub("orbit/orbit-data.js"), "utf8").replace("'/tree-canvas/compass-model.js'", JSON.stringify(pathToFileURL(pub("tree-canvas/compass-model.js")).href));
 fs.writeFileSync(path.join(tmp, "orbit-data.mjs"), src);
-const { buildOrbitData, ORBIT_MAX_PEOPLE } = await import(pathToFileURL(path.join(tmp, "orbit-data.mjs")).href);
+const orbitMod = await import(pathToFileURL(path.join(tmp, "orbit-data.mjs")).href);
+const { buildOrbitData, ORBIT_MAX_PEOPLE } = orbitMod;
 
 const P = (id, given, sur, by, dy, o = {}) => ({ id, given, sur, by, dy, sex: "m", ...o });
 const tree = () => ({ meta: { title: "Quillon family", site: "https://family.example.org" }, people: [
@@ -73,6 +74,40 @@ test("flags come from the Atlas by the place text and the year", () => {
   assert.equal(c.fb, "old-flags--era-1"); assert.equal(c.fd, "new-flags--era-2");
   assert.equal(data.flags["old-flags--era-1"].pol, "Old realm");
   assert.equal(data.persons.find(p => p.id === "g").fb, undefined, "a place the Atlas cannot place gets no flag");
+});
+
+test("a star whose birthplace is an Atlas place carries that place's id, so the card can link to its page", () => {
+  const atlas = { fid: [], places: [{ id: "rijeka", n: "Rijeka", lat: 45.3, lon: 14.4, cn: "HR", fl: [] }, { id: "bad id/..", n: "Elsewhere", lat: 1, lon: 1, cn: "HR", fl: [] }] };
+  const t = tree(); t.people.find(p => p.id === "g").bp = "Elsewhere";
+  const { data } = buildOrbitData(t, atlas, { now: 2026 });
+  assert.equal(data.persons.find(p => p.id === "c").pid, "rijeka");
+  assert.equal(data.persons.find(p => p.id === "g").pid, undefined, "an id that is not a plain slug is never put in a link");
+  assert.equal(data.persons.find(p => p.id === "a").pid, undefined, "no birthplace, no link");
+});
+
+test("placeLookup finds an Atlas place by its name or another name, within the country, and only when one place fits", () => {
+  const { placeLookup } = orbitMod;
+  const look = placeLookup({ places: [["senj", "Senj (Senj)", "HR", "", "", ["Segna", "Zengg"]], ["w-senja-no-5421", "Senja", "NO", "", "", []], ["a-1", "Springfield", "US", "", "", []], ["b-2", "Springfield", "US", "", "", []], ["bad id", "Nowhere", "HR", "", "", []]] });
+  assert.equal(look("Senj, Croatia", "HR"), "senj");
+  assert.equal(look("Segna", "HR"), "senj", "another name of the place");
+  assert.equal(look("Senj", "NO"), null, "the same name in another country is another place");
+  assert.equal(look("Springfield, Illinois", "US"), null, "two places fit: never a guess");
+  assert.equal(look("Nowhere", "HR"), null, "an id that is not a plain slug is never used");
+  assert.equal(placeLookup(null)("Senj", "HR"), null);
+});
+
+/* David, 28 Dec 2026, on his own file: «I search Ivan defran 1951, it finds my grandfather but I cannot find a link to their person page, to the archive, to the flag
+   page or the place page. Also an up-tree male and female icon which takes me to the parent.» */
+test("the card links to the Atlas place, its registers and its flag page, and has a father and a mother icon", () => {
+  for (const f of ["public/orbit/shell.html", "public/orbit/index.html"]) {
+    const page = fs.readFileSync(path.join(here, "..", f), "utf8");
+    assert.match(page, /atlasLink\('\/place\/'\+p\.pid\+'\/'/, f + ": no link to the place page");
+    assert.match(page, /\/place\/'\+p\.pid\+'\/#ra-vols/, f + ": no link to the registers at the place");
+    assert.match(page, /'\/flags\/'\+fm\[1\]\+'\.html#'\+fm\[2\]/, f + ": the flag rows do not open the Atlas flag page");
+    assert.match(page, /function parentsOf\(p\)/);
+    assert.match(page, /\\u2642/); assert.match(page, /\\u2640/);
+    assert.match(page, /goPerson\(q\)/, "the icons go to the parent");
+  }
 });
 
 test("a very large file is cut to its biggest families and says how many were left out", () => {

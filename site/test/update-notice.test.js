@@ -54,7 +54,7 @@ test("the build hook writes version.json and does not throw when it cannot", () 
 test("the build is wired to it", () => {
   const cfg = read("astro.config.mjs");
   assert.match(cfg, /import \{ versionIntegration \} from '\.\/build-version\.mjs'/);
-  assert.match(cfg, /integrations:\s*\[versionIntegration\(\)\]/);
+  assert.match(cfg, /integrations:\s*\[versionIntegration\(\)/);
 });
 
 /* the browser side, run with no document: it exports its two pure functions and does nothing else */

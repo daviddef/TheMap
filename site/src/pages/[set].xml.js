@@ -11,9 +11,10 @@ export function getStaticPaths() {
 
 export async function GET({ props, site }) {
   const b = base(site);
-  const today = new Date().toISOString().slice(0, 10);
+  /* NO <lastmod> ON A URL (roadmap 0.10, 28 Dec 2026). It was the build date on every one of about 25,000 pages, which says "changed today" about pages that
+     did not change; a crawler learns to ignore a date it cannot trust. A page's real change date is not recorded for most pages, so none is claimed. */
   const rows = urlsForFile(props.set, props.part)
-    .map(([p, pri]) => `  <url><loc>${b}${p}</loc><lastmod>${today}</lastmod><priority>${pri}</priority></url>`)
+    .map(([p, pri]) => `  <url><loc>${b}${p}</loc><priority>${pri}</priority></url>`)
     .join("\n");
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

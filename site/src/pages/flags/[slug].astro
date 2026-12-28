@@ -6,6 +6,7 @@
    country's flag. The lifted page's own kicker, h1 and lede are taken out of the body and its long intro (the ledes and the scope
    note) is folded into «About this page», not deleted. */
 import Base from "../../layouts/Base.astro";
+import CiteThis from "../../components/CiteThis.astro";
 import { slugs, page } from "../../lib/flag-pages.js";
 import { ccForFlagSlug, flagFor } from "../../lib/flags.js";
 import { atlas as idx } from "../../lib/atlas.js";
@@ -47,4 +48,5 @@ const dek = cc
       <a class="k-pill is-plain" href={u(`/?q=${encodeURIComponent(NAME)}`)}>On the map</a></p>
   )}
   <div class="flagpage" set:html={html}></div>
+  <CiteThis title={NAME || title} what="flag page" />
 </Base>

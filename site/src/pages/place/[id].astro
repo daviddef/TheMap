@@ -209,7 +209,9 @@ const adm1 = (place.admin || {}).adm1;
 /* IN THE TITLE ONLY WHERE IT SETTLES SOMETHING. Appending the county to every
    place would make «Gračišće, Istria» out of a name that is already unique in
    the world, and a title that long is cut off in a result anyway. */
-const titleName = sameName > 1 && adm1 ? `${place.name}, ${adm1}` : place.name;
+/* «Senj (Senj)»: a district bracket that only repeats the place's own name says nothing, so the title and the heading drop it (roadmap 1.3). The data keeps the bracket. */
+const shown = String(place.name).replace(/^(.+?) \(\1\)/, "$1");
+const titleName = sameName > 1 && adm1 ? `${shown}, ${adm1}` : shown;
 /* IN THE DESCRIPTION ALWAYS, because «in County Limerick, Ireland» is a better
    answer than «in Ireland» even when nothing is ambiguous — it is the line
    that tells a reader whether this is their parish before they click. */
@@ -289,6 +291,75 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {/* THE SUMMARY FIRST: where it is, the country and flags pages, and the flags that flew. */}
   <PlaceGlance place={place} region={region} eras={region ? region.eras : []} countryName={countryName}
     adm={adm} volumeCount={volN} span={span} older={older} mapLink={mapLink} u={u} />
+
+  {/* THE REGISTERS FIRST (roadmap 1.3, 28 Dec 2026). A genealogist opens a place page to learn which books exist for it and whether they are online; that list used to
+      sit below four thousand pixels of advice and the table of who held the ground (measured: y = 8,300 on a phone). It now follows the summary, and the advice follows it. */}
+  {(cs.length > 0 || volumes.length > 0) ? (
+    <section id="ra-vols">
+      <h2>{volTotal > rows.length + extraVols.length
+        ? `${volTotal.toLocaleString()} volumes, the first ${(rows.length + extraVols.length).toLocaleString()} listed`
+        : volTotal === 1 ? "The volume" : `${volTotal.toLocaleString()} volumes`}</h2>
+      <p class="cap">Cheapest to open first. <b>{volumes.some((v) => v.filed)
+        ? "Nobody here has read any of them through; a row that says why it is filed here rests on sample pages."
+        : "Nobody here has opened any of them."}</b>
+      {" "}Mark the pages you search on any row.
+      {" "}<a class="ra-how" href={how("volumes")}>Film numbers and page marks</a></p>
+      {det.volumesAt && volTotal > rows.length + extraVols.length && (
+        <p class="cap">The other {(volTotal - rows.length - extraVols.length).toLocaleString()} books are in <a href={u("/" + det.volumesAt)}>the full list of this place's books</a> (a data file: title, years, waypoint and link for each).</p>
+      )}
+      <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
+      {byAccess.map(([a, list]) => (
+        <div style="margin-top:22px">
+          <div class="lab"><i class={"dot d-" + a}></i>{ACC[a]} — {list.length}</div>
+          <ul class="vols">
+            {list.map(({ c, v }) => (
+              <li data-vol={"volume:" + ((v && v.waypoint) || c.waypoint || c.url || c.title)}
+                  data-vol-t={c.title || "Untitled volume"}
+                  data-vol-where={place.name + ", " + countryName}
+                  data-vol-href={u(`/place/${place.id}/`)}>
+                {c.url
+                  ? <a href={c.url} target="_blank" rel="noopener">{c.title || "Untitled volume"} ↗</a>
+                  : <span>{c.title || "Untitled volume"}</span>}
+                {c.from && <span class="y">{c.to && c.to !== c.from ? `${c.from}–${c.to}` : c.from}</span>}
+                <span class="who"><a href={u(`/archive/${c.provider}/`)}>{PROV[c.provider]?.name || c.provider}</a></span>
+                {v && v.conf && <span class="who">{v.conf}</span>}
+                {v && v.film && <span class="who">film {v.film}</span>}
+                {c.held && <span class="who">held at {c.held}</span>}
+                <span class="volmark"></span>
+                {v && v.filed && <p class="enote">{v.filed}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {extraVols.length > 0 && (
+        <div style="margin-top:22px">
+          <div class="lab">{byAccess.length ? "Also catalogued by FamilySearch" : "Catalogued by FamilySearch"} — {extraVols.length}</div>
+          <ul class="vols">
+            {extraVols.map((v) => (
+              <li data-vol={"volume:" + (v.waypoint || v.url || v.t)}
+                  data-vol-t={v.t}
+                  data-vol-where={place.name + ", " + countryName}
+                  data-vol-href={u(`/place/${place.id}/`)}>
+                {v.url ? <a href={v.url} target="_blank" rel="noopener">{v.t} ↗</a> : <b>{v.t}</b>}
+                {v.from && <span class="y">{v.from}–{v.to}</span>}
+                {v.conf && <span class="who">{v.conf}</span>}
+                {v.film && <span class="who">film {v.film}</span>}
+                <span class="volmark"></span>
+                {v.filed && <p class="enote">{v.filed}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  ) : (
+    <p class="cap" style="margin-top:30px">{det.registers
+      ? "No online volumes recorded here yet. An archive's own inventory lists register books, below."
+      : "No volumes recorded here yet."}</p>
+  )}
+
+  {det.registers && <ArchiveBooks registers={det.registers} archive={PROV[det.registers.provider]} />}
 
   {det.official && (
     <p class="cap">An official unit of {countryName}{det.official.in ? `, in ${det.official.in}` : ""}
@@ -426,72 +497,6 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
     </div>
   )}
 
-  {(cs.length > 0 || volumes.length > 0) ? (
-    <section id="ra-vols">
-      <h2>{volTotal > rows.length + extraVols.length
-        ? `${volTotal.toLocaleString()} volumes, the first ${(rows.length + extraVols.length).toLocaleString()} listed`
-        : volTotal === 1 ? "The volume" : `${volTotal.toLocaleString()} volumes`}</h2>
-      <p class="cap">Cheapest to open first. <b>{volumes.some((v) => v.filed)
-        ? "Nobody here has read any of them through; a row that says why it is filed here rests on sample pages."
-        : "Nobody here has opened any of them."}</b>
-      {" "}Mark the pages you search on any row.
-      {" "}<a class="ra-how" href={how("volumes")}>Film numbers and page marks</a></p>
-      {det.volumesAt && volTotal > rows.length + extraVols.length && (
-        <p class="cap">The other {(volTotal - rows.length - extraVols.length).toLocaleString()} books are in <a href={u("/" + det.volumesAt)}>the full list of this place's books</a> (a data file: title, years, waypoint and link for each).</p>
-      )}
-      <p id="ra-mywork" data-href={u("/my-research/")} hidden></p>
-      {byAccess.map(([a, list]) => (
-        <div style="margin-top:22px">
-          <div class="lab"><i class={"dot d-" + a}></i>{ACC[a]} — {list.length}</div>
-          <ul class="vols">
-            {list.map(({ c, v }) => (
-              <li data-vol={"volume:" + ((v && v.waypoint) || c.waypoint || c.url || c.title)}
-                  data-vol-t={c.title || "Untitled volume"}
-                  data-vol-where={place.name + ", " + countryName}
-                  data-vol-href={u(`/place/${place.id}/`)}>
-                {c.url
-                  ? <a href={c.url} target="_blank" rel="noopener">{c.title || "Untitled volume"} ↗</a>
-                  : <span>{c.title || "Untitled volume"}</span>}
-                {c.from && <span class="y">{c.to && c.to !== c.from ? `${c.from}–${c.to}` : c.from}</span>}
-                <span class="who"><a href={u(`/archive/${c.provider}/`)}>{PROV[c.provider]?.name || c.provider}</a></span>
-                {v && v.conf && <span class="who">{v.conf}</span>}
-                {v && v.film && <span class="who">film {v.film}</span>}
-                {c.held && <span class="who">held at {c.held}</span>}
-                <span class="volmark"></span>
-                {v && v.filed && <p class="enote">{v.filed}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {extraVols.length > 0 && (
-        <div style="margin-top:22px">
-          <div class="lab">{byAccess.length ? "Also catalogued by FamilySearch" : "Catalogued by FamilySearch"} — {extraVols.length}</div>
-          <ul class="vols">
-            {extraVols.map((v) => (
-              <li data-vol={"volume:" + (v.waypoint || v.url || v.t)}
-                  data-vol-t={v.t}
-                  data-vol-where={place.name + ", " + countryName}
-                  data-vol-href={u(`/place/${place.id}/`)}>
-                {v.url ? <a href={v.url} target="_blank" rel="noopener">{v.t} ↗</a> : <b>{v.t}</b>}
-                {v.from && <span class="y">{v.from}–{v.to}</span>}
-                {v.conf && <span class="who">{v.conf}</span>}
-                {v.film && <span class="who">film {v.film}</span>}
-                <span class="volmark"></span>
-                {v.filed && <p class="enote">{v.filed}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  ) : (
-    <p class="cap" style="margin-top:30px">{det.registers
-      ? "No online volumes recorded here yet. An archive's own inventory lists register books, below."
-      : "No volumes recorded here yet."}</p>
-  )}
-
-  {det.registers && <ArchiveBooks registers={det.registers} archive={PROV[det.registers.provider]} />}
 
   {/* THE NEIGHBOURS, BEFORE THE PLACE'S OWN DETAIL. A register belongs to a
       parish rather than to a village, so the settlement up the road may be
@@ -631,6 +636,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
           </li>
         ))}
       </ul>
+      {worldwide.length > 0 && <p class="cap"><a href={u(countrySourcesHref(place.country))}>All the sources for {countryName}</a>
+      {" "}are listed once for the whole country, with the {worldwide.length} services that cover every country.</p>}
     </section>
   )}
 
@@ -640,7 +647,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
       that cover everywhere (FamilySearch, Ancestry, Geneanet, Find a Grave…).
       They were printed here, 19 KB of them, on all 55,771 place pages. A plain
       link, not a script, so nothing depends on JavaScript. */}
-  {sourcesMoved && (
+  {/* one heading, not two (roadmap 1.3): when the list above is shown, its tail carries this pointer */}
+  {sourcesMoved && !(national.length > 0 && !nationalShared) && (
     <section>
       <h2>Sources for {countryName}</h2>
       <p class="cap"><a href={u(countrySourcesHref(place.country))}>All the sources for {countryName}</a>
@@ -770,8 +778,8 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   #contacts-near :global(.ra-hours .k) { color: var(--ink-3); }
   #contacts-near :global(.ra-appt) { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 8px; border: 1px solid var(--rule); border-radius: 999px; white-space: nowrap; }
   #contacts-near :global(summary) { cursor: pointer; font-family: var(--sans); font-size: 13px; margin-top: 8px; }
-  .y { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-left: 8px; }
-  .who { font-size: 11px; color: var(--ink-3); margin-left: 8px; }
+  .y { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-left: 8px; }
+  .who { font-size: 12px; color: var(--ink-3); margin-left: 8px; }
   #held-by .vols li { overflow-wrap: anywhere; }
   #held-by .who { margin-left: 0; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; }
@@ -786,7 +794,7 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   .reg { display: inline-flex; align-items: baseline; gap: 7px; }
   .reg i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; flex: 0 0 auto; }
   .none { color: var(--ink-3); font-style: italic; }
-  .enote { font-family: var(--sans); font-size: 11.5px; line-height: 1.55; color: var(--ink-3);
+  .enote { font-family: var(--sans); font-size: 12.5px; line-height: 1.55; color: var(--ink-3);
            margin: 6px 0 0; max-width:var(--measure); }
   .enote.trap { color: var(--ink-2); border-left: 2px solid #C0392B; padding-left: 9px; }
   td { vertical-align: top; }

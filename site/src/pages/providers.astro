@@ -361,6 +361,8 @@ const conf = {
   .pv-none { font: 15px var(--sans); color: var(--ink-2); background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 18px; }
   .pv-note { font: 13px var(--sans); color: var(--ink-3); }
   .pv-loading { font: 14px var(--sans); color: var(--ink-3); }
+  /* LAYOUT SHIFT (roadmap 1.10): the list of sources is drawn by script into an empty block, so everything below it, the credits included, jumps down when it arrives (measured 0.11). Space is reserved while it is empty. */
+  #pv-kinds:empty { min-height: 100vh; }
   .pv-btn { font: 600 13.5px var(--sans); color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 8px 16px; cursor: pointer; }
   .pv-btn.ghost { color: var(--accent); background: transparent; }
   .pv-icons { display: flex; gap: 8px; align-self: end; }

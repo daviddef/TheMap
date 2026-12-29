@@ -134,6 +134,8 @@
     opts = opts || {}; p = p || {};
     text = String(text == null ? "" : text).normalize("NFKC").replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, "").replace(/[\u00a0\u2007\u202f]/g, " ");
     var typed = text; if (opts.read && opts.read !== text) typed = text + " \n " + String(opts.read);
+    /* THE WORDS AS THE READER READ THEM: a story in German, Croatian or Italian is checked for the relations it names against its English reading as well as its own words («mein Urgroßvater» is a great-grandfather) */
+    var gtext = text, gonly = ""; if (opts.gloss) { try { var gg = String(opts.gloss(text) || ""); if (gg && gg !== text) { gonly = " " + fold(gg).replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " "; gtext = text + " \n " + gg; } } catch (e) { gtext = text; gonly = ""; } }
     /* neither a continent nor, in a record copied out as a list, the label before a colon is a name or a place to look for (blanked, so the spans still fit) */
     function blank(m) { return m.replace(/[^\n]/g, " "); }
     text = text.replace(/\b(?:South|North|Central|Latin)[ -]Americ(?:a|an)\b/g, blank);
@@ -147,6 +149,8 @@
     var toks = tokens(text); function bodyAhead(i) { for (var k = i + 1; k <= i + 3 && k < toks.length; k++) { if (!/^[ ]+$/.test(text.slice(toks[k - 1].e, toks[k].s))) return false; if (!(toks[k].cap || toks[k].upper)) return false; if (BODYEND.test(toks[k].f)) return true; } return false; }
     var ftext = fold(typed), flat = " " + ftext.replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ";
     function add(code, severity, words, span, what) {
+      /* a capitalised word of the story's own language that the gloss turned into English («Mein» > my, «Beruf» dropped, «Argentinien» > Argentina) is not a name left off the tree */
+      if (code === "unread-name" && gonly && words && words[0] && gonly.indexOf(" " + fold(String(words[0])).replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " ") < 0 && /^[\p{L}'’-]+$/u.test(String(words[0]))) return;
       var pr = { code: code, severity: severity, words: words || [], span: span || null };
       pr.what = what || (PLAINCODE[code] ? PLAINCODE[code](pr) : code);
       problems.push(pr);
@@ -160,6 +164,9 @@
       for (var i = 0; i + ws.length <= toks.length; i++) { var ok = true; for (var j = 0; j < ws.length; j++) if (toks[i + j].f !== ws[j]) { ok = false; break; } if (ok) out.push(i); }
       return out;
     }
+    /* a place the page names in English («Canada») that the story wrote in its own language («Kanada») is in the words: looked for in the glossed reading too, for places only */
+    var flatG = gtext !== text ? " " + fold(gtext).replace(/[^\p{L}\p{N}]+/gu, " ").trim() + " " : "";
+    function inTextG(phrase) { var f = fold(phrase).replace(/[^\p{L}\p{N}]+/gu, " ").trim(); return !!f && !!flatG && flatG.indexOf(" " + f + " ") > -1; }
     function inText(phrase) { var f = fold(phrase).replace(/[^\p{L}\p{N}]+/gu, " ").trim(); return !!f && flat.indexOf(" " + f + " ") > -1; }
 
     /* what the reading holds, as words and as years */
@@ -258,7 +265,7 @@
       if (t.w.length < 3 && !t.upper) continue;
       said["n:" + t.f] = 1;
       var pre = text.slice(Math.max(0, t.s - 60), t.s), personLike = t.upper || isGiven(t.f) || NEARKIN.test(pre) || /\b(?:van|von|der|den|de|la|le|di|da|del|della|dos|du|ten|ter|mac|mc|bin|ibn|al|el|y)\s+$/i.test(pre);
-      var thing = /\b(?:ship|boat|vessel|steamer|steamship|liner|ferry|train|farm|house|inn|hotel|company|firm|factory|mine|church|school|regiment|battalion|band|club|shop|store|bakery|newspaper|paper)\s+(?:\w+\s+){0,2}$/i.test(pre) || /\b(?:st|saint|sainte)\.?\s+$/i.test(pre);   /* a saint's name in «St Anthony's» is a church's, not a person left off the tree */
+      var thing = /\b(?:ship|boat|vessel|steamer|steamship|liner|ferry|train|farm|house|inn|hotel|company|firm|factory|mine|church|school|regiment|battalion|band|club|shop|store|bakery|newspaper|paper)\s+(?:\w+\s+){0,2}$/i.test(pre) || /\b(?:st|saint|sainte)\.?\s+$/i.test(pre) || /^(?:SS|RMS|HMS|HMAS|HMNZS|USS|USNS|MS|MV|SV|TSS|SMS|RMMV)$/.test(t.w);   /* «RMS Lucania»: a ship's prefix is not a person left off the tree */   /* a saint's name in «St Anthony's» is a church's, not a person left off the tree */
       var nick = (/["'\u201c\u2018(\u00ab]\s*$/.test(text.slice(Math.max(0, t.s - 3), t.s)) && /^\s*["'\u201d\u2019)\u00bb]/.test(text.slice(t.e, t.e + 3))) || /\b(?:called|known as|aka|a\.k\.a\.?|nicknamed|goes by|went by|dubbed|nickname)\s+(?:the\s+)?$/i.test(text.slice(Math.max(0, t.s - 22), t.s));
       if (parts_isAbbrev(t)) continue;
       /* «born in Xyzzyville»: a word straight after in / at / from / near / to that no place holds is a place that was not found, not a person left off the tree */
@@ -319,11 +326,11 @@
       spouse: /\b(?:wife|husband|spouse|married|marry|marri\w+|wed|wedding|partner|bride|groom|widow\w*|n[eé]e|born\s+\p{Lu}|they|together|couple|his wife|her husband)\b/iu,
       child: /\b(?:child|children|kids?|sons?|daughters?|boys?|girls?|baby|babies|born|had)\b/i, sibling: /\b(?:brothers?|sisters?|siblings?|twin|sibs?)\b/i
     };
-    var kindsText = kindsIn(text), hasKind = {}; kindsText.forEach(function (k) { hasKind[k.kind] = 1; });
+    var kindsText = kindsIn(gtext), hasKind = {}; kindsText.forEach(function (k) { hasKind[k.kind] = 1; });
     /* «my grandparents», «my great grandparents» name both of the couple, said by the word for the pair */
-    if (/\b(?:my|our)\s+(?:late\s+)?grandparents\b/i.test(text)) { hasKind.grandfather = 1; hasKind.grandmother = 1; }
-    if (/\b(?:my|our)\s+(?:late\s+)?great[- ]?grandparents\b/i.test(text)) { hasKind["great-grandfather"] = 1; hasKind["great-grandmother"] = 1; }
-    if (/\b(?:my|our)\s+(?:late\s+)?parents\b/i.test(text)) { hasKind.father = 1; hasKind.mother = 1; }
+    if (/\b(?:my|our)\s+(?:late\s+)?grandparents\b/i.test(gtext)) { hasKind.grandfather = 1; hasKind.grandmother = 1; }
+    if (/\b(?:my|our)\s+(?:late\s+)?great[- ]?grandparents\b/i.test(gtext)) { hasKind["great-grandfather"] = 1; hasKind["great-grandmother"] = 1; }
+    if (/\b(?:my|our)\s+(?:late\s+)?parents\b/i.test(gtext)) { hasKind.father = 1; hasKind.mother = 1; }
     people.forEach(function (x) {
       if (x.empty || x.me || x.sought) return;
       var nm = x.name ? String(x.name) : "", role = x.role || "";
@@ -334,12 +341,12 @@
       var need = NEED[role];
       if (need) {
         var carries = nm || (x.events || []).length || x.place;
-        if (!need.test(text) && carries && !nm) add("invented-person", "high", [role === "child" ? "a child" : "your " + role], null, "The page gives a " + role + " facts your words do not say");
-        else if (!need.test(text) && nm && !inText(nm)) add("invented-person", "high", [nm], null);
+        if (!need.test(gtext) && carries && !nm) add("invented-person", "high", [role === "child" ? "a child" : "your " + role], null, "The page gives a " + role + " facts your words do not say");
+        else if (!need.test(gtext) && nm && !inText(nm)) add("invented-person", "high", [nm], null);
       } else if (role === "line" || role === "self" || role === "grandmother" || role === "grandfather") {
         var kinds = kindOfLabel((x.label || "") + " " + (x.rel || "") + " " + (role === "self" ? "" : role));
-        if (/\b(?:father|mother|dad|mum|mom|brother|sister|grandfather|grandmother|grandpa|grandma|uncle|aunt|parents?|husband|wife)['\u2019]s\b/i.test(text)) kinds = [];   /* «my grandfather's brother»: the relation is worked out from a chain */
-        if (kinds.length && !kinds.some(function (k) { return hasKind[k] || (k === "great-grandfather" || k === "great-grandmother") && (hasKind["great-grandfather"] || hasKind["great-grandmother"]) || /grand/.test(k) && /\b(?:his|her)\s+(?:father|mother|dad|mum|mom)\b/i.test(text); }) && !(role === "self" && !x.rel)) add("invented-person", "high", [kinds[0]], null, "The page shows your " + kinds[0] + " and your words do not mention one");
+        if (/\b(?:father|mother|dad|mum|mom|brother|sister|grandfather|grandmother|grandpa|grandma|uncle|aunt|parents?|husband|wife)['\u2019]s\b/i.test(gtext)) kinds = [];   /* «my grandfather's brother»: the relation is worked out from a chain */
+        if (kinds.length && !kinds.some(function (k) { return hasKind[k] || (k === "great-grandfather" || k === "great-grandmother") && (hasKind["great-grandfather"] || hasKind["great-grandmother"]) || /grand/.test(k) && /\b(?:his|her)\s+(?:father|mother|dad|mum|mom)\b/i.test(gtext); }) && !(role === "self" && !x.rel)) add("invented-person", "high", [kinds[0]], null, "The page shows your " + kinds[0] + " and your words do not mention one");
       }
     });
     var stopsAll = [];
@@ -351,7 +358,7 @@
       if (!s || !s.row) return; var w = s.word || s.row.n; if (!w || seenPl[w]) return; seenPl[w] = 1;
       var alts = [w, s.row.n, s.nat].concat((s.alts || []).map(function (x) { return x && x.n; })).filter(Boolean);   /* «Irish» is the words for the Ireland of a nationality */
       if (SHORT.nyc === fold(w) && /\bNYC\b/.test(text)) return;
-      if (!alts.some(inText) && !alts.some(function (x) { return fuzzyText(x); })) {
+      if (!alts.some(inText) && !alts.some(inTextG) && !alts.some(function (x) { return fuzzyText(x); })) {
         var fw = fold(w).replace(/[^\p{L}\p{N}]+/gu, "");
         /* a story in Croatian declines its places («u Puli», «u Pazinu», «iz Rijeke»): in a story the gloss had to read, the place's stem written with a short ending is the place */
         var declined = opts.gloss && (String(opts.gloss(text) || text) !== text || /\b(?:moj[aeu]?|rođen[aoi]?|rodjen[aoi]?|došao|došla|došli|dosao|dosla|dosli|živio|živjela|zivio|zivjela)\b/i.test(text)) && (function () { var whole = fold(w).replace(/[^\p{L}\p{N}]+/gu, ""), stem = whole.replace(/[aeiou]$/, ""), fl = /^(.*[^aeiou])[aeiou]([^aeiou])$/.exec(whole), stems = [stem].concat(fl ? [fl[1] + fl[2]] : [], /ka$/.test(whole) ? [whole.slice(0, -2) + "c"] : []);   /* Rijeka is Rijeci in the locative: ka becomes c */   /* Zadar is written Zadra in the genitive: the vowel a name drops is dropped too */ return stems.some(function (st) { return st.length >= 3 && ftext.split(/[^\p{L}\p{N}]+/u).some(function (tk) { return tk.indexOf(st) === 0 && tk.length - st.length <= 3; }); }); })();
@@ -416,7 +423,7 @@
       if (!s || s.role !== "born" || !s.word) return;
       var oc = occ(s.word), at = oc.length ? toks[oc[0]].s : near(s.word); if (at < 0) return;
       var win = text.slice(Math.max(0, at - 110), at + 40);
-      if (!/\b(?:born|birth|b\.|native|nee|née|baptis\w*|christened|from|grew up|raised|came from|comes from|originat\w+|hails?|come from)\b/i.test(win)) add("role-unsupported", "medium", [s.row.n, "birth"], [at, at + 1]);
+      if (!/\b(?:born|birth|b\.|native|nee|née|baptis\w*|christened|from|grew up|raised|came from|comes from|originat\w+|hails?|come from|geboren|geburt|gebürtig|zur welt|nato|nata|nacque|ro[dđ]en\w*|ro[dđ]ena|iz)\b/i.test(win)) add("role-unsupported", "medium", [s.row.n, "birth"], [at, at + 1]);
     });
     /* C3a: EVERY «Born in», «From», «Lived in», «Died in» and «Married in» a box can show has its own word in a sentence that names the place. A birth also needs that
        word to be the one that governs the place: «born in 1920, later lived in X» does not make X the birthplace. */

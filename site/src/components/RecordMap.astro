@@ -9015,8 +9015,9 @@ window.addEventListener("load", async function () {
       var p = row.p;
       /* The box keeps the name that was chosen, not the fragment typed — but
          without re-running the search, which would answer the question twice. */
-      qbox.value = p.n;
-      setQ("q", p.n); /* the address carries the chosen name, so a shared link finds this place and not a list */
+      var said = p.n + (sugYears ? " " + sugYears[0] + (sugYears[1] !== sugYears[0] ? "\u2013" + sugYears[1] : "") : "");
+      qbox.value = said;
+      setQ("q", said); /* the address carries the chosen name (and the years asked about), so a shared link finds this place and not a list */
       markHit(p, fold(p.n));
       open(p);
       map.setView([p.y, p.x], Math.max(map.getZoom(), 11));
@@ -9026,12 +9027,16 @@ window.addEventListener("load", async function () {
     }
   }
 
+  var sugYears = null;   /* the years typed after the name in the box the suggestions are for, or null */
   function sugFor(raw) {
     var term = (raw || "").trim();
     /* A STORY IS NOT A SEARCH (unified-search.js decides what reads as one). Tapping back into a box that holds «my grandfather was Josip from Paris.» handed the whole sentence to
        the suggestions, which asked the gazetteer for a 135 KB file for «grandfather» and the surname files for «my grandfather …»: two downloads for words no place or name is written as,
        in front of the reader that was about to need the line. */
     if (window.raLooksLikeStory && window.raLooksLikeStory(term)) { sugTerm = null; sugHide(); return; }
+    /* A YEAR AFTER THE NAME IS A QUESTION, NOT PART OF THE NAME (roadmap 2.10: «Senj 1880» listed nothing, while Enter on the same words works). The suggestions look up the
+       name alone, and choosing one keeps the years in the box, so the answer for that year follows. */
+    var yi = yearsIn(term); sugYears = yi.yrs; if (yi.text) term = yi.text;
     var f = fold(term);
     sugTerm = term;
     if (f.length < 2 || !idx.places) { sugHide(); return; }

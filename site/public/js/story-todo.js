@@ -954,6 +954,8 @@
       else stop(f.from || info, f.born || null, "born");
     }
     var home = stops[0] || null, moves = stops.slice(1).filter(function (s) { return s.year != null; }).sort(function (a, b) { return a.year - b.year; }), last = moves[moves.length - 1] || null;
+    /* THE TELLER'S OWN LINE STARTS WITH A MOVE («we moved to Johannesburg when i was 2»): that is where they went, not where they began, so no place is told for the birth or the parents' marriage. */
+    if (kin && subject.me && !guessed && stops.length && stops[0].role === "move") { moves = stops.filter(function (s) { return s.year != null; }).sort(function (a, b) { return a.year - b.year; }); last = moves[moves.length - 1] || null; home = null; }
     /* the earliest year the story tells for anyone (a move, a marriage): a person who then had children was born well before it, so an undated birth can still be looked for in the books that cover those years */
     var anchorY = (function () {
       var ys = [];
@@ -979,7 +981,10 @@
       if (e && e.place) { var i = places[e.place]; if (i) return { loc: locOf(i), told: true }; var cc = ccOf(e.country); if (cc) return { loc: { info: null, cc: cc, name: e.place }, told: true }; }
       if (forDeath && diedAt) return { loc: locOf(diedAt), told: false, by: null };
       if (guessed) return { loc: locOf(home.info), told: false, by: null, guess: true };   /* the only place is the family's: a start, not a told place */
-      if (!home) return { loc: NOLOC, told: false, by: null };   /* no place is told at all */
+      if (!home) {   /* no place of origin is told: before the first move nothing is known; after it, the place of the last move by then */
+        var at0 = null; moves.forEach(function (m) { if (year != null && m.year <= year) at0 = m; });
+        return at0 ? { loc: locOf(at0.info), told: false, by: at0.year } : { loc: NOLOC, told: false, by: null };
+      }
       var at = home, by = null;
       moves.forEach(function (m) { if (year == null || m.year <= year) { at = m; by = m.year; } });
       if (year == null && !forDeath) { at = home; by = null; }
@@ -1079,7 +1084,13 @@
       }
     }
     /* the generation behind: the parents' marriage, in the place the birth was, a generation before it */
-    if (born != null) { var pb = whereWas(bornE, born, false); var pm = add("p", born - 25, true, pb, pr.w + " parents\u2019 marriage"); if (pm) pm.yearText = "about " + (born - 35) + "\u2013" + (born - 18); }
+    /* the parents' marriage is a few years either side of the first child's birth, not a generation before it (that is the parents' own birth): from the year the story says they met, else 12 years before the birth, to a year after it */
+    if (born != null) {
+      var pb = whereWas(bornE, born, false), metY = null;
+      people.forEach(function (x) { (x.events || []).forEach(function (e) { var mm = e.type === "told" && /^Met your (?:father|mother|partner) in (\d{4})$/.exec(e.text || ""); if (mm && (metY == null || Number(mm[1]) < metY)) metY = Number(mm[1]); }); });
+      var pLo = metY != null && metY <= born ? metY : born - 12, pHi = born + 1, pm = add("p", Math.round((pLo + pHi) / 2), true, pb, pr.w + " parents\u2019 marriage");
+      if (pm) { pm.yearText = "about " + pLo + "\u2013" + pHi; if (metY != null && metY <= born) pm.note = "The story has them meeting in " + metY + ", so the marriage is no earlier than that."; }
+    }
     /* ---- WHAT THE STORY TELLS WITHOUT A DATE ----------------------------------------------------------------------------------------------------------
        David (24 Dec 2026): every story that names a place or a person gets a roadmap, in the order a researcher works: the latest told move first (an arrival record names the birthplace), then the years in the
        place they left, the marriage of the couple the story names, the births of their children, the person's own birth, and the parents' marriage. Only what is told is told: a year or a place that is not

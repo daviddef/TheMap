@@ -21,6 +21,7 @@ import { personIndex } from '/tree-canvas/fixlist.js';
 import { createSwitcher } from '/tree-canvas/switcher.js';
 import { createCompass } from '/tree-canvas/compass-view.js';   // Compass: your family on the map through time (a workspace over the canvas, like the Fix list)
 import { buildOrphans } from '/roots/js/orphans.js';
+import { createFoundView } from '/tree-canvas/found-view.js';   // the first screen after a GEDCOM: what was found and where to start
 import { createPlanView } from '/tree-canvas/plan-view.js';   // the Plan tab: one plan of attack for the whole file (read-only; made in the reader's worker)   // the Orphans tab: who is in no tree, by birthplace, with the Atlas's collections
 
 const $ = s => document.querySelector(s);
@@ -240,6 +241,7 @@ function mount() {
   if (typeof swSync === 'function' && typeof sw !== 'undefined') swSync();
 }
 
+let readT0 = 0;   // when the file started to be read, for the "read in N seconds" line
 let curName = null, curHead = null, curVia = null;   // curVia: the site a file was fetched from, when it came from a link
 /* A Roots & Routes tree.json is JSON; a GEDCOM never starts with a brace. Told apart by the first character, not the name, so a renamed file still opens. */
 const isTreeJson = bytes => { try { return /^\uFEFF?\s*\{/.test(new TextDecoder('utf-8').decode(new Uint8Array(bytes, 0, Math.min(64, bytes.byteLength)))); } catch (e) { return false; } };
@@ -250,6 +252,7 @@ function start(bytes, name, via, link, to) {
   const json = isTreeJson(bytes);
   curName = name || null; curVia = via || null; curLink = link || null; curSize = bytes.byteLength; curHead = name && !json ? headInfo(bytes) : (json ? { from: 'tree.json', tree: '' } : null);
   if (curVia && curHead) curHead = { ...curHead, from: curVia };   // the last-used list says where a file came from
+  found.hide(); readT0 = performance.now();
   $('#start').hidden = true; say('Reading your file…');
   if (worker) worker.terminate();
   worker = new Worker('/roots/js/worker.js', { type: 'module' });
@@ -264,8 +267,8 @@ function start(bytes, name, via, link, to) {
     }
     else if (m.type === 'places') { if (window.RR) { placesMsg = m; pw.setData(m, null, ''); } }
     else if (m.type === 'places-failed') { if (window.console) console.error('places', m.msg, m.stack); }
-    else if (m.type === 'plan') plv.setPlan(m);
-    else if (m.type === 'plan-failed') { if (window.console) console.error('plan', m.msg, m.stack); plv.setFailed(m.msg); }
+    else if (m.type === 'plan') { plv.setPlan(m); found.setPlan(m.plan); }
+    else if (m.type === 'plan-failed') { if (window.console) console.error('plan', m.msg, m.stack); plv.setFailed(m.msg); found.setFailed(); }
     else if (m.type === 'suggested') pw.suggested(m);
     else if (m.type === 'exported') exported(m);
     else if (m.type === 'error') {
@@ -273,6 +276,7 @@ function start(bytes, name, via, link, to) {
       say((json ? 'That file could not be opened as a tree.json. ' : 'Sorry, that file could not be read: ') + m.msg, true); if (!window.RR) showStart();
     }
     else if (m.type === 'done') {
+      const deep = !!openTo;   // opened straight onto a page (a card's Plan or Orbit button, the sample): that page says what is there, so no card
       if (m.first && hide && m.kind !== 'tree') { say('Hiding living people…'); worker.postMessage({ cmd: 'living', hide: true }); return; }   // keep the choice for the next file (a tree.json already shows its living people by name and family only)
       const prevMh = mhFile; mhFile = m.mh || null; anc = m.anc || null;
       if (!prevMh || !mhFile || prevMh.guid !== mhFile.guid) { mhc = null; mhText = ''; mhNote = ''; applyTreeLink(); }   // a different tree: start from what is remembered or known for it
@@ -291,8 +295,12 @@ function start(bytes, name, via, link, to) {
       if (openTo === 'compass') { openTo = null; openCP(null); }   // a card's Compass button, or "Watch a family move across the map": the canvas is mounted underneath, Compass over it
       /* where it came from (a link) and what was left out of a tree.json, in the visitor's words; it clears itself, the canvas keeps the screen */
       const said = [curVia ? 'Loaded from ' + curVia + '. Read in this browser; nothing from it was sent anywhere.' : '', m.kind === 'tree' && m.say && m.say.length ? 'Opened as a tree.json: ' + m.say.join('; ') + '.' : ''].filter(Boolean).join(' ');
-      if (said) { say(said); setTimeout(() => say(''), curVia ? 14000 : 9000); }
-      if (m.kind !== 'tree') askFix();   // the fix list, for the "!" marks and the Fix list page; it follows a moment after the canvas is drawn (a tree.json has no GEDCOM to check)
+      const card = m.kind !== 'tree' && m.first && !deep;   // the card carries the «loaded from» line itself, so it is not said twice
+      if (said && !card) { say(said); setTimeout(() => say(''), curVia ? 14000 : 9000); }
+      if (m.kind !== 'tree') {
+        if (m.first && !deep) { const ppl = m.report && m.report.people && m.report.people.individuals | 0; found.show({ people: ppl, seconds: (performance.now() - readT0) / 1000, via: curVia }); worker.postMessage({ cmd: 'plan', full: false }); }
+        askFix();
+      }   // the fix list, for the "!" marks and the Fix list page; it follows a moment after the canvas is drawn (a tree.json has no GEDCOM to check)
     }
   };
   worker.onerror = e => { say('The reader crashed: ' + (e.message || 'unknown error'), true); if (!window.RR) showStart(); };
@@ -911,6 +919,9 @@ const plv = createPlanView({
   ask: full => { if (worker && lastM && lastM.kind !== 'tree') worker.postMessage({ cmd: 'plan', full: !!full }); },
   download: (name, text) => { const u = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); },
 });
+/* The card that says what was found, over the empty canvas. Its plan is asked for with only the lists already on the page (no place file is read), so opening a file asks the Atlas for nothing. */
+const found = createFoundView({ root: $('#found'), doc: document,
+  openPlan: () => { fxTab = 'plan'; openFX(null); }, openFix: () => { fxTab = 'people'; openFX(null); } });
 /* from the tree the reader made (and, once it has come, the People list's "Groups not joined", whose keys a matching row takes); people whose names the reader withheld are counted, not listed */
 function orphansRefresh() {
   const R = window.RR;

@@ -29,6 +29,13 @@
   function esc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function fmt(n) { return n.toLocaleString("en"); }
   function added(p) { return p.added || p.checked; }
+  /* «CHECKED N MONTHS AGO» (roadmap 2.9): the date a row was last read, in words, so a stale row is seen at a glance. Whole days from the row's own date to today; the date itself stays in the tooltip. */
+  function ago(iso, now) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); if (!m) return "";
+    var d = Math.floor(((now == null ? Date.now() : now) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000);
+    if (d < 0) return ""; if (d < 2) return "today"; if (d < 14) return d + " days ago"; if (d < 60) return Math.floor(d / 7) + " weeks ago";
+    if (d < 730) return Math.floor(d / 30.44) + " months ago"; return Math.floor(d / 365.25) + " years ago";
+  }
   function on(o) { return Object.keys(o).filter(function (k) { return o[k]; }); }
   function anyAcc() { return on(state.acc).length > 0; }
   function anyFilter() { return !!(anyAcc() || on(state.kinds).length || state.t || state.d); }
@@ -81,7 +88,7 @@
       (p.url ? '<a class="pv-site" href="' + esc(p.url) + '" target="_blank" rel="noopener" title="Open ' + esc(p.name) + ' itself (its own website)">Site ↗</a>' : "") + "</td>" +
       '<td class="what">' + cell + know + "</td>" +
       '<td class="m"><span class="chip acc-' + esc(p.access) + '" title="' + esc(conf.accDefs[p.access] || "") + '">' + esc(conf.short[p.access] || p.access) + "</span></td>" +
-      '<td class="m w">' + esc(where) + '</td><td class="m">' + esc(p.checked) + "</td></tr>";
+      '<td class="m w">' + esc(where) + '</td><td class="m" title="Last checked ' + esc(p.checked) + '">' + esc(ago(p.checked) || p.checked) + "</td></tr>";
   }
 
   function sectionHtml(id, title, g, total, note) {

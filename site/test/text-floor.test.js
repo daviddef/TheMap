@@ -54,3 +54,10 @@ test("/my-research/ is not drawn until its scripts have stopped building it, and
   assert.match(page, /new MutationObserver[\s\S]*setTimeout\(done, 500\)/, "or half a second after the last change");
   assert.match(css, /\.mr-pending \{ content-visibility: hidden; contain-intrinsic-size: 1px 100vh; \}/);
 });
+
+test("the + on a volume stays a circle on a touch screen: its hit area grows, its height does not (it was stretched into an oval)", () => {
+  const css = read("public/styles.css");
+  const block = css.slice(css.indexOf("@media (pointer: coarse) {\n  .foot-links a"));
+  assert.match(block, /\.vm-open:not\(\.vm-pill\)/, "the pill is not given a min-height");
+  assert.match(block, /\.vm-pill::after \{ content: ""; position: absolute; inset: -8px; \}/);
+});

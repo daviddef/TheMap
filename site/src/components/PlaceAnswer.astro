@@ -1,0 +1,25 @@
+---
+/* THE SHORT ANSWER (roadmap 2.6): see lib/place-answer.js for what it says and what it will not. Nothing is printed when nothing is known. */
+import { answer } from "../lib/place-answer.js";
+const { place, region, regimes, prov, span, cs, heldBy, volTotal, u } = Astro.props;
+const a = answer({ place, region, regimes, prov, span, cs, heldBy, volTotal });
+const online = a.online;
+---
+{a.any && (
+  <section class="pa" aria-label="The short answer">
+    <h2 class="pa-h">The short answer</h2>
+    <ul class="pa-l">
+      {a.held && <li><b>Held now by</b>{" "}{a.held.office}{" "}{a.held.what ? a.held.what : "(holds the records)"}
+        {" "}<small>(<a href="#held-by">source</a>, read {a.held.read})</small></li>}
+      {a.eras.map((e) => (
+        <li><b>{e.from}–{e.to}</b>{" "}{e.polity}:{" "}{e.none
+          ? "no registers exist for these years."
+          : <>registers filed with {e.archives.map((x, i) => (<>{i > 0 && ", "}<a href={u(`/archive/${x.id}/`)}>{x.name}</a></>))}.</>}</li>
+      ))}
+      {online && <li><b>Online:</b>{" "}{online.online} of the {online.total}{" "}{online.total === 1 ? "volume" : "volumes"} listed here can be viewed online
+        {online.online ? (online.free ? ` (${online.free} free${online.account ? `, ${online.account} need a free account` : ""})` : " (a free account is needed)") : ""}
+        {online.paper ? `; ${online.paper} only on paper` : ""}.</li>}
+      {a.start && <li><b>Start with</b>{" "}<a href={a.start.url} target="_blank" rel="noopener">{a.start.title || "the first volume"} ↗</a>{a.start.from && !String(a.start.title || "").includes(String(a.start.from)) ? ` (${a.start.to && a.start.to !== a.start.from ? `${a.start.from}–${a.start.to}` : a.start.from})` : ""}, or <a href="#ra-vols">see all of them</a>.</li>}
+    </ul>
+  </section>
+)}

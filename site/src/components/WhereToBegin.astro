@@ -177,6 +177,10 @@ const eraRows = (eras || []).map((e) => ({
     <div id="wtb-yout" class="wtb-yout" role="status" aria-live="polite"></div>
   </div>
 
+  {/* THE ANSWER FIRST (roadmap 1.3). The lead and the year box above answer «what is held for my year, and who holds it». The seven steps are the long way round,
+      so they sit in a fold, closed on screen and open on paper (/js/folds.js). */}
+  <details class="wtb-fold print-open">
+  <summary>The steps in order, from the free images to writing a letter</summary>
   <ol class="wtb-steps">
 
     {otherNames.length > 0 && (
@@ -333,6 +337,8 @@ const eraRows = (eras || []).map((e) => ({
       {" "}<a class="ra-how" href={how("run-out")}>When you run out</a></p>
     </li>
   </ol>
+  </details>
+  <script is:inline src={u("/js/folds.js")} defer></script>
 
   {archives.length > 0 && (
     <p class="wtb-foot"><a href={u("/providers/#regions")}>What each archive named above holds and why</a>.</p>

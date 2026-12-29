@@ -15,13 +15,13 @@ const CSS = read("../public/front-door-v2.css");
 const MAP = read("../src/components/RecordMap.astro");
 const INV = read("../src/components/InventoryPill.astro");
 
-test("a phone's card is one row of ways in: a person, the spellings, the towns, and More", () => {
+test("a phone's card is one row of ways in: find a record, plan my research, read an old register, and More", () => {
   assert.match(JS, /var quick = el\("div", "fd2-quick"\)/);
-  for (const t of ["Find a person", "Every way to spell it", "Find the towns"]) assert.ok(JS.includes('["' + t + '"'), t);
+  for (const t of ["Find a record", "Plan my research", "Read an old register"]) assert.ok(JS.includes('["' + t + '"'), t);
   assert.match(JS, /el\("button", "fd2-qb fd2-qmore", "More"\)/);
-  const row = JS.slice(JS.indexOf("[[\"Find a person\""), JS.indexOf("quick.appendChild(moreB)"));
-  assert.match(row, /d\.act === "go"[\s\S]*b\.href = url\(d\.href\)/, "the spellings door is a link to its page, as on the card");
-  assert.match(row, /expand\(true\); showGuide\(d\.id\)/, "the other two open the card on their own guide");
+  const row = JS.slice(JS.indexOf("[[\"Find a record\""), JS.indexOf("quick.appendChild(moreB)"));
+  assert.match(row, /d\.act === "go"[\s\S]*b\.href = url\(d\.href\)/, "the plan and read doors are links to their pages, as on the card");
+  assert.match(row, /expand\(true\); showGuide\(d\.id\)/, "the find door opens the card on its own guide");
 });
 test("the whole chooser opens from More and folds back with Fewer options; the doors are still built", () => {
   assert.match(JS, /moreB\.addEventListener\("click", function \(\) \{ expand\(true\);/);
@@ -75,4 +75,17 @@ test("on a phone the map's buttons, the box's plus, the name and the footer link
 test("the layout's byte ceiling is not touched", () => {
   const base = read("../src/layouts/Base.astro");
   assert.ok(Buffer.byteLength(base) <= 48150, "Base.astro stays under its ceiling");
+});
+
+test("the card leads with three labelled intents, and every other way in sits behind «More ways in» (roadmap 1.1)", () => {
+  const doors = JS.slice(JS.indexOf("var DOORS = ["), JS.indexOf("/* what each guided door shows"));
+  const intents = [...doors.matchAll(/\{ id: "(\w+)"[^}]*intent: true/g)].map((m) => m[1]);
+  assert.deepEqual(intents, ["person", "tree", "read"], "three intents, in this order");
+  assert.match(doors, /title: "Find a record"/);
+  assert.match(doors, /title: "Plan my research"[^}]*\/tree-canvas\//);
+  assert.match(doors, /title: "Read an old register"[^}]*\/read\//);
+  assert.match(JS, /\(d\.intent \? intents : restGrid\)\.appendChild\(b\)/, "intents first, the rest in the closed details");
+  assert.match(JS, /el\("summary", "", "More ways in"\)/);
+  assert.match(JS, /if \(on\) rest\.open = true/, "More on a phone opens the whole list");
+  assert.match(CSS, /\.fd2-intents \{ grid-template-columns: 1fr; \}/);
 });

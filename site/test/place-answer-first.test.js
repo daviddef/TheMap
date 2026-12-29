@@ -32,3 +32,23 @@ test("the front door says what the Atlas is, in one sentence, on both layouts", 
   assert.match(readFileSync(new URL("../public/js/front-door-v2.js", import.meta.url), "utf8"), /Where your family\\u2019s records are kept, and how to see them\./);
   assert.match(readFileSync(new URL("../public/front-door-v2.css", import.meta.url), "utf8"), /@media \(max-width: 760px\) \{ \.ra-sr\.fd2-h1/);
 });
+
+test("the steps of «Where to begin» are one closed fold that opens on paper and for a #hash (roadmap 1.3)", async () => {
+  const fs = await import("node:fs");
+  const wtb = fs.readFileSync(new URL("../src/components/WhereToBegin.astro", import.meta.url), "utf8");
+  assert.match(wtb, /<details class="wtb-fold print-open">\s*<summary>The steps in order/, "a closed details, not open by default");
+  assert.ok(wtb.indexOf('<div class="wtb-year">') < wtb.indexOf('<details class="wtb-fold'), "the year box (the answer) is above the fold");
+  assert.ok(wtb.indexOf('<ol class="wtb-steps">') > wtb.indexOf('<details class="wtb-fold'), "the steps are inside it");
+  assert.match(wtb, /<\/ol>\s*<\/details>\s*<script is:inline src=\{u\("\/js\/folds\.js"\)\} defer>/);
+  const js = fs.readFileSync(new URL("../public/js/folds.js", import.meta.url), "utf8");
+  assert.match(js, /addEventListener\("beforeprint"[\s\S]*details\.print-open[\s\S]*d\.open = true/);
+  assert.match(js, /addEventListener\("afterprint"/);
+  assert.match(js, /addEventListener\("hashchange", openFor\)/);
+  /* the script runs: a closed fold holding the target opens, and one that was opened for print closes again */
+  const calls = []; const mk = (open) => ({ open, tagName: "DETAILS" });
+  const f = mk(false), el = { parentElement: f, scrollIntoView() { calls.push("scroll"); } }, handlers = {};
+  const g = { location: { hash: "#x" }, document: { getElementById: () => el, querySelectorAll: () => [f] }, decodeURIComponent, addEventListener: (n, h) => (handlers[n] = h) };
+  new Function("addEventListener", "location", "document", "decodeURIComponent", js)(g.addEventListener, g.location, g.document, decodeURIComponent);
+  assert.equal(f.open, true, "opened for the hash");
+  f.open = false; handlers.beforeprint(); assert.equal(f.open, true, "opened for print"); handlers.afterprint(); assert.equal(f.open, false, "closed again");
+});

@@ -1772,7 +1772,7 @@
      emigrato a Buenos Aires nel 1948» are read as «my grandfather was born in Senj 1890 and moved to America 1912». Only the small closed set of words for born, went to, died, married, lived, the
      family words and the countries named most is changed, and only when the text carries one of the telling words, so an English story is never touched. Names and places are left exactly as written. */
   var GLOSS_HR = /(?:^|[^\p{L}])(?:ro[dđ]en[a]?|ro[dđ]ena|ro[dđ]eni|otišao|otišla|otišli|umro|umrla|preminuo|preminula|odselio|odselila|iselio|iselila|doselio|doselila|emigrirao|emigrirala|oženio|udala)(?![\p{L}])/iu;
-  var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|nacque|nacquero|morto|morta|mor[ìi]|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|visse|trasferito|trasferita|partito|partita)(?![\p{L}])/u;
+  var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|nacque|nacquero|morto|morta|mor[ìi]|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|visse|trasferito|trasferita|partito|partita|spento|spenta|scomparso|scomparsa|deceduto|deceduta|lasciato|arrivato|arrivata|entrato|entrata|servito|lavorato|cresciuto|cresciuta|viaggio|viaggiato)(?![\p{L}])|venut[oa]\s+al\s+mondo(?![\p{L}])/u;
   var GLOSS_DE = /(?:^|[^\p{L}])(?:geboren|gestorben|starb|ausgewandert|wanderte|lebte|heiratete|verheiratet|geheiratet)(?![\p{L}])|zur\s+Welt(?![\p{L}])|von\s+Beruf(?![\p{L}])/u;
   var HR_COUNTRY = { "ameriku": "America", "americi": "America", "amerika": "America", "australiju": "Australia", "australiji": "Australia", "australija": "Australia", "kanadu": "Canada", "kanadi": "Canada", "njemačku": "Germany", "njemačkoj": "Germany", "italiju": "Italy", "italiji": "Italy",
     "francusku": "France", "francuskoj": "France", "argentinu": "Argentina", "argentini": "Argentina", "čile": "Chile", "čileu": "Chile", "švedsku": "Sweden", "švicarsku": "Switzerland", "novi zeland": "New Zealand", "novom zelandu": "New Zealand", "brazil": "Brazil", "brazilu": "Brazil", "venecuelu": "Venezuela", "peru": "Peru", "urugvaj": "Uruguay", "južnu afriku": "South Africa" };
@@ -1826,15 +1826,50 @@
       put(new RegExp("\\bzog\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")", "gu"), function (m, y, to) { return "moved to " + to + (y ? " in " + y : ""); });
       put(/\b(?:starb|ist\s+gestorben)\b/gu, "died"); put(/\bdort\b/gu, "there"); put(/\blebte\b/gu, "lived"); put(/\bheiratete\b/gu, "married");
     } else {
+      /* «È morto a Napoli», «Ha lavorato a Sydney»: a sentence with no subject of its own is about the one before it. The man or the woman is told by the family word or the
+         participle (nato / nata, morto / morta), and the sentence is given «He» or «She», so the reader has a person to bind it to */
+      (function () {
+        var MAN = /(?:^|[^\p{L}])(?:nonno|bisnonno|padre|pap\u00e0|babbo|zio|fratello|marito|figlio|nato|morto|emigrato|partito|trasferito|cresciuto|entrato|sposato|arrivato|andato|assunto|venuto|spento)(?![\p{L}])/iu;
+        var WOMAN = /(?:^|[^\p{L}])(?:nonna|bisnonna|madre|mamma|zia|sorella|moglie|figlia|nata|morta|emigrata|partita|trasferita|cresciuta|entrata|sposata|arrivata|andata|assunta|venuta|spenta)(?![\p{L}])/iu;
+        var g = "";
+        t = t.split(/(?<=[.!?])\s+/).map(function (sn) {
+          var own = /^(?:\u00c8|E'|Si|Ha|Hanno|Era|Faceva|Ebbe)(?![\p{L}])/u.test(sn), m = MAN.exec(sn), w = WOMAN.exec(sn);
+          var mine = m && w ? (m.index < w.index ? "m" : "f") : m ? "m" : w ? "f" : "";
+          if (own && !mine && g) return (g === "m" ? "He " : "She ") + sn;
+          if (own && mine) return (mine === "m" ? "He " : "She ") + sn;
+          if (!own && mine) g = mine;
+          return sn;
+        }).join(" ");
+      })();
+      /* «Il padre di mia madre»: my mother's father */
+      put(/\b[Ii]l\s+(padre|nonno)\s+di\s+(?:mia\s+(madre|mamma)|mio\s+(padre|pap\u00e0|babbo))/gu, function (m, rel, mo, fa) { return "my " + (mo ? "mother" : "father") + "'s " + (rel === "padre" ? "father" : "father"); });
+      put(/\b[Ll]a\s+(madre|nonna)\s+di\s+(?:mia\s+(madre|mamma)|mio\s+(padre|pap\u00e0|babbo))/gu, function (m, rel, mo, fa) { return "my " + (mo ? "mother" : "father") + "'s mother"; });
       put(/\b(?:mio|mia|miei)\s+/giu, "my ");
-      [["bisnonno", "great-grandfather"], ["bisnonna", "great-grandmother"], ["nonno", "grandfather"], ["nonna", "grandmother"], ["padre|papà|papa|babbo", "father"], ["madre|mamma", "mother"], ["fratello", "brother"], ["sorella", "sister"], ["zio", "uncle"], ["zia", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
-      put(/\b(?:è|e'|era)\s+(?:nato|nata)\s+/giu, "was born "); put(/\b(?:nato|nata)\s+/giu, "born "); put(/\b(?:nacque|nacquero)\s+/giu, "was born ");
-      put(/(\b[Ee]d?\s+)?(?:è\s+)?(?:partito|partita|emigrato|emigrata|trasferito|trasferita)\s+da\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:per|a|in|verso)\s+(?=\p{Lu})/gu, function (m, e, from) { return (e ? "and " : "") + "left " + from + " for "; });   /* «partito da Udine per Buenos Aires»: left Udine for Buenos Aires */
-      put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigrato|emigrata|trasferito|trasferita|partito|partita)\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
-      put(/\b(?:ed?\s+)?(?:è\s+)?(?:emigr[oò]|si\s+trasfer[ìi]|part[ìi])\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
-      put(/\b(?:è\s+)?(?:morto|morta|mor[ìi])\b/giu, "died"); put(/\b(?:si\s+sposò|si\s+è\s+sposato|si\s+è\s+sposata)\b/giu, "married");
+      [["bisnonno", "great-grandfather"], ["bisnonna", "great-grandmother"], ["nonno", "grandfather"], ["nonna", "grandmother"], ["padre|papà|papa|babbo", "father"], ["madre|mamma", "mother"], ["fratello", "brother"], ["sorella", "sister"], ["zio", "uncle"], ["zia", "aunt"], ["matrigna", "stepmother"], ["patrigno", "stepfather"], ["marito", "husband"], ["moglie", "wife"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "giu"), k[1]); });
+      /* «Marco Lindqvist, mio nonno, è nato a Verona»: turned round so the reader binds the relation (only at the start of a sentence) */
+      put(new RegExp("(^|[.!?]\\s+)(\\p{Lu}[\\p{L}'\u2019-]+(?:\\s\\p{Lu}[\\p{L}'\u2019-]+)?),\\s+my\\s+((?:great-)?(?:grandfather|grandmother|father|mother|brother|sister|uncle|aunt|stepmother|stepfather)),\\s+", "gu"), "$1My $3 $2 ");
+      /* «È partita da Bari ed è arrivata a Buenos Aires», «È andato via da Napoli in Argentina», «È stato assunto da Singer»: one journey, one job */
+      put(/(?<![\p{L}])(?:[Ss]i\s+)?(?:[\u00e8\u00c8]\s+)?(?:[Pp]artit[oa])\s+da\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:[Ee]d?\s+)?(?:[\u00e8\u00c8]\s+)?(?:arrivat[oa]|andat[oa]|giunt[oa])\s+(?:a|in|per)\s+(?:l['\u2019]|la\s+|il\s+)?(?=\p{Lu})/gu, "left $1 for ");
+      put(/(?<![\p{L}])(?:[\u00e8\u00c8]\s+)?(?:andat[oa])\s+via\s+da\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:a|in|per|verso)\s+(?:l['\u2019]|la\s+|il\s+)?(?=\p{Lu})/gu, "left $1 for ");
+      put(/(?<![\p{L}])(?:è\s+)?stat[oa]\s+assunt[oa]\s+(?:da|presso)\s+/giu, "worked for "); put(/(?<![\p{L}])(?:si\s+sposò|si\s+è\s+sposat[oa])\s+(?=a\s+|in\s+|nel\s+)/giu, "married ");
+      put(/(?<![\p{L}])(?:è|e'|era)\s+venut[oa]\s+al\s+mondo\s+/giu, "was born ");   /* «è venuto al mondo a Bari» */
+      put(/\b(?:era|è)\s+(?:di|da)\s+(?=\p{Lu})/giu, "was from ");   /* «Mio nonno era di Napoli» */
+      put(/\b[Hh]a\s+lasciato\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+per\s+(?:l['\u2019]|la\s+|il\s+)?(?=\p{Lu})/gu, "left $1 for ");   /* «ha lasciato Napoli per l'Australia» */
+      put(/\b(?:ha\s+fatto\s+il\s+viaggio|ha\s+viaggiato)\s+(?:per|a|in|verso)\s+(?:l['\u2019]|la\s+|il\s+)?(?=\p{Lu})/giu, "moved to ");   /* «ha fatto il viaggio per Boston» */
+      put(/(?<![\p{L}])(?:è\s+)?(?:arrivato|arrivata|andato|andata|giunto|giunta)\s+(?:a|in)\s+(?:l['\u2019]|la\s+|il\s+)?(?=\p{Lu})/giu, "moved to ");
+      put(/(?<![\p{L}])(?:è\s+)?(?:entrato|entrata)\s+(?:in|nel|nella)\s+/giu, "joined the "); put(/\b(?:ha\s+servito|servì)\s+(?:in|nel|nella)\s+/giu, "served in the ");
+      put(/\b(?:ha\s+)?lavorato\b/giu, "worked"); put(/(?<![\p{L}])(?:è\s+)?(?:cresciuto|cresciuta)\b/giu, "grew up"); put(/\b(?:e|ed)\s+(?=grew up)/giu, "and ");
+      put(/(?<![\p{L}])(?:si\s+è\s+spent[oa]|è\s+scompars[oa]|è\s+decedut[oa])\b/giu, "died");
+      put(/\bebbero\s+/giu, "they had "); put(/\b(?:due|tre|quattro|cinque|sei)\s+figli\b/giu, function (m) { return ({ due: "two", tre: "three", quattro: "four", cinque: "five", sei: "six" })[m.split(/\s+/)[0].toLowerCase()] + " children"; });
+      put(/\bfiglio\b/giu, "son"); put(/\bfiglia\b/giu, "daughter"); put(/(\p{Lu}[\p{L}'\u2019-]+)\s+e\s+(?=\p{Lu})/gu, "$1 and ");
+      put(/(?<![\p{L}])(?:è|e'|era)\s+(?:nato|nata)\s+/giu, "was born "); put(/\b(?:nato|nata)\s+/giu, "born "); put(/\b(?:nacque|nacquero)\s+/giu, "was born ");
+      put(/(\b[Ee]d?\s+)?(?:[Ss]i\s+)?(?:è\s+)?(?:partito|partita|emigrato|emigrata|trasferito|trasferita)\s+da\s+(\p{Lu}[\p{L}'\u2019-]+(?:\s+\p{Lu}[\p{L}'\u2019-]+)?)\s+(?:per|a|in|verso)\s+(?=\p{Lu})/gu, function (m, e, from) { return (e ? "and " : "") + "left " + from + " for "; });   /* «partito da Udine per Buenos Aires»: left Udine for Buenos Aires */
+      put(/(?<![\p{L}])(?:ed?\s+)?(?:[Ss]i\s+)?(?:è\s+)?(?:emigrato|emigrata|trasferito|trasferita|partito|partita)\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
+      put(/(?<![\p{L}])(?:ed?\s+)?(?:è\s+)?(?:emigr[oò]|si\s+trasfer[ìi]|part[ìi])\s+(?:a|in|per)\s+(?=\p{Lu})/giu, "and moved to ");
+      put(/(?<![\p{L}])(?:è\s+)?(?:morto|morta|mor[ìi])\b/giu, "died"); put(/\b(?:si\s+sposò|si\s+è\s+sposato|si\s+è\s+sposata)\b/giu, "married");
       put(/\b(?:ha\s+)?(?:vissuto|vissuta|visse)\b/giu, "lived");
       put(/(?<![\p{L}])(?:a|in|ad)\s+(?=\p{Lu})/gu, "in "); put(/(?<![\p{L}])(?:da|di)\s+(?=\p{Lu})/gu, "from "); put(/(?<![\p{L}])nel(?:l[ao'])?\s+(?=\d{4}\b)/giu, "in ");
+      put(/\b(He|She)\s+and\s+(?=moved to)/g, "$1 "); put(/\b(He|She)\s+(?:\u00c8|E')\s+/gu, "$1 "); put(/\b(He|She)\s+Si\s+/g, "$1 ");   /* a pronoun given to a sentence whose verb already carries its own «and» or «Si» */
       Object.keys(IT_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])in\\s+" + k + "(?![\\p{L}])", "giu"), "in " + IT_COUNTRY[k]); });
     }
     return t.replace(/\s{2,}/g, " ");

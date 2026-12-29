@@ -147,6 +147,37 @@ test("the workflow keeps the checker's own exit status and goes red when the che
   assert.match(w, /steps\.check\.outputs\.failed == '2'/);
 });
 
+test("the issue the link check opens fits GitHub's 65,536-character limit however many sources there are (the first repaired sweep failed here, 28 Dec 2026)", async () => {
+  const { issueBody, LIMIT } = (await import("node:module")).createRequire(import.meta.url)(path.join(ROOT, "scripts/linkcheck-issue-body.js"));
+  /* what the real sweep printed: 3,030 sources, most of them ok, a few that need a person */
+  const lines = [];
+  for (let i = 0; i < 2460; i++) lines.push(`  ok            source-${i} HTTP 200`);
+  for (let i = 0; i < 200; i++) lines.push(`  unverified    quiet-${i} curl: (28) Connection timed out after 25002 milliseconds`);
+  for (let i = 0; i < 12; i++) lines.push(`  dead          gone-${i} HTTP 404`);
+  for (let i = 0; i < 19; i++) lines.push(`  server-error  flaky-${i} HTTP 503`);
+  for (let i = 0; i < 6; i++) lines.push(`  GONE  20292${i}  Some collection, 1815-2012`);
+  const report = lines.join("\n");
+  assert.ok(report.length > 100000, "the report alone is far over the limit");
+  const body = issueBody(report, "https://github.com/o/r/actions/runs/1");
+  assert.ok(body.length < 65536, "body is " + body.length);
+  assert.match(body, /dead 12 · unreachable 0 · server-error 19 · odd 0 · GONE 6/);
+  assert.match(body, /dead          gone-11 HTTP 404/, "every dead source is named");
+  assert.match(body, /GONE  202920/, "a collection that has gone is named");
+  assert.ok(!/source-1 HTTP 200|quiet-1 curl/.test(body), "ok and unverified lines are not pasted in");
+  /* a flood of real failures is cut to the limit, and says so */
+  const flood = issueBody(Array.from({ length: 5000 }, (_, i) => `  dead          d-${i} HTTP 404`).join("\n"), "");
+  assert.ok(flood.length < 65536 && flood.length <= LIMIT + 1000, "flood body is " + flood.length);
+  assert.match(flood, /shortened: 5000 lines in all/);
+  assert.match(read(".github/workflows/linkcheck.yml"), /require\('\.\/scripts\/linkcheck-issue-body\.js'\)/, "the workflow uses it");
+});
+
+test("the privacy page names every outside host the live pages were seen contacting (re-read against the network list, 29 Dec 2026)", () => {
+  const priv = read("site/src/pages/privacy.astro");
+  /* measured on 14 live pages: fonts, the counter, the map tiles, and the Atlas's own two services */
+  for (const host of ["fonts.googleapis.com", "fonts.gstatic.com", "gc.zgo.at", "recordatlas.goatcounter.com", "server.arcgisonline.com", "tiles.openfreemap.org", "tile.opentopomap.org", "ai.recordatlas.org", "api.recordatlas.org"])
+    assert.ok(priv.includes(host), "privacy page does not name " + host);
+});
+
 /* ---------- 4. the change feed ---------- */
 
 const { atomFeed } = await import(pathToFileURL(path.join(SITE, "src/lib/atom-feed.js")).href);

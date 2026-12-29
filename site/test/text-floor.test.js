@@ -34,3 +34,14 @@ test("the history page's axis labels and list notes are at least 12px, with no o
 test("the sources list reserves its space while it is empty", () => {
   assert.match(read("src/pages/providers.astro"), /#pv-kinds:empty \{ min-height: 100vh; \}/);
 });
+
+test("on a touch screen every list link and list button is at least 40px tall (roadmap 1.9); a mouse keeps its density", () => {
+  const css = read("public/styles.css");
+  const i = css.indexOf("@media (pointer: coarse) {\n  .foot-links a");
+  assert.ok(i > 0, "the coarse-pointer block is in styles.css");
+  const block = css.slice(i, css.indexOf("\n}\n", i) + 3);
+  assert.match(block, /min-height: 40px/);
+  for (const sel of [".k-pill", ".pv-site", ".k-table td > a", ".src-open", ".vm-open", ".cchead", ".pn-place", ".vols > li > a", ".famforms a", ".dt-shape > summary"])
+    assert.ok(block.includes(sel), sel + " is covered");
+  assert.ok(!/@media \(pointer: coarse\)[\s\S]*?max-width/.test(block), "it depends on the pointer, not the width");
+});

@@ -37,21 +37,9 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const report = fs.readFileSync('report.txt', 'utf8');
-            const body = [
-              'The weekly link check found sources that no longer answer.',
-              '',
-              'A **challenged** verdict is not a failure — several national archives sit',
-              'behind Cloudflare and refuse anything that is not a browser, while working',
-              'perfectly for a human. Only `dead`, `unreachable`, `server-error` and `odd`',
-              'need a person.',
-              '',
-              'Fix by correcting the row in `data/providers.json` and moving its `checked`',
-              'date forward. If a source has gone for good, say so in `what` rather than',
-              'deleting it — somebody will otherwise add it back next year.',
-              '',
-              '```', report.trim(), '```',
-            ].join('\n');
+            const { issueBody } = require('./scripts/linkcheck-issue-body.js');
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = issueBody(fs.readFileSync('report.txt', 'utf8'), runUrl);
             const title = 'Link rot: sources that stopped answering';
             const open = await github.rest.issues.listForRepo({
               owner: context.repo.owner, repo: context.repo.repo,

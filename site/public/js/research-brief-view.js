@@ -219,20 +219,8 @@
     var todo = T.build({ marks: marks, slugs: slugs, places: FILES, archives: archivesFor(slugs, lines), errands: own });
     var b = B.build({ lines: lines, marks: marks, syn: syn, todo: todo, places: META, slugs: slugs, families: FAMS }), n = b.numbers;
 
-    /* ---- the jump bar ---- */
-    var nav = el("nav", "mrb-nav"); nav.setAttribute("aria-label", "On this page");
-    [["mrb-story", "The story"], ["mrb-map", "Map"], ["mrb-groups", "Families"], ["mrb-progress", "Progress"], ["mrb-gaps", "Gaps"], ["mrb-overlaps", "Overlaps"], ["mrb-next", "Next"], ["mrb-visit", "Visit"], ["mrb-sources", "Sources"], ["mrb-detail", "The detail"]].forEach(function (x) { nav.append(link(x[1], "#" + x[0], "mrb-jump")); });
-    host.append(nav);
-
-    /* ---- 1. the story and the numbers ---- */
-    var st = section("mrb-story", "The story so far", b.numbers.families === 1 ? "one family" : "read from " + plural(b.numbers.families, "family", "families"));
-    var box = el("div", "mrb-storybox"), txt = el("div", "mrb-text");
-    b.story.forEach(function (t, i) { txt.append(el("p", i === 0 ? "mrb-lead" : "mrb-p", t)); });
-    var rd = el("p", "mrb-reading");
-    rd.append(slugs.length === lines.length ? "Reading all " + plural(lines.length, "family", "families") + "." : "Reading " + slugs.length.toLocaleString("en-GB") + " of " + plural(lines.length, "family", "families") + ".");
-    rd.append(btn("Choose which families", function () { var d = document.querySelector(".mra-choose"); if (d) d.open = true; var t = document.getElementById("mr-all"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, "mrb-btn mrb-btn-quiet"));
-    /* the plan to take with you: one printable sheet for each place with books to open (research-plan.js works it out, research-plan-view.js draws it) */
-    rd.append(" ", btn("Print my plan", function () {
+    /* the plan to take with you, kept in the jump bar so it stays in view: one printable sheet for each place with books to open (research-plan.js works it out, research-plan-view.js draws it) */
+    var planBtn = btn("Print my plan", function () {
       if (!window.raPlanView) return;
       /* the place files may still be arriving: the plan waits for them, then works out its lists again from everything that came in */
       window.raPlanView.open({
@@ -242,7 +230,21 @@
           return { syn: S.build({ lines: lines, marks: marks, scope: slugs, places: META }), todo: T.build({ marks: marks, slugs: slugs, places: FILES, archives: archivesFor(slugs, lines), errands: own }) };
         }
       });
-    }, "mrb-btn"));
+    }, "mrb-btn mrb-plan");
+
+    /* ---- the jump bar ---- */
+    var nav = el("nav", "mrb-nav"); nav.setAttribute("aria-label", "On this page");
+    [["mrb-story", "The story"], ["mrb-map", "Map"], ["mrb-groups", "Families"], ["mrb-progress", "Progress"], ["mrb-gaps", "Gaps"], ["mrb-overlaps", "Overlaps"], ["mrb-next", "Next"], ["mrb-visit", "Visit"], ["mrb-sources", "Sources"], ["mrb-detail", "The detail"]].forEach(function (x) { nav.append(link(x[1], "#" + x[0], "mrb-jump")); });
+    nav.append(planBtn);
+    host.append(nav);
+
+    /* ---- 1. the story and the numbers ---- */
+    var st = section("mrb-story", "The story so far", b.numbers.families === 1 ? "one family" : "read from " + plural(b.numbers.families, "family", "families"));
+    var box = el("div", "mrb-storybox"), txt = el("div", "mrb-text");
+    b.story.forEach(function (t, i) { txt.append(el("p", i === 0 ? "mrb-lead" : "mrb-p", t)); });
+    var rd = el("p", "mrb-reading");
+    rd.append(slugs.length === lines.length ? "Reading all " + plural(lines.length, "family", "families") + "." : "Reading " + slugs.length.toLocaleString("en-GB") + " of " + plural(lines.length, "family", "families") + ".");
+    rd.append(btn("Choose which families", function () { var d = document.querySelector(".mra-choose"); if (d) d.open = true; var t = document.getElementById("mr-all"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, "mrb-btn mrb-btn-quiet"));
     txt.append(rd);
     var nums = el("ul", "k-grid mrb-stats"); nums.setAttribute("aria-label", "The figures");
     nums.append(stat(n.families.toLocaleString("en-GB"), n.families === 1 ? "family" : "families"));

@@ -288,7 +288,7 @@
     }
     var G = b.gaps;
     gg.append(card("Places searched, no find recorded", G.quiet.length, "A search is recorded and nothing found yet. A name written another way, or the next parish along, is the usual reason.", G.quiet.map(function (q) { return q.name; }), link("Look up other spellings", BASE + "your-name/", "mrb-btn mrb-btn-quiet")));
-    gg.append(card("Books not yet marked", G.unmarkedBooks, "Books the Atlas lists in the " + plural(G.unmarked.length, "town") + " where something was found, with no mark from these families.", G.unmarked.map(function (u) { return u.town; }), btn("See them, nearest years first", function () { document.dispatchEvent(new CustomEvent("ra-show-todo")); }, "mrb-btn mrb-btn-quiet")));
+    gg.append(card("Books not yet marked", G.unmarkedBooks, "Books the Atlas lists in the " + plural(G.unmarked.length, "town") + " where something was found, with no mark from these families.", G.unmarked.map(function (u) { return u.town; }), btn("See them, nearest years first", function () { document.dispatchEvent(new CustomEvent("ra-show-todo", { detail: { section: "near" } })); }, "mrb-btn mrb-btn-quiet")));
     gg.append(card("Sources that cannot be reached", G.blocked.length, "Marked «cannot get access»: a sign-in, a fee or a restriction. Another route, or a letter, may open them.", G.blocked.map(function (r) { return r.title; }), null));
     gg.append(card("Families with little recorded", G.thin.length, "Three marks or fewer. These are the families with the most still to find out.", G.thin.map(function (f) { return f.name; }), null));
     gp.append(gg);

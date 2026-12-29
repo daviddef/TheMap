@@ -144,3 +144,18 @@ test("the page offers both orders and loads the arithmetic before it draws", () 
   assert.doesNotMatch(over, /What to do first/);
   assert.match(over, /ra-show-todo/);
 });
+
+test("one total for the books near your finds: the listed ones, the big town's count and the capped town's rest, so the gap card and the list agree", () => {
+  const d = run(near, { places });
+  const listed = d.near.books.length;
+  assert.equal(d.near.all, listed + 756 + 67);
+  assert.equal(d.near.allTowns, new Set(d.near.books.map((b) => b.pid).concat(["huge", "capped"])).size);
+});
+
+test("the gap card's button names the section it counts and the page scrolls there", () => {
+  assert.match(read("public/js/research-brief-view.js"), /ra-show-todo", \{ detail: \{ section: "near" \} \}/);
+  const page = read("src/pages/my-research.astro");
+  assert.match(page, /id="mrtd-' \+ n \+ '"/);
+  assert.match(page, /getElementById\("mrtd-3"\)/);
+  assert.match(page, /in all\.<\/b>/);
+});

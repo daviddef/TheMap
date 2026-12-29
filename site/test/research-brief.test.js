@@ -222,3 +222,20 @@ test("the page draws where to visit and the sources by country from the arithmet
 });
 
 test("the visit section says churches, not churchs", () => { assert.doesNotMatch(view, /plural\([^)]*"church"\)/); assert.match(view, /"church", "churches"/); });
+
+test("the «Books not yet marked» card counts the same books as the list it opens: listed, a big town's, and a capped town's rest", () => {
+  const bk = (wp) => ({ t: "Births 1860-1890", from: 1860, to: 1890, waypoint: wp + ":1" });
+  const fl = {
+    ...files,
+    hugeton: { name: "Hugeton", country: "XA", volumesTotal: 757, volumes: [bk("H1"), bk("H2")] },
+    capped: { name: "Capped", country: "XA", volumesTotal: 70, volumes: [bk("C1"), bk("C2")] },
+  };
+  const mk = Object.fromEntries([...Object.entries(marks), vol("H1", "Births 1860-1890", "hugeton", { alpha: { state: "found", since: "2026-11-01" } }), vol("C1", "Births 1860-1890", "capped", { alpha: { state: "found", since: "2026-11-02" } })]);
+  const mt = Object.fromEntries(Object.entries(fl).map(([k, f]) => [k, { name: f.name, country: f.country, volumes: f.volumes }]));
+  const syn = S.build({ lines, marks: mk, scope: slugs, places: mt });
+  const todo = T.build({ marks: mk, slugs, places: fl, archives: [], errands: [] });
+  assert.ok(todo.near.big.length >= 1 && todo.near.unlisted.length >= 1, "the fixture has a big town and a capped one");
+  const b = B.build({ lines, marks: mk, syn, todo, places: mt, slugs });
+  assert.equal(b.gaps.unmarkedBooks, todo.near.all);
+  assert.ok(todo.near.all > todo.near.books.length, "the whole is more than the books listed");
+});

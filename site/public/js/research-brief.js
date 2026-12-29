@@ -144,6 +144,7 @@
       todo.near.books.forEach(function (b) { var x = by[b.pid] || (by[b.pid] = { pid: b.pid, town: b.town, n: 0, first: null }); x.n++; if (!x.first) x.first = b; });
       Object.keys(by).forEach(function (k) { unmarked.push(by[k]); });
       (todo.near.big || []).forEach(function (b) { unmarked.push({ pid: b.pid, town: b.town, n: b.count, first: null, big: true }); });
+      (todo.near.unlisted || []).forEach(function (b) { var x = by[b.pid]; if (x) x.n += b.count; else unmarked.push({ pid: b.pid, town: b.town, n: b.count, first: null, unlisted: true }); });
       unmarked.sort(byName(function (u) { return u.town; }));
     }
     var thin = fams.filter(function (l) { return famMarks[l.slug] > 0 && famMarks[l.slug] <= 3; }).map(function (l) { return { slug: l.slug, name: nameOf[l.slug], marks: famMarks[l.slug] }; }).sort(byName(function (f) { return f.name; }));

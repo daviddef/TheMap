@@ -2,7 +2,8 @@
  * The home page prints the whole inventory in its own HTML. The other 80,000 pages carry only the pill and its count (a few hundred bytes), and the
  * pill fetches this file the first time it is opened. Same numbers, same module (lib/inventory.js), so the two cannot differ. */
 import { u } from "../lib/url.js";
-import { volumes, latestNews, NEWS_KIND, newsDay, inventoryRows } from "../lib/inventory.js";
+import { volumes, inventoryRows } from "../lib/inventory.js";
+import { latestNews, NEWS_KIND, newsDay } from "../lib/inventory-news.js";
 
 export function GET() {
   const body = {

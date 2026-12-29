@@ -37,8 +37,6 @@ const hueKey = hueProp || HUE_OF[(Astro.url.pathname.split("/").filter(Boolean)[
    its 1px gap, and below 1180px its display:none!important hid them behind a
    menu button that did not exist. Eleven top-level links was too many anyway. */
 import { nav, footLinks } from "../lib/nav.js";
-import whatsNewData from "../data/whats-new.json";
-const newestNews = (whatsNewData.entries || []).map((e) => e.date).sort().pop() || "";
 const here = Astro.url.pathname;
 
 /* WHICH PAGES MAY CARRY AN AD, AND WHY MOST MAY NOT.
@@ -265,7 +263,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
             aria-controls="drawer" aria-label="Menu">
       <span class="bars" aria-hidden="true"></span>
     </button>
-    <nav class="topnav" aria-label="Main" data-latest={newestNews}>
+    <nav class="topnav" aria-label="Main">
       {nav.map(([label, links, opt]) => (
         typeof links === "string"
           ? <a class:list={["menulink", here === u(links) ? "on" : ""]} href={u(links)} title={opt?.title} target={opt?.newTab ? "_blank" : undefined} rel={opt?.newTab ? "noopener" : undefined}>{label}</a>
@@ -322,30 +320,7 @@ import { volumes as invVolumes } from "../lib/inventory.js";
     <script is:inline defer src={u("/js/start-tour-gate.js")}></script>
     <script is:inline defer src={u("/js/sources-pop.js")}></script>
     <script is:inline defer src={u("/js/external-links.js")}></script>
-    <script is:inline>
-      function raNewsDot() {
-        var nav = document.querySelector("nav.topnav"); if (!nav) return;
-        var latest = nav.getAttribute("data-latest") || "", seen = "";
-        try { seen = localStorage.getItem("ra-news-seen") || ""; } catch (e) { /* storage blocked */ }
-        if (/\/whats-new\/?$/.test(location.pathname)) {
-          try { localStorage.setItem("ra-news-seen", latest); } catch (e) { /* storage blocked */ }
-          return;
-        }
-        var d = Date.parse(latest + "T23:59:59");
-        if (!d || latest <= seen || Date.now() - d > 14 * 86400000) return;
-        var sums = nav.querySelectorAll("details.menu > summary"), about = null;
-        for (var i = 0; i < sums.length; i++) if (sums[i].textContent.trim() === "About") about = sums[i];
-        if (about) { about.classList.add("fresh"); about.title = (window.RA_T || function (x) { return x; })("Something new: open About, then What's new"); }
-        var bg = document.querySelector(".burger"); if (bg) bg.classList.add("fresh");
-        var ni = nav.querySelector(".ra-news"); if (ni) ni.classList.add("fresh");
-        var dn = document.querySelector(".dq-news"); if (dn) dn.classList.add("fresh");
-        var dr = document.querySelectorAll('.drawer a[href$="/whats-new/"]');
-        for (var k = 0; k < dr.length; k++) dr[k].classList.add("fresh");
-        var tp = nav.querySelectorAll('.panel a[href$="/whats-new/"]');
-        for (var m = 0; m < tp.length; m++) tp[m].classList.add("fresh");
-      }
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", raNewsDot); else raNewsDot();
-    </script>
+    <script is:inline defer src={u("/js/news-dot.js")}></script>
   </div>
   <div class="drawer" id="drawer" hidden>
     <div class="wrap">

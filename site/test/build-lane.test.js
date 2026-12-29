@@ -40,7 +40,10 @@ test("anything the generated pages can reach is the full build", () => {
   assert.equal(lane("site/src/pages/surname/[name].astro"), "full");
   assert.equal(lane("site/src/pages/name/[id].astro"), "full");
   assert.equal(lane("site/src/lib/shard.js"), "full", "a template imports it");
-  assert.equal(lane("site/src/data/whats-new.json"), "full", "the layout reads the newest date");
+  /* The layout no longer prints the newest What's new date into every page (public/js/news-dot.js fetches /whats-new-latest.json), and lib/inventory.js
+     no longer imports the news, so a new line in What's new is the fast lane. If this fails, something the layout reaches imports whats-new.json again. */
+  assert.equal(lane("site/src/data/whats-new.json"), "static", "a What's new line must not force the full build");
+  assert.equal(lane("site/src/lib/inventory-news.js"), "static", "only the home page pill and /inventory.json read it");
 });
 
 test("the data step's inputs, the build itself and anything unknown are the full build", () => {

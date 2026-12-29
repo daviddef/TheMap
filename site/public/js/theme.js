@@ -54,7 +54,7 @@ function make(cls) { var b = document.createElement("button"); b.type = "button"
       nav.appendChild(cv);
     }
     /* WHAT'S NEW IS A ROUND SPARKLE ICON, like the other sites have: beside the Tree Canvas, before the toggle. Hover text only. It takes the
-       same orange dot as the About menu when there is news (raNewsDot in Base.astro). */
+       same orange dot as the About menu when there is news (public/js/news-dot.js). */
     if (nav && !nav.querySelector(".ra-news")) {
       var nw = document.createElement("a"), nbase = (root.getAttribute("data-base") || "/").replace(/\/?$/, "/");
       nw.className = "ra-news"; nw.href = nbase + "whats-new/";

@@ -15,10 +15,10 @@ test("theme.js makes the What's new icon, before the light/dark toggle", () => {
   assert.match(s, /aria-label/);
 });
 test("the drawer has the labelled twin and the news dot reaches both", () => {
-  const b = read("src/layouts/Base.astro");
+  const b = read("src/layouts/Base.astro"), d = read("public/js/news-dot.js");
   assert.match(b, /class="dq dq-news"/);
-  assert.match(b, /nav\.querySelector\("\.ra-news"\)/);
-  assert.match(b, /querySelector\("\.dq-news"\)/);
+  assert.match(d, /nav\.querySelector\("\.ra-news"\)/);
+  assert.match(d, /querySelector\("\.dq-news"\)/);
 });
 test("styles: round, same size as the Reader, six drawer columns", () => {
   const c = read("public/styles.css");

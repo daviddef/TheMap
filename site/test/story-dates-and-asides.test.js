@@ -33,3 +33,12 @@ test("«my mother Ana's father Josip»: the mother is Ana, the grandfather is Jo
   assert.ok((p.people || []).some((x) => x.name === "Ana"), "Ana is a person");
   assert.equal(ev(p, "father", "born")[0].year, 1880, "Josip, Ana's father, was born in 1880");
 });
+
+test("the death year is not the year of the birthplace's stop: «who died in 1990, was born in Cork» draws Cork with no year", () => {
+  const stopYear = (t, place) => { const s = read(t).stops.find((x) => x.row && x.row.n === place); return s ? s.year : "no stop"; };
+  assert.equal(stopYear("My grandmother Ana, who died in 1990, was born in Cork.", "Cork"), null);
+  assert.equal(stopYear("My father Josip, who was born in Zadar, died in 1949.", "Zadar"), null);
+  /* what must not change: a death year that goes with the death's own place, and a birth year beside its place */
+  assert.equal(stopYear("My father Josip was born in Zadar in 1920 and died in Cork in 1990.", "Cork"), 1990);
+  assert.equal(stopYear("My father Josip was born in Zadar in 1920 and died in Cork in 1990.", "Zadar"), 1920);
+});

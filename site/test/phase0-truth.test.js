@@ -171,6 +171,13 @@ test("the issue the link check opens fits GitHub's 65,536-character limit howeve
   assert.match(read(".github/workflows/linkcheck.yml"), /require\('\.\/scripts\/linkcheck-issue-body\.js'\)/, "the workflow uses it");
 });
 
+test("the privacy page names every outside host the live pages were seen contacting (re-read against the network list, 29 Dec 2026)", () => {
+  const priv = read("site/src/pages/privacy.astro");
+  /* measured on 14 live pages: fonts, the counter, the map tiles, and the Atlas's own two services */
+  for (const host of ["fonts.googleapis.com", "fonts.gstatic.com", "gc.zgo.at", "recordatlas.goatcounter.com", "server.arcgisonline.com", "tiles.openfreemap.org", "tile.opentopomap.org", "ai.recordatlas.org", "api.recordatlas.org"])
+    assert.ok(priv.includes(host), "privacy page does not name " + host);
+});
+
 /* ---------- 4. the change feed ---------- */
 
 const { atomFeed } = await import(pathToFileURL(path.join(SITE, "src/lib/atom-feed.js")).href);

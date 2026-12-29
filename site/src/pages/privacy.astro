@@ -178,7 +178,13 @@ import KvIcons from "../components/KvIcons.astro";
       Esri, HERE, Garmin, Maxar and Earthstar Geographics for the Esri looks; OpenTopoMap (CC-BY-SA) and SRTM for Terrain; land outlines from Natural Earth (public domain).
       Every look prints its own credit in the corner of the map.</li>
       <li><b>Leaflet</b>, the mapping library, is served from this site, not from a CDN.</li>
-      <li><b>Fonts</b> from Google Fonts.</li>
+      <li><b>Fonts</b> from Google Fonts: the page asks <code>fonts.googleapis.com</code> for the style sheet and <code>fonts.gstatic.com</code> for the
+      files, on every page. Google can see your IP address and which page asked, as any font host can; it is not sent anything you typed or saved.</li>
+      <li><b>The visit counter</b>: its small script comes from <code>gc.zgo.at</code> and the count goes to <code>recordatlas.goatcounter.com</code>
+      (see Counting visits below).</li>
+      <li><b>The Atlas's own services</b>, on pages that use them: <code>ai.recordatlas.org</code> when you send a photo or document to <b>/read/</b>
+      (see above), and <code>api.recordatlas.org</code>, which the <b>/data/</b> page asks for how many times the read API and the files were used
+      in the last 30 days. That question carries no account and nothing you typed; it is the same public answer for everybody.</li>
       <li><b>GitHub Pages</b> serves the site and keeps standard server logs.</li>
     </ul>
     <p>Following a link to a provider takes you to that provider's site, under their terms

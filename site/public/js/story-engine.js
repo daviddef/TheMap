@@ -2672,9 +2672,13 @@
       if (!/^(?:1[4-9][0-9]{2}|20[0-2][0-9])$/.test(w) || /^(?:born|birth|b)$/.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && tokens[i - 2] === "born")) return;
       var before = null, after = null;
       var ys0 = sentStart(i);   /* a year belongs to a place of its own sentence: «joined the Union Army in 1862. He was born in Boston in 1840.» is not Boston in 1862 */
-      stops.forEach(function (st) { if (sentStart(st.at) !== ys0) return; var end = st.at + st.len; if (end <= i && i - end <= 4 && (st.year == null || st.fromUntil)) before = st; if (!after && st.at > i && st.at - i <= 5 && st.year == null) after = st; });
+      /* «my grandmother Ana, who died in 1990, was born in Cork»: 1990 is the death's, and Cork is where she was BORN, so a death or burial year never goes to a place that the words «born in» come between the year and */
+      var deathYear = /^(?:died|dies|buried|passed|death)$/.test(tokens[i - 1] || "") || (tokens[i - 1] === "in" && /^(?:died|dies|buried|passed|death)$/.test(tokens[i - 2] || ""));
+      stops.forEach(function (st) { if (sentStart(st.at) !== ys0) return; var end = st.at + st.len; if (end <= i && i - end <= 4 && (st.year == null || st.fromUntil)) before = st; if (!after && st.at > i && st.at - i <= 5 && st.year == null && !(deathYear && tokens.slice(i + 1, st.at).indexOf("born") > -1)) after = st; });
       /* «Born 1880 in Senj, died 1950 in Rijeka», «Born: 1880, Senj  Died: 1950, Rijeka»: a year right after an event word ("died 1950", "married in 1950") belongs to the place told AFTER it,
          not to the place told before the event word. «Senj 1880 - Rijeka 1950» (the year right after its place) is unchanged. */
+      /* «born in Cork and died in 1990»: the death word stands AFTER the place, so 1990 is the death's and is not a year Cork was lived in. «died in Cork in 1990» (the death word before the place) is unchanged. */
+      if (before && deathYear) { var dw = /^(?:died|dies|buried|passed|death)$/.test(tokens[i - 1] || "") ? i - 1 : i - 2; if (dw >= before.at + before.len) before = null; }
       /* «married Marija, who was born in Lussino, in 1905»: the comma after the birthplace closes the relative clause, so the year is the marriage's; it is not Lussino's (and not the next place's).
          «born in Lussino in 1885», with no comma, is a birth year and is not touched. */
       if (before && before.word && !before.isCountry) {

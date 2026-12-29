@@ -52,3 +52,16 @@ test("the steps of «Where to begin» are one closed fold that opens on paper an
   assert.equal(f.open, true, "opened for the hash");
   f.open = false; handlers.beforeprint(); assert.equal(f.open, true, "opened for print"); handlers.afterprint(); assert.equal(f.open, false, "closed again");
 });
+
+test("the year box answers in four lines: whose archive, what it costs, who to write to, and the volumes (roadmap 1.3)", async () => {
+  const fs = await import("node:fs");
+  const wtb = fs.readFileSync(new URL("../src/components/WhereToBegin.astro", import.meta.url), "utf8");
+  assert.match(wtb, /class="wtb-yera"/);
+  assert.match(wtb, /What it costs:/);
+  assert.match(wtb, /Who to write to:/);
+  assert.match(wtb, /class="wtb-ycount"/);
+  assert.match(wtb, /WTB_CT: CT/, "the contacts of the archives the eras name travel with the page, once each");
+  assert.match(wtb, /i: e\.filedUnder \|\| \[\]/);
+  /* the cost line counts the volumes that cover the year, by access class, cheapest first */
+  assert.match(wtb, /COST\.concat\(\["unsurveyed"\]\)/);
+});

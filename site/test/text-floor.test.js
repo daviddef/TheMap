@@ -45,3 +45,12 @@ test("on a touch screen every list link and list button is at least 40px tall (r
     assert.ok(block.includes(sel), sel + " is covered");
   assert.ok(!/@media \(pointer: coarse\)[\s\S]*?max-width/.test(block), "it depends on the pointer, not the width");
 });
+
+test("/my-research/ is not drawn until its scripts have stopped building it, and is shown anyway if one fails or there is no script (roadmap 1.10)", () => {
+  const page = read("src/pages/my-research.astro"), css = read("public/styles.css");
+  assert.match(page, /<div class="mr-full mr-pending">/);
+  assert.match(page, /<noscript><style>\.mr-pending \{ content-visibility: visible !important; \}<\/style><\/noscript>/, "no script: shown");
+  assert.match(page, /setTimeout\(function \(\) \{ var m = document\.querySelector\("\.mr-pending"\);[^}]*\}, 3000\)/, "a timer shows it whatever happens");
+  assert.match(page, /new MutationObserver[\s\S]*setTimeout\(done, 500\)/, "or half a second after the last change");
+  assert.match(css, /\.mr-pending \{ content-visibility: hidden; contain-intrinsic-size: 1px 100vh; \}/);
+});

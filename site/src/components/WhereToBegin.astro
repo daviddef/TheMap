@@ -150,9 +150,17 @@ const volRows = (d.collections || []).map((c) => ({
   t: c.title, f: c.from, to: c.to, a: c.access, h: c.held,
   k: c.kinds || [], u: c.url || null,
 }));
+/* WHO TO WRITE TO, FOR THE YEAR CHOSEN (roadmap 1.3): each archive an era names, once, with the email and telephone the contacts file holds (and its own page as a
+   fallback), so the year box can say who to write to without a second look-up. Only the ids the eras use, so a place with no eras carries nothing. */
+const CT = {};
+for (const e of (eras || [])) for (const id of (e.filedUnder || [])) {
+  const p = PROV_BY_ID[id]; if (!p || CT[id]) continue;
+  const k = providerContacts.contacts[p.wikidata] || {};
+  CT[id] = [k.email || "", k.tel || "", p.url || ""];
+}
 const eraRows = (eras || []).map((e) => ({
   f: e.from, to: e.to, p: e.polity,
-  u: (e.filedUnder || []).map(provName), n: e.note || null,
+  u: (e.filedUnder || []).map(provName), i: e.filedUnder || [], n: e.note || null,
 }));
 ---
 <section class="wtb">
@@ -345,7 +353,7 @@ const eraRows = (eras || []).map((e) => ({
   )}
 </section>
 
-<script is:inline define:vars={{ WTB_VOLS: volRows, WTB_ERAS: eraRows, WTB_NAME: d.name }}>
+<script is:inline define:vars={{ WTB_VOLS: volRows, WTB_ERAS: eraRows, WTB_NAME: d.name, WTB_CT: CT }}>
   (function () {
     var box = document.getElementById("wtb-y");
     var out = document.getElementById("wtb-yout");
@@ -390,6 +398,24 @@ const eraRows = (eras || []).map((e) => ({
         h.push('<p class="wtb-yera"><b>' + y + ".</b> No researched era covers " +
           "this year here, so this map cannot tell you whose archive it was. " +
           "That is a gap in the research, not a statement about the record.</p>");
+      }
+
+      /* THE REST OF THE ANSWER, IN TWO LINES: what the volumes for this year cost, and who to write to. */
+      if (hit.length) {
+        var SAYS = { free: "free to read", account: "free with an account", index: "an index only", mixed: "part free, part paid", paid: "paid", catalogue: "a catalogue card (a letter)", onsite: "on paper, in the building" }, cn = {}, parts = [];
+        hit.forEach(function (v) { var k = v.a || "unsurveyed"; cn[k] = (cn[k] || 0) + 1; });
+        COST.concat(["unsurveyed"]).forEach(function (k) { if (cn[k]) parts.push((SAYS[k] || "not yet checked") + ": " + cn[k]); });
+        h.push('<p class="wtb-ycost"><b>What it costs:</b> ' + parts.join(" \u00b7 ") + ".</p>");
+      }
+      if (era && era.i && era.i.length) {
+        var who = era.i.map(function (id, n) {
+          var c = WTB_CT[id] || ["", "", ""], bits = [];
+          if (c[0]) bits.push('<a href="mailto:' + esc(c[0]) + '">' + esc(c[0]) + "</a>");
+          if (c[1]) bits.push(esc(c[1]));
+          if (!bits.length && c[2]) bits.push('<a href="' + esc(c[2]) + '" target="_blank" rel="noopener">via its website</a>');
+          return esc(era.u[n]) + (bits.length ? " \u2014 " + bits.join(", ") : "");
+        });
+        h.push('<p class="wtb-ywho"><b>Who to write to:</b> ' + who.join("; ") + ".</p>");
       }
 
       if (hit.length) {

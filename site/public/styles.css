@@ -2034,3 +2034,7 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 .wtb-fold > summary::-webkit-details-marker { display: none; }
 .wtb-fold > summary::before { content: "\203A"; margin-right: 8px; font-size: 18px; transition: transform .15s; }
 .wtb-fold[open] > summary::before { transform: rotate(90deg); }
+.wtb-ycost, .wtb-ywho { font: 13.5px/1.6 var(--sans); margin: 6px 0 2px; color: var(--ink); }
+.wtb-ywho a { color: var(--accent); overflow-wrap: anywhere; }
+
+.mr-pending { content-visibility: hidden; contain-intrinsic-size: 1px 100vh; }   /* /my-research/ until its scripts have built it (roadmap 1.10): skipped, not just hidden, so nothing has a place to shift from; the page adds a noscript override */

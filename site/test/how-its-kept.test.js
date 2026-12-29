@@ -38,3 +38,15 @@ test("it names the person behind it, gives a response time for corrections and d
   assert.match(cff, /license: CC-BY-4\.0/);
   assert.match(cff, /family-names: Defranceski/);
 });
+
+/* Roadmap 1.5 (29 Dec 2026): the editorial policy is a card on this page, one anchor, and says what goes in, what stays out, and how AI is used. */
+test("it carries an editorial policy: what is listed, how a claim is marked, how AI is used, what is never worked around", () => {
+  assert.match(page, /id="editorial"/);
+  assert.match(page, /Editorial policy: what goes in and what stays out/);
+  for (const w of ["Nothing is listed or ranked because someone paid for it", "Only positive evidence is written down", "AI is used, and said so", "not worked around", "Living people"])
+    assert.ok(page.includes(w), w);
+});
+
+test("the licence card credits Wikidata, Wikipedia, Commons and Antenati where they are used (roadmap 1.8)", () => {
+  for (const w of ["wikidata.org", "en.wikipedia.org", "commons.wikimedia.org", "antenati.cultura.gov.it", "CC BY-SA", "Credit where it is used"]) assert.ok(page.includes(w), w);
+});

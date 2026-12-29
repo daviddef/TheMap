@@ -239,3 +239,37 @@ test("the «Books not yet marked» card counts the same books as the list it ope
   assert.equal(b.gaps.unmarkedBooks, todo.near.all);
   assert.ok(todo.near.all > todo.near.books.length, "the whole is more than the books listed");
 });
+
+test("a spelling of a family that has plenty recorded is not «little recorded»: spellings of one family are counted together", () => {
+  /* Alpha has 3 marks (two books and a source), and a second line written «Alfa» has 1. Apart, Alfa is thin. With the catalogue saying they are one family there are 4 marks, so neither is. */
+  const fam = [{ id: "alpha", name: "Alpha", forms: [["Alpha", "same"], ["Alfa", "same"], ["Alpha-x", "lead"]], notSame: [] }];
+  const two = lines.concat([{ slug: "alfa", name: "Alfa", where: "", archives: [] }]);
+  const mk = Object.assign({}, marks, Object.fromEntries([vol("DDDD-111", "Births 1900-1910", "northton", { alfa: { state: "searched", since: "2026-11-05", done: [[1, 3]] } })]));
+  const go = (families) => { const sl = two.map((l) => l.slug), syn = S.build({ lines: two, marks: mk, scope: sl, places: meta }), todo = T.build({ marks: mk, slugs: sl, places: files, archives: [], errands: [] }); return B.build({ lines: two, marks: mk, syn, todo, places: meta, slugs: sl, families }); };
+  assert.ok(go(undefined).gaps.thin.some((f) => f.name === "Alfa"), "without the catalogue the spelling stands alone");
+  const names = go(fam).gaps.thin.map((f) => f.name);
+  assert.ok(!names.includes("Alfa") && !names.includes("Alpha"), "one family of 4 marks is not thin: " + names);
+  assert.ok(names.includes("Gamma"), "an unrelated family with 1 mark still is");
+});
+
+test("a family is listed once at its combined marks; a lead is never merged; typography and accents are one name", () => {
+  const fam = [{ id: "gamma", name: "Gamma", forms: [["Gamma", "same"], ["G\u00e4mma", "same"], ["Gamba", "lead"]], notSame: [] }];
+  const three = lines.concat([{ slug: "gaemma", name: "G\u00e4mma", where: "", archives: [] }, { slug: "gamba", name: "Gamba", where: "", archives: [] }]);
+  const mk = Object.assign({}, marks, Object.fromEntries([vol("EEEE-111", "Births 1900-1910", "southby", { gaemma: { state: "searched", since: "2026-11-05", done: [[1, 3]] }, gamba: { state: "searched", since: "2026-11-06", done: [[1, 2]] } })]));
+  const sl = three.map((l) => l.slug), syn = S.build({ lines: three, marks: mk, scope: sl, places: meta }), todo = T.build({ marks: mk, slugs: sl, places: files, archives: [], errands: [] });
+  const b = B.build({ lines: three, marks: mk, syn, todo, places: meta, slugs: sl, families: fam });
+  const g = b.gaps.thin.filter((f) => /^g/i.test(f.name));
+  assert.equal(g.filter((f) => f.name === "Gamma" || f.name === "G\u00e4mma").length, 1, "Gamma and Gämma are one family, listed once: " + JSON.stringify(g));
+  assert.equal(g.find((f) => f.name === "Gamma" || f.name === "G\u00e4mma").marks, 2, "their marks are added");
+  assert.ok(g.some((f) => f.name === "Gamba"), "a lead is not the same name");
+});
+
+test("where to visit keeps the coordinates of every church and graveyard and of the town, for the map", () => {
+  const v = B.visit({ places: [{ pid: "northton", name: "Northton", cc: "XA", y: 45.1, x: 13.9, found: true,
+    parishes: [{ n: "St Example", q: "Q1", km: 0.4, y: 45.11, x: 13.91 }], graves: [{ n: "", km: 1.2, id: "way/1", y: 45.12, x: 13.92 }] }] });
+  const t = v.towns[0];
+  assert.deepEqual([t.y, t.x], [45.1, 13.9]);
+  assert.deepEqual([t.churches[0].y, t.churches[0].x], [45.11, 13.91]);
+  assert.deepEqual([t.graveyards[0].y, t.graveyards[0].x], [45.12, 13.92]);
+  assert.equal(t.graveyards[0].name, "Graveyard (no name listed)");
+});

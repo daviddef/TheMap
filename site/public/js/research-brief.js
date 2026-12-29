@@ -33,6 +33,12 @@
   function kindOf(id) { var i = String(id).indexOf(":"); return i > 0 ? String(id).slice(0, i) : "other"; }
   function words(a, b) { return String(a).localeCompare(String(b)); }
   function byName(f) { return function (a, b) { return words(f(a), f(b)); }; }
+  /* a name's family: the catalogue's id when the name (folded: case, accents, spaces, hyphens, apostrophes) is a same / attested / rule form of one, otherwise the folded name itself */
+  function familyKeys(rows) {
+    var fold = function (t) { return String(t == null ? "" : t).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, ""); }, map = {};
+    (rows || []).forEach(function (r) { (r.forms || []).forEach(function (f) { if (/^(?:same|attested|rule)$/.test(f[1]) && !map[fold(f[0])]) map[fold(f[0])] = "f:" + r.id; }); if (!map[fold(r.name)]) map[fold(r.name)] = "f:" + r.id; });
+    return function (name) { var k = fold(name); return map[k] || "n:" + k; };
+  }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
   function andList(xs) { return xs.length < 3 ? xs.join(" and ") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; }
   function fmt(n) { return Number(n).toLocaleString("en-GB"); }
@@ -147,8 +153,17 @@
       (todo.near.unlisted || []).forEach(function (b) { var x = by[b.pid]; if (x) x.n += b.count; else unmarked.push({ pid: b.pid, town: b.town, n: b.count, first: null, unlisted: true }); });
       unmarked.sort(byName(function (u) { return u.town; }));
     }
-    var thin = fams.filter(function (l) { return famMarks[l.slug] > 0 && famMarks[l.slug] <= 3; }).map(function (l) { return { slug: l.slug, name: nameOf[l.slug], marks: famMarks[l.slug] }; }).sort(byName(function (f) { return f.name; }));
-    var findless = fams.filter(function (l) { var s = famStates[l.slug]; return famMarks[l.slug] > 0 && !(s.found || s.exhausted); }).map(function (l) { return { slug: l.slug, name: nameOf[l.slug], marks: famMarks[l.slug] }; }).sort(byName(function (f) { return f.name; }));
+    /* ONE FAMILY, NOT ONE SPELLING (David, 29 Dec 2026: «why would Defranceski show in that list, when there is plenty on the name, only maybe the spelling is different?»). Lines whose names are the
+       same family in the Atlas's own catalogue (surname-families.json: forms marked same, attested or a rule; a typography or accent difference is never a spelling) are counted together, so a spelling
+       with two marks is not "little recorded" when its family has forty. The family is listed once, under the line with the most marks. */
+    var famKey = familyKeys(input.families);
+    function oneFamily(keep) {
+      var g = {}, order = [];
+      fams.forEach(function (l) { var k = famKey(nameOf[l.slug]); if (!g[k]) { g[k] = { marks: 0, found: false, best: l, lines: 0 }; order.push(k); } var o = g[k]; o.marks += famMarks[l.slug]; o.lines++; if (famStates[l.slug].found || famStates[l.slug].exhausted) o.found = true; if (famMarks[l.slug] > famMarks[o.best.slug]) o.best = l; });
+      return order.map(function (k) { return g[k]; }).filter(keep).map(function (o) { return { slug: o.best.slug, name: nameOf[o.best.slug], marks: o.marks }; }).sort(byName(function (f) { return f.name; }));
+    }
+    var thin = oneFamily(function (o) { return o.marks > 0 && o.marks <= 3; });
+    var findless = oneFamily(function (o) { return o.marks > 0 && !o.found; });
     var unmarkedBooks = unmarked.reduce(function (n, u) { return n + u.n; }, 0);
     var gaps = { quiet: quiet, blocked: blocked, unmarked: unmarked, unmarkedBooks: unmarkedBooks, thin: thin, findless: findless };
 
@@ -207,9 +222,9 @@
   function nearest(a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km) || words(a.name, b.name); }
   function visit(input) {
     var towns = (input.places || []).map(function (p) {
-      var ch = (p.parishes || []).filter(function (c) { return c && c.n; }).map(function (c) { return { name: String(c.n), km: c.km, wikidata: wikidata(c.q), map: mapLink(c.y, c.x) }; }).sort(nearest);
-      var gr = (p.graves || []).filter(function (g) { return g; }).map(function (g) { return { name: g.n ? String(g.n) : "Graveyard (no name listed)", named: !!g.n, km: g.km, osm: osmObject(g.id), map: mapLink(g.y, g.x) }; }).sort(nearest);
-      return { pid: p.pid, name: p.name, cc: p.cc, found: !!p.found, nChurches: ch.length, nGraveyards: gr.length, churches: ch.slice(0, KEEP), graveyards: gr.slice(0, KEEP) };
+      var ch = (p.parishes || []).filter(function (c) { return c && c.n; }).map(function (c) { return { name: String(c.n), km: c.km, wikidata: wikidata(c.q), map: mapLink(c.y, c.x), y: c.y, x: c.x }; }).sort(nearest);
+      var gr = (p.graves || []).filter(function (g) { return g; }).map(function (g) { return { name: g.n ? String(g.n) : "Graveyard (no name listed)", named: !!g.n, km: g.km, osm: osmObject(g.id), map: mapLink(g.y, g.x), y: g.y, x: g.x }; }).sort(nearest);
+      return { pid: p.pid, name: p.name, cc: p.cc, y: p.y, x: p.x, found: !!p.found, nChurches: ch.length, nGraveyards: gr.length, churches: ch.slice(0, KEEP), graveyards: gr.slice(0, KEEP) };
     }).filter(function (t) { return t.nChurches || t.nGraveyards; });
     towns.sort(byName(function (t) { return t.name; }));
     return { towns: towns, found: towns.filter(function (t) { return t.found; }), others: towns.filter(function (t) { return !t.found; }), churches: towns.reduce(function (n, t) { return n + t.nChurches; }, 0), graveyards: towns.reduce(function (n, t) { return n + t.nGraveyards; }, 0) };

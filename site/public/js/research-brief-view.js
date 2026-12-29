@@ -14,7 +14,7 @@
   if (!P || !S || !T || !B || !host) return;
   var BASE = host.getAttribute("data-base") || "/", CC = {};
   try { CC = JSON.parse(document.getElementById("mr-cn").textContent) || {}; } catch (e) { /* names stay as codes */ }
-  var FILES = {}, META = {}, asked = {}, ARCH = null, archAsked = false, PROV = null, provAsked = false, SKEY = "ra-synopsis-scope", MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var FILES = {}, META = {}, asked = {}, ARCH = null, archAsked = false, PROV = null, provAsked = false, FAMS = null, famAsked = false, SKEY = "ra-synopsis-scope", MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function plural(n, one, many) { return n.toLocaleString("en-GB") + " " + (n === 1 ? one : (many || one + "s")); }
@@ -27,8 +27,37 @@
   function chipsOf(names, n, cls) {
     var box = el("span", "mrb-chips " + (cls || ""));
     names.slice(0, n).forEach(function (x) { box.append(el("span", "mrb-chip", x)); });
-    if (names.length > n) box.append(el("span", "mrb-more", "and " + (names.length - n).toLocaleString("en-GB") + " more"));
+    if (names.length > n) {
+      /* «and N more» is a button: it shows the rest in place, and «show fewer» puts them back (David, 29 Dec 2026: «why when i click "2 more" it doesnt show them?») */
+      var more = el("button", "mrb-more", "and " + (names.length - n).toLocaleString("en-GB") + " more"), rest = names.slice(n).map(function (x) { return el("span", "mrb-chip", x); }), open = false;
+      more.type = "button"; more.setAttribute("aria-expanded", "false");
+      more.addEventListener("click", function () {
+        open = !open; more.setAttribute("aria-expanded", String(open));
+        if (open) { rest.forEach(function (c) { box.insertBefore(c, more); }); more.textContent = "show fewer"; } else { rest.forEach(function (c) { c.remove(); }); more.textContent = "and " + rest.length.toLocaleString("en-GB") + " more"; }
+      });
+      box.append(more);
+    }
     return box;
+  }
+
+  /* ---- WHERE TO VISIT, ON A MAP (David, 29 Dec 2026: «can't you show the place map and the markers of the physical places to visit for each?»). One small map for a town, made when its card is first
+     opened: the town in the middle, its churches and graveyards as markers (the same coordinates as the «map» links), each with its name and distance. Nothing is drawn that the list does not hold. ---- */
+  function townMap(t, box) {
+    if (typeof L === "undefined") { setTimeout(function () { if (box.isConnected) townMap(t, box); }, 400); return; }
+    var pts = [], m = L.map(box, { scrollWheelZoom: false, zoomSnap: .25, attributionControl: true });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri, HERE, Garmin &middot; &copy; OpenStreetMap contributors", maxNativeZoom: 16, maxZoom: 18 }).addTo(m);
+    function pin(y, x, color, label, r, fill) {
+      if (typeof y !== "number" || typeof x !== "number") return;
+      pts.push([y, x]);
+      var c = L.circleMarker([y, x], { radius: r, color: "#ffffff", weight: 1.5, fillColor: color, fillOpacity: fill == null ? .95 : fill }).addTo(m);
+      c.bindTooltip(label, { direction: "top", offset: [0, -4] });
+    }
+    pin(t.y, t.x, "#b8860b", t.name + " (the town)", 9, .9);
+    t.churches.forEach(function (c) { pin(c.y, c.x, "#2a6f97", c.name + (c.km != null ? " \u00b7 " + c.km + " km" : ""), 7); });
+    t.graveyards.forEach(function (g) { pin(g.y, g.x, "#6b6f76", g.name + (g.km != null ? " \u00b7 " + g.km + " km" : ""), 6); });
+    if (pts.length > 1) m.fitBounds(L.latLngBounds(pts).pad(.2), { maxZoom: 15 }); else if (pts.length) m.setView(pts[0], 14); else m.setView([30, 10], 2);
+    setTimeout(function () { m.invalidateSize(); }, 60);
+    return m;
   }
 
   /* ---- the place files: names, countries and the books each holds. A few at a time; each answer redraws once the batch is in. ---- */
@@ -65,6 +94,12 @@
     if (provAsked) return; provAsked = true;
     fetch(BASE + "providers.json").then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (d) { PROV = (d && d.providers) || []; draw(); }).catch(function () { PROV = []; draw(); });
+  }
+  /* the Atlas's catalogue of surname families (33 KB), fetched once: spellings of one family are counted together, so a spelling is not "little recorded" when its family has plenty */
+  function wantFamilies() {
+    if (famAsked) return; famAsked = true;
+    fetch(BASE + "surname-families.json").then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (d) { FAMS = (d && d.rows) || []; draw(); }).catch(function () { FAMS = []; });
   }
   function archivesFor(slugs, lines) {
     var ids = {}; lines.forEach(function (l) { if (slugs.indexOf(l.slug) > -1) (l.archives || []).forEach(function (a) { ids[a.id] = 1; }); });
@@ -174,6 +209,7 @@
     var slugs = S.scopeOf(lines, P.active(), readScope()), marks = P.all();
     /* nothing chosen reads as everything, the way research-synopsis.js build does; the to-do arithmetic wants the names of the families, not an empty list */
     if (!slugs.length) slugs = lines.map(function (l) { return l.slug; });
+    wantFamilies();
     var syn0 = S.build({ lines: lines, marks: marks, scope: slugs, places: META });
     var pids = syn0.places.map(function (p) { return p.pid; });
     Object.keys(marks).forEach(function (id) { var m = marks[id], x = /\/place\/([^/]+)/.exec((m && m.href) || ""); if (x) pids.push(x[1]); });
@@ -181,7 +217,7 @@
     var syn = S.build({ lines: lines, marks: marks, scope: slugs, places: META });
     var own = window.raErrands && window.raErrands.list ? window.raErrands.list() : [];
     var todo = T.build({ marks: marks, slugs: slugs, places: FILES, archives: archivesFor(slugs, lines), errands: own });
-    var b = B.build({ lines: lines, marks: marks, syn: syn, todo: todo, places: META, slugs: slugs }), n = b.numbers;
+    var b = B.build({ lines: lines, marks: marks, syn: syn, todo: todo, places: META, slugs: slugs, families: FAMS }), n = b.numbers;
 
     /* ---- the jump bar ---- */
     var nav = el("nav", "mrb-nav"); nav.setAttribute("aria-label", "On this page");
@@ -335,7 +371,7 @@
     host.append(nx);
 
     /* ---- 7. where to visit ---- */
-    var V = B.visit({ places: MDATA.map(function (p) { var m = META[p.pid] || {}; return { pid: p.pid, name: p.name, cc: p.cc, found: p.cls === "found", parishes: m.parishes, graves: m.graves }; }) });
+    var V = B.visit({ places: MDATA.map(function (p) { var m = META[p.pid] || {}; return { pid: p.pid, name: p.name, cc: p.cc, y: m.lat, x: m.lon, found: p.cls === "found", parishes: m.parishes, graves: m.graves }; }) });
     var loadingPlaces = Object.keys(FILES).length < pids.length;
     var vs = section("mrb-visit", "Where to visit", V.towns.length ? plural(V.towns.length, "town") + " with churches or graveyards listed" : "churches and graveyards near each town");
     if (!V.towns.length) vs.append(el("p", "mrb-p", loadingPlaces ? "Looking up the churches and graveyards near your towns\u2026" : "None of these places has a church or graveyard listed yet."));
@@ -360,7 +396,10 @@
         var li = el("li"), d = el("details", "mrb-town"), sm = el("summary");
         sm.append(el("b", "", t.name), el("span", "mrb-tc", plural(t.nChurches, "church", "churches") + ", " + plural(t.nGraveyards, "graveyard")));
         if (t.found) sm.append(el("span", "mrb-tag", "found something"));
-        var body = el("div", "mrb-tbody"); body.append(plist("Churches", t.churches, t.nChurches, "church"), plist("Graveyards", t.graveyards, t.nGraveyards, "grave"));
+        var body = el("div", "mrb-tbody"), tm = el("div", "mrb-tmap"), lg = el("p", "mrb-tleg"); tm.setAttribute("role", "img"); tm.setAttribute("aria-label", "Map of " + t.name + " with its churches and graveyards");
+        lg.append(el("span", "mrb-dot mrb-dot-town"), " the town ", el("span", "mrb-dot mrb-dot-church"), " churches ", el("span", "mrb-dot mrb-dot-grave"), " graveyards");
+        body.append(tm, lg, plist("Churches", t.churches, t.nChurches, "church"), plist("Graveyards", t.graveyards, t.nGraveyards, "grave"));
+        var mapped = false; d.addEventListener("toggle", function () { if (d.open && !mapped) { mapped = true; townMap(t, tm); } });
         var all2 = link("Open " + t.name + " for its books and the villages within a day's walk", BASE + "place/" + t.pid + "/", "mrb-tall"); body.append(all2);
         d.append(sm, body); li.append(d); li.dataset.name = t.name.toLowerCase(); tl.append(li); items.push(li);
       });

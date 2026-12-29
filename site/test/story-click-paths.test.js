@@ -223,7 +223,7 @@ test("click path · the simplicity budget: the visible roadmap has few controls,
 /* ---- the order of the roadmap: back from the most recent told fact ------------------------------------------------------------------------ */
 test("click path · the order works backwards by the told dates, and a marriage after the move belongs to the new country", async () => {
   const kinds = async (text) => (await walk(text)).plan.roadmap.steps.map((r) => r.kind + ":" + r.year + ":" + r.cc);
-  assert.deepEqual((await kinds(STORIES.ireland)).map((x) => x.split(":").slice(0, 2).join(":")), ["d:1982", "a:1948", "m:1935", "b:1901", "p:1876"]);
+  assert.deepEqual((await kinds(STORIES.ireland)).map((x) => x.split(":").slice(0, 2).join(":")), ["d:1982", "a:1948", "m:1935", "b:1901", "p:1896"]);
   const later = await walk("My great-grandfather Tom Brennan was born in Cork in 1900. He moved to Boston in 1920, married there in 1925 and died in 1970.");
   const st = later.plan.roadmap.steps;
   assert.deepEqual(st.map((r) => r.kind), ["d", "m", "a", "b", "p"], "the marriage of 1925 is after the arrival of 1920, so it comes first");

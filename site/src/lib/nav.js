@@ -36,9 +36,15 @@ export const nav = [
      reads as two different hands. */
   /* HISTORY IS THE MAP'S OTHER HALF. David: «the history menu, can that be under the map tab, it's really an extension of the same
      thing?» It is: the same ground, played through time. So the map is a group of two, and History left the bar as a word of its own. */
+  /* FOUR MENUS, NOT FIVE (roadmap 1.1, 29 Dec 2026). PLACES JOINED THE MAP: a stranger reading the bar sees The map, Names, Tools and About, and the countries and
+     flags are a second tier of the map's menu, the way the sources are a second tier of About. */
   ["The map", [
     ["/", "The records map"],
     ["/history/", "History"],
+    [null, "Places"],
+    ["/places/", "Records by country"],
+    ["/flags/", "The Flags Atlas: every country"],
+    ...(hubs.length ? [["/flags/#hubsHeadingEl", "The " + hubs.length + " hubs, by region"]] : []),
   ]],
   /* NAMES IS ONE DOOR, NOT THREE PAGES. «Surnames» opened the dataset page, «Say your name» was reachable only from the home
      page, and the spellings catalogue was reachable from neither. A person holding a name does not know which of them to
@@ -55,13 +61,6 @@ export const nav = [
      the toggle, styles.css hides this link in the bar. David: «link /tree-canvas/ from the Atlas as an icon similar to defranceski» (the family
      archives' menu bar ends in round icon buttons). */
   ["Tree Canvas", "/tree-canvas/", { newTab: true }],   /* David: the canvas opens in a new tab, so the atlas page you were on is still there */
-  /* PLACES HOLDS THE FLAGS TOO. David: «could we bring flags under the places menu tab?» A flag page is a country's other face (see the
-     links between a country page and its flag history), so the two share a door: every place, the countries, the Flags Atlas, then ONE row to
-     the hubs (the Flags Atlas page's own hub section). They were listed here, 34 rows, and took the whole menu; the count is read from
-     the Flags Atlas index at build time, so it stays right by itself. */
-  hubs.length
-    ? ["Places", [["/places/", "Records by country"], [null, "Flags"], ["/flags/", "The Flags Atlas: every country"], ["/flags/#hubsHeadingEl", "The " + hubs.length + " hubs, by region"]]]
-    : ["Places", [["/places/", "Records by country"], ["/flags/", "The Flags Atlas"]]],
   /* FOUR ROWS, NOT TEN. David, looking at the menu: «there are so many options here, and they're really just showing help stuff ... it
      needs to be neat, exciting and simple.» The four that help a reader are here. The project's own pages (what is being done, the
      letters, my work, what changed) and the fine print (the data, privacy) are in the footer, where a person who wants them looks,

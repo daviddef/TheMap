@@ -132,7 +132,11 @@ const BASE_ = u("/");
 
   <script type="application/json" id="mr-cn" set:html={JSON.stringify(CCNAMES)}></script>
 
-  <div class="mr-full">
+  {/* HELD UNTIL BUILT (roadmap 1.10). This page is made by its scripts after it paints: 984px of markup became 5,400px, a layout shift of 0.31 on a phone and 0.41 on a
+      desktop. Nothing is drawn until they have run (content-visibility: hidden, so no box has a place to shift from), and a timer shows it anyway if one fails; with no script it is shown, as it was. */}
+  <noscript><style>.mr-pending { content-visibility: visible !important; }</style></noscript>
+  <script is:inline>setTimeout(function () { var m = document.querySelector(".mr-pending"); if (m) m.classList.remove("mr-pending"); }, 3000);</script>
+  <div class="mr-full mr-pending">
 
   {/* WHERE THE BACKUP WENT. The "where this lives" note, the back-up / import / share buttons and the six-word online copy were
       all here, and David asked for them to have a page of their own: /backup/ (Connection & Backup), which the pulsing dot in
@@ -1572,6 +1576,15 @@ const BASE_ = u("/");
         if (d && d.matches && d.matches("details[data-more]"))
           openMore[d.getAttribute("data-more")] = d.open;
       }, true);
+    })();
+    /* REVEAL WHEN IT HAS STOPPED GROWING: the body is built in several passes (the first from the saved marks, then more as the atlas files arrive), so the page
+       is shown after half a second with no change to it, or after three seconds whatever happens. */
+    (function () {
+      var m = document.querySelector(".mr-pending"); if (!m) return;
+      var t, mo, done = function () { if (mo) mo.disconnect(); clearTimeout(t); m.classList.remove("mr-pending"); };
+      mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(done, 500); });
+      mo.observe(m, { childList: true, subtree: true });
+      t = setTimeout(done, 500);
     })();
   </script>
   </div>

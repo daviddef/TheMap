@@ -2019,13 +2019,16 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 /* TAP TARGETS ON LISTS (roadmap 1.9, 29 Dec 2026). On a touch screen a link or button in a list is at least 40px tall: the audit measured 99 under 40px on a place page,
    975 on /providers/ and 646 on /your-name/. Only for coarse pointers, so a mouse keeps its density; text links inside a sentence are left alone. */
 @media (pointer: coarse) {
-  .foot-links a, .k-pill, .pv-site, .k-table td > a, .src-open, .vm-open, .cchead, .ccflag-l, .dt-lic, .dt-path, .syn-chip, .fn-chip, .pv-btn, .pv-tab {
+  .foot-links a, .k-pill, .pv-site, .k-table td > a, .src-open, .vm-open:not(.vm-pill), .cchead, .ccflag-l, .dt-lic, .dt-path, .syn-chip, .fn-chip, .pv-btn, .pv-tab {
     display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box;
   }
   .k-table td > a, .pv-site { padding-block: 6px; }
   .pn-place, .who a, .vols > li > a, .dt-shape > summary, .tried > summary, .burger, a.skip, .brand { display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; }
   .dt-shape > summary, .tried > summary { display: flex; }
   .famforms a, .famcard h2 a, .fn-copy-link, .syn-copy { display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box; }
+  /* THE + ON A VOLUME STAYS A 24px CIRCLE; only its touch area grows. A min-height on it made a 24 x 40 oval (David, from an iPhone: "plus buttons look really stretched"). */
+  .vm-pill { position: relative; }
+  .vm-pill::after { content: ""; position: absolute; inset: -8px; }
 }
 
 /* A fold that leads a long page with its answer (roadmap 1.3): the steps of "Where to begin" on a place page. Here, not in the component, so the build does not copy it into every page. */
@@ -2034,3 +2037,7 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 .wtb-fold > summary::-webkit-details-marker { display: none; }
 .wtb-fold > summary::before { content: "\203A"; margin-right: 8px; font-size: 18px; transition: transform .15s; }
 .wtb-fold[open] > summary::before { transform: rotate(90deg); }
+.wtb-ycost, .wtb-ywho { font: 13.5px/1.6 var(--sans); margin: 6px 0 2px; color: var(--ink); }
+.wtb-ywho a { color: var(--accent); overflow-wrap: anywhere; }
+
+.mr-pending { content-visibility: hidden; contain-intrinsic-size: 1px 100vh; }   /* /my-research/ until its scripts have built it (roadmap 1.10): skipped, not just hidden, so nothing has a place to shift from; the page adds a noscript override */

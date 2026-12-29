@@ -1,0 +1,32 @@
+{
+  "about": "The story reader's accuracy floor (roadmap 2.1). A fixed fuzz run (seed 1, 400 stories) measured on 29 Dec 2026, numbers rounded down; test/story-fuzz/floor.mjs compares and --raise lifts them after an improvement. Never lower a number: fix the reader instead.",
+  "run": {
+    "n": 400,
+    "seed": 1
+  },
+  "crashes": 0,
+  "goldKnownFailMax": 46,
+  "numbers": {
+    "cleanPct": 15,
+    "overall": 83.2,
+    "rate.personRecall": 64.9,
+    "rate.personPrecision": 90.8,
+    "rate.roleBind": 85.2,
+    "rate.placeRecall": 92.3,
+    "rate.placePrecision": 92.3,
+    "rate.country": 99.8,
+    "rate.direction": 93.9,
+    "rate.attribution": 64.3,
+    "rate.hamletReported": 35.5,
+    "rate.decoyClean": 99.7,
+    "rate.noDoubt": 96.5,
+    "rate.fullyReadNoDoubt": 86.8,
+    "rate.adoptionPath": 27.2,
+    "rate.decreeRight": 100,
+    "rate.ambigUnqualCountry": 40,
+    "personRecall.en": 86.4,
+    "personRecall.hr": 64.9,
+    "personRecall.it": 54.9,
+    "personRecall.de": 55
+  }
+}

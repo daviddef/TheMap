@@ -31,6 +31,7 @@ import { sourcesFor, sourcesNear, access as ACCESS, nationalIsPlaceSpecific, nat
 import { atlas as idx } from "../../lib/atlas.js";
 import WhereToBegin from "../../components/WhereToBegin.astro";
 import PlaceGlance from "../../components/PlaceGlance.astro";
+import PlaceAnswer from "../../components/PlaceAnswer.astro";
 import Neighbourhood from "../../components/Neighbourhood.astro";
 import { placeDescription } from "../../lib/place-description.js";
 import ArchiveBooks from "../../components/ArchiveBooks.astro";
@@ -291,6 +292,9 @@ const mapLink = u(`/?q=${encodeURIComponent(place.name)}&at=${place.id}&view=${p
   {/* THE SUMMARY FIRST: where it is, the country and flags pages, and the flags that flew. */}
   <PlaceGlance place={place} region={region} eras={region ? region.eras : []} countryName={countryName}
     adm={adm} volumeCount={volN} span={span} older={older} mapLink={mapLink} u={u} />
+
+  {/* THE SHORT ANSWER (roadmap 2.6): who holds the registers, in which years under whom, what is online, where to start. Only what is known. */}
+  <PlaceAnswer place={place} region={region} regimes={regions.regimes} prov={PROV} span={span} cs={cs} heldBy={heldBy} volTotal={volTotal} u={u} />
 
   {/* THE REGISTERS FIRST (roadmap 1.3, 28 Dec 2026). A genealogist opens a place page to learn which books exist for it and whether they are online; that list used to
       sit below four thousand pixels of advice and the table of who held the ground (measured: y = 8,300 on a phone). It now follows the summary, and the advice follows it. */}

@@ -47,9 +47,19 @@
     Object.keys(n).forEach(function (c) { if (n[c] > top) { top = n[c]; best = c; tie = false; } else if (n[c] === top) tie = true; });
     return tie ? "" : best;
   }
-  function starters(provs, soldier, max, place, cn) {
+  /* NEVER OPEN A PLAN AT A CATALOGUE DATED BEFORE THE EVENT (roadmap 2.3, 29 Dec 2026). A source whose OWN NAME states the years it covers («Knjiga boraca ..., 1941-1945», «Nati in Trentino (1815-1923)») is not offered for an event after them: an arrival in 1977
+     is not in a register of 1941-45. Only a period the name itself states counts; a source that says nothing of its years is left in (that is not the same as covering them), and the year of the event is the story's, never guessed. */
+  function endsBefore(name, year) {
+    if (year == null) return false;
+    var ends = [], re = /\b(1[0-9]{3}|20[0-2][0-9])\s*[-\u2013]\s*(1[0-9]{3}|20[0-2][0-9])\b/g, m;
+    while ((m = re.exec(String(name || "")))) ends.push(Math.max(+m[1], +m[2]));
+    var to = /\((?:up )?to (1[0-9]{3}|20[0-2][0-9])\)/gi;   /* «(to 1917)» */
+    while ((m = to.exec(String(name || "")))) ends.push(+m[1]);
+    return ends.length > 0 && Math.max.apply(null, ends) < year;
+  }
+  function starters(provs, soldier, max, place, cn, year) {
     var seat = seatOf(provs, cn);
-    return (provs || []).filter(function (p) { return p && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
+    return (provs || []).filter(function (p) { return p && !endsBefore(p.name, year) && /index|aggregator|catalogue|national-archive/.test(p.kind || "") && ACC[p.access] != null && ACC[p.access] <= 3 && p.url && !VICTIMS.test(p.id + " " + p.name); })
       .filter(function (p) {
         if (!place || place.lat == null || !seat || !p.at || p.at.lat == null) return true;
         return km(place.lat, place.lon, p.at.lat, p.at.lon) <= 150 || String(p.at.place || "").split(",")[0].trim() === seat;
@@ -454,7 +464,7 @@
       return year >= lo && (s.to == null || year <= s.to);
     }).map(function (s) { return goStop(s, kind, o); });
     var first = [];
-    if (!here.length && info && (info.provs || []).length) first = starters(info.provs, false, 2, { lat: info.lat, lon: info.lon }, info.countryName || "").map(function (x) { return { t: x.p.name, href: (x.p.searchLink && fillLink(x.p.searchLink, o.names)) || x.p.url, say: startSay(x.p, info.countryName || ""), atlas: false, kind: kind, meta: metaOf(x.p, kind) }; });
+    if (!here.length && info && (info.provs || []).length) first = starters(info.provs, false, 2, { lat: info.lat, lon: info.lon }, info.countryName || "", year).map(function (x) { return { t: x.p.name, href: (x.p.searchLink && fillLink(x.p.searchLink, o.names)) || x.p.url, say: startSay(x.p, info.countryName || ""), atlas: false, kind: kind, meta: metaOf(x.p, kind) }; });
     var pageHref = info ? (info.isCountry && info.cc ? (o.base || "/") + "country/" + String(info.cc).toLowerCase() + "/" : info.href) : "";
     var page = pageHref ? { t: "The Atlas\u2019s page for " + bare(info.name), href: pageHref, say: "Every register the Atlas lists for it, who holds it and what it costs, in one place.", atlas: true, kind: kind } : null;
     var all = [];
@@ -487,7 +497,7 @@
       return year >= lo && (s.to == null || year <= s.to);
     }).forEach(function (s) { put(s.state ? "region" : "country", goStop(s, kind, o)); });
     (info && info.provs || []).forEach(function (p) {
-      if (!p || !p.url || VICTIMS.test(p.id + " " + p.name) || ACC[p.access] == null || ACC[p.access] > 3) return;
+      if (!p || !p.url || VICTIMS.test(p.id + " " + p.name) || ACC[p.access] == null || ACC[p.access] > 3 || endsBefore(p.name, year)) return;
       if (/^(?:findagrave|billiongraves|myheritage|ancestry|geni|wikitree|familysearch)$/.test(p.id)) return;   /* these have their own groups below: the ground, and other people's trees */
       var dist = info && info.lat != null && p.at && p.at.lat != null ? km(info.lat, info.lon, p.at.lat, p.at.lon) : null, near = dist != null && dist <= 25;
       /* a regional or diocesan archive is «for the region» only when it is near the place (200 km); a far one is another region's, and is left out rather than filed under the wrong heading */

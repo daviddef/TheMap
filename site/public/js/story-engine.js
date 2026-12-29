@@ -1773,6 +1773,9 @@
      family words and the countries named most is changed, and only when the text carries one of the telling words, so an English story is never touched. Names and places are left exactly as written. */
   var GLOSS_HR = /(?:^|[^\p{L}])(?:ro[dđ]en[a]?|ro[dđ]ena|ro[dđ]eni|otišao|otišla|otišli|umro|umrla|preminuo|preminula|odselio|odselila|iselio|iselila|doselio|doselila|emigrirao|emigrirala|oženio|udala)(?![\p{L}])/iu;
   var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|nacque|nacquero|morto|morta|mor[ìi]|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|visse|trasferito|trasferita|partito|partita|spento|spenta|scomparso|scomparsa|deceduto|deceduta|lasciato|arrivato|arrivata|entrato|entrata|servito|lavorato|cresciuto|cresciuta|viaggio|viaggiato)(?![\p{L}])|venut[oa]\s+al\s+mondo(?![\p{L}])/u;
+  /* SPANISH (roadmap 2.2, 29 Dec 2026): verbs and family words a Spanish teller uses, written without the case flag so that «\p{Lu}» below still means a capital */
+  var GLOSS_ES = /(?:^|[^\p{L}])(?:[Nn]aci[\u00f3o]|[Nn]acid[oa]|[Mm]uri[\u00f3o]|[Ff]alleci[\u00f3o]|[Ff]allecid[oa]|[Ee]migr[\u00f3o]|[Vv]ivi[\u00f3o]|[Ll]leg[\u00f3o]|[Tt]rabaj[\u00f3o]|[Aa]buel[oa]s?|[Bb]isabuel[oa]s?|[Tt]uvieron|[Ss]e\s+cas[\u00f3o]|[Ss]e\s+casaron|[Ss]e\s+mud[\u00f3o]|[Ss]e\s+fue|[Nn]atural\s+de)(?![\p{L}])/u;
+  var ES_COUNTRY = { "Argentina": "Argentina", "Brasil": "Brazil", "Alemania": "Germany", "Francia": "France", "Espa\u00f1a": "Spain", "Italia": "Italy", "Estados Unidos": "United States", "M\u00e9xico": "Mexico", "Per\u00fa": "Peru", "Uruguay": "Uruguay", "Chile": "Chile", "Canad\u00e1": "Canada", "Australia": "Australia", "Suiza": "Switzerland", "B\u00e9lgica": "Belgium", "Inglaterra": "England", "Croacia": "Croatia", "Polonia": "Poland", "Sud\u00e1frica": "South Africa", "Cuba": "Cuba", "Venezuela": "Venezuela", "Colombia": "Colombia", "Paraguay": "Paraguay", "Bolivia": "Bolivia", "Austria": "Austria", "Portugal": "Portugal", "Irlanda": "Ireland", "Escocia": "Scotland", "Gales": "Wales", "Rusia": "Russia", "Ucrania": "Ukraine", "Grecia": "Greece", "L\u00edbano": "Lebanon", "Siria": "Syria", "Israel": "Israel", "Nueva Zelanda": "New Zealand" };
   var GLOSS_DE = /(?:^|[^\p{L}])(?:geboren|gestorben|starb|ausgewandert|wanderte|lebte|heiratete|verheiratet|geheiratet)(?![\p{L}])|zur\s+Welt(?![\p{L}])|von\s+Beruf(?![\p{L}])/u;
   var HR_COUNTRY = { "ameriku": "America", "americi": "America", "amerika": "America", "australiju": "Australia", "australiji": "Australia", "australija": "Australia", "kanadu": "Canada", "kanadi": "Canada", "njemačku": "Germany", "njemačkoj": "Germany", "italiju": "Italy", "italiji": "Italy",
     "francusku": "France", "francuskoj": "France", "argentinu": "Argentina", "argentini": "Argentina", "čile": "Chile", "čileu": "Chile", "švedsku": "Sweden", "švicarsku": "Switzerland", "novi zeland": "New Zealand", "novom zelandu": "New Zealand", "brazil": "Brazil", "brazilu": "Brazil", "venecuelu": "Venezuela", "peru": "Peru", "urugvaj": "Uruguay", "južnu afriku": "South Africa" };
@@ -1780,7 +1783,8 @@
   var IT_COUNTRY = { "america": "America", "australia": "Australia", "canada": "Canada", "argentina": "Argentina", "brasile": "Brazil", "germania": "Germany", "francia": "France", "svizzera": "Switzerland", "belgio": "Belgium", "venezuela": "Venezuela", "uruguay": "Uruguay", "cile": "Chile", "stati uniti": "United States" };
   function glossForeign(text) {
     var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t), de = !hr && !it && GLOSS_DE.test(t) && /\b(?:mein|meine|meinen|meiner|meinem|Gro(?:ss|ß)vater|Gro(?:ss|ß)mutter|Urgro(?:ss|ß)(?:vater|mutter)|Stief(?:vater|mutter)|Halb(?:bruder|schwester)|Vater|Mutter|Oma|Opa|Onkel|Tante)\b/i.test(t);
-    if (!hr && !it && !de) return t;
+    var es = !hr && !it && !de && GLOSS_ES.test(t);
+    if (!hr && !it && !de && !es) return t;
     var U = "\\p{Lu}", W = "[\\p{L}'\u2019-]";
     function put(re, to) { t = t.replace(re, to); }
     if (hr) {
@@ -1825,6 +1829,47 @@
       put(new RegExp("\\b(?:wanderte|ist)\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")\\s+aus\\b", "gu"), function (m, y, to) { return "emigrated to " + to + (y ? " in " + y : ""); });
       put(new RegExp("\\bzog\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")", "gu"), function (m, y, to) { return "moved to " + to + (y ? " in " + y : ""); });
       put(/\b(?:starb|ist\s+gestorben)\b/gu, "died"); put(/\bdort\b/gu, "there"); put(/\blebte\b/gu, "lived"); put(/\bheiratete\b/gu, "married");
+    } else if (es) {
+      var PN = "\\p{Lu}[\\p{L}'\u2019-]+(?:\\s(?:(?:de\\s+(?:la\\s+|los\\s+|las\\s+)?|del\\s+)?\\p{Lu}[\\p{L}'\u2019-]+))*", YR = "(?:(\\d{4})\\s+)?";
+      /* «Murió en Rosario», «Se casó con Ana»: a sentence with no subject of its own is about the one before it. The family word or the participle (abuelo / abuela, nacido / nacida) says
+         whether it is a man or a woman, and the sentence is given «He» or «She» so the reader has a person to bind it to */
+      (function () {
+        var MAN = /(?:^|[^\p{L}])(?:abuelo|bisabuelo|padre|pap\u00e1|t\u00edo|hermano|esposo|marido|hijo|nacido|casado|fallecido|emigrado|padrastro)(?![\p{L}])/u;
+        var WOMAN = /(?:^|[^\p{L}])(?:abuela|bisabuela|madre|mam\u00e1|t\u00eda|hermana|esposa|mujer|hija|nacida|casada|fallecida|emigrada|madrastra)(?![\p{L}])/u;
+        var g = "";
+        t = t.split(/(?<=[.!?])\s+/).map(function (sn) {
+          var own = /^(?:Naci\u00f3|Muri\u00f3|Falleci\u00f3|Emigr\u00f3|Vivi\u00f3|Lleg\u00f3|Trabaj\u00f3|Se\s+(?:cas\u00f3|mud\u00f3|fue|traslad\u00f3)|Sali\u00f3|Regres\u00f3|Volvi\u00f3|Tuvo|Estudi\u00f3|Sirvi\u00f3|Fue|Era|Hizo)(?![\p{L}])/u.test(sn), m = MAN.exec(sn), w = WOMAN.exec(sn);
+          var mine = m && w ? (m.index < w.index ? "m" : "f") : m ? "m" : w ? "f" : "";
+          if (own && !mine && g) return (g === "m" ? "He " : "She ") + sn;
+          if (own && mine) return (mine === "m" ? "He " : "She ") + sn;
+          if (!own && mine) g = mine;
+          return sn;
+        }).join(" ");
+      })();
+      put(/\b[Mm]i(?:s)?\s+/gu, "my ");
+      /* «el padre de mi madre»: my mother's father */
+      put(/\b[Ee]l\s+(padre|abuelo)\s+de\s+my\s+(madre|mam\u00e1)/gu, "my mother's father"); put(/\b[Ee]l\s+(padre|abuelo)\s+de\s+my\s+(padre|pap\u00e1)/gu, "my father's father");
+      put(/\b[Ll]a\s+(madre|abuela)\s+de\s+my\s+(madre|mam\u00e1)/gu, "my mother's mother"); put(/\b[Ll]a\s+(madre|abuela)\s+de\s+my\s+(padre|pap\u00e1)/gu, "my father's mother");
+      [["bisabuelo", "great-grandfather"], ["bisabuela", "great-grandmother"], ["abuelos", "grandparents"], ["abuelo", "grandfather"], ["abuela", "grandmother"], ["padrastro", "stepfather"], ["madrastra", "stepmother"], ["padre|pap\u00e1", "father"], ["madre|mam\u00e1", "mother"], ["hermano", "brother"], ["hermana", "sister"], ["t\u00edo", "uncle"], ["t\u00eda", "aunt"], ["esposo|marido", "husband"], ["esposa|mujer", "wife"]].forEach(function (r) { put(new RegExp("(?<![\\p{L}])(?:" + r[0] + ")(?![\\p{L}])", "gu"), r[1]); });
+      /* «Juan P\u00e9rez, mi abuelo, naci\u00f3 en Salta»: turned round so the reader binds the relation (only at the start of a sentence) */
+      put(new RegExp("(^|[.!?]\\s+)(" + PN + "),\\s+my\\s+((?:great-)?(?:grandfather|grandmother|father|mother|brother|sister|uncle|aunt|stepmother|stepfather)),\\s+", "gu"), "$1My $3 $2 ");
+      /* a journey: «lleg\u00f3 a Buenos Aires desde Udine en 1925», «emigr\u00f3 de Udine a Buenos Aires», «sali\u00f3 de Napoles rumbo a Santos», «se fue de Vigo a La Habana» */
+      put(new RegExp("(?<![\\p{L}])(?:[Ll]leg\u00f3|[Aa]rrib\u00f3|[Ee]migr\u00f3|[Ss]e\\s+mud\u00f3|[Ss]e\\s+traslad\u00f3|[Ss]e\\s+instal\u00f3)\\s+(?:a|en)\\s+(" + PN + ")\\s+desde\\s+(" + PN + ")(?:\\s+en\\s+(\\d{4}))?", "gu"), function (m, to, from, y) { return "left " + from + " for " + to + (y ? " in " + y : ""); });
+      put(new RegExp("(?<![\\p{L}])(?:[Ee]migr\u00f3|[Ss]ali\u00f3|[Ss]e\\s+fue|[Pp]arti\u00f3|[Ss]e\\s+mud\u00f3|[Ss]e\\s+traslad\u00f3)\\s+de\\s+(" + PN + ")\\s+(?:a|para|rumbo\\s+a|hacia)\\s+(" + PN + ")", "gu"), function (m, from, to) { return "left " + from + " for " + to; });
+      put(new RegExp("(?<![\\p{L}])(?:[Ee]migr\u00f3|[Ss]e\\s+mud\u00f3|[Ss]e\\s+traslad\u00f3|[Ss]e\\s+instal\u00f3|[Ss]e\\s+fue|[Ll]leg\u00f3|[Aa]rrib\u00f3|[Vv]ol(?:vi\u00f3|vieron)|[Rr]egres\u00f3)\\s+(?:a|al|para)\\s+(?=\\p{Lu})", "gu"), "moved to ");
+      put(/(?<![\p{L}])(?:[Ee]migr\u00f3|[Ss]e\s+mud\u00f3|[Ll]leg\u00f3)\s+en\s+(?=\d{4}\b)/gu, "moved in ");
+      put(/(?<![\p{L}])(?:[Nn]aci\u00f3|[Nn]acieron)\s+/gu, "was born "); put(/(?<![\p{L}])(?:[Ff]ue|[Ee]ra)\s+(?:nacid[oa])\s+/gu, "was born "); put(/(?<![\p{L}])nacid[oa]\s+/gu, "born ");
+      put(/(?<![\p{L}])(?:[Ff]ue|[Ee]ra)\s+natural\s+de\s+(?=\p{Lu})/gu, "was from "); put(/(?<![\p{L}])[Nn]atural\s+de\s+(?=\p{Lu})/gu, "from "); put(/(?<![\p{L}])(?:[Ee]ra|[Ff]ue)\s+de\s+(?=\p{Lu})/gu, "was from ");
+      put(/(?<![\p{L}])(?:[Mm]uri\u00f3|[Mm]urieron|[Ff]alleci\u00f3|[Ff]ue\s+fallecid[oa])(?![\p{L}])/gu, "died");
+      put(/(?<![\p{L}])(?:[Ss]e\s+cas\u00f3|[Ss]e\s+casaron|[Cc]ontrajo\s+matrimonio)\s+(?:con\s+)?/gu, "married ");
+      put(/(?<![\p{L}])(?:[Vv]ivi\u00f3|[Vv]ivieron)(?![\p{L}])/gu, "lived"); put(/(?<![\p{L}])[Tt]rabaj\u00f3\s+como\s+(?=\p{L})/gu, "worked as a "); put(/(?<![\p{L}])[Dd]e\s+oficio\s+(?=\p{L})/gu, "worked as a "); put(/(?<![\p{L}])[Tt]rabaj\u00f3(?![\p{L}])/gu, "worked");
+      put(/(?<![\p{L}])[Ss]irvi\u00f3\s+en\s+(?:el\s+)?/gu, "served in the ");
+      put(/(?<![\p{L}])(?:[Tt]uvieron|[Tt]uvo)\s+/gu, "they had "); put(/\b(?:dos|tres|cuatro|cinco|seis)\s+hijos\b/gu, function (m) { return ({ dos: "two", tres: "three", cuatro: "four", cinco: "five", seis: "six" })[m.split(" ")[0]] + " children"; });
+      put(/(?<![\p{L}])hijos(?![\p{L}])/gu, "children"); put(/(?<![\p{L}])hijo(?![\p{L}])/gu, "son"); put(/(?<![\p{L}])hija(?![\p{L}])/gu, "daughter");
+      put(/(\p{Lu}[\p{L}'\u2019-]+)\s+y\s+(?=\p{Lu})/gu, "$1 and ");
+      put(/(?<![\p{L}])[Ee]n\s+(?=\d{4}\b)/gu, "in "); put(/(?<![\p{L}])[Ee]n\s+(?=\p{Lu})/gu, "in "); put(/(?<![\p{L}])desde\s+(?=\p{Lu})/gu, "from ");
+      put(/\b(He|She)\s+(?=(?:moved|left|was|died|married|lived|worked|served|they))/g, "$1 ");
+      Object.keys(ES_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])" + k + "(?![\\p{L}])", "gu"), ES_COUNTRY[k]); });
     } else {
       /* «È morto a Napoli», «Ha lavorato a Sydney»: a sentence with no subject of its own is about the one before it. The man or the woman is told by the family word or the
          participle (nato / nata, morto / morta), and the sentence is given «He» or «She», so the reader has a person to bind it to */

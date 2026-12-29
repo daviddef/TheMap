@@ -624,3 +624,15 @@ html, body { height: 100%; margin: 0; background: #efe6d2; color: #2b2118; font:
   .fnd-note { margin: -2px 0 8px; font-size: 12px; }
   .fnd-quiet { display: none; }
 }
+
+/* THE SITE AROUND THE CANVAS (roadmap 2.7): a slim bar of links at the top of the front page and a footer at its foot, plain links in this tab, no script and
+   nothing fetched: the page's security policy still allows nothing from anywhere else. Same ink and card colours as the page. */
+.stsite { order: -5; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 16px; font-size: 14px; }
+.stsite a { color: var(--soft); text-decoration: none; padding: 4px 2px; }
+.stsite a:hover, .stsite a:focus-visible { color: var(--ink); text-decoration: underline; }
+.stsite .stsite-home { color: var(--ink); font-weight: 800; font-size: 16px; margin-right: 6px; }
+.stsite .stsite-home em { font-style: normal; color: var(--accent, #245565); }
+.stsitefoot { order: 9; display: grid; gap: 8px; justify-items: center; text-align: center; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--soft); }
+.stsitefoot p { margin: 0; max-width: 34em; }
+.stsitefoot a { color: var(--soft); }
+.stsitefoot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }

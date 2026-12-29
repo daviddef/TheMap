@@ -352,3 +352,4 @@ export function signature(r) {
 }
 export const placeSet = (r) => (r.error ? "ERROR" : JSON.stringify([...new Set(r.cards.map((c) => fold(c.name).split(",")[0] + "/" + c.cc))].sort()));
 export const personSet = (r) => (r.error ? "ERROR" : JSON.stringify([...new Set(readerPersons(r).filter((x) => x.name).map((x) => fold(x.name).split(" ")[0]))].sort()));
+export const _gloss = (t) => h.F.glossForeign(t);

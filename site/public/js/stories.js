@@ -37,6 +37,17 @@
       var st = { id: String(s.id || id).slice(0, 40), name: str(s.name, NAME_MAX).trim() || "Untitled story", line: str(s.line, 80), created: str(s.created, 30), updated: str(s.updated, 30), pieces: [], pgone: {} };
       if (s.auto === true) { st.auto = true; st.gist = str(s.gist, GIST_MAX).trim(); }
       var b = Math.round(Number(s.born)); if (b >= 1500 && b <= 2100) st.born = b;
+      /* MOVES (29 Dec 2026): the places the story walks through, in order, one path per person it follows (the teller first). Place names and coordinates and a year,
+         nothing about who: it is what /my-research/ draws as arrows when "Show movements" is on. Capped so a hand-edited file cannot grow it. */
+      if (Array.isArray(s.moves)) {
+        st.moves = s.moves.slice(0, 8).map(function (path) {
+          return (Array.isArray(path) ? path : []).slice(0, 14).map(function (q) {
+            var la = Number(q && q.la), lo = Number(q && q.lo), y = Math.round(Number(q && q.y));
+            return (isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) ? { n: str(q.n, 60), la: Math.round(la * 1e4) / 1e4, lo: Math.round(lo * 1e4) / 1e4, y: y >= 500 && y <= 2100 ? y : null } : null;
+          }).filter(Boolean);
+        }).filter(function (path) { return path.length >= 2; });
+        if (!st.moves.length) delete st.moves;
+      }
       if (s.pick && typeof s.pick === "object") { st.pick = {}; Object.keys(s.pick).slice(0, 40).forEach(function (w) { if (typeof s.pick[w] === "string") st.pick[str(w, 60)] = s.pick[w].slice(0, 80); }); }
       Object.keys(s.pgone || {}).forEach(function (p) { if (typeof s.pgone[p] === "string") st.pgone[String(p).slice(0, 40)] = s.pgone[p].slice(0, 30); });
       (Array.isArray(s.pieces) ? s.pieces : []).slice(0, PIECES_MAX).forEach(function (p) {
@@ -166,6 +177,13 @@
     api.setRoute = function (id, pid, on) { return api.update(id, function (s) { s.pieces.forEach(function (x) { if (x.id === pid) x.route = !!on; }); }); };
     api.rename = function (id, name) { return api.update(id, function (s) { s.name = str(name, NAME_MAX).trim() || s.name; }); };
     api.setLine = function (id, slug) { return api.update(id, function (s) { s.line = str(slug, 80); }); };
+    /* quiet: the places a story passes through are worked out from its words, so storing them is not an edit, and the lists that sort by "updated" must not move. */
+    api.setMoves = function (id, paths) {
+      var d = read(), s = d.stories[id]; if (!s) return false;
+      var before = JSON.stringify(s.moves || null); s.moves = paths; d.stories[id] = s; var c = clean(d); var after = JSON.stringify((c.stories[id] || {}).moves || null);
+      if (before === after) return true;
+      var keep = c.stories[id]; if (!keep) return false; d.stories[id] = Object.assign({}, s, { moves: keep.moves }); if (!keep.moves) delete d.stories[id].moves; return write(d);
+    };
     api.setBorn = function (id, y) { return api.update(id, function (s) { if (y == null) delete s.born; else s.born = y; }); };
     api.setPick = function (id, word, rowId) { return api.update(id, function (s) { s.pick = s.pick || {}; if (rowId) s.pick[str(word, 60)] = String(rowId).slice(0, 80); else delete s.pick[word]; }); };
     api.remove = function (id) { var d = read(); if (!d.stories[id]) return false; delete d.stories[id]; d.gone[id] = now(); return write(d); };

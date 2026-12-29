@@ -1773,12 +1773,13 @@
      family words and the countries named most is changed, and only when the text carries one of the telling words, so an English story is never touched. Names and places are left exactly as written. */
   var GLOSS_HR = /(?:^|[^\p{L}])(?:ro[dđ]en[a]?|ro[dđ]ena|ro[dđ]eni|otišao|otišla|otišli|umro|umrla|preminuo|preminula|odselio|odselila|iselio|iselila|doselio|doselila|emigrirao|emigrirala|oženio|udala)(?![\p{L}])/iu;
   var GLOSS_IT = /(?:^|[^\p{L}])(?:nato|nata|nacque|nacquero|morto|morta|mor[ìi]|emigrato|emigrata|emigr[oò]|sposato|sposata|vissuto|vissuta|visse|trasferito|trasferita|partito|partita)(?![\p{L}])/u;
-  var GLOSS_DE = /(?:^|[^\p{L}])(?:geboren|gestorben|starb|ausgewandert|wanderte|lebte|heiratete|verheiratet)(?![\p{L}])/u;
+  var GLOSS_DE = /(?:^|[^\p{L}])(?:geboren|gestorben|starb|ausgewandert|wanderte|lebte|heiratete|verheiratet|geheiratet)(?![\p{L}])|zur\s+Welt(?![\p{L}])|von\s+Beruf(?![\p{L}])/u;
   var HR_COUNTRY = { "ameriku": "America", "americi": "America", "amerika": "America", "australiju": "Australia", "australiji": "Australia", "australija": "Australia", "kanadu": "Canada", "kanadi": "Canada", "njemačku": "Germany", "njemačkoj": "Germany", "italiju": "Italy", "italiji": "Italy",
     "francusku": "France", "francuskoj": "France", "argentinu": "Argentina", "argentini": "Argentina", "čile": "Chile", "čileu": "Chile", "švedsku": "Sweden", "švicarsku": "Switzerland", "novi zeland": "New Zealand", "novom zelandu": "New Zealand", "brazil": "Brazil", "brazilu": "Brazil", "venecuelu": "Venezuela", "peru": "Peru", "urugvaj": "Uruguay", "južnu afriku": "South Africa" };
+  var DE_COUNTRY = { "Australien": "Australia", "Amerika": "America", "Kanada": "Canada", "Deutschland": "Germany", "Österreich": "Austria", "Frankreich": "France", "Italien": "Italy", "Schweiz": "Switzerland", "Brasilien": "Brazil", "Argentinien": "Argentina", "Neuseeland": "New Zealand", "Südafrika": "South Africa", "Schweden": "Sweden", "Ungarn": "Hungary", "Polen": "Poland", "Kroatien": "Croatia" };
   var IT_COUNTRY = { "america": "America", "australia": "Australia", "canada": "Canada", "argentina": "Argentina", "brasile": "Brazil", "germania": "Germany", "francia": "France", "svizzera": "Switzerland", "belgio": "Belgium", "venezuela": "Venezuela", "uruguay": "Uruguay", "cile": "Chile", "stati uniti": "United States" };
   function glossForeign(text) {
-    var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t), de = !hr && !it && GLOSS_DE.test(t) && /\b(?:mein|meine|meinen|meiner|meinem|Gro(?:ss|ß)vater|Gro(?:ss|ß)mutter|Vater|Mutter|Oma|Opa|Onkel|Tante)\b/.test(t);
+    var t = String(text || ""), hr = GLOSS_HR.test(t), it = !hr && GLOSS_IT.test(t), de = !hr && !it && GLOSS_DE.test(t) && /\b(?:mein|meine|meinen|meiner|meinem|Gro(?:ss|ß)vater|Gro(?:ss|ß)mutter|Urgro(?:ss|ß)(?:vater|mutter)|Stief(?:vater|mutter)|Halb(?:bruder|schwester)|Vater|Mutter|Oma|Opa|Onkel|Tante)\b/i.test(t);
     if (!hr && !it && !de) return t;
     var U = "\\p{Lu}", W = "[\\p{L}'\u2019-]";
     function put(re, to) { t = t.replace(re, to); }
@@ -1804,9 +1805,23 @@
     } else if (de) {
       var DN = "\\p{Lu}[\\p{L}'\u2019-]+(?:\\s\\p{Lu}[\\p{L}'\u2019-]+)?";
       put(/\b(?:mein|meine|meinen|meiner|meinem)\s+/giu, "my ");
-      [["Ur(?:gro(?:ss|ß))vater|Urgro(?:ss|ß)vater", "great-grandfather"], ["Urgro(?:ss|ß)mutter", "great-grandmother"], ["Gro(?:ss|ß)vater|Opa", "grandfather"], ["Gro(?:ss|ß)mutter|Oma", "grandmother"], ["Vater", "father"], ["Mutter", "mother"], ["Bruder", "brother"], ["Schwester", "sister"], ["Onkel", "uncle"], ["Tante", "aunt"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "gu"), k[1]); });
+      [["Ur(?:gro(?:ss|ß))vater|Urgro(?:ss|ß)vater", "great-grandfather"], ["Urgro(?:ss|ß)mutter", "great-grandmother"], ["Gro(?:ss|ß)vater|Opa", "grandfather"], ["Gro(?:ss|ß)mutter|Oma", "grandmother"], ["Vater", "father"], ["Mutter", "mother"], ["Bruder", "brother"], ["Schwester", "sister"], ["Onkel", "uncle"], ["Tante", "aunt"], ["Stiefvater", "stepfather"], ["Stiefmutter", "stepmother"], ["Halbbruder", "half-brother"], ["Halbschwester", "half-sister"], ["Mann|Ehemann", "husband"], ["Frau|Ehefrau", "wife"]].forEach(function (k) { put(new RegExp("(?<![\\p{L}])(?:" + k[0] + ")(?![\\p{L}])", "gu"), k[1]); });
+      /* «Franz Dragonetti, mein Großvater, wurde in Dresden geboren»: the name first, the relation after it, between commas. The reader binds «My grandfather Franz Dragonetti», so the
+         sentence is turned round (only at the start of a sentence: mid-sentence the name may belong to somebody else) */
+      put(new RegExp("(^|[.!?]\\s+)(" + DN + "),\\s+my\\s+((?:great-)?(?:grandfather|grandmother|father|mother|brother|sister|uncle|aunt|stepfather|stepmother|half-brother|half-sister|husband|wife)),\\s+", "gu"), "$1My $3 $2 ");
+      /* «war von Beruf Lehrer», «arbeitete als Lehrer»: the trade is kept, the German words around it are not left as names */
+      put(/\b(?:war|ist)\s+von\s+Beruf\s+(?=\p{Lu})/gu, "worked as a "); put(/\barbeitete\s+als\s+(?=\p{Lu})/gu, "worked as a ");
+      /* «Er starb in Posen», «Sie heiratete»: a sentence that begins with the pronoun and a verb the gloss knows is about the person of the sentence before */
+      put(/(^|[.!?]\s+)Er\s+(?=(?:starb|wanderte|heiratete|lebte|zog|kam|ist|hat|wurde|diente)\b)/gu, "$1He ");
+      put(/(^|[.!?]\s+)Sie\s+(?=(?:starb|wanderte|heiratete|lebte|zog|kam|ist|hat|wurde|diente)\b)/gu, "$1She ");
       put(/\b(?:wurde|ist)\s+((?:\d{4}\s+)?(?:in|bei)\s+[^.;,]*?)\s+geboren\b/gu, function (m, rest) { return "was born " + (/^\d/.test(rest) ? "in " : "") + rest; });
       put(/\bgeboren\s+(?=in\b)/gu, "born ");
+      put(/\bkam\s+((?:\d{4}\s+)?in\s+[^.;,]*?)\s+zur\s+Welt\b/gu, function (m, rest) { return "was born " + (/^\d/.test(rest) ? "in " : "") + rest; });   /* «kam 1975 in Lemberg zur Welt» */
+      put(/\b(?:hat\s+)?((?:\d{4}\s+)?in\s+[^.;,]*?)\s+geheiratet\b/gu, function (m, rest) { return "married " + rest; });   /* «hat in Graz geheiratet» */
+      /* «ist 1945 von Köln nach Australien ausgewandert», «wanderte 1950 von Wien nach Kanada aus»: left Köln for Australia in 1945 */
+      put(new RegExp("\\b(?:ist|wanderte)\\s+(?:(\\d{4})\\s+)?von\\s+(" + DN + ")\\s+nach\\s+(" + DN + ")\\s+(?:aus|ausgewandert)\\b", "gu"), function (m, y, from, to) { return "left " + from + " for " + to + (y ? " in " + y : ""); });
+      put(new RegExp("\\b(?:ist|wanderte)\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")\\s+ausgewandert\\b", "gu"), function (m, y, to) { return "emigrated to " + to + (y ? " in " + y : ""); });
+      Object.keys(DE_COUNTRY).forEach(function (k) { put(new RegExp("(?<![\\p{L}])" + k + "(?![\\p{L}])", "gu"), DE_COUNTRY[k]); });
       put(new RegExp("\\b(?:wanderte|ist)\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")\\s+aus\\b", "gu"), function (m, y, to) { return "emigrated to " + to + (y ? " in " + y : ""); });
       put(new RegExp("\\bzog\\s+(?:(\\d{4})\\s+)?nach\\s+(" + DN + ")", "gu"), function (m, y, to) { return "moved to " + to + (y ? " in " + y : ""); });
       put(/\b(?:starb|ist\s+gestorben)\b/gu, "died"); put(/\bdort\b/gu, "there"); put(/\blebte\b/gu, "lived"); put(/\bheiratete\b/gu, "married");

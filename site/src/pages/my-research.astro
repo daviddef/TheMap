@@ -726,7 +726,12 @@ const BASE_ = u("/");
         var a = e.target && e.target.closest ? e.target.closest('a[href^="#mrp-"]') : null;
         if (a) setView("town", true);
       }, true);
-      document.addEventListener("ra-show-todo", function () { setView("todo"); body.scrollIntoView({ block: "start", behavior: "smooth" }); });
+      document.addEventListener("ra-show-todo", function (e) {
+        setView("todo");
+        /* the gap card's button names the section it counts (the books near your finds), so it lands there and not on the top of the list */
+        var sec = e && e.detail && e.detail.section === "near" ? document.getElementById("mrtd-3") : null;
+        (sec || body).scrollIntoView({ block: "start", behavior: "smooth" });
+      });
 
       window.addEventListener("storage", function (e) { if (e.key === "ra-stories-v1" && mrMap) drawMoves(); });
       var ARCH = null, archAsked = false;
@@ -760,7 +765,7 @@ const BASE_ = u("/");
         return '<span class="mrtd-n" aria-hidden="true">' + n + '</span><h3>' + title + '</h3><span class="mrtd-k">' + k + "</span>";
       }
       function tdOpen(n, title, k, inner) {
-        return '<section class="mrtd-c"><header class="mrtd-h">' + tdHead(n, title, k) + "</header>" + inner + "</section>";
+        return '<section class="mrtd-c" id="mrtd-' + n + '"><header class="mrtd-h">' + tdHead(n, title, k) + "</header>" + inner + "</section>";
       }
       function tdShut(n, title, k, key, inner) {
         if (!inner) return '<section class="mrtd-c"><header class="mrtd-h">' + tdHead(n, title, k) + "</header></section>";
@@ -846,8 +851,16 @@ const BASE_ = u("/");
           return tdNone('<a href="' + BASE + "place/" + esc(x.pid) + '/">' + esc(x.town) + "</a>: " + count(x.count, "more book") + " on the town\u2019s own page.");
         }));
         var loading = d.near.waiting.length ? tdNone("Loading the book lists for " + count(d.near.waiting.length, "town") + "\u2026") : "";
-        h.push(tdOpen(3, "Open next, near your finds", nb.length ? count(nb.length, "book") + " \u00b7 " + count(d.near.towns, "town") : (loading ? "loading" : "none listed"),
-          (nb.length ? tdNone("Books with no mark yet, in towns where you found something. Closest in years first.") +
+        /* THE NUMBER ON THE GAP CARD, made of its parts: the books listed here, and the towns too big to list */
+        var sumLine = d.near.all > nb.length && nb.length
+          ? tdNone("<b>" + d.near.all.toLocaleString("en-GB") + " in all.</b> " + count(nb.length, "book") + " are listed below" +
+              (d.near.big.length <= 2
+                ? d.near.big.map(function (x) { return ", and about " + x.count.toLocaleString("en-GB") + " more in " + esc(x.town) + ", too many to list"; }).join("")
+                : ", and about " + d.near.big.reduce(function (n, x) { return n + x.count; }, 0).toLocaleString("en-GB") + " more in " + count(d.near.big.length, "town") + " too big to list (" + d.near.big.slice(0, 2).map(function (x) { return esc(x.town); }).join(", ") + " and others)") +
+              (d.near.unlisted.length ? ", and " + d.near.unlisted.reduce(function (n, x) { return n + x.count; }, 0).toLocaleString("en-GB") + " more that the " + count(d.near.unlisted.length, "town") + " hold beyond their lists" : "") + ".")
+          : "";
+        h.push(tdOpen(3, "Open next, near your finds", d.near.all ? count(d.near.all, "book") + " \u00b7 " + count(d.near.allTowns, "town") : (loading ? "loading" : "none listed"),
+          sumLine + (nb.length ? tdNone("Books with no mark yet, in towns where you found something. Closest in years first.") +
              tdSome(nb.map(nearRow), 3, "todo:near", "Show the other " + (nb.length - 3) + ", grouped by town", rest)
            : (loading || notes.length ? "" : tdNone("Nothing to suggest: mark a book \u00abfound something\u00bb and the unmarked books of that town are listed here."))) +
           loading + notes.join("")));
@@ -1964,7 +1977,7 @@ const BASE_ = u("/");
   #mr-body { scroll-margin-top: 90px; }
   .mrtd-jump { margin: 22px 0 0; font: 15px/1.5 var(--sans); }
   .mrtd { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-  .mrtd-c { border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); padding: 14px 16px; min-width: 0; }
+  .mrtd-c { border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); padding: 14px 16px; min-width: 0; scroll-margin-top: 76px; }
   .mrtd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .mrtd-h h3 { margin: 0; font: 700 17px/1.3 var(--sans); }
   .mrtd-n { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--sans); background: color-mix(in srgb, var(--accent, #245565) 14%, var(--panel)); color: var(--ink); }

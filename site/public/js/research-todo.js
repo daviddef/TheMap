@@ -144,6 +144,11 @@
     books.sort(function (a, b) { return far(a.gap) - far(b.gap) || words(a.town, b.town) || (a.from || 9999) - (b.from || 9999) || words(a.t, b.t); });
     big.sort(by(function (x) { return x.town; })); unlisted.sort(by(function (x) { return x.town; }));
     var towns = {}; books.forEach(function (b) { towns[b.pid] = 1; });
+    /* THE WHOLE COUNT (David, 29 Dec 2026: the gap card said 877 and the list said 121): the listed books, plus the big towns' counts, plus the books a town
+       holds beyond the list's cap. One number, so the card and the list cannot disagree, and the line under it says what it is made of. */
+    var allTowns = {}; Object.keys(towns).forEach(function (k) { allTowns[k] = 1; });
+    big.forEach(function (x) { allTowns[x.pid] = 1; }); unlisted.forEach(function (x) { allTowns[x.pid] = 1; });
+    var allBooks = books.length + big.reduce(function (n, x) { return n + x.count; }, 0) + unlisted.reduce(function (n, x) { return n + x.count; }, 0);
 
     /* 5. cannot get at yet */
     var blocked = mine.filter(function (r) { return r.states.blocked; }).sort(function (a, b) { return words(a.title, b.title); });
@@ -161,7 +166,7 @@
     return {
       todo: todo.map(function (r) { r.town = nameFor(r); return r; }),
       send: send,
-      near: { books: books, towns: Object.keys(towns).length, big: big, unlisted: unlisted, waiting: waiting.sort() },
+      near: { books: books, towns: Object.keys(towns).length, big: big, unlisted: unlisted, waiting: waiting.sort(), all: allBooks, allTowns: Object.keys(allTowns).length },
       wait: wait,
       blocked: blocked,
       done: { total: done.length, towns: doneTowns }

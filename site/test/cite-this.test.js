@@ -19,6 +19,7 @@ test("surname, given-name and flag pages carry it too (roadmap 1.7: a correction
     const t = rd(`../src/pages/${f}.astro`);
     assert.match(t, /import CiteThis from "\.\.\/\.\.\/components\/CiteThis\.astro"/, f);
     assert.match(t, new RegExp("<CiteThis [^>]*what=\"" + label + "\""), f);
+    if (f === "surname/[name]") assert.match(t, /<CiteThis [^>]*fixOnly/, "the surname pages carry only the correction link: they sit at their page-weight budget");
   }
 });
 
@@ -34,4 +35,16 @@ test("a repeated district bracket is not carried into the citation, and a correc
   assert.match(comp, /replace\(\/\^\(\.\+\?\) \\\(\\1\\\)\/, "\$1"\)/);
   assert.match(comp, /site\.repo \+ "\/issues\/new\?title="/);
   assert.match(comp, /Report an error on this page/);
+});
+
+test("the box's styles are in the shared stylesheet, not in the component: a component stylesheet this small is inlined into every page that uses it", () => {
+  assert.ok(!/<style\b/.test(comp), "no style block in CiteThis.astro");
+  const css = rd("../public/styles.css");
+  for (const sel of [".ra-cite {", ".ra-cite > summary", ".ra-cite-s {", ".ra-cite-b {", ".ra-cite-c {", ".ra-cite-fix {"]) assert.ok(css.includes(sel), sel + " is in styles.css");
+  assert.match(css, /\.ra-cite > summary \{[^}]*min-height: 40px/, "the 40px target survived the move");
+});
+
+test("fixOnly is one line: the correction link with the page in the title, no box, no script", () => {
+  assert.match(comp, /fixOnly \? \(\s*<p class="ra-cite-fix"><a href=\{fixShort\}>Report an error on this page<\/a><\/p>/);
+  assert.match(comp, /const fixShort = site\.repo \+ "\/issues\/new\?title=" \+ encodeURIComponent\("Correction: " \+ path\)/);
 });

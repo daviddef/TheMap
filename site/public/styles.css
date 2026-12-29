@@ -2048,3 +2048,19 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 .mrb-moves label { cursor: pointer; }
 .mr-moves { margin: 4px 0 0; }
 .mr-moves label { cursor: pointer; margin-right: 8px; }
+
+/* Write to this archive (archive pages; roadmap 2.5) */
+.al-contact { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font: 14px/1.45 var(--sans); }
+.al-contact b { display: inline-block; min-width: 6.5em; color: var(--ink-2); }
+.al-contact .al-st { color: var(--ink-3); font-size: 12.5px; }
+.al-form { display: grid; gap: 10px; margin-top: 14px; max-width: 640px; }
+.al-form label { display: grid; gap: 4px; font: 600 13px/1.3 var(--sans); color: var(--ink-2); }
+.al-form label small { font-weight: 400; color: var(--ink-3); }
+.al-form input[type=text], .al-form select, .al-form textarea { font: 15px/1.4 var(--sans); padding: 9px 10px; border: 1px solid var(--rule, #d8d4cc); border-radius: 8px; background: var(--paper, #fff); color: var(--ink); width: 100%; box-sizing: border-box; }
+.al-yrs { display: flex; gap: 10px; align-items: end; }
+.al-yrs label { flex: 1; }
+.al-kinds { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.al-kinds legend { font: 600 13px/1.3 var(--sans); color: var(--ink-2); padding: 0; margin-bottom: 4px; }
+.al-kinds label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.al-form textarea { font-family: var(--serif, Georgia, serif); resize: vertical; }
+.al-say { font: 13px/1.4 var(--sans); color: var(--ink-3); margin: 0; }

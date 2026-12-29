@@ -2041,3 +2041,10 @@ header.site .ra-grp a.ra-lines-l .ra-lines-i{flex:0 0 auto}
 .wtb-ywho a { color: var(--accent); overflow-wrap: anywhere; }
 
 .mr-pending { content-visibility: hidden; contain-intrinsic-size: 1px 100vh; }   /* /my-research/ until its scripts have built it (roadmap 1.10): skipped, not just hidden, so nothing has a place to shift from; the page adds a noscript override */
+
+/* movements on the research maps (js/research-moves.js): the arrowhead icon has no box, and the switch sits on its own line under the map key */
+.mr-arrowhead { background: none; border: 0; }
+.mrb-key .mrb-moves { flex: 1 0 100%; }
+.mrb-moves label { cursor: pointer; }
+.mr-moves { margin: 4px 0 0; }
+.mr-moves label { cursor: pointer; margin-right: 8px; }

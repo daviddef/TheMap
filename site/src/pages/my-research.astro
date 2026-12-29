@@ -57,6 +57,7 @@ const BASE_ = u("/");
   <script is:inline src={u("/js/place-strip.js")}></script>
   <script is:inline src={u("/js/basemaps.js")}></script>
   <script is:inline src={u("/js/research-map.js")}></script>
+  <script is:inline src={u("/js/research-moves.js")}></script>
   <script is:inline>
     (function () {
       /* this script sits in the head slot, before the container exists: the container is looked up when drawing, not now */
@@ -166,6 +167,7 @@ const BASE_ = u("/");
   {/* THE MAP FIRST. David: «my research used to have a map and be way better laid out». The map is the picture of the research, so it leads the panel; the
       family picker and its tools follow. (They were the other way round after the one view for several families was made, and the map sat 1,500px down.) */}
   <div id="mr-map" hidden></div>
+  <p class="cap mr-moves" id="mr-moves-row" hidden><label><input type="checkbox" id="mr-moves"> <b>Show movements</b></label> <span id="mr-moves-say"></span></p>
   <p class="cap" id="mr-map-cap" hidden></p>
   <p class="cap" id="mr-dots-hint" hidden></p>
   {/* ABOUT THE NAME, UNDER THE MAP: what each surname is, where the registers count it, and whose flag flew there. One family is one shut line; several
@@ -280,7 +282,7 @@ const BASE_ = u("/");
         var slugs = SY.scopeOf(allLines, slug, readStored()), nameOf = {};
         allLines.forEach(function (l) { nameOf[l.slug] = l.name === "My research so far" ? "Research Names" : l.name; });
         var several = slugs.length > 1;
-        CUR = { several: several, nameOf: nameOf };
+        CUR = { several: several, nameOf: nameOf, slugs: slugs };
         var readNames = slugs.map(function (s) { return nameOf[s]; });
         PSTAT = {};
         /* WHAT THIS FAMILY DID, AND WHAT WAS READ FOR SOMEBODY ELSE.
@@ -346,6 +348,9 @@ const BASE_ = u("/");
             "<p class=\"cap\">If you already have work recorded elsewhere, " +
             "<b>Import a file</b> above merges it in rather than replacing " +
             "what is here.</p></div>";
+          /* no marks yet, but stories that move: the map and its arrows are still worth showing */
+          if (movesRead().length) { if (typeof L === "undefined") window.addEventListener("load", function () { drawMap(); }, { once: true }); else drawMap(); }
+          else { var mrow0 = document.getElementById("mr-moves-row"); if (mrow0) mrow0.hidden = true; }
           return;
         }
 
@@ -723,6 +728,7 @@ const BASE_ = u("/");
       }, true);
       document.addEventListener("ra-show-todo", function () { setView("todo"); body.scrollIntoView({ block: "start", behavior: "smooth" }); });
 
+      window.addEventListener("storage", function (e) { if (e.key === "ra-stories-v1" && mrMap) drawMoves(); });
       var ARCH = null, archAsked = false;
       function chosenArchives(slugs) {
         var ids = {};
@@ -1338,6 +1344,25 @@ const BASE_ = u("/");
         g.addTo(mrMap); mrMap._raPins = g;
       }
 
+      /* MOVEMENTS: the arrows between the places a family's kept stories walk through (js/research-moves.js, shared with the brief's map above). */
+      function movesRead() { return window.raResearchMoves ? window.raResearchMoves.read(CUR.slugs) : []; }
+      function movesOn() { return window.raResearchMoves ? window.raResearchMoves.on() : false; }
+      function drawMoves() {
+        if (!mrMap || !window.raResearchMoves) return;
+        var RMV = window.raResearchMoves;
+        if (mrMap._raMoves) { mrMap.removeLayer(mrMap._raMoves); mrMap._raMoves = null; }
+        var row = document.getElementById("mr-moves-row"), box = document.getElementById("mr-moves"), say = document.getElementById("mr-moves-say");
+        var hops = movesRead();
+        if (row) row.hidden = false;
+        if (box) { box.parentNode.hidden = !hops.length; box.checked = RMV.on(); }
+        if (say) say.textContent = RMV.say(hops);
+        if (hops.length && RMV.on()) mrMap._raMoves = RMV.draw(L, mrMap, hops);
+      }
+      (function () {
+        var box = document.getElementById("mr-moves");
+        if (box) box.addEventListener("change", function () { if (window.raResearchMoves) window.raResearchMoves.set(box.checked); drawMoves(); });
+      })();
+
       function drawMap() {
         var box = document.getElementById("mr-map");
         var cap = document.getElementById("mr-map-cap");
@@ -1356,7 +1381,10 @@ const BASE_ = u("/");
         wantCells(pts);
         var ns = nextSteps(pts);
         drawNext(ns, pts);
-        if (!pts.length) {
+        /* a family with stories that move but no place worked yet still gets its map: the arrows are the point */
+        var movesOnly = !pts.length && movesRead().length > 0;
+        if (!pts.length && !movesOnly) {
+          var mrow = document.getElementById("mr-moves-row"); if (mrow) mrow.hidden = true;
           box.hidden = true; if (cap) cap.hidden = true;
           if (mrMap) { mrMap.remove(); mrMap = null; }
           return;
@@ -1401,6 +1429,7 @@ const BASE_ = u("/");
         }
         mrMap._raData = { pts: pts, ns: ns };
         var all = pts.map(function (p) { return [p.y, p.x]; }).concat(ns.path.map(function (c) { return [c.y, c.x]; }));
+        if (movesOn()) movesRead().forEach(function (h) { all.push([h.a.la, h.a.lo], [h.b.la, h.b.lo]); });
         var sig = all.map(function (q) { return q.join(","); }).join(";");
         mrMap._raSkip = {};
         pts.forEach(function (p) { mrMap._raSkip[p.id] = 1; });
@@ -1411,8 +1440,10 @@ const BASE_ = u("/");
           { maxZoom: 13, animate: false, paddingTopLeft: [24, box.clientWidth < 500 ? 96 : 48], paddingBottomRight: [24, 24] });
         mrMap._raSig = sig;
         drawPins();
+        drawMoves();
         viewCells(); drawDots();
-        if (cap) {
+        if (cap && movesOnly) cap.hidden = true;
+        else if (cap) {
           var nd = pts.filter(function (p) { return p.complete; }).length;
           cap.hidden = false;
           cap.innerHTML = pts.length + " place" + (pts.length === 1 ? "" : "s") + " worked, numbered as listed below. " +

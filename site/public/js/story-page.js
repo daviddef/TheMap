@@ -421,8 +421,31 @@
     try { sessionStorage.setItem(DRAFT, text.value); } catch (e) { /* none */ }
     lastSig = ""; run();
   }
+  /* THE PLACES THIS STORY WALKS THROUGH, for /my-research/'s arrows: one path for the teller and one for each person the story follows, each place with its coordinates and the
+     year the story gives (or null). Two stops in the same place in a row are one stop. Fewer than two places is not a move. */
+  function movesOf(f) {
+    function path(stops) {
+      var out = [];
+      (stops || []).forEach(function (x) {
+        var i = x && (x.info || x.inf); if (!i || i.lat == null || i.lon == null || i.isCountry) return;
+        var y = x.year != null ? x.year : (x.until != null ? x.until : null);
+        if (out.length && out[out.length - 1].n === i.name) return;
+        out.push({ n: i.name, la: i.lat, lo: i.lon, y: y });
+      });
+      return out;
+    }
+    var paths = [path(f.route)];
+    (f.kin || []).forEach(function (k) { paths.push(path(k.stops)); });
+    return paths.filter(function (p) { return p.length >= 2; });
+  }
+  var LASTF = null;
+  function keepMoves(f) {
+    if (f) LASTF = f; else f = LASTF; if (!f) return;
+    try { if (CUR && CUR.id && window.raStories && window.raStories.setMoves) window.raStories.setMoves(CUR.id, movesOf(f)); } catch (e) { /* not kept */ }
+  }
   function drawAll(g) {
     var f = g.facts;
+    keepMoves(f);
     $("sp-title").textContent = f.name ? f.name + "’s story" : "Their story";
     $("sp-lede").textContent = lede(f, g.people) || LEDE0;   /* never the last story's route when this one tells none */
     rail.hidden = false;
@@ -562,7 +585,7 @@
       var words = storyWords(st), append = words.length > text.maxLength;
       /* a RECENT story (told, not saved on purpose) opens as words in the box, not as a saved story: pressing Save makes a new saved one, and it stays a recent card until then */
       if (st.auto) { PEND_AUTO = st.id; text.value = words.slice(0, text.maxLength); grow(); return true; }
-      CUR = { id: id, name: st.name, base: append ? "" : words, appendOnly: append };
+      CUR = { id: id, name: st.name, base: append ? "" : words, appendOnly: append }; keepMoves();
       if (window.raStoryRecent) window.raStoryRecent.reset();
       if (st.line) PEND_FAM = st.line;
       text.value = append ? "" : words; grow();
@@ -676,7 +699,7 @@
       var pick = $("sp-fa-line"); if (pick && pick.value && ST.setLine) ST.setLine(id, pick.value);
       try { localStorage.setItem("ra-story-current", id); } catch (e) { /* the page still opens it by address */ }
       /* now saved: the next press changes THIS story, instead of saving a copy */
-      var st2 = ST.get(id); CUR = { id: id, name: st2 ? st2.name : "", base: CUR && CUR.appendOnly ? "" : t, appendOnly: !!(CUR && CUR.appendOnly), origPid: keptIds.orig, togetherPid: keptIds.together };
+      var st2 = ST.get(id); CUR = { id: id, name: st2 ? st2.name : "", base: CUR && CUR.appendOnly ? "" : t, appendOnly: !!(CUR && CUR.appendOnly), origPid: keptIds.orig, togetherPid: keptIds.together }; keepMoves();
       if (CUR.appendOnly) { text.value = ""; grow(); }
       saveLabel();
       try { history.replaceState(null, "", location.pathname + "?story=" + encodeURIComponent(id) + "#story"); } catch (e) { /* none */ }
@@ -1194,7 +1217,7 @@
           var f = last.facts || {}, c = count(), words = text.value.trim();
           return { name: f.name ? f.name + "\u2019s story" : RC.snippet(words, 40), gist: RC.gist(c.people, c.places) };
         },
-        kept: function (id) { var st = window.raStories.get(id); if (st) { CUR = { id: id, name: st.name, base: text.value.trim(), appendOnly: false }; saveLabel(); } },
+        kept: function (id) { var st = window.raStories.get(id); if (st) { CUR = { id: id, name: st.name, base: text.value.trim(), appendOnly: false }; keepMoves(); saveLabel(); } },
         open: function (words) {
           CUR = null; toldStack = []; togetherKept = null; var tb2 = $("sp-together"); if (tb2) { tb2.hidden = true; tb2.textContent = ""; }
           saveLabel(); saveOut.textContent = ""; ov = Object.create(null); lastSig = ""; clueReset();

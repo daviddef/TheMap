@@ -105,7 +105,13 @@
       return { pid: p.pid, name: p.name, y: m.lat, x: m.lon, cls: stateClass(best), marks: p.rows.length, fams: Object.keys(fams).length, cc: m.country };
     });
   }
-  function dropMap() { if (MAP) { try { MAP.remove(); } catch (e) { /* already gone */ } MAP = null; MLAYER = null; } }
+  var MOVES = null, MSLUGS = [];
+  function paintMoves() {
+    var RMV = window.raResearchMoves; if (!MAP || !RMV) return;
+    if (MOVES) { MAP.removeLayer(MOVES); MOVES = null; }
+    var hops = RMV.read(MSLUGS); if (hops.length && RMV.on()) MOVES = RMV.draw(L, MAP, hops);
+  }
+  function dropMap() { if (MAP) { try { MAP.remove(); } catch (e) { /* already gone */ } MAP = null; MLAYER = null; MOVES = null; } }
   function paintMap() {
     if (!MAP || !MLAYER) return;
     var RM = window.raResearchMap; MLAYER.clearLayers();
@@ -144,9 +150,11 @@
     var terrain = L.tileLayer("https://tile.opentopomap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors, SRTM \u00b7 OpenTopoMap (CC-BY-SA)", maxZoom: 17 });
     if (window.raBasemaps) window.raBasemaps.attach(L, MAP, { light: light, labelsPane: "baseLabels", followHome: true, terrain: terrain }); else light.forEach(function (l) { l.addTo(MAP); });
     MLAYER = L.layerGroup().addTo(MAP);
-    var pts = MDATA.filter(function (p) { return typeof p.y === "number" && typeof p.x === "number"; });
-    if (pts.length) MAP.fitBounds(L.latLngBounds(pts.map(function (p) { return [p.y, p.x]; })).pad(.12), { maxZoom: 8 }); else MAP.setView([30, 10], 2);
-    MAP.on("zoomend", paintMap); paintMap();
+    var pts = MDATA.filter(function (p) { return typeof p.y === "number" && typeof p.x === "number"; }), ends = pts.map(function (p) { return [p.y, p.x]; });
+    /* with movements on, the view takes in where the families came from and went to, not only the places worked */
+    if (window.raResearchMoves && window.raResearchMoves.on()) window.raResearchMoves.read(MSLUGS).forEach(function (h) { ends.push([h.a.la, h.a.lo], [h.b.la, h.b.lo]); });
+    if (ends.length) MAP.fitBounds(L.latLngBounds(ends).pad(.12), { maxZoom: 8 }); else MAP.setView([30, 10], 2);
+    MAP.on("zoomend", paintMap); paintMap(); paintMoves();
     /* a map inside a page that scrolls must not trap the wheel: it zooms by the buttons and by a deliberate gesture, as the older map does */
     box.addEventListener("click", function () { MAP.scrollWheelZoom.enable(); }, { once: true });
   }
@@ -204,6 +212,7 @@
     host.append(st);
 
     /* ---- 1b. the breadth map ---- */
+    MSLUGS = slugs;
     MDATA = placeStates(syn, slugs);
     var onMap = MDATA.filter(function (p) { return typeof p.y === "number" && typeof p.x === "number"; }).length;
     var mp = section("mrb-map", "The breadth of it", onMap ? plural(onMap, "place") + " on the map" : "the map fills in as the places load");
@@ -212,6 +221,14 @@
     var mk = el("ul", "mrb-key mrb-mapkey");
     [["found", "found something here"], ["searched", "searched, no find recorded"], ["blocked", "cannot get access"], ["other", "to do, written or noted"]].forEach(function (x) { var li = el("li"); li.append(el("i", "mrb-dot mrb-seg-" + x[0]), x[1]); mk.append(li); });
     var dk = el("li"); dk.append(el("i", "mrb-dot mrb-dot-disc"), "a disc is several places close together; press it to zoom in"); mk.append(dk);
+    /* MOVEMENTS: an arrow for each move the kept stories make, with a switch (remembered). Only offered when a kept story under the chosen families has one. */
+    var RMV = window.raResearchMoves, mvHops = RMV ? RMV.read(slugs) : [];
+    var mvLi = el("li", "mrb-moves");
+    if (RMV && mvHops.length) {
+      var mvLab = el("label"), mvBox = el("input"); mvBox.type = "checkbox"; mvBox.checked = RMV.on();
+      mvBox.addEventListener("change", function () { RMV.set(mvBox.checked); paintMoves(); });
+      mvLab.append(mvBox, " ", el("b", "", "Show movements"), " \u2014 " + RMV.say(mvHops)); mvLi.append(mvLab); mk.append(mvLi);
+    }
     mp.append(mk);
     if (MDATA.length > onMap) mp.append(el("p", "mrb-note", plural(MDATA.length - onMap, "place") + " " + (MDATA.length - onMap === 1 ? "has" : "have") + " no position on the map yet" + (Object.keys(FILES).length < pids.length ? " (some are still loading)" : "") + ". The bigger the dot, the more books, registers and sources marked there."));
     else mp.append(el("p", "mrb-note", "The bigger the dot, the more books, registers and sources marked there. Press a dot for the place and the families working it."));

@@ -195,6 +195,18 @@
     var rd = el("p", "mrb-reading");
     rd.append(slugs.length === lines.length ? "Reading all " + plural(lines.length, "family", "families") + "." : "Reading " + slugs.length.toLocaleString("en-GB") + " of " + plural(lines.length, "family", "families") + ".");
     rd.append(btn("Choose which families", function () { var d = document.querySelector(".mra-choose"); if (d) d.open = true; var t = document.getElementById("mr-all"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, "mrb-btn mrb-btn-quiet"));
+    /* the plan to take with you: one printable sheet for each place with books to open (research-plan.js works it out, research-plan-view.js draws it) */
+    rd.append(" ", btn("Print my plan", function () {
+      if (!window.raPlanView) return;
+      /* the place files may still be arriving: the plan waits for them, then works out its lists again from everything that came in */
+      window.raPlanView.open({
+        base: BASE, lines: lines, slugs: slugs, marks: marks, files: FILES,
+        pending: function () { return pids.filter(function (p) { return p && !(p in FILES); }).length; }, total: pids.length,
+        fresh: function () {
+          return { syn: S.build({ lines: lines, marks: marks, scope: slugs, places: META }), todo: T.build({ marks: marks, slugs: slugs, places: FILES, archives: archivesFor(slugs, lines), errands: own }) };
+        }
+      });
+    }, "mrb-btn"));
     txt.append(rd);
     var nums = el("ul", "k-grid mrb-stats"); nums.setAttribute("aria-label", "The figures");
     nums.append(stat(n.families.toLocaleString("en-GB"), n.families === 1 ? "family" : "families"));

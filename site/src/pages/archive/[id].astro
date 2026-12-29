@@ -13,6 +13,7 @@ import full from "../../data/places-full.json";
 import regions from "../../../public/regions.json";
 import provs from "../../../public/providers.json";
 import { atlas as idx } from "../../lib/atlas.js";
+import { contactFor, STATE_SAY } from "../../lib/archive-contact.js";
 
 export async function getStaticPaths() {
   const provs = (await import("../../../public/providers.json")).default;
@@ -20,6 +21,9 @@ export async function getStaticPaths() {
 }
 
 const { prov } = Astro.props;
+const contact = contactFor(prov.id);
+/* A letter is only offered where an archive can be written to: a stated address, a contact form or a telephone, or its own site as the route. */
+const writable = ["national-archive", "regional-archive", "diocesan", "volunteer", "library"].includes(prov.kind);
 const evid = evidenceOf(prov);
 const host = (() => { try { return new URL(prov.url).hostname.replace(/^www\./, ""); } catch { return prov.url; } })();
 const ACC = {
@@ -90,6 +94,43 @@ const KIND = {
   <p class="cap">{checkedLine(prov)} <a href={u("/add/")}>Tell us if this has changed.</a></p>
   {evid && (
     <p class="cap evid">Read at {evid.source ? <a href={evid.source} rel="noopener">{new URL(evid.source).hostname.replace(/^www\./, "")}</a> : "the source's own page"}{evid.quote ? <span>: <q>{evid.quote}</q></span> : "."}</p>
+  )}
+
+  {writable && (
+    <section id="write" class="al">
+      <div class="k-bar"><h2>Write to this archive</h2></div>
+      <p class="cap">A short first letter in the archive's own language, built here from what you type. Nothing is sent or kept: you copy it, or open it in your own email.</p>
+      <div class="al-who">
+        {contact ? (
+          <ul class="al-contact">
+            {contact.email && <li><b>Email</b> <a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
+            {contact.post && <li><b>Post</b> {contact.post}</li>}
+            {contact.tel && <li><b>Telephone</b> {contact.tel}</li>}
+            {contact.form && <li><b>Contact form</b> <a href={contact.form} target="_blank" rel="noopener">open it ↗</a></li>}
+            {contact.state && <li class="al-st">{STATE_SAY[contact.state] || contact.state}</li>}
+          </ul>
+        ) : (
+          <p class="cap">The Atlas holds no address for this archive. Look for one on <a href={prov.url} target="_blank" rel="noopener">its own site ↗</a>; the letter below can still be copied and sent.</p>
+        )}
+      </div>
+      <form id="al-form" class="al-form" autocomplete="off" data-email={contact?.email || ""} data-cc={(prov.countries || [])[0] || ""}>
+        <label>Surname <input id="al-surname" type="text" maxlength="60" /></label>
+        <label>Given name <small>(if you know it)</small> <input id="al-given" type="text" maxlength="60" /></label>
+        <label>Village or town <input id="al-place" type="text" maxlength="60" /></label>
+        <span class="al-yrs"><label>From year <input id="al-from" type="text" inputmode="numeric" maxlength="4" /></label><label>to <input id="al-to" type="text" inputmode="numeric" maxlength="4" /></label></span>
+        <fieldset class="al-kinds"><legend>Looking for</legend>
+          <label><input id="al-b" type="checkbox" checked /> birth or baptism</label>
+          <label><input id="al-m" type="checkbox" checked /> marriage</label>
+          <label><input id="al-d" type="checkbox" checked /> death or burial</label>
+        </fieldset>
+        <label>Your name <input id="al-name" type="text" maxlength="60" /></label>
+        <label>Language <select id="al-lang"></select></label>
+        <textarea id="al-out" rows="12" readonly aria-label="The letter"></textarea>
+        <p class="al-say" id="al-say"></p>
+        <p class="k-pills"><button type="button" id="al-copy" class="k-pill">Copy the letter</button> <a id="al-send" class="k-pill" href="#" hidden>Open it in your email</a></p>
+      </form>
+      <script is:inline src={u("/js/archive-letter.js")} defer></script>
+    </section>
   )}
 
   {prov.holdings && prov.holdings.length > 0 && (

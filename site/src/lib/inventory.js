@@ -1,6 +1,5 @@
 /* THE NUMBERS BEHIND THE VOLUMES PILL: one place, read by the home page (which prints the full inventory) and by the header on every other page (which
    only needs the count, and fetches the rest from /inventory.json when the pill is opened). Computed once per build process. */
-import newsData from "../data/whats-new.json";
 import { countryTotals } from "./country-metrics.js";
 import { atlas as idx } from "./atlas.js";
 import regions from "../../public/regions.json";
@@ -12,10 +11,7 @@ import flagIndex from "../../../data/flag-index.json";
 import placeNames from "../../../data/place-names.json";
 
 export const places = idx.places.length;
-/* THE LAST THREE LINES OF WHAT'S NEW, for the inventory opened from the books icon. Newest first; a day's lines keep the file's order. */
-export const NEWS_KIND = { new: "New", better: "Better", fixed: "Fixed" };
-export const latestNews = (newsData.entries || []).slice().sort((x, y) => y.date.localeCompare(x.date)).slice(0, 3);
-export const newsDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+/* The last three lines of What's new (latestNews, NEWS_KIND, newsDay) live in ./inventory-news.js, so that the page layout, which only needs the volume count from here, does not reach What's new and every new line there does not force a full build. */
 /* `v` IS VOLUMES; `c` IS COLLECTIONS. The map's own hint had this wrong
    and was fixed; this line is the same mistake in the page header above
    it, and it is the one a reader sees first. It was printing "8557 record

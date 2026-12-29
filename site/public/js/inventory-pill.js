@@ -18,18 +18,23 @@
   var vols = Number(pill.getAttribute("data-volumes")) || 0, sum = pill.querySelector("summary"), note = pill.querySelector(".ra-inv-new");
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* storage blocked */ } }
-  var nav = document.querySelector("nav.topnav"), latest = (nav && nav.getAttribute("data-latest")) || "", seen = get("ra-news-seen") || "";
-  var stamp = Date.parse(latest + "T23:59:59"), news = !!stamp && latest > seen && Date.now() - stamp < 14 * 864e5 && !/\/whats-new\/?$/.test(location.pathname);
+  var nav = document.querySelector("nav.topnav"), seen = get("ra-news-seen") || "", news = false;
   var before = Number(get("ra-vols-seen")), grew = before > 0 && vols > before ? vols - before : 0;
   if (!before) put("ra-vols-seen", vols);
-  var why = [];
-  if (grew) why.push("the Atlas has " + grew.toLocaleString() + " more volumes than when you last looked");
-  if (news) why.push("there is something new in What's new");
-  if (why.length) {
-    pill.classList.add("fresh");
-    if (sum) sum.title = (vols / 1e6).toFixed(2) + "M volumes. New: " + why.join("; ") + ".";
-    if (note) { note.textContent = " \u00b7 new: " + why.join("; "); note.hidden = false; }
+  /* the date of the newest What's new line arrives after the page does (public/js/news-dot.js sets data-latest and sends "ra-news-latest"), so this runs now for the volumes and again for the news */
+  function show() {
+    var latest = (nav && nav.getAttribute("data-latest")) || "", stamp = Date.parse(latest + "T23:59:59");
+    news = !!stamp && latest > seen && Date.now() - stamp < 14 * 864e5 && !/\/whats-new\/?$/.test(location.pathname);
+    var why = [];
+    if (grew) why.push("the Atlas has " + grew.toLocaleString() + " more volumes than when you last looked");
+    if (news) why.push("there is something new in What's new");
+    if (why.length) {
+      pill.classList.add("fresh");
+      if (sum) sum.title = (vols / 1e6).toFixed(2) + "M volumes. New: " + why.join("; ") + ".";
+      if (note) { note.textContent = " \u00b7 new: " + why.join("; "); note.hidden = false; }
+    }
   }
+  show(); document.addEventListener("ra-news-latest", show);
   pill.addEventListener("toggle", function () { if (pill.open && vols) { put("ra-vols-seen", vols); if (!news) pill.classList.remove("fresh"); } });
 })();
 

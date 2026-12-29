@@ -29,3 +29,19 @@ test("Base.astro stays small enough for the surname-page byte budget", () => {
   assert.ok(Buffer.byteLength(base, "utf8") <= 48150,
     "Base.astro grew past 48,150 bytes: every byte is repeated on all 34,430 surname pages. Move code to /js/ or shorten it.");
 });
+
+// A new What's new line must not change the HTML of every generated page: that forced the full build (a button move took 30 minutes).
+// The newest date lives in /whats-new-latest.json and public/js/news-dot.js sets data-latest after load.
+test("the newest What's new date is not printed into every page", () => {
+  assert.doesNotMatch(base, /whats-new\.json/, "Base.astro must not import the news data");
+  assert.doesNotMatch(base, /data-latest=\{/, "the nav must not carry the date at build time");
+  assert.match(base, /src=\{u\("\/js\/news-dot\.js"\)\}/);
+  const dot = readFileSync(new URL("../public/js/news-dot.js", import.meta.url), "utf8");
+  assert.match(dot, /whats-new-latest\.json/);
+  assert.match(dot, /setAttribute\("data-latest"/);
+  assert.match(dot, /ra-news-latest/);
+  const pill = readFileSync(new URL("../public/js/inventory-pill.js", import.meta.url), "utf8");
+  assert.match(pill, /ra-news-latest/, "the volumes pill is told when the date arrives");
+  const ep = readFileSync(new URL("../src/pages/whats-new-latest.json.js", import.meta.url), "utf8");
+  assert.match(ep, /latest/);
+});

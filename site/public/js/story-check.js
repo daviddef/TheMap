@@ -367,7 +367,7 @@
     });
     function fuzzyText(x) { var f = fold(x).split(/[^\p{L}]+/u).filter(function (w) { return w.length >= 5; })[0]; return !!f && flat.indexOf(" " + f.slice(0, 5)) > -1; }
     var tYears = {}; (text.match(/\b(?:1[0-9]{3}|20[0-2][0-9])\b/g) || []).forEach(function (y) { tYears[y] = 1; });
-    var hasAge = /\b(?:aged?|age of|years? old|\d+\s*(?:years|yrs)|in his|in her)\b/i.test(text) || /\b(?:b\.|born|c\.|circa|about|around)\s*\d{2}\b/i.test(text) || /'\d\d\b/.test(text);
+    var hasAge = /\b(?:aged?|age of|years? old|\d+\s*(?:years|yrs)|in his|in her)\b/i.test(text) || /\b(?:b\.|born|c\.|circa|about|around)\s*\d{2}\b/i.test(text) || /'\d\d\b/.test(text) || /\b(?:when|once|until|by the time)\s+(?:i|he|she|we|they|\p{L}+)\s+(?:was|were|turned)\s+\d{1,2}\b/iu.test(text);   /* «we moved, when i was 2»: the year is worked out from the birth and the age */
     if (!hasAge) {
       var shownY = {}; bag.years.forEach(function (y) { shownY[String(y)] = 1; });
       var yearsInReading = Object.keys(shownY).filter(function (y) { return !tYears[y]; });

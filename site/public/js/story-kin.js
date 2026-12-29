@@ -56,7 +56,16 @@
     for (var k = 2; k < w.length; k++) { TYPOS[w.slice(0, k) + "e" + w.slice(k)] = w; TYPOS[w.slice(0, k) + "h" + w.slice(k)] = w; }
   });
   ["father", "mother", "mater", "fathe", "mothe", "moter", "faher", "ather", "other"].forEach(function (w) { delete TYPOS[w]; });
+  /* «myfe Cristina», «my wfie», «mywife»: the word for a wife with a key slipped, or run into «my». Read as «my wife»; only straight after my, so no other word is touched. */
+  function mendWife(text, notes) {
+    return text.replace(/\bmy(?:\s+)?(?:fe|wfe|wfie|wief|wiffe|wife)\b|\bmy\s+(?:wfe|wfie|wief|wiffe|wif)\b/gi, function (all) {
+      if (/^my\s+wife$/i.test(all)) return all;
+      notes.push("«" + all + "» read as «my wife».");
+      return all.charAt(0) === "M" ? "My wife" : "my wife";
+    });
+  }
   function mendKin(text, notes) {
+    text = mendWife(text, notes);
     return text.replace(/\b((?:my|his|her|their)\s+(?:(?:grand|great[- ]grand)?(?:father|mother|dad|mum|mom)(?:'|’)?s?\s+)?(?:grand|great[- ]grand)?)([a-z]{5,8}?)((?:'|’)?s)?(?![\p{L}'’-])/giu, function (all, lead, word, s) {
       var right = Object.prototype.hasOwnProperty.call(TYPOS, word.toLowerCase()) ? TYPOS[word.toLowerCase()] : null; if (!right) return all;
       notes.push("«" + word + (s || "") + "» read as «" + right + (s || "") + "».");

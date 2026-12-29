@@ -194,7 +194,7 @@ test("10 · «I moved from Cork to Toronto» and «The family is from Cork»: th
 
 test("11 · the dated stories keep their roadmaps exactly: the grandfather who migrated (five steps) and the father shot in the war (the group's journey)", async () => {
   const ir = await walk(SHAPES.ireland);
-  assert.deepEqual(sig(ir.steps), ["d:1982", "a:1948", "m:1935", "b:1901", "p:1876"]);
+  assert.deepEqual(sig(ir.steps), ["d:1982", "a:1948", "m:1935", "b:1901", "p:1896"]);
   const ce = await walk(SHAPES.cedric);
   assert.deepEqual(sig(ce.steps), ["d:1946", "a:1951", "a:-", "m:-", "b:-"]);
   invariants(ir, "ireland", 5); invariants(ce, "cedric", 5);

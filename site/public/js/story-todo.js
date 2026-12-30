@@ -975,6 +975,8 @@
     })();
     var places = Object.create(null);
     [info, f.from, f.to].concat((f.route || []).map(function (x) { return x.info; }), stops.map(function (x) { return x.info; })).forEach(function (i) { if (i && i.name && !places[i.name]) places[i.name] = i; });
+    /* the places told for anyone else's line too (the grandparents were married in Senj): an event of theirs that names Senj finds it here */
+    (f.kin || []).forEach(function (k) { (k.stops || []).forEach(function (st) { var i = st && st.info; if (i && i.name && !places[i.name]) places[i.name] = i; }); });
     var cn = deps.countries || {};
     function ccOf(name) { var n = fold(name); return Object.keys(cn).filter(function (k) { return n && fold(cn[k]) === n; })[0] || ""; }
     var NOLOC = { info: null, cc: "", name: "" };
@@ -1098,8 +1100,21 @@
     if (born != null) {
       var pb = whereWas(bornE, born, false), metY = null;
       people.forEach(function (x) { (x.events || []).forEach(function (e) { var mm = e.type === "told" && /^Met your (?:father|mother|partner) in (\d{4})$/.exec(e.text || ""); if (mm && (metY == null || Number(mm[1]) < metY)) metY = Number(mm[1]); }); });
-      var pLo = metY != null && metY <= born ? metY : born - 12, pHi = born + 1, pm = add("p", Math.round((pLo + pHi) / 2), true, pb, pr.w + " parents\u2019 marriage");
-      if (pm) { pm.yearText = "about " + pLo + "\u2013" + pHi; if (metY != null && metY <= born) pm.note = "The story has them meeting in " + metY + ", so the marriage is no earlier than that."; }
+      /* THE STORY TELLS THE PARENTS' MARRIAGE (David, 30 Dec 2026: «my father met my mother cheryl and they were married in 1979» got "about 1967-1980"): when the teller's father or mother has a married year, that is the year, said as told */
+      var wedTold = (subject.me || subject.role === "self") ? (function () { var out = null; ["father", "mother"].forEach(function (r) { var pp = people.filter(function (x) { return x.role === r; })[0], e = pp && evs(pp, "married"); if (e && e.year != null && !out) out = e; }); return out; })() : null;
+      var pLo = metY != null && metY <= born ? metY : born - 12, pHi = born + 1;
+      var pm = wedTold ? add("p", wedTold.year, !!wedTold.approx, whereWas(wedTold, wedTold.year, false), pr.w + " parents\u2019 marriage") : add("p", Math.round((pLo + pHi) / 2), true, pb, pr.w + " parents\u2019 marriage");
+      if (pm && wedTold) pm.yearText = String(wedTold.year);
+      else if (pm) { pm.yearText = "about " + pLo + "\u2013" + pHi; if (metY != null && metY <= born) pm.note = "The story has them meeting in " + metY + ", so the marriage is no earlier than that."; }
+    }
+    /* THE GENERATION BEHIND THAT: the grandparents' marriage, when the story tells a year or a place for it (the teller's own line only) */
+    if (subject.me || subject.role === "self") {
+      var gwed = null; ["grandfather", "grandmother"].forEach(function (r) { var pp = people.filter(function (x) { return x.role === r; })[0], e = pp && evs(pp, "married"); if (e && (e.year != null || e.place) && !gwed) gwed = e; });
+      /* and their move, when the story dates it (the grandparents went to Botswana in 1955): an arrival or emigration record names where they came from; it comes between their marriage and the parents' */
+      var gpp = people.filter(function (x) { return x.role === "grandfather" || x.role === "grandmother"; }), gmv = null;
+      gpp.forEach(function (pp) { var kk = (f.kin || []).filter(function (k) { return k.key && k.key === pp.key; })[0]; ((kk && kk.stops) || []).forEach(function (st) { if (!gmv && st.info && st.info.name && st.year != null && st.role === "move") gmv = st; }); });
+      if (gmv) { var gmr = add("a", gmv.year, false, { loc: locOf(gmv.info), told: true }, pr.w + " grandparents\u2019 move to " + (gmv.info.isCountry ? the(bare(gmv.info.name)) : bare(gmv.info.name))); if (gmr) gmr.key = -5500; }
+      if (gwed) { var gm = add("m", gwed.year == null ? null : gwed.year, !!gwed.approx, whereWas(gwed, gwed.year, false), pr.w + " grandparents\u2019 marriage"); if (gm) { if (gwed.year != null) gm.yearText = String(gwed.year); gm.key = -6000; } }   /* after the parents\u2019 marriage (-5000): one generation further back */
     }
     /* ---- WHAT THE STORY TELLS WITHOUT A DATE ----------------------------------------------------------------------------------------------------------
        David (24 Dec 2026): every story that names a place or a person gets a roadmap, in the order a researcher works: the latest told move first (an arrival record names the birthplace), then the years in the

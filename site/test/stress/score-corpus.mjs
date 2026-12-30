@@ -14,9 +14,14 @@ const kin = (() => { const w = {}; new Function("window", fs.readFileSync(path.j
 const fold = (s) => A.fold(String(s == null ? "" : s));
 const placeKey = (n) => fold(String(n || "").replace(/\s*\(.*$/, ""));
 const target = process.argv[2], asJson = process.argv.includes("json"), canon = process.argv.includes("canon");
-const FACTS = canon ? (() => { const m = { exports: {} }; new Function("module", fs.readFileSync(path.join(SITE, "public/js/story-facts.js"), "utf8"))(m); return m.exports; })() : null;
+const factsDir = (process.argv.find((a) => a.startsWith("facts=")) || "").slice(6);
+const FACTS = canon || factsDir ? (() => { const m = { exports: {} }; new Function("module", fs.readFileSync(path.join(SITE, "public/js/story-facts.js"), "utf8"))(m); return m.exports; })() : null;
 const files = fs.statSync(target).isDirectory() ? fs.readdirSync(target).filter((f) => f.endsWith(".json")).map((f) => path.join(target, f)) : [target];
-const stories = files.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+let stories = files.flatMap((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+const dropped = { people: 0, places: 0, years: 0 }, noFacts = [];
+/* facts=DIR: each story's facts (DIR/<id>.json, written by the AI step) are CHECKED against the typed text (story-facts.verify), written as one-fact sentences, then read */
+const factsText = (s) => { const f = path.join(factsDir, s.id + ".json"); if (!fs.existsSync(f)) return null; let j; try { j = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return null; } const v = FACTS.verify(j, s.text); for (const d of v.dropped) { if (/name/.test(d.why)) dropped.people++; else if (/place/.test(d.why)) dropped.places++; else dropped.years++; } return FACTS.render(v); };
+if (factsDir) { stories = stories.filter((s) => { const ok = fs.existsSync(path.join(factsDir, s.id + ".json")); if (!ok) noFacts.push(s.id); return ok; }); }
 
 const ROLE = { father: ["father"], mother: ["mother"], grandfather: ["grandfather"], grandmother: ["grandmother"], spouse: ["spouse", "partner"], son: ["child"], daughter: ["child"], brother: ["sibling", "brother"], sister: ["sibling", "sister"], uncle: ["psib"], aunt: ["psib"], self: ["self"], "self-subject": ["self"] };
 function read(text) {
@@ -27,7 +32,7 @@ function evPlaces(p) { return (p.events || []).filter((e) => e.place && e.place.
 
 const out = [], sum = { stories: 0, persons: 0, personsFound: 0, events: 0, eventsFound: 0, wrong: 0, crashed: 0 }, byTrap = {}, byStyle = {};
 for (const s of stories) {
-  let p; try { p = read(canon ? FACTS.render({ people: s.people, events: s.events }) : s.text); } catch (e) { sum.crashed++; out.push({ id: s.id, crashed: String(e).slice(0, 100) }); continue; }
+  let p; try { p = read(factsDir ? (factsText(s) || s.text) : canon ? FACTS.render({ people: s.people, events: s.events }) : s.text); } catch (e) { sum.crashed++; out.push({ id: s.id, crashed: String(e).slice(0, 100) }); continue; }
   /* the reading keeps relatives in four lists: people (the line up and down), siblings, others (named kin off the line: brother, uncle, a nephew) and kin (relatives with a route) */
   const asPerson = (x, role, evs) => ({ x: { name: x.name, events: evs || [] }, name: fold(String(x.name || "").split(/\s+/)[0]), role });
   const parsed = (p.people || []).map((x) => ({ x, name: fold((x.name || "").split(/\s+/)[0]), role: x.role }))
@@ -73,4 +78,5 @@ if (asJson) { console.log(JSON.stringify({ sum, byTrap, byStyle, out })); proces
 console.log("stories " + sum.stories + " (crashed " + sum.crashed + ") | people found " + sum.personsFound + "/" + sum.persons + " " + pc(sum.personsFound, sum.persons) + " | key events found " + sum.eventsFound + "/" + sum.events + " " + pc(sum.eventsFound, sum.events) + " | facts on the wrong card " + sum.wrong + " | stories read completely right " + out.filter((r) => r.full).length + "/" + sum.stories);
 console.log("by style:", Object.entries(byStyle).map(([k, v]) => k + " " + v.full + "/" + v.n).join(", "));
 console.log("by trap:", Object.entries(byTrap).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => k + " " + v.full + "/" + v.n).join(", "));
+if (factsDir) console.log("the check dropped what the text did not support: " + dropped.people + " names, " + dropped.places + " places, " + dropped.years + " years" + (noFacts.length ? " | stories with no facts file: " + noFacts.length : ""));
 if (process.argv.includes("v")) for (const r of out.filter((r) => !r.full).slice(0, 60)) console.log(r.id, "| missing:", (r.missing || []).join(","), "| lost:", (r.missedEv || []).slice(0, 4).join("; "), "| wrong:", (r.wrong || []).slice(0, 3).join("; "));

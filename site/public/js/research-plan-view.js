@@ -263,5 +263,17 @@
         root.append(render(plan, new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))); progress();
       });
   }
-  window.raPlanView = { open: open, close: close };
+  /* THE SAME SHEETS FOR THE STORY PAGE (story-plan-view.js): its own title, its own sheets, the same bar, ticks, maps and print rules. */
+  function shell(title, b) {
+    close(); base = b || "/"; try { state = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { state = {}; }
+    root = el("div"); root.id = "ra-plan"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Printable research plan");
+    var bar = el("div", "rp-bar"), p = el("button", "go", "Print"), c = el("button", "", "Close");
+    [p, c].forEach(function (x) { x.type = "button"; }); p.onclick = function () { window.print(); }; c.onclick = close;
+    bar.append(el("b", "", title), el("span", "rp-prog"), el("span", "rp-sp"), p, c); root.append(bar);
+    document.body.append(root); document.body.classList.add("ra-plan-open"); document.addEventListener("keydown", onKey);
+    if (!document.querySelector('link[data-rp="css"]')) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = base + "research-plan.css"; l.setAttribute("data-rp", "css"); document.head.append(l); }
+    return root;
+  }
+  var kit = { shell: shell, el: el, svg: svg, plural: plural, tick: tick, field: field, task: task, why: why, footer: footer, sheet: sheet, head: head, routeMap: routeMap, stopMap: stopMap, needScript: needScript, getJ: getJ, progress: progress, close: close };
+  window.raPlanView = { open: open, close: close, kit: kit };
 })();

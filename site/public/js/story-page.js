@@ -477,7 +477,7 @@
   }
   function clearReport() {
     if ($("sp-doubt")) { $("sp-doubt").hidden = true; $("sp-doubt").textContent = ""; }
-    J.clear(); Jm.clear(); last = null; lastPlan = null; mapDrawn = ""; nearC = null; nearShown = false; paintNear(); journeyDrawn = null; todoTok++; if (F) F.clear(); rail.hidden = true; [].forEach.call(rail.querySelectorAll("a.sub:not(.psub)"), function (x) { x.remove(); });
+    J.clear(); Jm.clear(); last = null; lastPlan = null; printed = null; if (printBtn) printBtn.hidden = true; mapDrawn = ""; nearC = null; nearShown = false; paintNear(); journeyDrawn = null; todoTok++; if (F) F.clear(); rail.hidden = true; [].forEach.call(rail.querySelectorAll("a.sub:not(.psub)"), function (x) { x.remove(); });
     ["sp-places", "sp-who", "sp-family", "sp-three", "sp-else", "sp-keep"].forEach(function (id) { secShow(id, false); });
     $("sp-ai-out").hidden = true; $("sp-ai-out").textContent = ""; $("sp-title").textContent = "Tell us what you know";
     $("sp-lede").textContent = LEDE0;   /* the last story's route must not stay under «Tell us what you know» */
@@ -502,6 +502,17 @@
   var todoTok = 0, fileMemo = Object.create(null);
   /* a file that did not arrive is forgotten, so the next draw asks for it again */
   function fetchFile(name) { return fileMemo[name] || (fileMemo[name] = fetch(BASE + name).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (v) { if (v === null) delete fileMemo[name]; return v; })); }
+  /* «Print my plan»: the plan as last worked out, drawn as A4 sheets by story-plan-view.js (the same sheets as the research page\u2019s plan) */
+  var printed = null, printBtn = $("sp-printplan");
+  function printable(g, plan) { printed = { g: g, plan: plan }; if (printBtn) printBtn.hidden = !(plan && ((plan.roadmap && plan.roadmap.steps && plan.roadmap.steps.length) || (plan.sections && plan.sections.length))); }
+  if (printBtn) printBtn.addEventListener("click", function (e) {
+    e.preventDefault(); if (!printed) return;
+    printBtn.setAttribute("aria-busy", "true");
+    Promise.all([window.raPlanView ? null : loadScript("research-plan-view.js"), window.raStoryPlanView ? null : loadScript("story-plan-view.js")])
+      .then(function () { window.raStoryPlanView.open({ g: printed.g, plan: printed.plan, base: BASE }); })
+      .then(null, function (err) { if (window.console) console.error("print plan", err); })
+      .then(function () { printBtn.removeAttribute("aria-busy"); });
+  });
   function drawTodo(g, bare) {   /* `bare`: a story with a person and no place: only the roadmap is drawn, from the person's own records */
     var tok = ++todoTok;
     /* the plan is drawn apart and its cards are filed by the family view */
@@ -512,6 +523,7 @@
       var pv = r[3] && (r[3].providers || r[3]) || [], byId = Object.create(null); an.forEach(function (a) { byId[a.id] = a; }); pv.forEach(function (p) { byId[p.id] = byId[p.id] ? Object.assign({}, p, byId[p.id]) : p; });   /* the provider row fills what the archive row leaves out (what it holds, its search link) */
       var deps = { base: BASE, countries: data && data.countries, rows: data && data.rows, pickVolumes: window.raAtlasSummary && window.raAtlasSummary.pickVolumes, serves: window.raAtlasSummary && window.raAtlasSummary.serves, spansOf: window.raStory && window.raStory.spansOf, text: ($("sp-text") && $("sp-text").value) || "", archives: an, regions: r[2], provById: byId, mort: g.mort, cemeteries: { pending: true } };
       var T = window.raStoryTodo, plan = T.build(g, deps), at = plan.anchor;
+      printable(g, plan);
       if (bare) { if (F && F.roadmap) F.roadmap(plan); return; }
       file(T, plan);
       if (!at || at.lat == null) return;
@@ -520,7 +532,8 @@
       return T.loadCemeteries(g0.lat, g0.lon, fetchFile).then(function (c) {
         if (tok !== todoTok) return;
         deps.cemeteries = c;
-        file(T, T.build(g, deps));
+        var plan2 = T.build(g, deps); printable(g, plan2);
+        file(T, plan2);
       });
     }).then(null, function (e) { if (window.console) console.error("story plan", e); if (tok === todoTok && F) F.failed("The plan could not be worked out just now. The method under Your full plan still applies."); });
   }

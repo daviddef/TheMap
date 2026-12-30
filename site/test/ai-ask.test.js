@@ -101,8 +101,8 @@ test("the ask box has a daily cap of its own, for everyone together; a failed ca
 
 test("it is registered: a counted kind, an admin setting, a deployed cap, and in the README", () => {
   const read = p => fs.readFileSync(new URL(p, import.meta.url), "utf8");
-  assert.match(read("../../workers/ai/src/index.js"), /"english", "ask"\]/);
-  assert.match(read("../../workers/ai/src/ledger.js"), /"english", "ask"\]/);
+  assert.match(read("../../workers/ai/src/index.js"), /"english", (?:"facts", )?"ask"\]/);
+  assert.match(read("../../workers/ai/src/ledger.js"), /"english", (?:"facts", )?"ask"\]/);
   assert.ok(LIMIT_KEYS.includes("ASK_DAILY"));
   assert.match(read("../../workers/ai/src/admin-page.js"), /ASK_DAILY/);
   assert.match(read("../../workers/ai/wrangler.jsonc"), /"ASK_DAILY": "200"/);

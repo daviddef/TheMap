@@ -38,7 +38,7 @@ test("a year is only kept when it is written in the text, whole", () => {
 test("render writes one fact to a sentence, about one person, in the reader's own words", () => {
   const t = render({ people: facts.people.slice(0, 3), events: facts.events.slice(0, 3) });
   assert.match(t, /My grandmother is Olga\./);
-  assert.match(t, /My father's brother is Pavel\./);
+  assert.match(t, /My uncle Pavel is my father's brother\./, "an uncle is introduced in the shape the reader labels as an uncle, not as the writer's brother");
   assert.match(t, /My grandmother Olga came from Brno\./);
   assert.match(t, /My grandmother Olga married in Zlin in 1931\./);
   assert.match(t, /My grandmother Olga moved to Leeds in 1950\./);

@@ -64,7 +64,12 @@
   function render(facts) {
     var byId = {}, lines = [];
     (facts.people || []).forEach(function (p) { byId[p.id] = p; });
-    (facts.people || []).forEach(function (p) { if (p.name && p.rel !== "self") lines.push(cap(phrase(p, byId, true)) + " is " + p.name + "."); });
+    (facts.people || []).forEach(function (p) {
+      if (!p.name || p.rel === "self") return;
+      /* an aunt or uncle is introduced as "My aunt Ada is my father's sister." because the reader takes "My father's sister is Ada." as a sister of the writer */
+      if ((p.rel === "aunt" || p.rel === "uncle") && p.side) { lines.push("My " + p.rel + " " + p.name + " is my " + (p.side === "maternal" ? "mother" : "father") + "'s " + (p.rel === "aunt" ? "sister" : "brother") + "."); return; }
+      lines.push(cap(phrase(p, byId, true)) + " is " + p.name + ".");
+    });
     (facts.events || []).forEach(function (e) {
       var p = byId[e.who]; if (!p) return;
       var who = cap(phrase(p, byId)), self = p.rel === "self", pl = e.place ? " in " + e.place : "", yr = e.year != null ? " in " + e.year : "";

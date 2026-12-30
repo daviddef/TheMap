@@ -869,6 +869,10 @@
 
   function run() {
     var raw = text.value, t = readingText(raw), rw = null; checkLang(raw);
+    /* CLAUDE READS THE WORDS INTO FACTS, THE PAGE KEEPS ONLY WHAT THE WORDS SAY (story-facts-ai.js): when that has finished for these words, the page reads its sentences in place of
+       the typed ones; until then, or when it is off or fails, it reads the typed words as it always did */
+    var AI = window.raStoryFactsAi;
+    if (AI) { if (!AI.onchange) AI.onchange = function () { lastSig = ""; run(); }; var viaAi = AI.textFor(t); AI.consider(t); if (viaAi) t = viaAi; }
     $("sp-clear").hidden = !t.trim() && !files.length; $("sp-link").hidden = !t.trim(); $("sp-save-top").hidden = !t.trim() && !files.length;
     if (t.trim().length > 12) say("Reading your story…");
     /* WHO IS WHOSE PARENT is made explicit first (story-kin.js), once the given names are loaded, so «born in 1951 to mirko and milica» is two parents and not a journey to a

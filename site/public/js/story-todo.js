@@ -1041,7 +1041,7 @@
         : at.before ? "No place is told. The story has " + pr.o + " in " + bare(loc.name) + " before the move in " + at.before + ", so look there first."
         : "No place is told. The only place in the story is " + bare(loc.name) + ".";
       if (country && kind !== "d" && !(kind === "a")) note = (note ? note + " " : "") + "The town or district comes from the steps before this one.";
-      rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: !loc.info && !loc.name || (!at.told && (kind === "d" || at.guess)) ? "Place not told" : cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name,
+      rows.push({ kind: kind, year: year, approx: !!approx, key: year != null ? year : kind === "d" ? 9999 : kind === "b" ? -9999 : null, what: title, place: !loc.info && !loc.name || (!at.told && (kind === "d" || at.guess)) ? "Place not told" : cname, note: note, told: !!at.told, cc: loc.cc, name: loc.name, lat: loc.info && typeof loc.info.lat === "number" ? loc.info.lat : null, lon: loc.info && typeof loc.info.lon === "number" ? loc.info.lon : null,
         why: kind === "d" && warish ? RM_WHY.d + " A death in a war or by violence may be entered in a military, partisan or civil register in the place it happened, which the story does not name, and not only in the registers of the home town." : RM_WHY[kind], learn: RM_LEARN[kind][0], write: RM_LEARN[kind][1], sources: sources, more: more, ev: extra || null, id: "rm|" + kind + "|" + (year != null ? year : "") });
       return rows[rows.length - 1];
     }

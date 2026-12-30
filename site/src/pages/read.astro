@@ -44,6 +44,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
         <a href="#sp-setting" data-go="sp-setting" hidden>Their times</a>
         <a href="#sp-plan" data-go="sp-plan" hidden>Your full plan</a>
         <a href="#sp-keep" data-go="sp-keep" hidden>Keep it</a>
+        <a href="#sp-printplan" id="sp-printplan" class="sp-printlink" hidden title="Opens your plan as printable A4 sheets: the family as told, the names to search for, the roadmap record by record, and the letters. Worked out on this device; nothing is sent.">Print my plan</a>
       </nav>
 
       <div class="sp-main">
@@ -550,6 +551,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp .lf-stop-h > div { min-width: 0; }
   .sp .lf-stop { margin: 0; }
   .sp-rail a.on { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+  .sp-rail a.sp-printlink { margin-top: 8px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; text-align: center; white-space: nowrap; } .sp-rail a.sp-printlink:hover { background: var(--accent-wash); } .sp-rail a.sp-printlink[aria-busy="true"] { opacity: .6; }
   .sp-grp { font: 600 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 5px; }
   .sp-grp:first-child { padding-top: 2px; }
   .sp-rail a.sp-grp { font: 600 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 14px 10px 5px; border-radius: 0; } .sp-rail a.sp-grp:hover { background: none; color: var(--accent); }

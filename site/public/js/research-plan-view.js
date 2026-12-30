@@ -42,16 +42,36 @@
     d.append(el("span", "rp-num", num), t); h.append(d, el("div", "rp-fam", sub)); return h;
   }
 
+  /* THE MAP UNDER THE DOTS (David, 30 Dec 2026: «the map isn't showing on Print my plan»): the dots were drawn on a plain rectangle, so there was no land, no coast, no town.
+     Now the cover map and each stop's small map sit on the same light-grey Esri street map the Atlas's own map uses, as ordinary picture tiles in the drawing, so they
+     print. The tiles are fetched when the plan opens; if they cannot be (offline), the dots and the numbers are still there on the plain rectangle, as before. The
+     projection is Web Mercator, the one the tiles are in. Returns P(lon, lat) -> [x, y] in the drawing and mPerPx(lat), for a scale bar. */
+  var TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/", MAXZ_COVER = 10, MAXZ_STOP = 15;
+  function unit(lon, lat) { var sn = Math.sin(Math.max(-85, Math.min(85, lat)) * Math.PI / 180); return [(lon + 180) / 360, 0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)]; }
+  function basemap(s, pts, w, h, pad, maxZ, labels) {
+    var U = pts.map(function (p) { return unit(p[0], p[1]); }), xs = U.map(function (u) { return u[0]; }), ys = U.map(function (u) { return u[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var kMax = 256 * Math.pow(2, maxZ), k = Math.min((w - 2 * pad) / Math.max(x1 - x0, 1e-9), (h - 2 * pad) / Math.max(y1 - y0, 1e-9), kMax);
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, z = Math.max(0, Math.min(maxZ, Math.ceil(Math.log(k / 256) / Math.LN2 - 1e-9))), n = Math.pow(2, z);
+    function XY(u) { return [w / 2 + (u[0] - cx) * k, h / 2 + (u[1] - cy) * k]; }
+    var tx0 = Math.max(0, Math.floor((cx - w / 2 / k) * n)), tx1 = Math.min(n - 1, Math.floor((cx + w / 2 / k) * n)), ty0 = Math.max(0, Math.floor((cy - h / 2 / k) * n)), ty1 = Math.min(n - 1, Math.floor((cy + h / 2 / k) * n));
+    if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 36) ["World_Light_Gray_Base"].concat(labels ? ["World_Light_Gray_Reference"] : []).forEach(function (layer) {
+      for (var ty = ty0; ty <= ty1; ty++) for (var tx = tx0; tx <= tx1; tx++) {
+        var o = XY([tx / n, ty / n]), im = svg("image", { x: o[0].toFixed(1), y: o[1].toFixed(1), width: (k / n + 0.6).toFixed(1), height: (k / n + 0.6).toFixed(1), preserveAspectRatio: "none", "class": "rp-tile" });
+        im.setAttribute("href", TILES + layer + "/MapServer/tile/" + z + "/" + ty + "/" + tx); s.append(im);
+      }
+    });
+    var cr = svg("text", { x: w - 4, y: h - 4, "text-anchor": "end", "font-size": 7.5, fill: "#555", "class": "rp-credit" }); cr.textContent = "Map: Esri, HERE, Garmin, \u00a9 OpenStreetMap contributors"; s.append(cr);
+    return { P: function (lon, lat) { return XY(unit(lon, lat)); }, mPerPx: function (lat) { return 40075016.686 * Math.cos(lat * Math.PI / 180) / k; } };
+  }
+
   /* the route map on the cover: numbered dots (the names are in the list beneath), nudged apart so none hides another */
   function routeMap(stops, w, h) {
     var s = svg("svg", { viewBox: "0 0 " + w + " " + h, width: "100%", role: "img", "aria-label": "Where the stops are, numbered" }); s.setAttribute("class", "rp-map");
     s.append(svg("rect", { width: w, height: h, fill: "#f3f1ea" }));
     if (!stops.length) return s;
-    var cl = Math.cos(45 * Math.PI / 180), P = stops.map(function (q) { return { q: q, x: q.lon * cl, y: q.lat }; });
-    var xs = P.map(function (p) { return p.x; }), ys = P.map(function (p) { return p.y; });
-    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    var sc = Math.min((w - 70) / ((x1 - x0) || 1), (h - 60) / ((y1 - y0) || 1)), R = 11;
-    var pos = P.map(function (p) { return { p: p, X: 35 + (p.x - x0) * sc + ((w - 70) - (x1 - x0) * sc) / 2, Y: h - 30 - (p.y - y0) * sc - ((h - 60) - (y1 - y0) * sc) / 2 }; });
+    var R = 11, B = basemap(s, stops.map(function (q) { return [q.lon, q.lat]; }), w, h, 38, MAXZ_COVER, true);
+    var pos = stops.map(function (q) { var p = B.P(q.lon, q.lat); return { p: { q: q }, X: p[0], Y: p[1] }; });
     for (var it = 0; it < 40; it++) for (var i = 0; i < pos.length; i++) for (var j = i + 1; j < pos.length; j++) {
       var dx = pos[j].X - pos[i].X, dy = pos[j].Y - pos[i].Y, dd = Math.hypot(dx, dy) || 0.01;
       if (dd < R * 2.3) { var push = (R * 2.3 - dd) / 2, ux = dx / dd, uy = dy / dd; pos[i].X -= ux * push; pos[i].Y -= uy * push; pos[j].X += ux * push; pos[j].Y += uy * push; }
@@ -66,18 +86,20 @@
     return s;
   }
 
-  /* a stop's own small map: the town, its churches, its graveyards; plain drawing, so it prints */
+  /* a stop's own small map: the town, its churches, its graveyards, on the street map */
   function stopMap(stop) {
-    var m = window.raPlan.miniMap(stop, 300, 150), s = svg("svg", { viewBox: "0 0 300 150", role: "img", "aria-label": "Map of " + stop.name + " with its churches and graveyards" });
+    var ch = (stop.nearbyChurches || []).filter(function (c) { return typeof c.y === "number" && typeof c.x === "number"; }), gr = (stop.nearbyGraves || []).filter(function (c) { return typeof c.y === "number" && typeof c.x === "number"; });
+    var s = svg("svg", { viewBox: "0 0 300 150", role: "img", "aria-label": "Map of " + stop.name + " with its churches and graveyards" });
     s.setAttribute("class", "rp-map"); s.append(svg("rect", { width: 300, height: 150, fill: "#f3f1ea" }));
-    m.points.filter(function (p) { return p.k !== "t"; }).forEach(function (p) {
-      s.append(p.k === "c" ? svg("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: 5, fill: "#2a6f97", stroke: "#fff", "stroke-width": 1.5 })
-        : svg("rect", { x: (p.x - 4.5).toFixed(1), y: (p.y - 4.5).toFixed(1), width: 9, height: 9, fill: "#6b6f76", stroke: "#fff", "stroke-width": 1.5 }));
-    });
-    var t = m.points.filter(function (p) { return p.k === "t"; })[0];
-    if (t) { s.append(svg("circle", { cx: t.x.toFixed(1), cy: t.y.toFixed(1), r: 7.5, fill: "#b8860b", stroke: "#fff", "stroke-width": 2 })); var tx = svg("text", { x: (t.x + 11).toFixed(1), y: (t.y + 4).toFixed(1), "font-size": 11, "font-weight": 700, fill: "#26231e" }); tx.textContent = stop.name; s.append(tx); }
-    s.append(svg("line", { x1: 12, y1: 138, x2: (12 + m.barPx).toFixed(1), y2: 138, stroke: "#26231e", "stroke-width": 2 }));
-    var sb = svg("text", { x: 12, y: 132, "font-size": 10, fill: "#26231e" }); sb.textContent = m.bar + " km"; s.append(sb);
+    var all = [[stop.lon, stop.lat]].concat(ch.map(function (c) { return [c.x, c.y]; }), gr.map(function (c) { return [c.x, c.y]; }));
+    var B = basemap(s, all, 300, 150, 22, MAXZ_STOP, false);
+    ch.forEach(function (c) { var p = B.P(c.x, c.y); s.append(svg("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 5, fill: "#2a6f97", stroke: "#fff", "stroke-width": 1.5 })); });
+    gr.forEach(function (c) { var p = B.P(c.x, c.y); s.append(svg("rect", { x: (p[0] - 4.5).toFixed(1), y: (p[1] - 4.5).toFixed(1), width: 9, height: 9, fill: "#6b6f76", stroke: "#fff", "stroke-width": 1.5 })); });
+    var t = B.P(stop.lon, stop.lat);
+    s.append(svg("circle", { cx: t[0].toFixed(1), cy: t[1].toFixed(1), r: 7.5, fill: "#b8860b", stroke: "#fff", "stroke-width": 2 })); var tx = svg("text", { x: (t[0] + 11).toFixed(1), y: (t[1] + 4).toFixed(1), "font-size": 11, "font-weight": 700, fill: "#26231e", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }); tx.textContent = stop.name; s.append(tx);
+    var mpp = B.mPerPx(stop.lat), bar = 0.1, steps = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]; steps.forEach(function (b) { if (b * 1000 / mpp <= 80) bar = b; });
+    var bp = bar * 1000 / mpp; s.append(svg("rect", { x: 8, y: 119, width: 74, height: 22, fill: "#fff", opacity: 0.8 }), svg("line", { x1: 12, y1: 136, x2: (12 + bp).toFixed(1), y2: 136, stroke: "#26231e", "stroke-width": 2 }));
+    var sb = svg("text", { x: 12, y: 130, "font-size": 10, fill: "#26231e" }); sb.textContent = (bar < 1 ? Math.round(bar * 1000) + " m" : bar + " km"); s.append(sb);
     return s;
   }
 

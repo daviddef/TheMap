@@ -1,0 +1,5576 @@
+[
+ {
+  "id": "A01",
+  "style": "plain",
+  "traps": [
+   "count-vs-names",
+   "appositive",
+   "age-not-year"
+  ],
+  "text": "My grandfather Marko was from Dubrovnik. At the age of 22 he left for Santiago in Chile, that was in 1924. He married my grandmother Elena in Santiago in 1927 and they had 4 children, Pablo, Rosa and my mother Ana. My mother Ana married my father Tomas in 1956. I was born in 1958 and in 1990 I moved to Toronto.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Marko",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Elena",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Pablo",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Rosa",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Ana",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Tomas",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Santiago",
+    "year": 1924,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Santiago",
+    "year": 1927,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Santiago",
+    "year": 1927,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1956,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": null,
+    "year": 1956,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1990,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A02",
+  "style": "typos",
+  "traps": [
+   "count-vs-names"
+  ],
+  "text": "my grandmother was from udine an she met hi husband in trieste in 1948. they had 2 childrn, my uncle Luca and my mum Gina. gina went to sydney in 1971 an married my dad Brian there in 1973 an i was born in 1975",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": null,
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": null,
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "grandmother's husband"
+   },
+   {
+    "id": "p4",
+    "name": "Luca",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Gina",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Brian",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Trieste",
+    "year": 1948,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Trieste",
+    "year": 1948,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1971,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1973,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1973,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A03",
+  "style": "third-person",
+  "traps": [
+   "age-not-year",
+   "then-moved"
+  ],
+  "text": "Ferenc was born in Pecs in 1889. He worked in the mines and at 30 he married Ilona in Pecs. In 1926 they sailed to Chicago, and a few years later Ferenc moved on to Milwaukee. Their son Laszlo was born in Chicago in 1928.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Ferenc",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Ilona",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Laszlo",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Pecs",
+    "year": 1889,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Pecs",
+    "year": null,
+    "age": 30,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Pecs",
+    "year": null,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1926,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1926,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Milwaukee",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Chicago",
+    "year": 1928,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A04",
+  "style": "short",
+  "traps": [],
+  "text": "My grandmother came from Senj. She married my grandfather Ivan in 1950.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": null,
+    "rel": "grandmother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ivan",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Senj",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1950,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1950,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "A05",
+  "style": "forum",
+  "traps": [
+   "appositive"
+  ],
+  "text": "Hi all, my great grandfather Anton was from Maribor and in 1892 he went to Graz to work on the railway. His son Josef, my grandfather, was born in Graz in 1897 and in 1926 Josef emigrated to Buenos Aires. I cannot find any record of Josef's birth. Where should I look?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Anton",
+    "rel": "great-grandfather",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Josef",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Graz",
+    "year": 1892,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Graz",
+    "year": 1897,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1926,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A06",
+  "style": "non-native",
+  "traps": [
+   "appositive",
+   "they-means-grandparents"
+  ],
+  "text": "My father name is Zoltan, he is born in Pecs in year 1941. His father, my grandfather Gabor, was a teacher. In 1956 after the revolution my father and his parents go to Vienna, and my father later to Toronto. My father marry my mother Judit in Toronto in 1968. I am born in 1970 and my sister Eszter in 1973.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Zoltan",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Gabor",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p4",
+    "name": null,
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Judit",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Eszter",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Pecs",
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Vienna",
+    "year": 1956,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Vienna",
+    "year": 1956,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Vienna",
+    "year": 1956,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Toronto",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1968,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1968,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1973,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A07",
+  "style": "long",
+  "traps": [
+   "count-vs-names",
+   "while-clause",
+   "teller-moves-late",
+   "same-name-two-generations",
+   "appositive",
+   "they-means-grandparents"
+  ],
+  "text": "I want to write down what I know about my family before I forget it. My great grandfather Johann was born in Graz in 1862 and he was a carpenter, a stubborn but generous man who made all the furniture in the house himself. He married my great grandmother Theresia in 1888 in Graz and they had 6 children, but I only know three of them: Franz, Maria and my grandfather Karl. Franz went to Buenos Aires in 1912 and the family never heard from him again. Maria became a nun and lived in Vienna all her life. She wrote long letters in a careful hand and my father kept every one of them in a tin box. My grandfather Karl was born in 1899. In 1923 he married my grandmother Elsa in Graz. Elsa was from Maribor and her father, who I only know as old Franjo, had a vineyard there. She was a remarkable cook and she kept a small herb garden behind the house, which she tended until her last years. Karl and Elsa had my father Erich in 1925 and my aunt Greta in 1928. In 1949 the whole family, Karl, Elsa, Erich and Greta, left Graz for Buenos Aires, and they hoped to find Franz there but they never did. Erich worked on the docks and in 1953 he married my mother Lucia, who was born in Buenos Aires to parents from Trieste. Greta never married. She worked as a seamstress all her life and she was the one who told me most of these stories when I was a boy, sitting at her kitchen table with a cup of strong coffee. Erich and Lucia had 3 children, me and my brothers Hugo and Tomas. I was born in 1955. Hugo has 2 daughters, Sofia and Clara, while Tomas has a son, also called Karl after our grandfather. In 1998 I moved to Toronto with my wife Inge, and my parents stayed in Buenos Aires for the rest of their lives. My parents are buried there next to Karl and Elsa, and I still go back every few years to visit the graves. It is not a grand story, but it is ours, and I would like the younger ones in the family to know where they came from.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Johann",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Theresia",
+    "rel": "great-grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Franz",
+    "rel": "other",
+    "side": null,
+    "note": "grandfather Karl's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Maria",
+    "rel": "other",
+    "side": null,
+    "note": "grandfather Karl's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Karl",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Elsa",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Franjo",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": "Elsa's father"
+   },
+   {
+    "id": "p9",
+    "name": "Erich",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p10",
+    "name": "Greta",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p11",
+    "name": "Lucia",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Hugo",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p13",
+    "name": "Tomas",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p14",
+    "name": "Sofia",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p15",
+    "name": "Clara",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p16",
+    "name": "Karl",
+    "rel": "nephew",
+    "side": null,
+    "note": "Tomas's son"
+   },
+   {
+    "id": "p17",
+    "name": "Inge",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p18",
+    "name": null,
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "Lucia's father"
+   },
+   {
+    "id": "p19",
+    "name": null,
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "Lucia's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Graz",
+    "year": 1862,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Graz",
+    "year": 1888,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Graz",
+    "year": 1888,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1912,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Vienna",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1899,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Graz",
+    "year": 1923,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Graz",
+    "year": 1923,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p7",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1925,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": null,
+    "year": 1928,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": null,
+    "year": 1953,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1953,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p18",
+    "type": "from",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p19",
+    "type": "from",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1998,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1998,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "lived",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "lived",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A08",
+  "style": "plain",
+  "traps": [
+   "while-clause",
+   "sibling-children",
+   "teller-moves-late"
+  ],
+  "text": "My name is Tina and my father Marko was born in Split in 1950. Marko married my mother Vesna in 1975 in Split and they moved to Perth in 1981. My brother Davor has 2 daughters, Ella and Mia, while I have a son, Noah. I moved to Rijeka in 2004.",
+  "teller": "Tina",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Tina",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Marko",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Vesna",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Davor",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Ella",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Mia",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Noah",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Split",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Split",
+    "year": 1975,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Split",
+    "year": 1975,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1981,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1981,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Rijeka",
+    "year": 2004,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A09",
+  "style": "typos",
+  "traps": [
+   "count-vs-names",
+   "they-means-grandparents",
+   "teller-moves-late"
+  ],
+  "text": "my grandfather stjepan was from zadar an he went to hamburg in 1969 to work an then munich. hi wife mara stayed in zadar with there 3 kids until 1972 then they all joined him in munich. my mum was the youngest she is called nada. i was born in munich in 1980",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Stjepan",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Mara",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Nada",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Hamburg",
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Munich",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "lived",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Munich",
+    "year": 1972,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Munich",
+    "year": 1972,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Munich",
+    "year": 1980,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A10",
+  "style": "third-person",
+  "traps": [
+   "second-marriage"
+  ],
+  "text": "Giuseppe from Udine married Caterina from Gorizia in 1901. Their daughter Rosina was born in 1903 and in 1923 Rosina went to Buenos Aires, where she married a man called Carlos.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Giuseppe",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Caterina",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Rosina",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Carlos",
+    "rel": "other",
+    "side": null,
+    "note": "Rosina's husband"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "from",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Gorizia",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": null,
+    "year": 1903,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1923,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   }
+  ]
+ },
+ {
+  "id": "A11",
+  "style": "short",
+  "traps": [],
+  "text": "My mother Helga was born in Graz in 1938. She moved to Johannesburg in 1962 and married my father Pieter.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Helga",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Pieter",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Graz",
+    "year": 1938,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Johannesburg",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "A12",
+  "style": "forum",
+  "traps": [
+   "while-clause",
+   "sibling-children",
+   "they-means-grandparents"
+  ],
+  "text": "I am trying to trace my grandmother's family. She was Anka, from Rijeka, and married my grandfather Mate in 1934. They moved to Sydney in 1958 with their children, my uncle Tony and my father Vince. Tony had 2 sons, Joe and Sam, and Vince has me and my sister Lisa. Where would the Rijeka marriage have been recorded in 1934?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Anka",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Mate",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Tony",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Vince",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Joe",
+    "rel": "cousin",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Sam",
+    "rel": "cousin",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Lisa",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1934,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1934,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1958,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A13",
+  "style": "non-native",
+  "traps": [
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "My grandmother Marija come from Dubrovnik. She have 5 children but I know only name of 2, Ante and Luka. Luka is my father. In 1948 Luka go to Melbourne and in 1952 he bring my mother Ivana. I am born in Melbourne in 1955.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Marija",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ante",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Luka",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Ivana",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1948,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Melbourne",
+    "year": 1955,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A14",
+  "style": "long",
+  "traps": [
+   "count-vs-names",
+   "age-not-year",
+   "they-means-grandparents",
+   "sibling-children",
+   "teller-moves-late"
+  ],
+  "text": "My name is Wendy and this is the story of my mother's family as she told it to me. Her grandfather, Mate, was born in Zadar in 1880 and was a stonemason who, the family always said, helped to build part of the old harbour wall with his own hands. He married Katarina, who was from the island of Ugljan but lived in Zadar, in 1903. They had 4 children: Ante, Slavko, Milena and my grandmother Branka. Ante died in the war in 1943. Slavko left for Winnipeg in 1929 when he was only 19 and he sent money home every month. Milena never married. She looked after the old people in the street and was loved by every child there. My grandmother Branka was born in 1912 and she met my grandfather Tomo in 1934 in Split, where she was working as a seamstress. They married in 1936 in Zadar. Their first child, my uncle Zlatko, was born in 1937 and my mother Vera was born in 1941. After the war Tomo moved the family to Rijeka and they all lived there until 1957, when Slavko sponsored them and they crossed to Canada, first Halifax and then Winnipeg. My mother was 16 when she arrived. The winters were harsh and she cried for the first month, she told me, but she learned English quickly and never complained again. She finished school in Winnipeg and in 1962 she met my father Dale at a dance, and they were married in 1964. Dale was a quiet man who worked for the railway and who could fix anything with a bit of wire. They had me in 1966 and my sister Joanne in 1969. Joanne has 2 boys, Ryan and Cody, while I have a daughter, Erin. Zlatko moved to Vancouver in 1965 and had 3 children, though I only remember two, Marko and Tanya. I moved to Vancouver myself in 2001 to be near Zlatko and his family. My mother still keeps a photograph of the whole family on the ship, everybody squinting into the sun, and I look at it whenever I feel I have lost the thread of who is who.",
+  "teller": "Wendy",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Wendy",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Mate",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Katarina",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Ante",
+    "rel": "other",
+    "side": null,
+    "note": "grandmother Branka's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Slavko",
+    "rel": "other",
+    "side": null,
+    "note": "grandmother Branka's brother"
+   },
+   {
+    "id": "p6",
+    "name": "Milena",
+    "rel": "other",
+    "side": null,
+    "note": "grandmother Branka's sister"
+   },
+   {
+    "id": "p7",
+    "name": "Branka",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Tomo",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p9",
+    "name": "Zlatko",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p10",
+    "name": "Vera",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p11",
+    "name": "Dale",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Joanne",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p13",
+    "name": "Ryan",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p14",
+    "name": "Cody",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p15",
+    "name": "Erin",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p16",
+    "name": "Marko",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p17",
+    "name": "Tanya",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Zadar",
+    "year": 1880,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1903,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1903,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Ugljan",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "died",
+    "place": null,
+    "year": 1943,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": 1929,
+    "age": 19,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": null,
+    "year": 1912,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "met",
+    "place": "Split",
+    "year": 1934,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "met",
+    "place": "Split",
+    "year": 1934,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Zadar",
+    "year": 1936,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Zadar",
+    "year": 1936,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1937,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": null,
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "arrived",
+    "place": null,
+    "year": null,
+    "age": 16,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "met",
+    "place": null,
+    "year": 1962,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "met",
+    "place": null,
+    "year": 1962,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1964,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1964,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1966,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "born",
+    "place": null,
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Vancouver",
+    "year": 1965,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Vancouver",
+    "year": 2001,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A15",
+  "style": "plain",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "appositive"
+  ],
+  "text": "My name is Ivan, like my father and my grandfather. My father, Ivan, was born in Senj, and his father, my grandfather Ivan, was a fisherman. When my grandfather Ivan was 30 he went to Chicago, and when my father was 12 he followed with my grandmother Milka. I was born in Chicago in 1975.",
+  "teller": "Ivan",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Ivan",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Ivan",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ivan",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p4",
+    "name": "Milka",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Senj",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": 30,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": 12,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Chicago",
+    "year": 1975,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A16",
+  "style": "typos",
+  "traps": [
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "hi everyone my gran came from senj an her husband from gologorica. they married in 1932 in senj. they had 3 sons an a daughter, Pavao, Nikola, Zvonko an Dragica. my dad is Zvonko. Pavao went to brisbane in 1960 an his brothers an sister followed in 1963",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": null,
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": null,
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "gran's husband"
+   },
+   {
+    "id": "p4",
+    "name": "Pavao",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Nikola",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Zvonko",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Dragica",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Senj",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Gologorica",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Senj",
+    "year": 1932,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Senj",
+    "year": 1932,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 1963,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 1963,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 1963,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A17",
+  "style": "third-person",
+  "traps": [
+   "second-marriage",
+   "count-vs-names"
+  ],
+  "text": "Antonio from Trieste was a sailor. He married Lucia in Trieste in 1912 and she died in 1918. In 1920 he married her sister Olga in Udine, and they had 3 children, Bruno, Carla and Dino. Bruno moved to Sydney in 1950, while Carla stayed in Udine. Antonio died in 1961.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Antonio",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Lucia",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Olga",
+    "rel": "spouse",
+    "side": null,
+    "note": "second wife"
+   },
+   {
+    "id": "p4",
+    "name": "Bruno",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Carla",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Dino",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "from",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Trieste",
+    "year": 1912,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Trieste",
+    "year": 1912,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": null,
+    "year": 1918,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Udine",
+    "year": 1920,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Udine",
+    "year": 1920,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "died",
+    "place": null,
+    "year": 1961,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A18",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "In 1784 a weaver called Gyorgy, a proud and quiet man who dyed his own wool, married a girl named Anna in Pecs. Their son Janos was born in 1790 and became a miller on the river outside the town. The mill was once damaged by a flood and Janos rebuilt it with the help of his neighbours. Janos married Eva, a farmer's daughter from Mohacs, in 1815, and their eldest son, who was named Gyorgy after his grandfather, was born in 1817. This younger Gyorgy is the one the family remembers, because he wrote in a neat clerk's hand and his letters, which are kept in a wooden box, are our main source for all of this. He trained as a clerk in Pecs and at the age of 31, in 1848, he left for Vienna. In Vienna he married Rosa, who came from Graz, in 1850. She is described as a sharp businesswoman who sold lace to the wealthy houses. Gyorgy and Rosa had 5 children, but only three are named in the old letters: Karoly, who was born in 1852, Ilona, born in 1855, and Mihaly, born in 1860. Karoly emigrated to Chicago in 1881 and worked in a brewery and never married, though he sent photographs home every Christmas, which the family treasured. Mihaly followed his brother to Chicago in 1886, when he was 26, and later opened a bakery that was known for its poppy seed rolls, and his daughter Edith was born in Chicago in 1890. Ilona stayed in Vienna and in 1878 she married a clockmaker called Josef. Their daughter Berta was born in 1880, and Berta moved to Trieste in 1902 when she married an officer of the navy, whose name was Alois. Their son Konrad was born in Trieste in 1904 and he is the last name in the letters. Gyorgy died in Vienna in 1889, and Rosa died in 1901.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Gyorgy",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the younger Gyorgy"
+   },
+   {
+    "id": "p2",
+    "name": "Gyorgy",
+    "rel": "grandfather",
+    "side": null,
+    "note": "the weaver"
+   },
+   {
+    "id": "p3",
+    "name": "Anna",
+    "rel": "grandmother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Janos",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Eva",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Rosa",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Karoly",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Ilona",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p9",
+    "name": "Mihaly",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p10",
+    "name": "Josef",
+    "rel": "other",
+    "side": null,
+    "note": "Ilona's husband"
+   },
+   {
+    "id": "p11",
+    "name": "Berta",
+    "rel": "granddaughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Alois",
+    "rel": "other",
+    "side": null,
+    "note": "Berta's husband"
+   },
+   {
+    "id": "p13",
+    "name": "Konrad",
+    "rel": "other",
+    "side": null,
+    "note": "Berta's son"
+   },
+   {
+    "id": "p14",
+    "name": "Edith",
+    "rel": "granddaughter",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Pecs",
+    "year": 1784,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Pecs",
+    "year": 1784,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1790,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1815,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1815,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p5",
+    "type": "from",
+    "place": "Mohacs",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1817,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Vienna",
+    "year": 1848,
+    "age": 31,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Vienna",
+    "year": 1850,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Vienna",
+    "year": 1850,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p6",
+    "type": "from",
+    "place": "Graz",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": null,
+    "year": 1852,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "born",
+    "place": null,
+    "year": 1855,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1860,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1881,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1886,
+    "age": 26,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "born",
+    "place": "Chicago",
+    "year": 1890,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "lived",
+    "place": "Vienna",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": null,
+    "year": 1878,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1878,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": null,
+    "year": 1880,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "moved",
+    "place": "Trieste",
+    "year": 1902,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1902,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": null,
+    "year": 1902,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p13",
+    "type": "born",
+    "place": "Trieste",
+    "year": 1904,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "died",
+    "place": "Vienna",
+    "year": 1889,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "died",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A19",
+  "style": "short",
+  "traps": [],
+  "text": "Grandpa Karl was born in Ljubljana in 1900 and died in Toronto in 1979.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Karl",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Ljubljana",
+    "year": 1900,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Toronto",
+    "year": 1979,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A20",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents"
+  ],
+  "text": "My grandparents, Stefan and Olga, came from Maribor. They were married in 1946 and in 1951 they emigrated to Melbourne, where they raised my mother Dana and my uncle Peter. They never went back. Dana met my father Colin in 1975 and they were married in 1977. They live in Geelong now, and I live in Perth.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Stefan",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Olga",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Dana",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Peter",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Colin",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "met",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "met",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1977,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1977,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "lived",
+    "place": "Geelong",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "lived",
+    "place": "Geelong",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Perth",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A21",
+  "style": "forum",
+  "traps": [
+   "appositive"
+  ],
+  "text": "Hello, I am looking for help with my grandfather Emil. He was born in Villach in 1911 and lived in Ljubljana before the war. In 1948 he went to Durban, and his wife, my grandmother Hilde, joined him there in 1950. Does anyone know if the ship lists for Durban in 1948 survive?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Emil",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Hilde",
+    "rel": "grandmother",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Villach",
+    "year": 1911,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Ljubljana",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Durban",
+    "year": 1948,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Durban",
+    "year": 1950,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A22",
+  "style": "non-native",
+  "traps": [
+   "count-vs-names"
+  ],
+  "text": "Josip is born in Split in 1932 and he is working as a sailor 10 years. In 1960 he leave Split and live in Sydney. In 1963 he marry Maria who is also from Split. They have 2 son, Mark and Steve.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Josip",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Maria",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Mark",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Steve",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Split",
+    "year": 1932,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Split",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1963,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1963,
+    "age": null,
+    "with": "p1"
+   }
+  ]
+ },
+ {
+  "id": "A23",
+  "style": "long",
+  "traps": [
+   "second-marriage",
+   "count-vs-names",
+   "sibling-children",
+   "while-clause",
+   "they-means-grandparents"
+  ],
+  "text": "I am Lena and I will try to put the whole family in order. My grandfather on my mother's side, Giovanni, was born in Udine in 1908. He was a carpenter, a patient man who hummed while he worked. His wife, my grandmother Pia, was born in 1911 in Gorizia and they married in 1932. Pia was a seamstress with a very sharp tongue. They lived in Udine and had 4 children, Livio, Dario, Anna and my mother Marisa, who was the baby, born in 1944. In 1950 Giovanni's brother Aldo wrote from Sydney and said there was work, so Giovanni went first in 1951, and Pia came with Livio, Anna and Marisa in 1952. The voyage took five weeks and my mother remembers being seasick the whole way. Dario was already married to Franca and stayed in Udine. Anna moved to Melbourne in 1961. Our house always smelled of coffee and garlic and there was always someone at the table. My mother grew up in Sydney and in 1966 she married my father Brian, whose family came from Dubrovnik. They had my brother Paul in 1967 and me in 1970. My father died in 1979 and in 1983 my mother married again, to a widower named Luigi from Trieste, in Sydney. Luigi was a gentle man who loved to fish and he never once raised his voice. Luigi had 2 grown daughters, Silvia and Elena, who became my step sisters. I married Craig in 1995 and we have twin boys, Jack and Sam, born in 1999. Paul married Tina in 1998 and they have a daughter, Zoe, born in 2001. My cousin Roberto, Livio's son, moved to Dubai in 2010. Livio himself died in 2015 and my mother in 2019.",
+  "teller": "Lena",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Lena",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Giovanni",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Pia",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Livio",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Dario",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Anna",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Marisa",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Aldo",
+    "rel": "other",
+    "side": null,
+    "note": "Giovanni's brother"
+   },
+   {
+    "id": "p9",
+    "name": "Franca",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "Dario's wife"
+   },
+   {
+    "id": "p10",
+    "name": "Brian",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p11",
+    "name": "Paul",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Luigi",
+    "rel": "other",
+    "side": null,
+    "note": "stepfather"
+   },
+   {
+    "id": "p13",
+    "name": "Silvia",
+    "rel": "other",
+    "side": null,
+    "note": "stepsister"
+   },
+   {
+    "id": "p14",
+    "name": "Elena",
+    "rel": "other",
+    "side": null,
+    "note": "stepsister"
+   },
+   {
+    "id": "p15",
+    "name": "Craig",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p16",
+    "name": "Jack",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p17",
+    "name": "Sam",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p18",
+    "name": "Tina",
+    "rel": "other",
+    "side": null,
+    "note": "Paul's wife"
+   },
+   {
+    "id": "p19",
+    "name": "Zoe",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p20",
+    "name": "Roberto",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": "Livio's son"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Udine",
+    "year": 1908,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Gorizia",
+    "year": 1911,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1932,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1932,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": null,
+    "year": 1944,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "lived",
+    "place": "Sydney",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1961,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": null,
+    "year": 1966,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1966,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p10",
+    "type": "from",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": null,
+    "year": 1967,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "died",
+    "place": null,
+    "year": 1979,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1983,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1983,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p12",
+    "type": "from",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1995,
+    "age": null,
+    "with": "p15"
+   },
+   {
+    "who": "p15",
+    "type": "married",
+    "place": null,
+    "year": 1995,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p16",
+    "type": "born",
+    "place": null,
+    "year": 1999,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "born",
+    "place": null,
+    "year": 1999,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1998,
+    "age": null,
+    "with": "p18"
+   },
+   {
+    "who": "p18",
+    "type": "married",
+    "place": null,
+    "year": 1998,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p19",
+    "type": "born",
+    "place": null,
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p20",
+    "type": "moved",
+    "place": "Dubai",
+    "year": 2010,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "died",
+    "place": null,
+    "year": 2015,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "died",
+    "place": null,
+    "year": 2019,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A24",
+  "style": "plain",
+  "traps": [
+   "appositive"
+  ],
+  "text": "My mother was born in Chicago in 1960 but her parents were from Zadar. Her father Tomislav came over in 1955 and her mother, my grandmother, followed in 1957. I never learned my grandmother's first name because everybody just called her Baka.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": null,
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Tomislav",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": null,
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Chicago",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "from",
+    "place": "Zadar",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "arrived",
+    "place": null,
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "arrived",
+    "place": null,
+    "year": 1957,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A25",
+  "style": "forum",
+  "traps": [
+   "sibling-children",
+   "while-clause"
+  ],
+  "text": "My brother John has 3 sons, Matthew, Mark and Keith, and my sister Anne has a daughter, Julia. We are descended from Zvonimir who lived in Rijeka until 1912 and then went to Chicago. I think he was my great grandfather, on my mothers side. Is there anyone out there who knows Zvonimir's story?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "John",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Matthew",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Mark",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Keith",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Anne",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Julia",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Zvonimir",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p8",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1912,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A26",
+  "style": "typos",
+  "traps": [],
+  "text": "my husbnd Ben is from budapest an his mum came from pecs. we moved to brisbane in 2022",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Ben",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": null,
+    "rel": "other",
+    "side": null,
+    "note": "Ben's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Budapest",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Pecs",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 2022,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 2022,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A27",
+  "style": "plain",
+  "traps": [
+   "appositive",
+   "teller-moves-late",
+   "appositive"
+  ],
+  "text": "I was born in Johannesburg in 1966 to Willem and Anneliese. Willem's parents had come from Graz after the war. His father, Hans, worked at a bank and his mother, Gerda, never learned English. My wife Sarah and I moved to Sydney in 2001 with our 2 children, our son Leo and our daughter Nina.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Willem",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Anneliese",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Hans",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Gerda",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Sarah",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Leo",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Nina",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Johannesburg",
+    "year": 1966,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "from",
+    "place": "Graz",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "from",
+    "place": "Graz",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2001,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A28",
+  "style": "third-person",
+  "traps": [
+   "count-vs-names"
+  ],
+  "text": "Matija was a baker in Ljubljana. His wife Franciska was from Maribor and they were married in 1873. The couple had 7 children but only Anton and Marta grew up. Marta went to Vienna and in 1899 she married a doctor called Emil.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Matija",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Franciska",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Anton",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Marta",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Emil",
+    "rel": "other",
+    "side": null,
+    "note": "Marta's husband"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Ljubljana",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1873,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1873,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Vienna",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1899,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1899,
+    "age": null,
+    "with": "p4"
+   }
+  ]
+ },
+ {
+  "id": "A29",
+  "style": "plain",
+  "traps": [
+   "teller-moves-late",
+   "they-means-grandparents"
+  ],
+  "text": "My father Jure lived in Split as a boy, his parents were Ante and Mila. Dad met my mum Sandra in Zagreb in 1982. They married in 1984 and I was born in 1986. I moved to Dublin in 2010 for work. A few years later my parents moved to Brisbane to be near my sister Lana.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Jure",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ante",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Mila",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Sandra",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Lana",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Split",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Zagreb",
+    "year": 1982,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "met",
+    "place": "Zagreb",
+    "year": 1982,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1984,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1984,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1986,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Dublin",
+    "year": 2010,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A30",
+  "style": "short",
+  "traps": [],
+  "text": "My great grandmother Ruzica was born in Gologorica in 1890 and married my great grandfather Mile.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Ruzica",
+    "rel": "great-grandmother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Mile",
+    "rel": "great-grandfather",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Gologorica",
+    "year": 1890,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "A31",
+  "style": "forum",
+  "traps": [
+   "appositive"
+  ],
+  "text": "My grandfather's brother Dragan went to Santiago in 1930, and nobody heard from him again. His other brother, my grandfather Vlado, stayed in Dubrovnik where he had my father Marin in 1941. Marin moved to Johannesburg in 1966. Can anyone suggest where to look for Dragan's arrival in Chile?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Dragan",
+    "rel": "other",
+    "side": null,
+    "note": "grandfather Vlado's brother"
+   },
+   {
+    "id": "p3",
+    "name": "Vlado",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Marin",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Santiago",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Dubrovnik",
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Johannesburg",
+    "year": 1966,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A32",
+  "style": "non-native",
+  "traps": [
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "My grandmother Katalin was from Pecs, she has 6 brothers and sisters but I know only Bela. Katalin marry Istvan in 1949 and they have my mother Zsuzsa in 1951. Zsuzsa move to Munich in 1989 after the wall open and she meet my father Klaus in Munich in 1992. I am born in 1994 in Munich.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Katalin",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Bela",
+    "rel": "other",
+    "side": null,
+    "note": "Katalin's brother"
+   },
+   {
+    "id": "p4",
+    "name": "Istvan",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Zsuzsa",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Klaus",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Pecs",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1949,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1949,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": null,
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Munich",
+    "year": 1989,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "met",
+    "place": "Munich",
+    "year": 1992,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "met",
+    "place": "Munich",
+    "year": 1992,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Munich",
+    "year": 1994,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A33",
+  "style": "typos",
+  "traps": [
+   "appositive"
+  ],
+  "text": "hello, can sombody help. my grandad was josip an he was born in senj 1905, grandma was ana from rijeka. they got married in rijeka 1929 an moved to buenos aires in 1930. they had my dad mario in 1932 an my aunt maria in 1935. dad married my mum rosa in 1960. do you think there is any records in senj for josip",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Josip",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ana",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Mario",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Maria",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Rosa",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Senj",
+    "year": 1905,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Rijeka",
+    "year": 1929,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Rijeka",
+    "year": 1929,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1932,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": null,
+    "year": 1935,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p4"
+   }
+  ]
+ },
+ {
+  "id": "A34",
+  "style": "plain",
+  "traps": [
+   "appositive"
+  ],
+  "text": "My wife Eva and I are both descended from Slovenians. Her grandfather Matej was from Maribor, and my grandmother, whose name I don't know, was from Ljubljana. We met in Sydney in 2003 and married in 2005 in Toronto, where Eva's sister lives.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Eva",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Matej",
+    "rel": "other",
+    "side": null,
+    "note": "Eva's grandfather"
+   },
+   {
+    "id": "p4",
+    "name": null,
+    "rel": "grandmother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": null,
+    "rel": "other",
+    "side": null,
+    "note": "Eva's sister"
+   }
+  ],
+  "events": [
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Maribor",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "from",
+    "place": "Ljubljana",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "met",
+    "place": "Sydney",
+    "year": 2003,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Sydney",
+    "year": 2003,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Toronto",
+    "year": 2005,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Toronto",
+    "year": 2005,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Toronto",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A35",
+  "style": "third-person",
+  "traps": [
+   "appositive",
+   "age-not-year"
+  ],
+  "text": "Old Nikola, a fisherman of Senj, had a son, Petar, and Petar had a daughter, Jelena. Jelena was born in 1901. At the age of 19 Jelena sailed to Chicago, where her uncle Ivo had a shop. In 1925 she married Frank, an Italian from Trieste, in Chicago. Their son Nicky was born in 1927.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Jelena",
+    "rel": "self-subject",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Nikola",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Petar",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Ivo",
+    "rel": "uncle",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Frank",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Nicky",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Senj",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": 19,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "from",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1925,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1925,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1927,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A36",
+  "style": "non-native",
+  "traps": [],
+  "text": "I am from Argentina, I live in Rosario. My grandfather come from Udine, his name is Pietro. He arrive in Buenos Aires in 1927.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Pietro",
+    "rel": "grandfather",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Rosario",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Udine",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "arrived",
+    "place": "Buenos Aires",
+    "year": 1927,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A37",
+  "style": "plain",
+  "traps": [
+   "second-marriage",
+   "while-clause"
+  ],
+  "text": "My grandfather Stanko, from Gologorica, was married twice. His first wife Marica died in 1940 and he married my grandmother Zora in Senj in 1946. Stanko and Marica had a son, Vlado, while Stanko and Zora had my father Ante and my aunt Dora. Ante moved to Brisbane in 1969 and I was born there in 1972.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Stanko",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Marica",
+    "rel": "other",
+    "side": null,
+    "note": "Stanko's first wife"
+   },
+   {
+    "id": "p4",
+    "name": "Zora",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p5",
+    "name": "Vlado",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": "half-brother of father"
+   },
+   {
+    "id": "p6",
+    "name": "Ante",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Dora",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Gologorica",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "died",
+    "place": null,
+    "year": 1940,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Senj",
+    "year": 1946,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Senj",
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Brisbane",
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Brisbane",
+    "year": 1972,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A38",
+  "style": "forum",
+  "traps": [
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "My great grandparents Luka and Mara lived in Dubrovnik and had 9 children, but I only know 4 of them: Pero, Ivo, Kate and my grandmother Nika. Nika married Jakov in Dubrovnik in 1935 and they went to Santiago in Chile in 1939, just before the war. My mother Paula was born in Santiago in 1941. I would love to find the other 5. Has anyone traced Dubrovnik families?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Luka",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Mara",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Pero",
+    "rel": "other",
+    "side": null,
+    "note": "Nika's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Ivo",
+    "rel": "other",
+    "side": null,
+    "note": "Nika's brother"
+   },
+   {
+    "id": "p6",
+    "name": "Kate",
+    "rel": "other",
+    "side": null,
+    "note": "Nika's sister"
+   },
+   {
+    "id": "p7",
+    "name": "Nika",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p8",
+    "name": "Jakov",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p9",
+    "name": "Paula",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Dubrovnik",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Dubrovnik",
+    "year": 1935,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Dubrovnik",
+    "year": 1935,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Santiago",
+    "year": 1939,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Santiago",
+    "year": 1939,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": "Santiago",
+    "year": 1941,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A39",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "count-vs-names",
+   "appositive",
+   "teller-moves-late",
+   "sibling-children"
+  ],
+  "text": "Hello, I am Ivo and I am hoping somebody here can help me connect the dots. My great grandfather Nikola lived in Rijeka and worked at the torpedo factory, and I am told he was a strict man who never missed church. He had 3 sons that I know of: Tonci, Ante and Milan, my grandfather. Tonci went to Pittsburgh in 1907 and Ante followed him in 1909. Milan was the quiet one of the three and he stayed behind. He married Zora in Rijeka in 1919. Zora was from Ljubljana and her sister Dana lived in Trieste. Zora was famous in the family for her apple cake and her terrible temper. Milan and Zora had my father Branko in 1921 and my aunt Jadranka in 1924. Milan died in Rijeka in 1966 and Zora in 1981. After the second war Branko left for Munich in 1951, where he met my mother Helga, who was born in Munich in 1930, and they were married in 1954. My sister Karin was born in 1955 and I was born in 1958. Helga's father was another Nikola, which is why I always get the two mixed up, but he was a cheerful railway man in Munich who loved to sing and I know he died in 1980. In 1988 I moved to Chicago, and Karin moved to Chicago a few years later and married a man called Scott in 1996. Their son Tim was born in 1998. My question is this: the Pittsburgh brothers, Tonci and Ante, did they ever send a letter to Rijeka that mentions Milan's wedding in 1919? And does anybody know which parish Zora was baptised in in Ljubljana?",
+  "teller": "Ivo",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Ivo",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Nikola",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Tonci",
+    "rel": "other",
+    "side": null,
+    "note": "grandfather Milan's brother"
+   },
+   {
+    "id": "p4",
+    "name": "Ante",
+    "rel": "other",
+    "side": null,
+    "note": "grandfather Milan's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Milan",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Zora",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": "Dana",
+    "rel": "other",
+    "side": null,
+    "note": "Zora's sister"
+   },
+   {
+    "id": "p8",
+    "name": "Branko",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p9",
+    "name": "Jadranka",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p10",
+    "name": "Helga",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p11",
+    "name": "Karin",
+    "rel": "sister",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Scott",
+    "rel": "other",
+    "side": null,
+    "note": "Karin's husband"
+   },
+   {
+    "id": "p13",
+    "name": "Tim",
+    "rel": "nephew",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p14",
+    "name": "Nikola",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "Helga's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Rijeka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Pittsburgh",
+    "year": 1907,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Pittsburgh",
+    "year": 1909,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Rijeka",
+    "year": 1919,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Rijeka",
+    "year": 1919,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p6",
+    "type": "from",
+    "place": "Ljubljana",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "lived",
+    "place": "Trieste",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "born",
+    "place": null,
+    "year": 1921,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1924,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "died",
+    "place": "Rijeka",
+    "year": 1966,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "died",
+    "place": null,
+    "year": 1981,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Munich",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "met",
+    "place": "Munich",
+    "year": null,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "met",
+    "place": "Munich",
+    "year": null,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": "Munich",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": null,
+    "year": 1954,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1954,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": null,
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "lived",
+    "place": "Munich",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "died",
+    "place": null,
+    "year": 1980,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1988,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1996,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": null,
+    "year": 1996,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p13",
+    "type": "born",
+    "place": null,
+    "year": 1998,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "A40",
+  "style": "long",
+  "traps": [
+   "count-vs-names",
+   "sibling-children",
+   "while-clause",
+   "teller-moves-late",
+   "age-not-year"
+  ],
+  "text": "I am Greg and I will start with the end, because that is how my mother always told it. In 2019 my daughter Emma, who was born in Ottawa in 2001, found the house in Maribor where her great grandmother Ivanka was born. Ivanka was born in 1904, in Maribor, the only daughter of a tailor called Franc, who made suits for half of the town and was never paid on time. Ivanka married Joze in 1925, and the next year, 1926, they sailed to Halifax. Joze was a big strong man who worked as a lumberjack in Ontario and who could not read a word of English at first, and they lived in Sudbury for 30 years. Ivanka's children were Rudi, born 1927, my mother Slavka, born 1931, and a son who died as a baby, whose name I never heard. Rudi was a hockey fan who never missed a game. Rudi married Colleen in 1952 and they had 6 children, though I only know Gary and Wayne. Slavka met my father Walter, whose parents were from Graz, in Sudbury in 1955 and they married in 1957. My father's mother, my grandmother Frieda, was 18 when she came to Canada in 1930. My father worked at the nickel mine all his working life and my mother kept a boarding house for the single men who came to work there. I was born in 1959 and my brother Peter in 1962. Peter has 3 daughters, Amy, Beth and Claire, while I have only Emma and my son Adam. I moved to Ottawa in 1984 after I married my wife Karen. We bought an old house with a huge garden, and every spring Emma and Adam still complain that I plant too many tomatoes. It is a long way from Maribor, but the house Emma found there has a lemon tree in the yard, just like ours.",
+  "teller": "Greg",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Greg",
+    "rel": "self",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p2",
+    "name": "Emma",
+    "rel": "daughter",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p3",
+    "name": "Ivanka",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p4",
+    "name": "Franc",
+    "rel": "other",
+    "side": null,
+    "note": "Ivanka's father"
+   },
+   {
+    "id": "p5",
+    "name": "Joze",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p6",
+    "name": "Rudi",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p7",
+    "name": null,
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "died as a baby"
+   },
+   {
+    "id": "p8",
+    "name": "Slavka",
+    "rel": "mother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p9",
+    "name": "Colleen",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p10",
+    "name": "Gary",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p11",
+    "name": "Wayne",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": ""
+   },
+   {
+    "id": "p12",
+    "name": "Walter",
+    "rel": "father",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p13",
+    "name": "Frieda",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": ""
+   },
+   {
+    "id": "p14",
+    "name": null,
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "Walter's father"
+   },
+   {
+    "id": "p15",
+    "name": "Peter",
+    "rel": "brother",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p16",
+    "name": "Amy",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p17",
+    "name": "Beth",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p18",
+    "name": "Claire",
+    "rel": "niece",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p19",
+    "name": "Adam",
+    "rel": "son",
+    "side": null,
+    "note": ""
+   },
+   {
+    "id": "p20",
+    "name": "Karen",
+    "rel": "spouse",
+    "side": null,
+    "note": ""
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Ottawa",
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Maribor",
+    "year": 1904,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1925,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1925,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1926,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Halifax",
+    "year": 1926,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Sudbury",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Sudbury",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1927,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "born",
+    "place": null,
+    "year": 1931,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1952,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": null,
+    "year": 1952,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p8",
+    "type": "met",
+    "place": "Sudbury",
+    "year": 1955,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "met",
+    "place": "Sudbury",
+    "year": 1955,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": null,
+    "year": 1957,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": null,
+    "year": 1957,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p13",
+    "type": "from",
+    "place": "Graz",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "from",
+    "place": "Graz",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "arrived",
+    "place": null,
+    "year": 1930,
+    "age": 18,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1959,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p15",
+    "type": "born",
+    "place": null,
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Ottawa",
+    "year": 1984,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p1"
+   }
+  ]
+ }
+]

@@ -96,6 +96,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
           <p class="sp-status" id="sp-aip-status" role="status" aria-live="polite"></p>
           <div id="sp-aip-out"></div>
         </section>
+        <div class="sp-airead" id="sp-airead" aria-live="polite"></div>
         <div class="sp-lang" id="sp-lang" hidden aria-live="polite"></div>
         <details class="sp-read" id="sp-rewrite" hidden></details>
         <div class="sp-did" id="sp-did" hidden></div>
@@ -241,7 +242,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
           </details>
         </section>
 
-        <p class="sp-fine sp-priv">Nothing leaves your browser until you press &ldquo;Build my research plan&rdquo; or &ldquo;Read it with Claude&rdquo;. Please do not enter details of anyone who may be alive.</p>
+        <p class="sp-fine sp-priv">Your story is read by Claude (see the note under the box, and its switch) and then by the Atlas; it is kept nowhere but this browser. The plan sends only places and years, and only when you press &ldquo;Build my research plan&rdquo;. Please do not enter details of anyone who may be alive.</p>
       </div>
     </div>
   </section>
@@ -349,7 +350,7 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
           if (!HEAD0) HEAD0 = { h1: h1 && h1.textContent, dek: dk && dk.textContent, lab: lb && lb.textContent };
           if (h1) h1.textContent = name === "story" ? "Tell a story" : HEAD0.h1;
           if (dk) { dk.textContent = name === "story" ? "" : HEAD0.dek; }
-          if (lb) lb.textContent = name === "story" ? "Your story · nothing leaves your browser until you ask" : HEAD0.lab;
+          if (lb) lb.textContent = name === "story" ? "Your story · Claude reads it; nothing is kept" : HEAD0.lab;
         }
         if (!/^#story=/.test(location.hash) && !/^#[a-z]+=/.test(location.hash)) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }   /* words or an old link in the address are read by the story page first, which then tidies it */
       }
@@ -388,6 +389,8 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   <script is:inline src={u("/js/story-gaps.js")} defer></script>
   <script is:inline src={u("/js/story-lang.js")} defer></script>
   <script is:inline src={u("/js/story-kin.js")} defer></script>
+  <script is:inline src={u("/js/story-facts.js")} defer></script>
+  <script is:inline src={u("/js/story-facts-ai.js")} defer></script>
   <script is:inline src={u("/js/story-family.js")} defer></script>
   <script is:inline src={u("/js/story-page.js")} defer></script>
   <script is:inline src={u("/js/story-ai.js")} defer></script>
@@ -721,6 +724,14 @@ const eventNames = { baptism: "Baptism", marriage: "Marriage", burial: "Burial" 
   .sp-read-t { margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--rule); white-space: pre-wrap; line-height: 1.5; }
   .sp-read ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-3); font-size: 13.5px; }
   /* THE STORY IS NOT IN ENGLISH: the language found, and how it is being read. */
+  .sp-airead { margin: 8px 0 4px; padding: 9px 12px 10px; border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel); display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-3); }
+  .sp-airead-h { margin: 0; line-height: 1.5; } .sp-airead-h b { color: var(--ink); font-weight: 600; }
+  .sp-airead-row { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  .sp-airead-s.bad { color: var(--ochre); }
+  .sp-airead-sw { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .sp-airead-d > summary { cursor: pointer; color: var(--accent); }
+  .sp-airead-t { margin: 6px 0 0; white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: var(--ink-2); max-height: 12rem; overflow: auto; padding: 8px 10px; border-radius: 6px; background: var(--paper, transparent); }
+  .sp-airead-x { margin: 6px 0 0; font-size: 13px; color: var(--ochre); }
   .sp-lang { margin: 8px 0 4px; padding: 10px 12px 12px; border: 1px solid var(--rule); border-left: 3px solid var(--terra, var(--accent)); border-radius: 8px; background: var(--panel); display: grid; gap: 8px; max-width: 46rem; }
   .sp-lang[hidden] { display: none; }
   .sp-lang-h { margin: 0; font-size: 15px; color: var(--ink); } .sp-lang-h b { font-weight: 600; }

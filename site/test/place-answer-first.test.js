@@ -30,7 +30,7 @@ test("the front door says what the Atlas is, in one sentence, on both layouts", 
   const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
   assert.match(home, /<h1 class="ra-sr fd2-h1">Where your family's records are kept, and how to see them<\/h1>/);
   assert.match(readFileSync(new URL("../public/js/front-door-v2.js", import.meta.url), "utf8"), /Where your family\\u2019s records are kept, and how to see them\./);
-  assert.match(readFileSync(new URL("../public/front-door-v2.css", import.meta.url), "utf8"), /@media \(max-width: 760px\) \{ \.ra-sr\.fd2-h1/);
+  assert.doesNotMatch(readFileSync(new URL("../public/front-door-v2.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), /\.ra-sr\.fd2-h1/, "the h1 stays screen-reader-only on a phone: the search box is the first thing there");
 });
 
 test("the steps of «Where to begin» are one closed fold that opens on paper and for a #hash (roadmap 1.3)", async () => {

@@ -1,0 +1,7773 @@
+[
+ {
+  "id": "C01",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents",
+   "count-vs-names",
+   "age-not-year"
+  ],
+  "text": "my grandfather Anselmo was from Porto. When he was 24 he met my grandmother Rosa in Lisbon, that was in 1931. They were married in 1932 in Lisbon and had 4 children, Manuel, Teresa and my mother Inês. In 1958 they moved to Caracas, and Inês married my father Jorge in Caracas in 1966. I was born in 1969. I moved to Toronto in 1998.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Anselmo",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Rosa",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Manuel",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "mother's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Teresa",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "mother's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Inês",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p7",
+    "name": "Jorge",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Porto",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Lisbon",
+    "year": 1931,
+    "age": 24,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Lisbon",
+    "year": 1931,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Lisbon",
+    "year": 1932,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Lisbon",
+    "year": 1932,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Caracas",
+    "year": 1958,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Caracas",
+    "year": 1958,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Caracas",
+    "year": 1966,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Caracas",
+    "year": 1966,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1998,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C02",
+  "style": "typos",
+  "traps": [
+   "appositive",
+   "same-name-two-generations",
+   "age-not-year"
+  ],
+  "text": "my granfather Duarte was born in funchal madeira in 1902 an he went to Sao Paulo at 19. hi wife Conceicao was from Santana madeira an she came to Sao Paulo in 1925. they had 2 sons Rui (my dad) and Paulo. dad moved to Lisbon in 1960. my brother is also called Rui an he lives in perth now",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Duarte",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Conceicao",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Rui",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Paulo",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": "father's brother"
+   },
+   {
+    "id": "p6",
+    "name": "Rui",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother, same name as father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Funchal",
+    "year": 1902,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "São Paulo",
+    "year": null,
+    "age": 19,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Santana",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "arrived",
+    "place": "São Paulo",
+    "year": 1925,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Lisbon",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "lived",
+    "place": "Perth",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C03",
+  "style": "third-person",
+  "traps": [
+   "age-not-year"
+  ],
+  "text": "Wojciech was born in Lwów in 1889. At the age of 22 he left for Kraków to study, and there he met Zofia, who was from Przemyśl. They married in 1914 in Kraków. Their son Tadeusz was born in 1916 and their daughter Halina in 1919. In 1946 Wojciech and Zofia moved to Wrocław.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Wojciech",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Zofia",
+    "rel": "spouse",
+    "side": null,
+    "note": "wife of Wojciech"
+   },
+   {
+    "id": "p3",
+    "name": "Tadeusz",
+    "rel": "son",
+    "side": null,
+    "note": "son of Wojciech and Zofia"
+   },
+   {
+    "id": "p4",
+    "name": "Halina",
+    "rel": "daughter",
+    "side": null,
+    "note": "daughter of Wojciech and Zofia"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Lviv",
+    "year": 1889,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Kraków",
+    "year": null,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "met",
+    "place": "Kraków",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Kraków",
+    "year": null,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Przemyśl",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Kraków",
+    "year": 1914,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Kraków",
+    "year": 1914,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": null,
+    "year": 1916,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1919,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Wrocław",
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Wrocław",
+    "year": 1946,
+    "age": null,
+    "with": "p1"
+   }
+  ]
+ },
+ {
+  "id": "C04",
+  "style": "short",
+  "traps": [
+   "they-means-grandparents"
+  ],
+  "text": "My grandmother Fatima came from Aleppo. She married my grandfather Samir in Beirut in 1948.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Fatima",
+    "rel": "grandmother",
+    "side": null,
+    "note": "grandmother"
+   },
+   {
+    "id": "p3",
+    "name": "Samir",
+    "rel": "grandfather",
+    "side": null,
+    "note": "grandfather"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Aleppo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Beirut",
+    "year": 1948,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Beirut",
+    "year": 1948,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "C05",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "count-vs-names",
+   "age-not-year",
+   "sibling-children",
+   "appositive"
+  ],
+  "text": "My great-grandfather Kostas was born in Smyrna in 1884. In 1908, at the age of 24, he married Eleni, who came from Chios, and they lived in Smyrna. After the fire they left for Athens in 1922, and later Piraeus. They had 5 children, Dimitri, Sofia, Yannis and Maria, and one more I do not know the name of. Dimitri was the oldest, born in 1910, and he married Katerina in Athens in 1936. My grandmother Katerina came from Corfu, and her sister Zoe moved to Chicago in 1950. Dimitri and Katerina's son was also called Kostas, born in 1938, and he is my father. My father's sister Anna was born in 1941. Yannis, the second son, went to Melbourne in 1952 and his wife Vasiliki joined him in Melbourne in 1954. They had a daughter Eleni, named after her grandmother. Sofia stayed in Athens and married Petros in 1940. My father Kostas moved to Sydney in 1960 at the age of 22, and there in 1963 he met my mother Helen, and they were married in 1965. I was born in 1967 and my sister Angela in 1970. Angela moved to Thessaloniki in 1995 while I stayed in Sydney. I have 2 sons, Alexander and Nick. My grandmother Katerina had a brother Spiros who stayed in Corfu and married Ioanna in 1938 in Corfu. Their son Andreas was born in Corfu in 1940 and moved to Patras in 1962, and Andreas has 2 daughters, Marina and Eleftheria. My father's cousin Eleni, in Melbourne, married Gus in 1975 in Melbourne, and they moved to Perth in 1985. My mother Helen was born in Sydney in 1941, and her parents, my grandparents Harry and Bessie, came from Kythira and moved to Sydney in 1935. Harry died in 1990 and Bessie in 1996, both in Sydney. My sister Angela married Dimitri in 1998 in Thessaloniki, and they have a son, also called Dimitri, born in 2001. I think this is all I know, but my aunt Anna would know more. My father's uncle Yannis died in Melbourne in 1988 and his wife Vasiliki in 2001. Sofia died in Athens in 1979. Zoe married Frank in Chicago in 1952. My great-grandfather Kostas died in Athens in 1951 and Eleni in 1960. I have a lot of old photographs but no dates, so any help is welcome.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Kostas",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": "father's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Eleni",
+    "rel": "great-grandmother",
+    "side": "paternal",
+    "note": "father's father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Dimitri",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p5",
+    "name": "Katerina",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p6",
+    "name": "Zoe",
+    "rel": "other",
+    "side": "paternal",
+    "note": "Katerina's sister"
+   },
+   {
+    "id": "p7",
+    "name": "Sofia",
+    "rel": "other",
+    "side": "paternal",
+    "note": "father's father's sister"
+   },
+   {
+    "id": "p8",
+    "name": "Yannis",
+    "rel": "other",
+    "side": "paternal",
+    "note": "father's father's brother"
+   },
+   {
+    "id": "p9",
+    "name": "Maria",
+    "rel": "other",
+    "side": "paternal",
+    "note": "father's father's sister"
+   },
+   {
+    "id": "p10",
+    "name": "Vasiliki",
+    "rel": "other",
+    "side": "paternal",
+    "note": "wife of Yannis"
+   },
+   {
+    "id": "p11",
+    "name": "Eleni",
+    "rel": "other",
+    "side": "paternal",
+    "note": "daughter of Yannis, named after her grandmother"
+   },
+   {
+    "id": "p12",
+    "name": "Petros",
+    "rel": "other",
+    "side": "paternal",
+    "note": "husband of Sofia"
+   },
+   {
+    "id": "p13",
+    "name": "Kostas",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father, same name as great-grandfather"
+   },
+   {
+    "id": "p14",
+    "name": "Anna",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p15",
+    "name": "Helen",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p16",
+    "name": "Angela",
+    "rel": "sister",
+    "side": null,
+    "note": "teller's sister"
+   },
+   {
+    "id": "p17",
+    "name": "Alexander",
+    "rel": "son",
+    "side": null,
+    "note": "teller's son"
+   },
+   {
+    "id": "p18",
+    "name": "Nick",
+    "rel": "son",
+    "side": null,
+    "note": "teller's son"
+   },
+   {
+    "id": "p19",
+    "name": "Spiros",
+    "rel": "other",
+    "side": "paternal",
+    "note": "brother of Katerina"
+   },
+   {
+    "id": "p20",
+    "name": "Ioanna",
+    "rel": "other",
+    "side": "paternal",
+    "note": "wife of Spiros"
+   },
+   {
+    "id": "p21",
+    "name": "Andreas",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Spiros"
+   },
+   {
+    "id": "p22",
+    "name": "Marina",
+    "rel": "other",
+    "side": "paternal",
+    "note": "daughter of Andreas"
+   },
+   {
+    "id": "p23",
+    "name": "Eleftheria",
+    "rel": "other",
+    "side": "paternal",
+    "note": "daughter of Andreas"
+   },
+   {
+    "id": "p24",
+    "name": "Gus",
+    "rel": "other",
+    "side": "paternal",
+    "note": "husband of Eleni, father's cousin"
+   },
+   {
+    "id": "p25",
+    "name": "Harry",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p26",
+    "name": "Bessie",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p27",
+    "name": "Dimitri",
+    "rel": "other",
+    "side": null,
+    "note": "Angela's husband, same name as grandfather Dimitri"
+   },
+   {
+    "id": "p28",
+    "name": "Dimitri",
+    "rel": "nephew",
+    "side": null,
+    "note": "son of Angela and Dimitri"
+   },
+   {
+    "id": "p29",
+    "name": "Frank",
+    "rel": "other",
+    "side": "paternal",
+    "note": "husband of Zoe"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Izmir",
+    "year": 1884,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1908,
+    "age": 24,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1908,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Chios",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Izmir",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Izmir",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Athens",
+    "year": 1922,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Athens",
+    "year": 1922,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Piraeus",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Piraeus",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1910,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Athens",
+    "year": 1936,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Athens",
+    "year": 1936,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p5",
+    "type": "from",
+    "place": "Corfu",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "born",
+    "place": null,
+    "year": 1938,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "born",
+    "place": null,
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "arrived",
+    "place": "Melbourne",
+    "year": 1954,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "lived",
+    "place": "Athens",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": null,
+    "year": 1940,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": null,
+    "year": 1940,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p13",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1960,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "met",
+    "place": "Sydney",
+    "year": 1963,
+    "age": null,
+    "with": "p15"
+   },
+   {
+    "who": "p15",
+    "type": "met",
+    "place": "Sydney",
+    "year": 1963,
+    "age": null,
+    "with": "p13"
+   },
+   {
+    "who": "p13",
+    "type": "married",
+    "place": null,
+    "year": 1965,
+    "age": null,
+    "with": "p15"
+   },
+   {
+    "who": "p15",
+    "type": "married",
+    "place": null,
+    "year": 1965,
+    "age": null,
+    "with": "p13"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1967,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "born",
+    "place": null,
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "moved",
+    "place": "Thessaloniki",
+    "year": 1995,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Sydney",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p19",
+    "type": "married",
+    "place": "Corfu",
+    "year": 1938,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "married",
+    "place": "Corfu",
+    "year": 1938,
+    "age": null,
+    "with": "p19"
+   },
+   {
+    "who": "p21",
+    "type": "born",
+    "place": "Corfu",
+    "year": 1940,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p21",
+    "type": "moved",
+    "place": "Patras",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": "Melbourne",
+    "year": 1975,
+    "age": null,
+    "with": "p24"
+   },
+   {
+    "who": "p24",
+    "type": "married",
+    "place": "Melbourne",
+    "year": 1975,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1985,
+    "age": null,
+    "with": "p24"
+   },
+   {
+    "who": "p24",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1985,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p15",
+    "type": "born",
+    "place": "Sydney",
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p25",
+    "type": "from",
+    "place": "Kythira",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p26",
+    "type": "from",
+    "place": "Kythira",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p25",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1935,
+    "age": null,
+    "with": "p26"
+   },
+   {
+    "who": "p26",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1935,
+    "age": null,
+    "with": "p25"
+   },
+   {
+    "who": "p25",
+    "type": "died",
+    "place": "Sydney",
+    "year": 1990,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p26",
+    "type": "died",
+    "place": "Sydney",
+    "year": 1996,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "married",
+    "place": "Thessaloniki",
+    "year": 1998,
+    "age": null,
+    "with": "p27"
+   },
+   {
+    "who": "p27",
+    "type": "married",
+    "place": "Thessaloniki",
+    "year": 1998,
+    "age": null,
+    "with": "p16"
+   },
+   {
+    "who": "p28",
+    "type": "born",
+    "place": null,
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": "Melbourne",
+    "year": 1988,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "died",
+    "place": null,
+    "year": 2001,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "died",
+    "place": "Athens",
+    "year": 1979,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1952,
+    "age": null,
+    "with": "p29"
+   },
+   {
+    "who": "p29",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1952,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Athens",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "died",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C06",
+  "style": "forum",
+  "traps": [
+   "age-not-year"
+  ],
+  "text": "Hello everyone, I am trying to trace my father's family. My grandfather Francisco was from Margao in Goa, and he moved to Bombay in 1938 when he was 20. He married my grandmother Philomena, who was from Saligao, in 1945 in Bombay, and in 1947 my father Anthony was born. Anthony moved to Dubai in 1975. Does anyone know where the old parish records of Margao are kept? Thanks",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Francisco",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Philomena",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Anthony",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Margao",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Mumbai",
+    "year": 1938,
+    "age": 20,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Saligao",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Mumbai",
+    "year": 1945,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Mumbai",
+    "year": 1945,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1947,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Dubai",
+    "year": 1975,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C07",
+  "style": "non-native",
+  "traps": [
+   "appositive"
+  ],
+  "text": "I am write about my grand mother Birute. She is born in Vilnius in 1925. In 1944 she go to Hamburg with her family. There she meet my grand father Jonas, he is from Kaunas. They marry in 1947 in Hamburg and their daughter, my mother Daiva, is born in 1952 in Hamburg. When she is 20 years old she go to Chicago.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Birute",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p3",
+    "name": "Jonas",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p4",
+    "name": "Daiva",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Vilnius",
+    "year": 1925,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Hamburg",
+    "year": 1944,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Hamburg",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Hamburg",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Kaunas",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Hamburg",
+    "year": 1947,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Hamburg",
+    "year": 1947,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Hamburg",
+    "year": 1952,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Chicago",
+    "year": null,
+    "age": 20,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C08",
+  "style": "plain",
+  "traps": [
+   "appositive",
+   "age-not-year"
+  ],
+  "text": "My name is Ingrid and I come from Bergen. My father Olav was born in Bergen in 1941 and my mother Solveig is from Stavanger. They were married in Stavanger in 1965. My brother Henrik was born in 1968 and I was born in 1970. My grandfather Magnus, my father's father, was from Ålesund and moved to Bergen in 1930. I moved to Oslo in 1994 and Henrik moved to Rotterdam in 1999, where his wife Anke is from.",
+  "teller": "Ingrid",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Ingrid",
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Olav",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p3",
+    "name": "Solveig",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Henrik",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Magnus",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p6",
+    "name": "Anke",
+    "rel": "other",
+    "side": null,
+    "note": "Henrik's wife"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "from",
+    "place": "Bergen",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Bergen",
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Stavanger",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Stavanger",
+    "year": 1965,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Stavanger",
+    "year": 1965,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1968,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "from",
+    "place": "Ålesund",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Bergen",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Oslo",
+    "year": 1994,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Rotterdam",
+    "year": 1999,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "from",
+    "place": "Rotterdam",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C09",
+  "style": "typos",
+  "traps": [
+   "count-vs-names",
+   "sibling-children",
+   "teller-moves-late"
+  ],
+  "text": "hi my name is Marcela. my abuelo Anselmo was from canelones uruguay, he marryed my abuela Dolores in 1950 in Montevideo an has 3 children, Raul, Graciela an my mum Beatriz. my mum went to buenos aires in 1978 an met my dad Carlos there. i was born in 1981 in buenos aires an in 2010 i moved to madrid with my husband Pablo. my brother Santiago has 2 girls Lucia an Valentina",
+  "teller": "Marcela",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Marcela",
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Anselmo",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Dolores",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Raul",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "mother's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Graciela",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "mother's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Beatriz",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p7",
+    "name": "Carlos",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p8",
+    "name": "Pablo",
+    "rel": "spouse",
+    "side": null,
+    "note": "teller's husband"
+   },
+   {
+    "id": "p9",
+    "name": "Santiago",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p10",
+    "name": "Lucia",
+    "rel": "niece",
+    "side": null,
+    "note": "Santiago's daughter"
+   },
+   {
+    "id": "p11",
+    "name": "Valentina",
+    "rel": "niece",
+    "side": null,
+    "note": "Santiago's daughter"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Canelones",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Montevideo",
+    "year": 1950,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Montevideo",
+    "year": 1950,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1978,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "met",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "met",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Buenos Aires",
+    "year": 1981,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 2010,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 2010,
+    "age": null,
+    "with": "p1"
+   }
+  ]
+ },
+ {
+  "id": "C10",
+  "style": "third-person",
+  "traps": [
+   "same-name-two-generations",
+   "appositive"
+  ],
+  "text": "Pieter was born in Rotterdam in 1798. He married Wilhelmina in 1824 and they had 2 sons, Jan and another Pieter. Jan went to Hamburg in 1850. The younger Pieter stayed in Rotterdam and in 1858 he married Cornelia.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Pieter",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Wilhelmina",
+    "rel": "spouse",
+    "side": null,
+    "note": "wife of Pieter"
+   },
+   {
+    "id": "p3",
+    "name": "Jan",
+    "rel": "son",
+    "side": null,
+    "note": "son of Pieter and Wilhelmina"
+   },
+   {
+    "id": "p4",
+    "name": "Pieter",
+    "rel": "son",
+    "side": null,
+    "note": "younger son, same name as his father"
+   },
+   {
+    "id": "p5",
+    "name": "Cornelia",
+    "rel": "other",
+    "side": null,
+    "note": "wife of the younger Pieter"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Rotterdam",
+    "year": 1798,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1824,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1824,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Hamburg",
+    "year": 1850,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "lived",
+    "place": "Rotterdam",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1858,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1858,
+    "age": null,
+    "with": "p4"
+   }
+  ]
+ },
+ {
+  "id": "C11",
+  "style": "short",
+  "traps": [],
+  "text": "My mother Luz was born in Manila in 1960. She moved to Toronto in 1988.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Luz",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Manila",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1988,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C12",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "second-marriage",
+   "age-not-year",
+   "sibling-children",
+   "count-vs-names",
+   "appositive"
+  ],
+  "text": "I want to write down what I know about my father's family before it is lost. My great-grandfather Ramón came from a small place called Ribadeo in Galicia, and in 1904, at the age of 22, he sailed to Buenos Aires. His wife, my great-grandmother Carmela, came from A Coruña and she followed him to Buenos Aires in 1906. They had 3 children, Antonio, Manuela and Ramón, who was named after his father. Manuela married Aurelio in 1932 and they moved to Montevideo. Antonio, my grandfather, was born in 1908 in Buenos Aires and married my grandmother Hortensia in 1934 in Rosario, where she was from. They had 2 sons, my father Eduardo in 1936 and my uncle Ricardo in 1939. Hortensia died in 1951 and Antonio married again, to Beatriz, in 1954 in Buenos Aires. Eduardo went to Mexico City in 1960 and there he met my mother Lupe, who was from Puebla. They married in Mexico City in 1964, and my sister Isabel was born in 1966 and I was born in 1969, in Mexico City. Isabel has 2 children, Camila and Tomás, and she lives in Montreal. In 1999 I moved to Houston, and my parents are still in Mexico City. My uncle Ricardo never left Buenos Aires. Hortensia's sister, my great-aunt Celia, stayed in Rosario and had 3 sons, Mario, Héctor and Raúl. Raúl moved to Madrid in 1975 and married Inma in Madrid in 1980. My uncle Ricardo married Susana in 1965 in Buenos Aires, and their daughter Marcela, my cousin, was born in 1968 and moved to Córdoba in 1992. My mother's parents, my grandparents Ignacio and Remedios, were both from Puebla. Ignacio died in 1985 and Remedios in 1993. Back in Buenos Aires, Ramón died in 1947 and Carmela in 1958, both in Buenos Aires. Ramón junior went to Montevideo in 1930 and I know nothing more about him. I would like to find out where all of them are buried, and what happened to the rest of the family in Galicia. Celia died in Rosario in 1962. Mario moved to Montevideo in 1955, where Manuela's daughter Julia, his cousin, already lived, and Julia married Hugo in 1951 in Montevideo. My father Eduardo was born in Buenos Aires, and my mother Lupe in Puebla, in 1941. My father says the family never talked about Galicia, so I know very little more.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Ramón",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": "father's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Carmela",
+    "rel": "great-grandmother",
+    "side": "paternal",
+    "note": "father's father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Ramón",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Ramón and Carmela, named after his father"
+   },
+   {
+    "id": "p5",
+    "name": "Manuela",
+    "rel": "other",
+    "side": "paternal",
+    "note": "daughter of Ramón and Carmela"
+   },
+   {
+    "id": "p6",
+    "name": "Aurelio",
+    "rel": "other",
+    "side": "paternal",
+    "note": "husband of Manuela"
+   },
+   {
+    "id": "p7",
+    "name": "Antonio",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p8",
+    "name": "Hortensia",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p9",
+    "name": "Beatriz",
+    "rel": "other",
+    "side": "paternal",
+    "note": "Antonio's second wife"
+   },
+   {
+    "id": "p10",
+    "name": "Eduardo",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p11",
+    "name": "Ricardo",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": "father's brother"
+   },
+   {
+    "id": "p12",
+    "name": "Lupe",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p13",
+    "name": "Isabel",
+    "rel": "sister",
+    "side": null,
+    "note": "teller's sister"
+   },
+   {
+    "id": "p14",
+    "name": "Camila",
+    "rel": "niece",
+    "side": null,
+    "note": "Isabel's child"
+   },
+   {
+    "id": "p15",
+    "name": "Tomás",
+    "rel": "nephew",
+    "side": null,
+    "note": "Isabel's child"
+   },
+   {
+    "id": "p16",
+    "name": "Celia",
+    "rel": "other",
+    "side": "paternal",
+    "note": "sister of Hortensia"
+   },
+   {
+    "id": "p17",
+    "name": "Mario",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Celia"
+   },
+   {
+    "id": "p18",
+    "name": "Héctor",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Celia"
+   },
+   {
+    "id": "p19",
+    "name": "Raúl",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Celia"
+   },
+   {
+    "id": "p20",
+    "name": "Inma",
+    "rel": "other",
+    "side": "paternal",
+    "note": "wife of Raúl"
+   },
+   {
+    "id": "p21",
+    "name": "Susana",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "Ricardo's wife"
+   },
+   {
+    "id": "p22",
+    "name": "Marcela",
+    "rel": "cousin",
+    "side": "paternal",
+    "note": "daughter of Ricardo and Susana"
+   },
+   {
+    "id": "p23",
+    "name": "Ignacio",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p24",
+    "name": "Remedios",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p25",
+    "name": "Julia",
+    "rel": "other",
+    "side": "paternal",
+    "note": "daughter of Manuela"
+   },
+   {
+    "id": "p26",
+    "name": "Hugo",
+    "rel": "other",
+    "side": "paternal",
+    "note": "husband of Julia"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Ribadeo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1904,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "A Coruña",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "arrived",
+    "place": "Buenos Aires",
+    "year": 1906,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1932,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1932,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Montevideo",
+    "year": null,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Montevideo",
+    "year": null,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": "Buenos Aires",
+    "year": 1908,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Rosario",
+    "year": 1934,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Rosario",
+    "year": 1934,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p8",
+    "type": "from",
+    "place": "Rosario",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": null,
+    "year": 1936,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": null,
+    "year": 1939,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": null,
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": 1954,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": 1954,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Mexico City",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "met",
+    "place": "Mexico City",
+    "year": null,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "met",
+    "place": "Mexico City",
+    "year": null,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p12",
+    "type": "from",
+    "place": "Puebla",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": "Mexico City",
+    "year": 1964,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": "Mexico City",
+    "year": 1964,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p13",
+    "type": "born",
+    "place": null,
+    "year": 1966,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Mexico City",
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "lived",
+    "place": "Montreal",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Houston",
+    "year": 1999,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "lived",
+    "place": "Mexico City",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "lived",
+    "place": "Mexico City",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "lived",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p19",
+    "type": "married",
+    "place": "Madrid",
+    "year": 1980,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "married",
+    "place": "Madrid",
+    "year": 1980,
+    "age": null,
+    "with": "p19"
+   },
+   {
+    "who": "p19",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": 1965,
+    "age": null,
+    "with": "p21"
+   },
+   {
+    "who": "p21",
+    "type": "married",
+    "place": "Buenos Aires",
+    "year": 1965,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p22",
+    "type": "born",
+    "place": null,
+    "year": 1968,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p22",
+    "type": "moved",
+    "place": "Córdoba",
+    "year": 1992,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p23",
+    "type": "from",
+    "place": "Puebla",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p24",
+    "type": "from",
+    "place": "Puebla",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p23",
+    "type": "died",
+    "place": null,
+    "year": 1985,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p24",
+    "type": "died",
+    "place": null,
+    "year": 1993,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Buenos Aires",
+    "year": 1947,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "died",
+    "place": "Buenos Aires",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Montevideo",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "died",
+    "place": "Rosario",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "moved",
+    "place": "Montevideo",
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p25",
+    "type": "lived",
+    "place": "Montevideo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p25",
+    "type": "married",
+    "place": "Montevideo",
+    "year": 1951,
+    "age": null,
+    "with": "p26"
+   },
+   {
+    "who": "p26",
+    "type": "married",
+    "place": "Montevideo",
+    "year": 1951,
+    "age": null,
+    "with": "p25"
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": "Buenos Aires",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "born",
+    "place": "Puebla",
+    "year": 1941,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C13",
+  "style": "forum",
+  "traps": [
+   "age-not-year",
+   "sibling-children"
+  ],
+  "text": "I need some advice with my grandfather Heinrich. He was from Hamburg, and in 1936 at the age of 30 he moved to Johannesburg with his wife Gertrud. Their son Klaus, my father, was born in Johannesburg in 1938 and Klaus's sister Ursula in 1941. Klaus married my mother Beryl in 1964 and I was born in 1967. Can anybody tell me where to find passenger lists for 1936?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Heinrich",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Gertrud",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Klaus",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Ursula",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Beryl",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Hamburg",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Johannesburg",
+    "year": 1936,
+    "age": 30,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Johannesburg",
+    "year": 1936,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Johannesburg",
+    "year": 1938,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": null,
+    "year": 1941,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1964,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1964,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1967,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C14",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents",
+   "teller-moves-late"
+  ],
+  "text": "My grandfather Venkat was born in Madras in 1930, which is Chennai now. His wife, my grandmother Lakshmi, was from Madurai. They were married in 1952. They had my father Raghu in 1955 and my aunt Meena in 1958. Raghu went to Singapore in 1982 and married my mother Anita there in 1984. I was born in 1986 in Singapore and moved to Sydney in 2012 to study. In 2019 my parents moved to Sydney as well.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Venkat",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Lakshmi",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Raghu",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Meena",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Anita",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Chennai",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Madurai",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1952,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1952,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": null,
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Singapore",
+    "year": 1982,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Singapore",
+    "year": 1984,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Singapore",
+    "year": 1984,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Singapore",
+    "year": 1986,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2012,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2019,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 2019,
+    "age": null,
+    "with": "p4"
+   }
+  ]
+ },
+ {
+  "id": "C15",
+  "style": "typos",
+  "traps": [
+   "they-means-grandparents",
+   "count-vs-names"
+  ],
+  "text": "my babcia Olha was from lwow, she married my dido Taras in 1939 in lwow just before the war. they had 3 kids Bohdan Oksana an Iryna. in 1946 they was sent to Wroclaw, then in 1957 to Winnipeg. Bohdan is my dad. i was born in Winnipeg 1975.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Olha",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p3",
+    "name": "Taras",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p4",
+    "name": "Bohdan",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Oksana",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p6",
+    "name": "Iryna",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Lviv",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Lviv",
+    "year": 1939,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Lviv",
+    "year": 1939,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Wrocław",
+    "year": 1946,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Wrocław",
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": 1957,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Winnipeg",
+    "year": 1957,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Winnipeg",
+    "year": 1975,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C16",
+  "style": "third-person",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year"
+  ],
+  "text": "Rosa was born in Havana in 1905. At the age of 17 she married Armando, who came from Matanzas. In 1959 their daughter Carmen moved to Miami, and Carmen's own daughter, also named Rosa, was born in Miami in 1962.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Rosa",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Armando",
+    "rel": "spouse",
+    "side": null,
+    "note": "husband of Rosa"
+   },
+   {
+    "id": "p3",
+    "name": "Carmen",
+    "rel": "daughter",
+    "side": null,
+    "note": "daughter of Rosa and Armando"
+   },
+   {
+    "id": "p4",
+    "name": "Rosa",
+    "rel": "granddaughter",
+    "side": null,
+    "note": "daughter of Carmen, same name as her grandmother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Havana",
+    "year": 1905,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": 17,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Matanzas",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Miami",
+    "year": 1959,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Miami",
+    "year": 1962,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C17",
+  "style": "non-native",
+  "traps": [
+   "appositive"
+  ],
+  "text": "My grandfather is Mehmet, he was born in Izmir, in 1935. He marry my grandmother Ayşe in 1958, she is from Trabzon. After marry they live in Ankara. My father Emre was born in Ankara in 1961. My father go to Berlin in 1985 and there marry my mother Petra, a German girl. I am born in Berlin in 1990.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Mehmet",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Ayşe",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Emre",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Petra",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Izmir",
+    "year": 1935,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1958,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1958,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Trabzon",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Ankara",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "lived",
+    "place": "Ankara",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Ankara",
+    "year": 1961,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Berlin",
+    "year": 1985,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Berlin",
+    "year": null,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Berlin",
+    "year": null,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Berlin",
+    "year": 1990,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C18",
+  "style": "plain",
+  "traps": [
+   "sibling-children",
+   "while-clause",
+   "appositive",
+   "teller-moves-late"
+  ],
+  "text": "I am Lucía. My father, Alejandro, was born in Guadalajara in 1950 and my mother, Carmen, in Mexico City in 1953. They met in 1974 at university in Mexico City and married in 1977. My brother Diego was born in 1979 and I came along in 1983. Diego has 3 sons, Mateo, Sebastián and Andrés, while I have a daughter, Sofía. In 2008 I moved to Madrid, and my parents moved to Querétaro in 2015.",
+  "teller": "Lucía",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Lucía",
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Alejandro",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p3",
+    "name": "Carmen",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Diego",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Mateo",
+    "rel": "nephew",
+    "side": null,
+    "note": "Diego's son"
+   },
+   {
+    "id": "p6",
+    "name": "Sebastián",
+    "rel": "nephew",
+    "side": null,
+    "note": "Diego's son"
+   },
+   {
+    "id": "p7",
+    "name": "Andrés",
+    "rel": "nephew",
+    "side": null,
+    "note": "Diego's son"
+   },
+   {
+    "id": "p8",
+    "name": "Sofía",
+    "rel": "daughter",
+    "side": null,
+    "note": "teller's daughter"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Guadalajara",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Mexico City",
+    "year": 1953,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Mexico City",
+    "year": 1974,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Mexico City",
+    "year": 1974,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1977,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1977,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1979,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1983,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 2008,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Querétaro",
+    "year": 2015,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Querétaro",
+    "year": 2015,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "C19",
+  "style": "short",
+  "traps": [],
+  "text": "Abuela Pilar lived in Lima all her life. She had 6 children, one of them my father Hugo. In 2022 I moved to Madrid.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Pilar",
+    "rel": "grandmother",
+    "side": null,
+    "note": "grandmother"
+   },
+   {
+    "id": "p3",
+    "name": "Hugo",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Lima",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 2022,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C20",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "they-means-grandparents",
+   "sibling-children"
+  ],
+  "text": "My mother's family is the one I know best. My great-grandfather Stanisław was born in Lublin in 1880 and at the age of 20 he went to Warsaw. In 1905 he married Józefa, who was from Radom, and their children were Marianna, Kazimierz, Władysław and Helena. Marianna is my grandmother. She was born in Warsaw in 1907, and in 1929 she married my grandfather Henryk, who came from Gdańsk, in Warsaw. Their daughter Danuta, my mother, was born in 1935. In 1939 Marianna and little Danuta went to Lublin to stay with her father. After the war, in 1946, Marianna, Henryk and Danuta moved to Gdańsk, where Henryk's mother, also named Marianna, was still living. Marianna's brother Kazimierz moved to Chicago in 1938, her brother Władysław died in Warsaw in 1944, and her sister Helena lived in Lublin. Danuta met my father Zbigniew in 1958 in Gdańsk and they married in 1960. I was born in Gdańsk in 1962. In 1981, at the age of 19, I left for New York. My brother Marek was born in 1965, and he has 2 daughters, Ola and Kasia. My father Zbigniew was born in Sopot in 1933, and his parents, my grandparents Leon and Bronisława, were both from Poznań. Leon died in Gdańsk in 1970. My father's brother, my uncle Witold, moved to London in 1947 and married Joan in London in 1955, and their children, my cousins, are Peter and Susan. Marianna's brother Kazimierz married Rose in Chicago in 1941. My grandfather Henryk died in 1979 and my grandmother Marianna in 1988, both in Gdańsk, and Stanisław died in Lublin in 1951. In New York I met my wife Alicja in 1988 and we married in 1990. We have a son, Adam, born in 1993. My brother Marek still lives in Gdańsk, but his daughter Ola moved to Wrocław in 2015, while Kasia went to Kraków. My father Zbigniew died in 2009 in Gdańsk and my mother Danuta in 2015, also in Gdańsk. Henryk had a sister, Irena, who moved to Toronto in 1949 and married Walter there in 1952. Their son Mark, my mother's cousin, still lives in Toronto.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Stanisław",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": "mother's mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Józefa",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Marianna",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Kazimierz",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Marianna"
+   },
+   {
+    "id": "p6",
+    "name": "Władysław",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Marianna"
+   },
+   {
+    "id": "p7",
+    "name": "Helena",
+    "rel": "other",
+    "side": "maternal",
+    "note": "sister of Marianna"
+   },
+   {
+    "id": "p8",
+    "name": "Henryk",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p9",
+    "name": "Marianna",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's father's mother, same name as grandmother"
+   },
+   {
+    "id": "p10",
+    "name": "Danuta",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p11",
+    "name": "Zbigniew",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p12",
+    "name": "Marek",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p13",
+    "name": "Ola",
+    "rel": "niece",
+    "side": null,
+    "note": "Marek's daughter"
+   },
+   {
+    "id": "p14",
+    "name": "Kasia",
+    "rel": "niece",
+    "side": null,
+    "note": "Marek's daughter"
+   },
+   {
+    "id": "p15",
+    "name": "Leon",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p16",
+    "name": "Bronisława",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p17",
+    "name": "Witold",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": "father's brother"
+   },
+   {
+    "id": "p18",
+    "name": "Joan",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "wife of Witold"
+   },
+   {
+    "id": "p19",
+    "name": "Peter",
+    "rel": "cousin",
+    "side": "paternal",
+    "note": "child of Witold and Joan"
+   },
+   {
+    "id": "p20",
+    "name": "Susan",
+    "rel": "cousin",
+    "side": "paternal",
+    "note": "child of Witold and Joan"
+   },
+   {
+    "id": "p21",
+    "name": "Rose",
+    "rel": "other",
+    "side": "maternal",
+    "note": "wife of Kazimierz"
+   },
+   {
+    "id": "p22",
+    "name": "Alicja",
+    "rel": "spouse",
+    "side": null,
+    "note": "teller's wife"
+   },
+   {
+    "id": "p23",
+    "name": "Adam",
+    "rel": "son",
+    "side": null,
+    "note": "teller's son"
+   },
+   {
+    "id": "p24",
+    "name": "Irena",
+    "rel": "other",
+    "side": "maternal",
+    "note": "sister of Henryk"
+   },
+   {
+    "id": "p25",
+    "name": "Walter",
+    "rel": "other",
+    "side": "maternal",
+    "note": "husband of Irena"
+   },
+   {
+    "id": "p26",
+    "name": "Mark",
+    "rel": "other",
+    "side": "maternal",
+    "note": "son of Irena, mother's cousin"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Lublin",
+    "year": 1880,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Warsaw",
+    "year": null,
+    "age": 20,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1905,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1905,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Radom",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Warsaw",
+    "year": 1907,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Warsaw",
+    "year": 1929,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Warsaw",
+    "year": 1929,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p8",
+    "type": "from",
+    "place": "Gdańsk",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": null,
+    "year": 1935,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Lublin",
+    "year": 1939,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Lublin",
+    "year": 1939,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Gdańsk",
+    "year": 1946,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Gdańsk",
+    "year": 1946,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Gdańsk",
+    "year": 1946,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "lived",
+    "place": "Gdańsk",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Chicago",
+    "year": 1938,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "died",
+    "place": "Warsaw",
+    "year": 1944,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "lived",
+    "place": "Lublin",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "met",
+    "place": "Gdańsk",
+    "year": 1958,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "met",
+    "place": "Gdańsk",
+    "year": 1958,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Gdańsk",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "New York",
+    "year": 1981,
+    "age": 19,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "born",
+    "place": null,
+    "year": 1965,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": "Sopot",
+    "year": 1933,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p15",
+    "type": "from",
+    "place": "Poznań",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "from",
+    "place": "Poznań",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p15",
+    "type": "died",
+    "place": "Gdańsk",
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "moved",
+    "place": "London",
+    "year": 1947,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "married",
+    "place": "London",
+    "year": 1955,
+    "age": null,
+    "with": "p18"
+   },
+   {
+    "who": "p18",
+    "type": "married",
+    "place": "London",
+    "year": 1955,
+    "age": null,
+    "with": "p17"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1941,
+    "age": null,
+    "with": "p21"
+   },
+   {
+    "who": "p21",
+    "type": "married",
+    "place": "Chicago",
+    "year": 1941,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": "Gdańsk",
+    "year": 1979,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "died",
+    "place": "Gdańsk",
+    "year": 1988,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Lublin",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "met",
+    "place": "New York",
+    "year": 1988,
+    "age": null,
+    "with": "p22"
+   },
+   {
+    "who": "p22",
+    "type": "met",
+    "place": "New York",
+    "year": 1988,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1990,
+    "age": null,
+    "with": "p22"
+   },
+   {
+    "who": "p22",
+    "type": "married",
+    "place": null,
+    "year": 1990,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p23",
+    "type": "born",
+    "place": null,
+    "year": 1993,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "lived",
+    "place": "Gdańsk",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "moved",
+    "place": "Wrocław",
+    "year": 2015,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "moved",
+    "place": "Kraków",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "died",
+    "place": "Gdańsk",
+    "year": 2009,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "died",
+    "place": "Gdańsk",
+    "year": 2015,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p24",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p24",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1952,
+    "age": null,
+    "with": "p25"
+   },
+   {
+    "who": "p25",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1952,
+    "age": null,
+    "with": "p24"
+   },
+   {
+    "who": "p26",
+    "type": "lived",
+    "place": "Toronto",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C21",
+  "style": "forum",
+  "traps": [
+   "appositive",
+   "they-means-grandparents"
+  ],
+  "text": "Hi, my yiayia, Sophia, was born in Athens in 1932. She and my pappou Stavros, from Patras, were married in 1953 and left for Melbourne in 1956. I know they had a son Nikos, my dad, and a daughter Eleni. Does anybody know how to find ship records from 1956?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Sophia",
+    "rel": "grandmother",
+    "side": null,
+    "note": "grandmother"
+   },
+   {
+    "id": "p3",
+    "name": "Stavros",
+    "rel": "grandfather",
+    "side": null,
+    "note": "grandfather"
+   },
+   {
+    "id": "p4",
+    "name": "Nikos",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Eleni",
+    "rel": "aunt",
+    "side": null,
+    "note": "daughter of Sophia and Stavros"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Athens",
+    "year": 1932,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Patras",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1953,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1953,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1956,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Melbourne",
+    "year": 1956,
+    "age": null,
+    "with": "p2"
+   }
+  ]
+ },
+ {
+  "id": "C22",
+  "style": "typos",
+  "traps": [
+   "they-means-grandparents",
+   "appositive"
+  ],
+  "text": "my grandfather Elias was borne in Beirut in 1920 an he married Georgette in 1946. hi wife Georgette was from Zahle. they moved to sydney in 1969. they had 2 kids Nadia an my dad Joseph. dad married mum Tania in sydney in 1981 an I was born in 1984",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Elias",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Georgette",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Nadia",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p5",
+    "name": "Joseph",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p6",
+    "name": "Tania",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Beirut",
+    "year": 1920,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Zahle",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1969,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1969,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1981,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Sydney",
+    "year": 1981,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1984,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C23",
+  "style": "third-person",
+  "traps": [
+   "count-vs-names",
+   "age-not-year"
+  ],
+  "text": "Habib was from Aleppo. In 1912, at the age of 17, he sailed to Santos and then São Paulo. In 1920 he married Salma, a girl from Zahle, and they had 5 children, Jamil, Nadia, Antonio and the twins Marta and Miguel.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Habib",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Salma",
+    "rel": "spouse",
+    "side": null,
+    "note": "wife of Habib"
+   },
+   {
+    "id": "p3",
+    "name": "Jamil",
+    "rel": "son",
+    "side": null,
+    "note": "child of Habib and Salma"
+   },
+   {
+    "id": "p4",
+    "name": "Nadia",
+    "rel": "daughter",
+    "side": null,
+    "note": "child of Habib and Salma"
+   },
+   {
+    "id": "p5",
+    "name": "Antonio",
+    "rel": "son",
+    "side": null,
+    "note": "child of Habib and Salma"
+   },
+   {
+    "id": "p6",
+    "name": "Marta",
+    "rel": "daughter",
+    "side": null,
+    "note": "twin, child of Habib and Salma"
+   },
+   {
+    "id": "p7",
+    "name": "Miguel",
+    "rel": "son",
+    "side": null,
+    "note": "twin, child of Habib and Salma"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "from",
+    "place": "Aleppo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Santos",
+    "year": 1912,
+    "age": 17,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "São Paulo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1920,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1920,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Zahle",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C24",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents",
+   "sibling-children",
+   "teller-moves-late",
+   "appositive"
+  ],
+  "text": "My opa Hendrik was born in Groningen in 1925 and my oma Johanna in Haarlem in 1927. They married in 1950 and emigrated to Perth in 1953 with 1 child, my uncle Willem. My mother Anneke was born in Perth in 1955. Anneke married my father Dave in 1978 and I was born in 1980, my sister Kylie in 1983. Kylie has twins, Jack and Lucy, and I live in Sydney now.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Hendrik",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Johanna",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Willem",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "mother's brother"
+   },
+   {
+    "id": "p5",
+    "name": "Anneke",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p6",
+    "name": "Dave",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p7",
+    "name": "Kylie",
+    "rel": "sister",
+    "side": null,
+    "note": "teller's sister"
+   },
+   {
+    "id": "p8",
+    "name": "Jack",
+    "rel": "nephew",
+    "side": null,
+    "note": "Kylie's twin"
+   },
+   {
+    "id": "p9",
+    "name": "Lucy",
+    "rel": "niece",
+    "side": null,
+    "note": "Kylie's twin"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Groningen",
+    "year": 1925,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Haarlem",
+    "year": 1927,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1950,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1950,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1953,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Perth",
+    "year": 1953,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": "Perth",
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1978,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1978,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1980,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": null,
+    "year": 1983,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Sydney",
+    "year": null,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C25",
+  "style": "non-native",
+  "traps": [
+   "appositive",
+   "teller-moves-late"
+  ],
+  "text": "I write about my great grandmother Anastasia. She lived in Smolensk, and she had 2 sons Pavel and Dmitri. Pavel is my grandfather. He moved to Moscow in 1955 and later to Novosibirsk. He married Olga in 1962 in Novosibirsk, and my mother Irina is born in 1965. I am born in 1990 and I live in Tallinn from 2014.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Anastasia",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's father's mother"
+   },
+   {
+    "id": "p3",
+    "name": "Pavel",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p4",
+    "name": "Dmitri",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Pavel"
+   },
+   {
+    "id": "p5",
+    "name": "Olga",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p6",
+    "name": "Irina",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Smolensk",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Moscow",
+    "year": 1955,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Novosibirsk",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Novosibirsk",
+    "year": 1962,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Novosibirsk",
+    "year": 1962,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1965,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1990,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "lived",
+    "place": "Tallinn",
+    "year": 2014,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C26",
+  "style": "short",
+  "traps": [],
+  "text": "My dad Rajesh was born in Mumbai in 1962, and I was born in 1992. I moved to Pune in 2021.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Rajesh",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Mumbai",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1992,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Pune",
+    "year": 2021,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C27",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "count-vs-names",
+   "sibling-children",
+   "while-clause"
+  ],
+  "text": "This is the story of my mother's side. My great-grandfather Søren was from Aarhus and went to Copenhagen as a young man. There he met Karen, who was from Ribe, in 1890, and they married in 1892 in Copenhagen. They had 4 children, Niels, Mette, Peter and Anna, my grandmother. Anna was born in 1899. At the age of 25 she moved to Gothenburg to work for a cousin and there she met Gustav, who was from Uddevalla. They married in 1926. Their first child, my mother Britta, was born in 1928, and then my uncle Erik in 1931. Meanwhile Niels had gone to New York in 1913 and his son Peter, named after his uncle, was born in New York in 1919. Mette stayed in Copenhagen. When Britta was 22 she moved to Stockholm and in 1955 she married my father Lars, from Malmö, in Stockholm. I was born in 1957, my brother Anders in 1960 and my sister Kirsten in 1962. Anders has 3 sons, Jonas, Emil and Oskar, while I have a daughter, Freya. I moved to Minneapolis in 1983 and married my husband Tom in 1986. Søren's brother Mikkel stayed in Aarhus and had a daughter, Ellen, who married Jens in 1920 in Aarhus. My grandfather Gustav's brother Nils moved to Oslo in 1920. Back in New York, Peter, Niels's son, married Dorothy in 1944 and their daughter Ruth was born in 1947. Gustav died in 1968 in Gothenburg and Anna in 1975, also in Gothenburg. Erik, my uncle, moved to Malmö in 1958 and married Lise in 1960, and they had 2 children, my cousins Pia and Henrik. My father Lars's parents, Johan and Margit, were from Malmö and both died there, Johan in 1971 and Margit in 1980. My brother Anders now lives in Aarhus, which is funny, because that is where the family began. My sister Kirsten moved to Bergen in 1985 and married Knut in Bergen in 1989. Their children, my niece and nephew, are Sigrid and Tor. My brother Anders's wife is Hanne, who is from Odense, and they married in Odense in 1983. My mother Britta died in Stockholm in 2004 and my father Lars in 2010.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Søren",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": "mother's mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Karen",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Niels",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Anna"
+   },
+   {
+    "id": "p5",
+    "name": "Mette",
+    "rel": "other",
+    "side": "maternal",
+    "note": "sister of Anna"
+   },
+   {
+    "id": "p6",
+    "name": "Peter",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Anna"
+   },
+   {
+    "id": "p7",
+    "name": "Anna",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p8",
+    "name": "Gustav",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p9",
+    "name": "Britta",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p10",
+    "name": "Erik",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "mother's brother"
+   },
+   {
+    "id": "p11",
+    "name": "Peter",
+    "rel": "other",
+    "side": "maternal",
+    "note": "son of Niels, named after his uncle Peter"
+   },
+   {
+    "id": "p12",
+    "name": "Lars",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p13",
+    "name": "Anders",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p14",
+    "name": "Kirsten",
+    "rel": "sister",
+    "side": null,
+    "note": "teller's sister"
+   },
+   {
+    "id": "p15",
+    "name": "Jonas",
+    "rel": "nephew",
+    "side": null,
+    "note": "Anders's son"
+   },
+   {
+    "id": "p16",
+    "name": "Emil",
+    "rel": "nephew",
+    "side": null,
+    "note": "Anders's son"
+   },
+   {
+    "id": "p17",
+    "name": "Oskar",
+    "rel": "nephew",
+    "side": null,
+    "note": "Anders's son"
+   },
+   {
+    "id": "p18",
+    "name": "Freya",
+    "rel": "daughter",
+    "side": null,
+    "note": "teller's daughter"
+   },
+   {
+    "id": "p19",
+    "name": "Tom",
+    "rel": "spouse",
+    "side": null,
+    "note": "teller's husband"
+   },
+   {
+    "id": "p20",
+    "name": "Mikkel",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Søren"
+   },
+   {
+    "id": "p21",
+    "name": "Ellen",
+    "rel": "other",
+    "side": "maternal",
+    "note": "daughter of Mikkel"
+   },
+   {
+    "id": "p22",
+    "name": "Jens",
+    "rel": "other",
+    "side": "maternal",
+    "note": "husband of Ellen"
+   },
+   {
+    "id": "p23",
+    "name": "Nils",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Gustav"
+   },
+   {
+    "id": "p24",
+    "name": "Dorothy",
+    "rel": "other",
+    "side": "maternal",
+    "note": "wife of Peter, Niels's son"
+   },
+   {
+    "id": "p25",
+    "name": "Ruth",
+    "rel": "other",
+    "side": "maternal",
+    "note": "daughter of Peter and Dorothy"
+   },
+   {
+    "id": "p26",
+    "name": "Lise",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "wife of Erik"
+   },
+   {
+    "id": "p27",
+    "name": "Pia",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": "daughter of Erik and Lise"
+   },
+   {
+    "id": "p28",
+    "name": "Henrik",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": "son of Erik and Lise"
+   },
+   {
+    "id": "p29",
+    "name": "Johan",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p30",
+    "name": "Margit",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p31",
+    "name": "Knut",
+    "rel": "other",
+    "side": null,
+    "note": "Kirsten's husband"
+   },
+   {
+    "id": "p32",
+    "name": "Sigrid",
+    "rel": "niece",
+    "side": null,
+    "note": "Kirsten's child"
+   },
+   {
+    "id": "p33",
+    "name": "Tor",
+    "rel": "nephew",
+    "side": null,
+    "note": "Kirsten's child"
+   },
+   {
+    "id": "p34",
+    "name": "Hanne",
+    "rel": "other",
+    "side": null,
+    "note": "Anders's wife"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Aarhus",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Copenhagen",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Copenhagen",
+    "year": 1890,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Copenhagen",
+    "year": 1890,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Ribe",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Copenhagen",
+    "year": 1892,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Copenhagen",
+    "year": 1892,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p7",
+    "type": "born",
+    "place": null,
+    "year": 1899,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Gothenburg",
+    "year": null,
+    "age": 25,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "met",
+    "place": "Gothenburg",
+    "year": null,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "met",
+    "place": "Gothenburg",
+    "year": null,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p8",
+    "type": "from",
+    "place": "Uddevalla",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": null,
+    "year": 1926,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": null,
+    "year": 1926,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1928,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": null,
+    "year": 1931,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "New York",
+    "year": 1913,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": "New York",
+    "year": 1919,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Copenhagen",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Stockholm",
+    "year": null,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": "Stockholm",
+    "year": 1955,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": "Stockholm",
+    "year": 1955,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p12",
+    "type": "from",
+    "place": "Malmö",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "born",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "born",
+    "place": null,
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Minneapolis",
+    "year": 1983,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": 1986,
+    "age": null,
+    "with": "p19"
+   },
+   {
+    "who": "p19",
+    "type": "married",
+    "place": null,
+    "year": 1986,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p21",
+    "type": "married",
+    "place": "Aarhus",
+    "year": 1920,
+    "age": null,
+    "with": "p22"
+   },
+   {
+    "who": "p22",
+    "type": "married",
+    "place": "Aarhus",
+    "year": 1920,
+    "age": null,
+    "with": "p21"
+   },
+   {
+    "who": "p23",
+    "type": "moved",
+    "place": "Oslo",
+    "year": 1920,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": null,
+    "year": 1944,
+    "age": null,
+    "with": "p24"
+   },
+   {
+    "who": "p24",
+    "type": "married",
+    "place": null,
+    "year": 1944,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p25",
+    "type": "born",
+    "place": null,
+    "year": 1947,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": "Gothenburg",
+    "year": 1968,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "died",
+    "place": "Gothenburg",
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "moved",
+    "place": "Malmö",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p26"
+   },
+   {
+    "who": "p26",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p29",
+    "type": "from",
+    "place": "Malmö",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p30",
+    "type": "from",
+    "place": "Malmö",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p29",
+    "type": "died",
+    "place": "Malmö",
+    "year": 1971,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p30",
+    "type": "died",
+    "place": "Malmö",
+    "year": 1980,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "lived",
+    "place": "Aarhus",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "moved",
+    "place": "Bergen",
+    "year": 1985,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "married",
+    "place": "Bergen",
+    "year": 1989,
+    "age": null,
+    "with": "p31"
+   },
+   {
+    "who": "p31",
+    "type": "married",
+    "place": "Bergen",
+    "year": 1989,
+    "age": null,
+    "with": "p14"
+   },
+   {
+    "who": "p34",
+    "type": "from",
+    "place": "Odense",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "married",
+    "place": "Odense",
+    "year": 1983,
+    "age": null,
+    "with": "p34"
+   },
+   {
+    "who": "p34",
+    "type": "married",
+    "place": "Odense",
+    "year": 1983,
+    "age": null,
+    "with": "p13"
+   },
+   {
+    "who": "p9",
+    "type": "died",
+    "place": "Stockholm",
+    "year": 2004,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "died",
+    "place": null,
+    "year": 2010,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C28",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents",
+   "teller-moves-late"
+  ],
+  "text": "My mother's parents were from Goa. My grandfather Joaquim was from Candolim and my grandmother Ana from Benaulim. They married in Candolim in 1949 and moved to Nairobi in 1951. My mother Sheila was born in Nairobi in 1954. In 1972 my grandparents moved to Toronto and my mother followed in 1975. She married my father Peter in Toronto in 1978, and I was born in 1980.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Joaquim",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p3",
+    "name": "Ana",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Sheila",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Peter",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Candolim",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Benaulim",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Candolim",
+    "year": 1949,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Candolim",
+    "year": 1949,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Nairobi",
+    "year": 1951,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Nairobi",
+    "year": 1951,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Nairobi",
+    "year": 1954,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1972,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1972,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1978,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1978,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1980,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C29",
+  "style": "typos",
+  "traps": [
+   "appositive"
+  ],
+  "text": "my great grandfather Manel was from porto an he lived in Lisbon. his son Joaquim my grandfather married Maria da Luz in 1948. there son Antonio is my father an he moved to paris in 1969 an married a french girl Colette in 1975",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Manel",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": "father's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Joaquim",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p4",
+    "name": "Maria da Luz",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Antonio",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p6",
+    "name": "Colette",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Porto",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "lived",
+    "place": "Lisbon",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1948,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1948,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p5",
+    "type": "moved",
+    "place": "Paris",
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": "p5"
+   }
+  ]
+ },
+ {
+  "id": "C30",
+  "style": "third-person",
+  "traps": [
+   "they-means-grandparents"
+  ],
+  "text": "Domingos was born in Lisbon in 1741. In 1766 he married Maria Teresa in Setúbal, and in 1771 they sailed for Rio de Janeiro, where their son João was born in 1773. João married Ana in 1798 in Rio.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Domingos",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Maria Teresa",
+    "rel": "spouse",
+    "side": null,
+    "note": "wife of Domingos"
+   },
+   {
+    "id": "p3",
+    "name": "João",
+    "rel": "son",
+    "side": null,
+    "note": "son of Domingos and Maria Teresa"
+   },
+   {
+    "id": "p4",
+    "name": "Ana",
+    "rel": "other",
+    "side": null,
+    "note": "wife of João"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Lisbon",
+    "year": 1741,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Setúbal",
+    "year": 1766,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Setúbal",
+    "year": 1766,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Rio de Janeiro",
+    "year": 1771,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Rio de Janeiro",
+    "year": 1771,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Rio de Janeiro",
+    "year": 1773,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Rio de Janeiro",
+    "year": 1798,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "Rio de Janeiro",
+    "year": 1798,
+    "age": null,
+    "with": "p3"
+   }
+  ]
+ },
+ {
+  "id": "C31",
+  "style": "forum",
+  "traps": [
+   "age-not-year"
+  ],
+  "text": "Hello, I am searching for my great-grandfather Xosé who was from Ourense in Galicia. He went to Buenos Aires in 1912 aged 19. His son, my grandfather Manuel, was born in Buenos Aires in 1920. Manuel married my grandmother, Dolores, in 1946, and my mother Pilar was born in 1950. Does anyone know how I can find the village?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Xosé",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": "mother's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Manuel",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p4",
+    "name": "Dolores",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Pilar",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Ourense",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Buenos Aires",
+    "year": 1912,
+    "age": 19,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": "Buenos Aires",
+    "year": 1920,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1946,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p5",
+    "type": "born",
+    "place": null,
+    "year": 1950,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C32",
+  "style": "plain",
+  "traps": [
+   "they-means-grandparents",
+   "teller-moves-late"
+  ],
+  "text": "My grandfather Hiroshi was from Osaka. He went to Manila in 1936 and met my grandmother Remedios there. They married in Manila in 1940 and had a son Carlos, my father. In 1946 they moved to Tokyo, and my father Carlos grew up there. I was born in Osaka in 1972 and in 2005 I moved to Vancouver.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Hiroshi",
+    "rel": "grandfather",
+    "side": null,
+    "note": "grandfather"
+   },
+   {
+    "id": "p3",
+    "name": "Remedios",
+    "rel": "grandmother",
+    "side": null,
+    "note": "grandmother"
+   },
+   {
+    "id": "p4",
+    "name": "Carlos",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Osaka",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Manila",
+    "year": 1936,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "met",
+    "place": "Manila",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "met",
+    "place": "Manila",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Manila",
+    "year": 1940,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Manila",
+    "year": 1940,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Tokyo",
+    "year": 1946,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Tokyo",
+    "year": 1946,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "lived",
+    "place": "Tokyo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Osaka",
+    "year": 1972,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Vancouver",
+    "year": 2005,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C33",
+  "style": "non-native",
+  "traps": [
+   "appositive"
+  ],
+  "text": "My grandfather Wei come from Guangzhou. In 1950 he go to Hong Kong, and in 1962 to Sydney. His wife Mei, my grandmother, is from Taishan. They have a son Jun is my father, born 1958 in Hong Kong. My father marry my mother Lian in 1985 and I born in 1988 in Sydney.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Wei",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Mei",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Jun",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Lian",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Guangzhou",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Hong Kong",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Sydney",
+    "year": 1962,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Taishan",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Hong Kong",
+    "year": 1958,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1985,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1985,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Sydney",
+    "year": 1988,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C34",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "sibling-children",
+   "teller-moves-late",
+   "while-clause"
+  ],
+  "text": "My mother's family was German. Her grandfather Friedrich was born in Dresden in 1870 and in 1895 he married Auguste in Leipzig, where she was from. They had 3 children, Hans, Liesel and Wilhelm. Wilhelm, my grandfather, was born in Dresden in 1902. At the age of 28 he moved to Hamburg for work and there in 1932 he met my grandmother Gerda, who was from Kiel. They were married in 1933, and had my mother Ingeborg in 1935 and her brother Dieter in 1938. After the war, in 1948, Wilhelm and Gerda moved to Cologne. Hans, Wilhelm's brother, emigrated to Toronto in 1927 and his daughter Erika was born in Toronto in 1931. Liesel stayed in Dresden. My mother Ingeborg married my father Colin in 1960 in Cologne, and in 1962 they moved to Toronto, where Erika already lived. I was born in 1964 in Toronto, and my brother Mark in 1966. Dieter has a son, Jürgen, who lives in Cologne, while I have 2 girls. In 1990 I moved to Berlin and Mark stayed in Toronto. Friedrich's brother Otto went to Milwaukee in 1890 and married Emma there in 1897. Wilhelm died in Cologne in 1981 and Gerda in Cologne in 1990. Gerda's parents, my great-grandparents Karl and Anna, were from Kiel. Her sister Hilde moved to Bremen in 1936 and married Fritz there in 1939. Dieter married Marlene in 1965 in Cologne. My father Colin was from Bristol, and his mother, my grandmother Doris, lived in Bristol all her life. Colin's brother, my uncle Terry, moved to Auckland in 1957. I married my wife Anja in Berlin in 1995. I would love to know whether anyone in the family kept the letters that Hans sent from Toronto. My great-grandfather Friedrich died in Dresden in 1944 and Auguste in Leipzig in 1951. My brother Mark married Laura in Toronto in 1991 and they have a son, Jack. Erika married Sam in Toronto in 1955. Ingeborg died in Toronto in 2012 and Colin in Toronto in 2016. Hans died in Toronto in 1969 and his wife Margaret in 1975. Liesel died in Dresden in 1960. Dieter and Marlene moved to Düsseldorf in 1970, and they never came back to Cologne, but their son Jürgen did.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Friedrich",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": "mother's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Auguste",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Hans",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Wilhelm"
+   },
+   {
+    "id": "p5",
+    "name": "Liesel",
+    "rel": "other",
+    "side": "maternal",
+    "note": "sister of Wilhelm"
+   },
+   {
+    "id": "p6",
+    "name": "Wilhelm",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p7",
+    "name": "Gerda",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p8",
+    "name": "Ingeborg",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p9",
+    "name": "Dieter",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "mother's brother"
+   },
+   {
+    "id": "p10",
+    "name": "Erika",
+    "rel": "other",
+    "side": "maternal",
+    "note": "daughter of Hans"
+   },
+   {
+    "id": "p11",
+    "name": "Colin",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p12",
+    "name": "Mark",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p13",
+    "name": "Jürgen",
+    "rel": "cousin",
+    "side": "maternal",
+    "note": "son of Dieter"
+   },
+   {
+    "id": "p14",
+    "name": "Otto",
+    "rel": "other",
+    "side": "maternal",
+    "note": "brother of Friedrich"
+   },
+   {
+    "id": "p15",
+    "name": "Emma",
+    "rel": "other",
+    "side": "maternal",
+    "note": "wife of Otto"
+   },
+   {
+    "id": "p16",
+    "name": "Karl",
+    "rel": "great-grandfather",
+    "side": "maternal",
+    "note": "mother's mother's father"
+   },
+   {
+    "id": "p17",
+    "name": "Anna",
+    "rel": "great-grandmother",
+    "side": "maternal",
+    "note": "mother's mother's mother"
+   },
+   {
+    "id": "p18",
+    "name": "Hilde",
+    "rel": "other",
+    "side": "maternal",
+    "note": "sister of Gerda"
+   },
+   {
+    "id": "p19",
+    "name": "Fritz",
+    "rel": "other",
+    "side": "maternal",
+    "note": "husband of Hilde"
+   },
+   {
+    "id": "p20",
+    "name": "Marlene",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "wife of Dieter"
+   },
+   {
+    "id": "p21",
+    "name": "Doris",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p22",
+    "name": "Terry",
+    "rel": "uncle",
+    "side": "paternal",
+    "note": "father's brother"
+   },
+   {
+    "id": "p23",
+    "name": "Anja",
+    "rel": "spouse",
+    "side": null,
+    "note": "teller's wife"
+   },
+   {
+    "id": "p24",
+    "name": "Laura",
+    "rel": "other",
+    "side": null,
+    "note": "Mark's wife"
+   },
+   {
+    "id": "p25",
+    "name": "Jack",
+    "rel": "nephew",
+    "side": null,
+    "note": "Mark's son"
+   },
+   {
+    "id": "p26",
+    "name": "Sam",
+    "rel": "other",
+    "side": "maternal",
+    "note": "husband of Erika"
+   },
+   {
+    "id": "p27",
+    "name": "Margaret",
+    "rel": "other",
+    "side": "maternal",
+    "note": "wife of Hans"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Dresden",
+    "year": 1870,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": "Leipzig",
+    "year": 1895,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Leipzig",
+    "year": 1895,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Leipzig",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": "Dresden",
+    "year": 1902,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Hamburg",
+    "year": null,
+    "age": 28,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "met",
+    "place": "Hamburg",
+    "year": 1932,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "met",
+    "place": "Hamburg",
+    "year": 1932,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p7",
+    "type": "from",
+    "place": "Kiel",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": null,
+    "year": 1933,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": null,
+    "year": 1933,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p8",
+    "type": "born",
+    "place": null,
+    "year": 1935,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1938,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Cologne",
+    "year": 1948,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "moved",
+    "place": "Cologne",
+    "year": 1948,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1927,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "born",
+    "place": "Toronto",
+    "year": 1931,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "lived",
+    "place": "Dresden",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Cologne",
+    "year": 1960,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": "Cologne",
+    "year": 1960,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p8",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1962,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "moved",
+    "place": "Toronto",
+    "year": 1962,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p10",
+    "type": "lived",
+    "place": "Toronto",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Toronto",
+    "year": 1964,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "born",
+    "place": null,
+    "year": 1966,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "lived",
+    "place": "Cologne",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Berlin",
+    "year": 1990,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "lived",
+    "place": "Toronto",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "moved",
+    "place": "Milwaukee",
+    "year": 1890,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p14",
+    "type": "married",
+    "place": "Milwaukee",
+    "year": 1897,
+    "age": null,
+    "with": "p15"
+   },
+   {
+    "who": "p15",
+    "type": "married",
+    "place": "Milwaukee",
+    "year": 1897,
+    "age": null,
+    "with": "p14"
+   },
+   {
+    "who": "p6",
+    "type": "died",
+    "place": "Cologne",
+    "year": 1981,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "died",
+    "place": "Cologne",
+    "year": 1990,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p16",
+    "type": "from",
+    "place": "Kiel",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "from",
+    "place": "Kiel",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p18",
+    "type": "moved",
+    "place": "Bremen",
+    "year": 1936,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p18",
+    "type": "married",
+    "place": "Bremen",
+    "year": 1939,
+    "age": null,
+    "with": "p19"
+   },
+   {
+    "who": "p19",
+    "type": "married",
+    "place": "Bremen",
+    "year": 1939,
+    "age": null,
+    "with": "p18"
+   },
+   {
+    "who": "p9",
+    "type": "married",
+    "place": "Cologne",
+    "year": 1965,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "married",
+    "place": "Cologne",
+    "year": 1965,
+    "age": null,
+    "with": "p9"
+   },
+   {
+    "who": "p11",
+    "type": "from",
+    "place": "Bristol",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p21",
+    "type": "lived",
+    "place": "Bristol",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p22",
+    "type": "moved",
+    "place": "Auckland",
+    "year": 1957,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": "Berlin",
+    "year": 1995,
+    "age": null,
+    "with": "p23"
+   },
+   {
+    "who": "p23",
+    "type": "married",
+    "place": "Berlin",
+    "year": 1995,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Dresden",
+    "year": 1944,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "died",
+    "place": "Leipzig",
+    "year": 1951,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1991,
+    "age": null,
+    "with": "p24"
+   },
+   {
+    "who": "p24",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1991,
+    "age": null,
+    "with": "p12"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1955,
+    "age": null,
+    "with": "p26"
+   },
+   {
+    "who": "p26",
+    "type": "married",
+    "place": "Toronto",
+    "year": 1955,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": "Toronto",
+    "year": 2012,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "died",
+    "place": "Toronto",
+    "year": 2016,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "died",
+    "place": "Toronto",
+    "year": 1969,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p27",
+    "type": "died",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "died",
+    "place": "Dresden",
+    "year": 1960,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Düsseldorf",
+    "year": 1970,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "moved",
+    "place": "Düsseldorf",
+    "year": 1970,
+    "age": null,
+    "with": "p9"
+   }
+  ]
+ },
+ {
+  "id": "C35",
+  "style": "short",
+  "traps": [],
+  "text": "My grandmother Ona was born in Kaunas in 1930 and died in Vilnius in 2011.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Ona",
+    "rel": "grandmother",
+    "side": null,
+    "note": "grandmother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Kaunas",
+    "year": 1930,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Vilnius",
+    "year": 2011,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C36",
+  "style": "plain",
+  "traps": [
+   "same-name-two-generations",
+   "they-means-grandparents",
+   "sibling-children"
+  ],
+  "text": "My name is Yolanda. My grandparents, Ernesto and Mercedes, were both from Santiago de Cuba. In 1958 they moved to Havana, and in 1961 they left for New York. My father is also called Ernesto and was born in Santiago de Cuba in 1949. He married my mother Gladys in New York in 1972. My brother Ricky was born in 1975 and I was born in 1977. Ricky has 2 kids, Ana and Luis. In 2003 I moved to Miami.",
+  "teller": "Yolanda",
+  "people": [
+   {
+    "id": "p1",
+    "name": "Yolanda",
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Ernesto",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Mercedes",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Ernesto",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father, same name as grandfather"
+   },
+   {
+    "id": "p5",
+    "name": "Gladys",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p6",
+    "name": "Ricky",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p7",
+    "name": "Ana",
+    "rel": "niece",
+    "side": null,
+    "note": "Ricky's child"
+   },
+   {
+    "id": "p8",
+    "name": "Luis",
+    "rel": "nephew",
+    "side": null,
+    "note": "Ricky's child"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Santiago de Cuba",
+    "year": null,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Santiago de Cuba",
+    "year": null,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Havana",
+    "year": 1958,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "Havana",
+    "year": 1958,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "New York",
+    "year": 1961,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "New York",
+    "year": 1961,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Santiago de Cuba",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": "New York",
+    "year": 1972,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "New York",
+    "year": 1972,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1977,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Miami",
+    "year": 2003,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C37",
+  "style": "typos",
+  "traps": [
+   "age-not-year",
+   "teller-moves-late"
+  ],
+  "text": "my nonno Giuseppe was from genova but went to montevideo in 1923 at 22. he married my nonna Elena in 1930. my dad Pedro was born in montevideo 1934. dad moved to canelones an married my mum Susana in 1960 an I was born in canelones 1963. i moved to Madrid in 2002.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Giuseppe",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Elena",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Pedro",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p5",
+    "name": "Susana",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Genoa",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Montevideo",
+    "year": 1923,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1930,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1930,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "Montevideo",
+    "year": 1934,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Canelones",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1960,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": "Canelones",
+    "year": 1963,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 2002,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C38",
+  "style": "third-person",
+  "traps": [
+   "age-not-year",
+   "they-means-grandparents"
+  ],
+  "text": "Hovhannes, an Armenian from Smyrna, was born in 1856. At 30 he married Siranush from Istanbul, and their son Aram was born in 1890, and their daughter Zabel in 1893. In 1915 Hovhannes and Siranush moved to Aleppo. Aram married Araxie in Aleppo in 1919.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Hovhannes",
+    "rel": "self-subject",
+    "side": null,
+    "note": "the ancestor the story is about"
+   },
+   {
+    "id": "p2",
+    "name": "Siranush",
+    "rel": "spouse",
+    "side": null,
+    "note": "wife of Hovhannes"
+   },
+   {
+    "id": "p3",
+    "name": "Aram",
+    "rel": "son",
+    "side": null,
+    "note": "son of Hovhannes and Siranush"
+   },
+   {
+    "id": "p4",
+    "name": "Zabel",
+    "rel": "daughter",
+    "side": null,
+    "note": "daughter of Hovhannes and Siranush"
+   },
+   {
+    "id": "p5",
+    "name": "Araxie",
+    "rel": "other",
+    "side": null,
+    "note": "wife of Aram"
+   }
+  ],
+  "events": [
+   {
+    "who": "p1",
+    "type": "from",
+    "place": "Izmir",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1856,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": 30,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": null,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Istanbul",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "born",
+    "place": null,
+    "year": 1890,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": null,
+    "year": 1893,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Aleppo",
+    "year": 1915,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Aleppo",
+    "year": 1915,
+    "age": null,
+    "with": "p1"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": "Aleppo",
+    "year": 1919,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": "Aleppo",
+    "year": 1919,
+    "age": null,
+    "with": "p3"
+   }
+  ]
+ },
+ {
+  "id": "C39",
+  "style": "forum",
+  "traps": [
+   "they-means-grandparents",
+   "teller-moves-late"
+  ],
+  "text": "I know my grandmother Helena was from Krakow and her husband, my grandfather Józef, was from Zakopane. They married in 1938 and in 1947 they moved to London. Their daughter Barbara, my mother, was born in London in 1949. Barbara married my father Tom in 1972 and I was born in 1975. In 2001 I moved to Dublin. Is there any way to find their marriage record?",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Helena",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p3",
+    "name": "Józef",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p4",
+    "name": "Barbara",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p5",
+    "name": "Tom",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "from",
+    "place": "Kraków",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Zakopane",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1938,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1938,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "London",
+    "year": 1947,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "moved",
+    "place": "London",
+    "year": 1947,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p4",
+    "type": "born",
+    "place": "London",
+    "year": 1949,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "married",
+    "place": null,
+    "year": 1972,
+    "age": null,
+    "with": "p5"
+   },
+   {
+    "who": "p5",
+    "type": "married",
+    "place": null,
+    "year": 1972,
+    "age": null,
+    "with": "p4"
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1975,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Dublin",
+    "year": 2001,
+    "age": null,
+    "with": null
+   }
+  ]
+ },
+ {
+  "id": "C40",
+  "style": "long",
+  "traps": [
+   "same-name-two-generations",
+   "age-not-year",
+   "count-vs-names",
+   "sibling-children",
+   "teller-moves-late"
+  ],
+  "text": "My family is from Peru but the story begins in Spain. My great-grandfather Joaquín was born in Valencia in 1875 and as a young man of 22 he went to Lima. In 1901 he married Rosario, who was from Lima, and they had 4 children. The ones I know are Carlos, Mercedes and Joaquín, my grandfather. Carlos moved to Cusco in 1925. My grandfather Joaquín was born in 1906 and as a young man he went to Arequipa, where he met my grandmother Teodora in 1930. She was from Cusco. They married in 1932 in Arequipa and had my father Alfonso in 1934 and my aunt Rocío in 1937. Rocío moved to Santiago in 1970. Alfonso married my mother Gloria in 1962 in Lima. She was from Trujillo. I was born in 1965 and my sister Paola in 1968. My brother Luis was born in 1971, and he moved to Madrid in 1996, where his wife Elena is from. So the family went full circle. Paola has 3 sons, Gabriel, Rafael and Juan. I moved to Miami in 1990. Teodora's brother, my great-uncle Wilfredo, stayed in Cusco and had a son, Percy, who moved to Lima in 1978. Teodora died in Lima in 1999 and my grandfather Joaquín died in Lima in 1988. My mother Gloria's parents, my grandparents Hernán and Delia, were both from Trujillo and married in Trujillo in 1938. Gloria's sister Lourdes moved to Houston in 1980 and married Bill in 1983. My great-grandmother Rosario died in Lima in 1950 and my great-grandfather Joaquín in 1944, also in Lima. Years ago I tried to find the ship that brought Joaquín from Valencia, but without luck, so if anybody has ideas I would be glad to hear them. My sister Paola married Diego in Lima in 1992 and moved to Cusco in 1995. My mother Gloria died in Lima in 2018 and my father Alfonso in Lima in 2020. Alfonso's sister Rocío died in Santiago in 2011. My grandmother Teodora's sister Blanca stayed in Cusco, and her daughter Luz, who is Percy's cousin, moved to Lima in 1980. My great-uncle Carlos died in Cusco in 1979 and his sister Mercedes died in Lima in 1983. Wilfredo died in Cusco in 1971. I wish I had asked my grandmother Teodora more questions while she was alive.",
+  "teller": null,
+  "people": [
+   {
+    "id": "p1",
+    "name": null,
+    "rel": "self",
+    "side": null,
+    "note": "teller"
+   },
+   {
+    "id": "p2",
+    "name": "Joaquín",
+    "rel": "great-grandfather",
+    "side": "paternal",
+    "note": "father's father's father"
+   },
+   {
+    "id": "p3",
+    "name": "Rosario",
+    "rel": "great-grandmother",
+    "side": "paternal",
+    "note": "father's father's mother"
+   },
+   {
+    "id": "p4",
+    "name": "Carlos",
+    "rel": "other",
+    "side": "paternal",
+    "note": "brother of grandfather Joaquín"
+   },
+   {
+    "id": "p5",
+    "name": "Mercedes",
+    "rel": "other",
+    "side": "paternal",
+    "note": "sister of grandfather Joaquín"
+   },
+   {
+    "id": "p6",
+    "name": "Joaquín",
+    "rel": "grandfather",
+    "side": "paternal",
+    "note": "father's father, same name as his father"
+   },
+   {
+    "id": "p7",
+    "name": "Teodora",
+    "rel": "grandmother",
+    "side": "paternal",
+    "note": "father's mother"
+   },
+   {
+    "id": "p8",
+    "name": "Alfonso",
+    "rel": "father",
+    "side": null,
+    "note": "teller's father"
+   },
+   {
+    "id": "p9",
+    "name": "Rocío",
+    "rel": "aunt",
+    "side": "paternal",
+    "note": "father's sister"
+   },
+   {
+    "id": "p10",
+    "name": "Gloria",
+    "rel": "mother",
+    "side": null,
+    "note": "teller's mother"
+   },
+   {
+    "id": "p11",
+    "name": "Paola",
+    "rel": "sister",
+    "side": null,
+    "note": "teller's sister"
+   },
+   {
+    "id": "p12",
+    "name": "Luis",
+    "rel": "brother",
+    "side": null,
+    "note": "teller's brother"
+   },
+   {
+    "id": "p13",
+    "name": "Elena",
+    "rel": "other",
+    "side": null,
+    "note": "Luis's wife"
+   },
+   {
+    "id": "p14",
+    "name": "Gabriel",
+    "rel": "nephew",
+    "side": null,
+    "note": "Paola's son"
+   },
+   {
+    "id": "p15",
+    "name": "Rafael",
+    "rel": "nephew",
+    "side": null,
+    "note": "Paola's son"
+   },
+   {
+    "id": "p16",
+    "name": "Juan",
+    "rel": "nephew",
+    "side": null,
+    "note": "Paola's son"
+   },
+   {
+    "id": "p17",
+    "name": "Wilfredo",
+    "rel": "other",
+    "side": "paternal",
+    "note": "brother of Teodora"
+   },
+   {
+    "id": "p18",
+    "name": "Percy",
+    "rel": "other",
+    "side": "paternal",
+    "note": "son of Wilfredo"
+   },
+   {
+    "id": "p19",
+    "name": "Hernán",
+    "rel": "grandfather",
+    "side": "maternal",
+    "note": "mother's father"
+   },
+   {
+    "id": "p20",
+    "name": "Delia",
+    "rel": "grandmother",
+    "side": "maternal",
+    "note": "mother's mother"
+   },
+   {
+    "id": "p21",
+    "name": "Lourdes",
+    "rel": "aunt",
+    "side": "maternal",
+    "note": "mother's sister"
+   },
+   {
+    "id": "p22",
+    "name": "Bill",
+    "rel": "uncle",
+    "side": "maternal",
+    "note": "husband of Lourdes"
+   },
+   {
+    "id": "p23",
+    "name": "Diego",
+    "rel": "other",
+    "side": null,
+    "note": "Paola's husband"
+   },
+   {
+    "id": "p24",
+    "name": "Blanca",
+    "rel": "other",
+    "side": "paternal",
+    "note": "sister of Teodora"
+   },
+   {
+    "id": "p25",
+    "name": "Luz",
+    "rel": "other",
+    "side": "paternal",
+    "note": "Blanca's daughter"
+   }
+  ],
+  "events": [
+   {
+    "who": "p2",
+    "type": "born",
+    "place": "Valencia",
+    "year": 1875,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "moved",
+    "place": "Lima",
+    "year": null,
+    "age": 22,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "married",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": "p3"
+   },
+   {
+    "who": "p3",
+    "type": "married",
+    "place": null,
+    "year": 1901,
+    "age": null,
+    "with": "p2"
+   },
+   {
+    "who": "p3",
+    "type": "from",
+    "place": "Lima",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "moved",
+    "place": "Cusco",
+    "year": 1925,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "born",
+    "place": null,
+    "year": 1906,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "moved",
+    "place": "Arequipa",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "met",
+    "place": "Arequipa",
+    "year": 1930,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "met",
+    "place": "Arequipa",
+    "year": 1930,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p7",
+    "type": "from",
+    "place": "Cusco",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "married",
+    "place": "Arequipa",
+    "year": 1932,
+    "age": null,
+    "with": "p7"
+   },
+   {
+    "who": "p7",
+    "type": "married",
+    "place": "Arequipa",
+    "year": 1932,
+    "age": null,
+    "with": "p6"
+   },
+   {
+    "who": "p8",
+    "type": "born",
+    "place": null,
+    "year": 1934,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "born",
+    "place": null,
+    "year": 1937,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "moved",
+    "place": "Santiago",
+    "year": 1970,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "married",
+    "place": "Lima",
+    "year": 1962,
+    "age": null,
+    "with": "p10"
+   },
+   {
+    "who": "p10",
+    "type": "married",
+    "place": "Lima",
+    "year": 1962,
+    "age": null,
+    "with": "p8"
+   },
+   {
+    "who": "p10",
+    "type": "from",
+    "place": "Trujillo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "born",
+    "place": null,
+    "year": 1965,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "born",
+    "place": null,
+    "year": 1968,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "born",
+    "place": null,
+    "year": 1971,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p12",
+    "type": "moved",
+    "place": "Madrid",
+    "year": 1996,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p13",
+    "type": "from",
+    "place": "Madrid",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p1",
+    "type": "moved",
+    "place": "Miami",
+    "year": 1990,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "lived",
+    "place": "Cusco",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p18",
+    "type": "moved",
+    "place": "Lima",
+    "year": 1978,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p7",
+    "type": "died",
+    "place": "Lima",
+    "year": 1999,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p6",
+    "type": "died",
+    "place": "Lima",
+    "year": 1988,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p19",
+    "type": "from",
+    "place": "Trujillo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p20",
+    "type": "from",
+    "place": "Trujillo",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p19",
+    "type": "married",
+    "place": "Trujillo",
+    "year": 1938,
+    "age": null,
+    "with": "p20"
+   },
+   {
+    "who": "p20",
+    "type": "married",
+    "place": "Trujillo",
+    "year": 1938,
+    "age": null,
+    "with": "p19"
+   },
+   {
+    "who": "p21",
+    "type": "moved",
+    "place": "Houston",
+    "year": 1980,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p21",
+    "type": "married",
+    "place": null,
+    "year": 1983,
+    "age": null,
+    "with": "p22"
+   },
+   {
+    "who": "p22",
+    "type": "married",
+    "place": null,
+    "year": 1983,
+    "age": null,
+    "with": "p21"
+   },
+   {
+    "who": "p3",
+    "type": "died",
+    "place": "Lima",
+    "year": 1950,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p2",
+    "type": "died",
+    "place": "Lima",
+    "year": 1944,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p11",
+    "type": "married",
+    "place": "Lima",
+    "year": 1992,
+    "age": null,
+    "with": "p23"
+   },
+   {
+    "who": "p23",
+    "type": "married",
+    "place": "Lima",
+    "year": 1992,
+    "age": null,
+    "with": "p11"
+   },
+   {
+    "who": "p11",
+    "type": "moved",
+    "place": "Cusco",
+    "year": 1995,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p10",
+    "type": "died",
+    "place": "Lima",
+    "year": 2018,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p8",
+    "type": "died",
+    "place": "Lima",
+    "year": 2020,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p9",
+    "type": "died",
+    "place": "Santiago",
+    "year": 2011,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p24",
+    "type": "lived",
+    "place": "Cusco",
+    "year": null,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p25",
+    "type": "moved",
+    "place": "Lima",
+    "year": 1980,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p4",
+    "type": "died",
+    "place": "Cusco",
+    "year": 1979,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p5",
+    "type": "died",
+    "place": "Lima",
+    "year": 1983,
+    "age": null,
+    "with": null
+   },
+   {
+    "who": "p17",
+    "type": "died",
+    "place": "Cusco",
+    "year": 1971,
+    "age": null,
+    "with": null
+   }
+  ]
+ }
+]
